@@ -37,7 +37,7 @@ Ein Zigbee-Gerät, das Zigbee2MQTT nicht unterstützt, wurde von Gladys bisher k
 
 ![Der Abschnitt „Von Zigbee2MQTT nicht unterstützt“ im Tab „Geräte in der Nähe“](../../../static/img/articles/gladys-assistant-5-3-6/02-unsupported-de.webp)
 
-- **Generische Funktionen**: Für ein Modell, das es nicht kennt, leitet Zigbee2MQTT 2 Funktionen aus den Angaben des Geräts ab (Ein/Aus, Helligkeit, Temperatur…). Findet es mindestens eine nützliche Funktion, kannst du das Gerät mit diesen **generischen Funktionen** hinzufügen, nach einer Bestätigung, denn einige können fehlen oder nicht funktionieren. Einmal in Gladys, wird es wie jedes andere Gerät gesteuert, und sobald eine spätere Zigbee2MQTT-Version das Modell unterstützt, bietet der Tab **Aktualisieren** an.
+- **Generische Funktionen**: Für ein Modell, das es nicht kennt, leitet Zigbee2MQTT (ab Version 2) Funktionen aus den Angaben des Geräts ab (Ein/Aus, Helligkeit, Temperatur…). Findet es mindestens eine nützliche Funktion, kannst du das Gerät mit diesen **generischen Funktionen** hinzufügen, nach einer Bestätigung, denn einige können fehlen oder nicht funktionieren. Einmal in Gladys, wird es wie jedes andere Gerät gesteuert, und sobald eine spätere Zigbee2MQTT-Version das Modell unterstützt, bietet der Tab **Aktualisieren** an.
 - **Ein Modell, das Zigbee2MQTT nicht kennt**: ein Link zu dessen Seite „Support new devices“ und **Informationen kopieren** (Modell, Hersteller, Cluster), um dort alles Nötige einzufügen.
 - **Ein Modell, das Zigbee2MQTT kennt, von dem Gladys aber nur die Batterie oder das Signal nutzt**: **Dieses Gerät vorschlagen** öffnet jetzt ein vorausgefülltes Thema im Gladys-Forum statt eines GitHub-Issues. Kein GitHub-Konto mehr nötig.
 - **Eine fehlgeschlagene Identifizierung**: der Rat, das Gerät näher heranzubringen und erneut anzulernen.
@@ -53,7 +53,7 @@ Seit 5.3.4 war die Weboberfläche des von Gladys installierten Zigbee2MQTT immer
 - **Gladys erzeugt es** und schreibt es in die Konfiguration von Zigbee2MQTT. Bestehende Installationen bekommen es beim nächsten Start von Gladys (Zigbee2MQTT startet einmal neu). Ein Zigbee2MQTT, das außerhalb von Gladys läuft, bleibt unberührt.
 - **Die Links von Gladys zur Oberfläche enthalten es** (Kachel im Dashboard, erweiterte Einstellungen, Geräteseiten und „Geräte in der Nähe“): die Oberfläche öffnet sich, ohne zu fragen.
 - **Ein Passwort, das du selbst** in der Konfigurationsdatei gesetzt hast, bleibt erhalten.
-- **In den Erweiterten Einstellungen** zeigt eine Zeile „Passwort“ es ein paar Sekunden lang an und kopiert es mit einem Klick, für ein Lesezeichen oder ein anderes Gerät.
+- **In den Erweiterten Einstellungen** zeigt eine Zeile „Passwort der Oberfläche“ es ein paar Sekunden lang an und kopiert es mit einem Klick, für ein Lesezeichen oder ein anderes Gerät.
 
 Eine Grenze der Zigbee2MQTT-Oberfläche: beim allerersten Öffnen in einem Browser kann sie noch ihren Anmeldebildschirm zeigen. **Lade die Seite neu**, danach öffnet sie sich, ohne zu fragen.
 
@@ -63,7 +63,7 @@ Mit einem ZBT-2 startete Zigbee2MQTT nicht (`Failed to start EZSP layer with sta
 
 ## Dashboard: Inhalte direkt am Smartphone bearbeiten
 
-Wir haben es an einem iPhone gemessen: einen Sensor zu einem bestehenden Widget hinzuzufügen, brauchte **9 Tipper** und 3 bis 5 Bildschirme Scrollen, und 4 dieser Tipper hatten nichts mit dem Sensor zu tun (Editor öffnen, Panel schließen, Speichern, Fertig). Jede Änderung am Inhalt lief über den Layout-Editor.
+Wir haben es an einem iPhone gemessen: einen Sensor zu einem bestehenden Widget hinzuzufügen, brauchte **9 Tipper** und 3 bis 5 Bildschirme Scrollen, und 4 dieser Tipper hatten nichts mit dem Sensor zu tun (Editor öffnen, Panel schließen, Sichern, Fertig). Jede Änderung am Inhalt lief über den Layout-Editor.
 
 Der Inhalt eines Dashboards ändert sich jetzt **direkt auf dem Dashboard**, und jede Änderung wird **sofort gespeichert**, mit **Rückgängig**:
 
@@ -96,7 +96,7 @@ Das sind 7 Pull-Requests seit Version 5.3.5.
 
 ## Danke an die Mitwirkenden
 
-Ein großes Dankeschön an [@cicoub13](https://github.com/cicoub13) für das Anlern-Fenster, die von Zigbee2MQTT nicht unterstützten Geräte, das Passwort der Oberfläche und den ZBT-2, und an [@smuteau](https://github.com/smuteau) für die Fotos im KI-Chat. Und danke an alle, die im Forum Fehler und Ideen gemeldet haben!
+Ein großes Dankeschön an [@cicoub13](https://github.com/cicoub13) für das Anlern-Fenster, die von Zigbee2MQTT nicht unterstützten Geräte, das Passwort der Oberfläche und den ZBT-2, an [@smuteau](https://github.com/smuteau) für die Fotos im KI-Chat und an [@Pierre-Gilles](https://github.com/Pierre-Gilles) für das Bearbeiten des Dashboards am Smartphone und die Modusauswahl unter Android. Und danke an alle, die im Forum Fehler und Ideen gemeldet haben!
 
 Wir sehen uns im [Forum](https://community.gladysassistant.com/), wenn du über dieses Release sprechen möchtest :)
 

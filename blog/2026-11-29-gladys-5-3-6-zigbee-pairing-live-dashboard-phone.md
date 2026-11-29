@@ -53,7 +53,7 @@ Since 5.3.4, the web interface of the Zigbee2MQTT installed by Gladys was always
 - **Gladys generates it** and writes it in the configuration of Zigbee2MQTT. Existing installations get it at the next start of Gladys (Zigbee2MQTT restarts once). A Zigbee2MQTT that runs outside of Gladys is not touched.
 - **The links of Gladys to the interface carry it** (dashboard tile, advanced settings, device and Discover pages): the interface opens without asking.
 - **A password you set yourself** in the configuration file is kept.
-- **In Advanced settings**, a "Password" row shows it for a few seconds and copies it in one click, for a bookmark or another device.
+- **In Advanced settings**, an "Interface password" row shows it for a few seconds and copies it in one click, for a bookmark or another device.
 
 One limit of the Zigbee2MQTT interface: the very first time it opens in a browser, it may still show its login screen. **Reload the page**, and it opens without asking from then on.
 
@@ -96,7 +96,7 @@ That's 7 pull requests since version 5.3.5.
 
 ## Thanks to the contributors
 
-A big thank you to [@cicoub13](https://github.com/cicoub13) for the pairing window, the devices Zigbee2MQTT does not support, the password of the interface and the ZBT-2, and to [@smuteau](https://github.com/smuteau) for the pictures of the AI chat. And thanks to everyone who reported bugs and ideas on the forum!
+A big thank you to [@cicoub13](https://github.com/cicoub13) for the pairing window, the devices Zigbee2MQTT does not support, the password of the interface and the ZBT-2, to [@smuteau](https://github.com/smuteau) for the pictures of the AI chat, and to [@Pierre-Gilles](https://github.com/Pierre-Gilles) for editing a dashboard from the phone and the mode selectors on Android. And thanks to everyone who reported bugs and ideas on the forum!
 
 See you on [the forum](https://community.gladysassistant.com/) if you want to talk about this release :)
 

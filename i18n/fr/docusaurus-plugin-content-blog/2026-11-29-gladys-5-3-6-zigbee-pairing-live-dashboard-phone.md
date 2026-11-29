@@ -20,24 +20,24 @@ Sur téléphone, **le contenu d'un tableau de bord se modifie maintenant depuis 
 
 ## Zigbee2MQTT : l'appairage en direct
 
-Jusqu'ici, appairer un appareil Zigbee, c'était autoriser l'association, puis aller dans l'onglet Découverte et attendre, sans savoir si quelque chose se passait. Une **fenêtre d'appairage** suit maintenant chaque appareil en direct.
+Jusqu'ici, appairer un appareil Zigbee, c'était autoriser l'association, puis aller dans l'onglet Découverte Zigbee et attendre, sans savoir si quelque chose se passait. Une **fenêtre d'appairage** suit maintenant chaque appareil en direct.
 
 - **L'association avec un compte à rebours** : « Association autorisée 3:52 », avec **Prolonger** et **Arrêter**. Chaque demande attend que Zigbee2MQTT la confirme, et l'association se ferme toute seule au bout d'environ 4 minutes : plus de rappel pour penser à l'arrêter.
 - **Une ligne par appareil qui arrive**, avec ses étapes : Rejoint → Identification → Prêt.
 - **Un appareil prêt** affiche la photo de son modèle (venue de zigbee2mqtt.io), un nom proposé (« Lumière IKEA ») et une pièce. Un clic sur **Ajouter à Gladys**, et c'est fait.
 - **Un appareil déjà dans Gladys** (appairé de nouveau) affiche un lien vers sa page, et **une identification qui échoue** donne le conseil de rapprocher l'appareil et de l'appairer de nouveau.
 
-La fenêtre s'ouvre depuis l'étape ④ de l'assistant d'installation, depuis **Appairer un appareil** sur le tableau de bord de Zigbee2MQTT, et depuis l'onglet Découverte.
+La fenêtre s'ouvre depuis l'étape ④ de l'assistant d'installation, depuis **Appairer un appareil** sur le tableau de bord de Zigbee2MQTT, et depuis l'onglet Découverte Zigbee.
 
 ![La fenêtre d'appairage sur ordinateur : une ampoule prête avec sa photo, un appareil en cours d'identification et un capteur déjà dans Gladys](../../../static/img/articles/gladys-assistant-5-3-6/01-pairing-desktop-fr.webp)
 
 ## Zigbee2MQTT : les appareils qu'il ne prend pas en charge
 
-Un appareil Zigbee que Zigbee2MQTT ne prend pas en charge était écarté par Gladys sans un mot : il n'apparaissait nulle part. Il a maintenant sa section en bas de l'onglet Découverte, **« Non pris en charge par Zigbee2MQTT »**, qui dit ce qu'on peut faire de chaque appareil.
+Un appareil Zigbee que Zigbee2MQTT ne prend pas en charge était écarté par Gladys sans un mot : il n'apparaissait nulle part. Il a maintenant sa section en bas de l'onglet Découverte Zigbee, **« Non pris en charge par Zigbee2MQTT »**, qui dit ce qu'on peut faire de chaque appareil.
 
-![La section « Non pris en charge par Zigbee2MQTT » de l'onglet Découverte](../../../static/img/articles/gladys-assistant-5-3-6/02-unsupported-fr.webp)
+![La section « Non pris en charge par Zigbee2MQTT » de l'onglet Découverte Zigbee](../../../static/img/articles/gladys-assistant-5-3-6/02-unsupported-fr.webp)
 
-- **Fonctions génériques** : pour un modèle qu'il ne connaît pas, Zigbee2MQTT 2 déduit des fonctions de ce que l'appareil déclare (marche/arrêt, luminosité, température…). Quand il en trouve au moins une utile, vous pouvez ajouter l'appareil avec ces **fonctions génériques**, après une confirmation, car certaines peuvent manquer ou ne pas marcher. Une fois dans Gladys, il se pilote comme n'importe quel appareil, et quand une version suivante de Zigbee2MQTT prend en charge le modèle, l'onglet Découverte propose **Mettre à jour**.
+- **Fonctions génériques** : pour un modèle qu'il ne connaît pas, Zigbee2MQTT 2 déduit des fonctions de ce que l'appareil déclare (marche/arrêt, luminosité, température…). Quand il en trouve au moins une utile, vous pouvez ajouter l'appareil avec ces **fonctions génériques**, après une confirmation, car certaines peuvent manquer ou ne pas marcher. Une fois dans Gladys, il se pilote comme n'importe quel appareil, et quand une version suivante de Zigbee2MQTT prend en charge le modèle, l'onglet Découverte Zigbee propose **Mettre à jour**.
 - **Un modèle que Zigbee2MQTT ne connaît pas** : un lien vers sa page « Support new devices », et **Copier les informations** (modèle, fabricant, clusters) pour leur donner tout ce dont ils ont besoin.
 - **Un modèle que Zigbee2MQTT connaît, mais dont Gladys n'utilise que la batterie ou le signal** : **Proposer cet appareil** ouvre maintenant un sujet prérempli sur le forum de Gladys, au lieu d'une issue GitHub. Plus besoin de compte GitHub.
 - **Une identification qui a échoué** : le conseil de rapprocher l'appareil et de l'appairer de nouveau.
@@ -53,7 +53,7 @@ Depuis la 5.3.4, l'interface web du Zigbee2MQTT installé par Gladys était touj
 - **Gladys le génère** et l'écrit dans la configuration de Zigbee2MQTT. Les installations existantes le reçoivent au prochain démarrage de Gladys (Zigbee2MQTT redémarre une fois). Un Zigbee2MQTT qui tourne en dehors de Gladys n'est pas touché.
 - **Les liens de Gladys vers l'interface le portent** (tuile du tableau de bord, réglages avancés, pages des appareils et de Découverte) : l'interface s'ouvre sans rien demander.
 - **Un mot de passe que vous avez mis vous-même** dans le fichier de configuration est gardé.
-- **Dans les Réglages avancés**, une ligne « Mot de passe » l'affiche quelques secondes et le copie en un clic, pour un favori ou un autre appareil.
+- **Dans les Réglages avancés**, une ligne « Mot de passe de l'interface » l'affiche quelques secondes et le copie en un clic, pour un favori ou un autre appareil.
 
 Une limite de l'interface de Zigbee2MQTT : la toute première fois qu'elle s'ouvre dans un navigateur, elle peut encore afficher son écran de connexion. **Rechargez la page**, et elle s'ouvre ensuite sans rien demander.
 
@@ -96,7 +96,7 @@ L'éditeur reste là pour la mise en page, et il s'allège sur téléphone : un 
 
 ## Merci aux contributeurs
 
-Un grand merci à [@cicoub13](https://github.com/cicoub13) pour la fenêtre d'appairage, les appareils que Zigbee2MQTT ne prend pas en charge, le mot de passe de l'interface et la ZBT-2, et à [@smuteau](https://github.com/smuteau) pour les photos de la discussion IA. Et merci à tous ceux qui ont remonté des bugs et des idées sur le forum !
+Un grand merci à [@cicoub13](https://github.com/cicoub13) pour la fenêtre d'appairage, les appareils que Zigbee2MQTT ne prend pas en charge, le mot de passe de l'interface et la ZBT-2, à [@smuteau](https://github.com/smuteau) pour les photos de la discussion IA, et à [@Pierre-Gilles](https://github.com/Pierre-Gilles) pour le tableau de bord modifiable depuis le téléphone et le choix d'un mode sur Android. Et merci à tous ceux qui ont remonté des bugs et des idées sur le forum !
 
 On se retrouve sur [le forum](https://community.gladysassistant.com/) si vous voulez parler de cette version :)
 

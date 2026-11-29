@@ -20,24 +20,24 @@ En el móvil, **el contenido de un panel se edita ahora desde el propio panel**:
 
 ## Zigbee2MQTT: el emparejamiento en directo
 
-Hasta ahora, emparejar un dispositivo Zigbee consistía en permitir la incorporación, ir a la pestaña de descubrimiento y esperar, sin saber si estaba pasando algo. Una **ventana de emparejamiento** sigue ahora cada dispositivo en directo.
+Hasta ahora, emparejar un dispositivo Zigbee consistía en permitir la incorporación, ir a la pestaña «Descubrir» y esperar, sin saber si estaba pasando algo. Una **ventana de emparejamiento** sigue ahora cada dispositivo en directo.
 
 - **La incorporación con cuenta atrás**: «Incorporación permitida 3:52», con **Prolongar** y **Detener**. Cada petición espera a que Zigbee2MQTT la confirme, y la incorporación se cierra sola al cabo de unos 4 minutos: ya no hay que acordarse de detenerla.
 - **Una fila por cada dispositivo que llega**, con sus pasos: Unido → Identificación → Listo.
 - **Un dispositivo listo** muestra la foto de su modelo (de zigbee2mqtt.io), un nombre sugerido («Luz IKEA») y una habitación. Un clic en **Añadir a Gladys** y listo.
 - **Un dispositivo que ya está en Gladys** (emparejado de nuevo) muestra un enlace a su página, y **una identificación fallida** da el consejo de acercar el dispositivo y volver a emparejarlo.
 
-La ventana se abre desde el paso ④ del asistente de instalación, desde **Emparejar un dispositivo** en el panel de Zigbee2MQTT y desde la pestaña de descubrimiento.
+La ventana se abre desde el paso ④ del asistente de instalación, desde **Emparejar un dispositivo** en el panel de Zigbee2MQTT y desde la pestaña «Descubrir».
 
 ![La ventana de emparejamiento en el ordenador: una bombilla lista con su foto, un dispositivo en identificación y un sensor que ya está en Gladys](../../../static/img/articles/gladys-assistant-5-3-6/01-pairing-desktop-es.webp)
 
 ## Zigbee2MQTT: los dispositivos que no soporta
 
-Un dispositivo Zigbee que Zigbee2MQTT no soporta era descartado por Gladys sin decir nada: no aparecía en ninguna parte. Ahora tiene su propia sección al final de la pestaña de descubrimiento, **«No soportados por Zigbee2MQTT»**, que explica qué se puede hacer con cada dispositivo.
+Un dispositivo Zigbee que Zigbee2MQTT no soporta era descartado por Gladys sin decir nada: no aparecía en ninguna parte. Ahora tiene su propia sección al final de la pestaña «Descubrir», **«No soportados por Zigbee2MQTT»**, que explica qué se puede hacer con cada dispositivo.
 
-![La sección «No soportados por Zigbee2MQTT» de la pestaña de descubrimiento](../../../static/img/articles/gladys-assistant-5-3-6/02-unsupported-es.webp)
+![La sección «No soportados por Zigbee2MQTT» de la pestaña «Descubrir»](../../../static/img/articles/gladys-assistant-5-3-6/02-unsupported-es.webp)
 
-- **Funciones genéricas**: para un modelo que no conoce, Zigbee2MQTT 2 deduce funciones a partir de lo que declara el dispositivo (encendido/apagado, brillo, temperatura…). Cuando encuentra al menos una útil, puedes añadir el dispositivo con estas **funciones genéricas**, tras una confirmación, porque algunas pueden faltar o no funcionar. Una vez en Gladys, se controla como cualquier otro dispositivo, y cuando una versión posterior de Zigbee2MQTT soporte el modelo, la pestaña de descubrimiento ofrecerá **Actualizar**.
+- **Funciones genéricas**: para un modelo que no conoce, Zigbee2MQTT 2 deduce funciones a partir de lo que declara el dispositivo (encendido/apagado, brillo, temperatura…). Cuando encuentra al menos una útil, puedes añadir el dispositivo con estas **funciones genéricas**, tras una confirmación, porque algunas pueden faltar o no funcionar. Una vez en Gladys, se controla como cualquier otro dispositivo, y cuando una versión posterior de Zigbee2MQTT soporte el modelo, la pestaña «Descubrir» ofrecerá **Actualizar**.
 - **Un modelo que Zigbee2MQTT no conoce**: un enlace a su página «Support new devices» y **Copiar la información** (modelo, fabricante, clústeres) para darles todo lo que necesitan.
 - **Un modelo que Zigbee2MQTT conoce, pero del que Gladys solo usa la batería o la señal**: **Proponer este dispositivo** abre ahora un tema prerrellenado en el foro de Gladys en lugar de una issue de GitHub. Ya no hace falta una cuenta de GitHub.
 - **Una identificación fallida**: el consejo de acercar el dispositivo y volver a emparejarlo.
@@ -53,7 +53,7 @@ Desde la 5.3.4, la interfaz web del Zigbee2MQTT instalado por Gladys estaba siem
 - **Gladys la genera** y la escribe en la configuración de Zigbee2MQTT. Las instalaciones existentes la reciben en el próximo arranque de Gladys (Zigbee2MQTT se reinicia una vez). Un Zigbee2MQTT que funciona fuera de Gladys no se toca.
 - **Los enlaces de Gladys a la interfaz la llevan** (mosaico del panel, ajustes avanzados, páginas de los dispositivos y de descubrimiento): la interfaz se abre sin pedir nada.
 - **Una contraseña que hayas puesto tú** en el archivo de configuración se conserva.
-- **En los Ajustes avanzados**, una fila «Contraseña» la muestra unos segundos y la copia con un clic, para un marcador u otro dispositivo.
+- **En los Ajustes avanzados**, una fila «Contraseña de la interfaz» la muestra unos segundos y la copia con un clic, para un marcador u otro dispositivo.
 
 Un límite de la interfaz de Zigbee2MQTT: la primerísima vez que se abre en un navegador, puede mostrar todavía su pantalla de inicio de sesión. **Recarga la página**, y a partir de ahí se abre sin pedir nada.
 
@@ -96,7 +96,7 @@ Son 7 pull requests desde la versión 5.3.5.
 
 ## Gracias a los colaboradores
 
-Muchas gracias a [@cicoub13](https://github.com/cicoub13) por la ventana de emparejamiento, los dispositivos que Zigbee2MQTT no soporta, la contraseña de la interfaz y el ZBT-2, y a [@smuteau](https://github.com/smuteau) por las fotos del chat de IA. ¡Y gracias a todos los que habéis comunicado errores e ideas en el foro!
+Muchas gracias a [@cicoub13](https://github.com/cicoub13) por la ventana de emparejamiento, los dispositivos que Zigbee2MQTT no soporta, la contraseña de la interfaz y el ZBT-2, a [@smuteau](https://github.com/smuteau) por las fotos del chat de IA, y a [@Pierre-Gilles](https://github.com/Pierre-Gilles) por la edición del panel desde el móvil y la selección de modo en Android. ¡Y gracias a todos los que habéis comunicado errores e ideas en el foro!
 
 Nos vemos en [el foro](https://community.gladysassistant.com/) si quieres hablar de esta versión :)
 
