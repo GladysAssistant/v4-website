@@ -1,7 +1,7 @@
 ---
 title: "Gladys Assistant 5.3.6 : l'appairage Zigbee en direct, et le tableau de bord modifié depuis le téléphone"
 description: "Gladys 5.3.6 suit chaque appareil Zigbee en direct pendant son appairage, affiche les appareils que Zigbee2MQTT ne prend pas en charge et les ajoute avec des fonctions génériques, protège l'interface de Zigbee2MQTT par un mot de passe et prend en charge la Home Assistant Connect ZBT-2. Sur téléphone, le contenu d'un tableau de bord se modifie maintenant depuis le tableau de bord lui-même : un appui long sur un widget, le bouton « + », et c'est enregistré tout de suite, avec un « Annuler »."
-authors: pierregilles
+authors: cicoub13
 image: /img/presentation/gladys-assistant-5-3-6-fr.jpg
 slug: gladys-5-3-6-zigbee-pairing-live-dashboard-phone
 ---

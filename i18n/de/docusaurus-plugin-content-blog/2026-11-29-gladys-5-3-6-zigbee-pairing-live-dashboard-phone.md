@@ -1,7 +1,7 @@
 ---
 title: "Gladys Assistant 5.3.6: Zigbee-Anlernen live verfolgen und das Dashboard am Smartphone bearbeiten"
 description: "Gladys 5.3.6 verfolgt jedes Zigbee-Gerät live, während es angelernt wird, zeigt die Geräte, die Zigbee2MQTT nicht unterstützt, und fügt sie mit generischen Funktionen hinzu, schützt die Oberfläche von Zigbee2MQTT mit einem Passwort und unterstützt den Home Assistant Connect ZBT-2. Am Smartphone ändert sich der Inhalt eines Dashboards jetzt direkt auf dem Dashboard: langes Drücken auf ein Widget, der „+“-Button, sofort gespeichert und mit „Rückgängig“."
-authors: pierregilles
+authors: cicoub13
 image: /img/presentation/gladys-assistant-5-3-6-de.jpg
 slug: gladys-5-3-6-zigbee-pairing-live-dashboard-phone
 ---

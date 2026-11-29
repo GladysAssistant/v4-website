@@ -1,7 +1,7 @@
 ---
 title: "Gladys Assistant 5.3.6: follow Zigbee pairing live, and edit your dashboard from your phone"
 description: "Gladys 5.3.6 follows each Zigbee device live while it pairs, shows the devices Zigbee2MQTT does not support and adds them with generic features, protects the Zigbee2MQTT interface with a password, and supports the Home Assistant Connect ZBT-2. On a phone, the content of a dashboard now changes from the dashboard itself: a long press on a widget, the \"+\" button, saved at once with an Undo."
-authors: pierregilles
+authors: cicoub13
 image: /img/presentation/gladys-assistant-5-3-6-en.jpg
 slug: gladys-5-3-6-zigbee-pairing-live-dashboard-phone
 ---

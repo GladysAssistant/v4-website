@@ -1,7 +1,7 @@
 ---
 title: "Gladys Assistant 5.3.6: el emparejamiento Zigbee en directo y el panel editado desde el móvil"
 description: "Gladys 5.3.6 sigue cada dispositivo Zigbee en directo mientras se empareja, muestra los dispositivos que Zigbee2MQTT no soporta y los añade con funciones genéricas, protege la interfaz de Zigbee2MQTT con una contraseña y es compatible con el Home Assistant Connect ZBT-2. En el móvil, el contenido de un panel se edita ahora desde el propio panel: una pulsación larga sobre un widget, el botón «+», y se guarda al instante, con un «Deshacer»."
-authors: pierregilles
+authors: cicoub13
 image: /img/presentation/gladys-assistant-5-3-6-es.jpg
 slug: gladys-5-3-6-zigbee-pairing-live-dashboard-phone
 ---
