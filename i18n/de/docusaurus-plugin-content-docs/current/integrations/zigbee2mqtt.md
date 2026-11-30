@@ -37,7 +37,7 @@ Bevor du loslegst, stelle sicher, dass du einen Zigbee-Koordinator hast: entwede
 Ein einfacher und günstiger USB-Dongle, den wir mit Gladys getestet haben, ist der [Sonoff Zigbee 3.0 USB Dongle](https://www.amazon.de/s?k=Sonoff%20Zigbee%203.0%20USB%20Dongle%20Plus). Es gibt ihn in zwei Versionen, deren Modell auf dem Dongle und auf seiner Verpackung steht:
 
 - der **ZBDongle-P** (Texas-Instruments-Chip, Treiber `zstack`) funktioniert so, wie er ist;
-- der **ZBDongle-E** (Silicon-Labs-Chip, Treiber `ember`) wird oft mit einer alten Firmware verkauft. Gladys kümmert sich selbst darum (siehe [Schritt 1](#step-1-the-dongle)), wir empfehlen aber trotzdem, seine Firmware zu aktualisieren.
+- der **ZBDongle-E** (Silicon-Labs-Chip, Treiber `ember`) wird oft mit einer alten Firmware verkauft. Gladys kümmert sich selbst darum (siehe [Schritt 1](#schritt-1-der-stick)), wir empfehlen aber trotzdem, seine Firmware zu aktualisieren.
 
 Die vollständige Liste der kompatiblen Adapter findest du in der [Liste der von Zigbee2mqtt unterstützten Adapter](https://www.zigbee2mqtt.io/guide/adapters/).
 
@@ -53,7 +53,7 @@ Gehe in Gladys auf `Integrationen / Zigbee2Mqtt` und öffne den Tab `Einrichtung
 
 ![Schritt 1 des Assistenten: die Sticks, die Gladys erkannt hat](../../../../../static/img/articles/gladys-assistant-5-3-4/04-zigbee2mqtt-wizard-de.webp)
 
-### Schritt 1: der Stick {/* #step-1-the-dongle */}
+### Schritt 1: der Stick
 
 Gladys erkennt die gängigsten Dongles (SONOFF ZBDongle-P und ZBDongle-E, Home Assistant Connect ZBT-1 und ZBT-2, ConBee II und III, SMLIGHT SLZB-06M und SLZB-07…). Was der Assistent anzeigt, hängt davon ab, was eingesteckt ist:
 
@@ -104,7 +104,7 @@ Schließt du die Seite oder startest Gladys vor dem Ende einer ersten Installati
 
 **Dein Zigbee-Netzwerk ist bereit**: Gladys zeigt den Treiber, die Firmware des Koordinators und die Dauer der Installation. Klicke auf **Mein erstes Gerät anlernen** oder auf **Später**.
 
-### Schritt 4: das erste Gerät {/* #step-4-the-first-device */}
+### Schritt 4: das erste Gerät
 
 Das Anlern-Fenster öffnet sich, und Gladys erlaubt neuen Geräten etwa 4 Minuten lang, dem Netzwerk beizutreten. Bringe das Gerät auf höchstens 2 Meter an den Dongle heran und versetze es in den Anlernmodus: oft ein langer Druck (5 s) auf seine Taste; eine Lampe schaltest du 5- bis 6-mal hintereinander ein und aus. Das Fenster verfolgt das Gerät, bis es bereit ist, und du fügst es direkt dort zu Gladys hinzu (siehe [Ein Gerät anlernen](#pair-a-device)). Klicke zum Schluss auf **Fertig**.
 
@@ -142,7 +142,7 @@ Sobald Zigbee2MQTT installiert ist, zeigt der Tab `Einrichtung` ein Dashboard. E
 
 ![Die laufende Installation, das bereite Netzwerk und das Dashboard auf dem Smartphone](../../../../../static/img/articles/gladys-assistant-5-3-4/05-zigbee2mqtt-phone-de.webp)
 
-### Der Zustand von Zigbee2MQTT {/* #the-state-of-zigbee2mqtt */}
+### Der Zustand von Zigbee2MQTT
 
 Oben zeigt Gladys, wo Zigbee2MQTT steht, und was zu tun ist:
 
@@ -166,7 +166,7 @@ Die Schaltflächen:
 
 - **Neu starten** startet Zigbee2MQTT neu: Deine Geräte reagieren in den wenigen Sekunden nicht.
 - **Stoppen** stoppt Zigbee2MQTT, und Gladys merkt es sich: Weder ein Neustart von Gladys noch ein Neustart des Rechners startet es wieder, bis du auf **Starten** klickst. Praktisch, um zum Beispiel den Dongle zu flashen.
-- **Zigbee2MQTT-Oberfläche** öffnet die Weboberfläche von Zigbee2MQTT. Seit Gladys 5.3.4 ist sie bei jeder Installation aktiviert: Eine bestehende Installation bekommt sie beim nächsten Start von Gladys, das Zigbee2MQTT dabei einmal neu startet. Seit Gladys 5.3.6 ist sie durch ein Passwort geschützt, das die Links von Gladys schon für dich enthalten: siehe [Das Passwort der Zigbee2MQTT-Oberfläche](#the-password-of-the-zigbee2mqtt-interface).
+- **Zigbee2MQTT-Oberfläche** öffnet die Weboberfläche von Zigbee2MQTT. Seit Gladys 5.3.4 ist sie bei jeder Installation aktiviert: Eine bestehende Installation bekommt sie beim nächsten Start von Gladys, das Zigbee2MQTT dabei einmal neu startet. Seit Gladys 5.3.6 ist die Oberfläche eines von Gladys installierten Zigbee2MQTT durch ein Passwort geschützt, das die Links von Gladys schon für dich enthalten: siehe [Das Passwort der Zigbee2MQTT-Oberfläche](#the-password-of-the-zigbee2mqtt-interface).
 
 ### Erweiterte Einstellungen
 
@@ -213,7 +213,7 @@ Dein Zigbee-Netzwerk wird durch seinen Netzwerkschlüssel, seine PAN-ID und sein
 
 ## Ein Gerät anlernen {/* #pair-a-device */}
 
-Seit Gladys 5.3.6 verfolgt ein Anlern-Fenster jedes Gerät live, von dem Moment an, in dem es dem Netzwerk beitritt, bis du es zu Gladys hinzufügst. Es öffnet sich in Schritt 4 des [Einrichtungsassistenten](#step-4-the-first-device), über **Gerät anlernen** im [Dashboard](#the-state-of-zigbee2mqtt) und über **Gerät anlernen** im Tab `Geräte in der Nähe`.
+Seit Gladys 5.3.6 verfolgt ein Anlern-Fenster jedes Gerät live, von dem Moment an, in dem es dem Netzwerk beitritt, bis du es zu Gladys hinzufügst. Es öffnet sich in Schritt 4 des [Einrichtungsassistenten](#schritt-4-das-erste-gerät), über **Gerät anlernen** im [Dashboard](#der-zustand-von-zigbee2mqtt) und über **Gerät anlernen** im Tab `Geräte in der Nähe`.
 
 ![Das Anlern-Fenster: eine bereite Lampe mit Foto, ein Gerät in der Identifizierung und ein Sensor, der schon in Gladys ist](../../../../../static/img/articles/gladys-assistant-5-3-6/01-pairing-desktop-de.webp)
 

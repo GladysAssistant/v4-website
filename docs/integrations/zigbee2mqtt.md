@@ -167,7 +167,7 @@ The buttons:
 
 - **Restart** restarts Zigbee2MQTT: your devices do not respond for the few seconds it takes.
 - **Stop** stops Zigbee2MQTT, and Gladys remembers it: neither a restart of Gladys nor a reboot of the machine starts it again until you click on **Start**. Handy to flash the dongle, for example.
-- **Zigbee2MQTT interface** opens the web interface of Zigbee2MQTT. Since Gladys 5.3.4, it is enabled on every installation: an existing installation gets it at the next start of Gladys, which restarts Zigbee2MQTT once. Since Gladys 5.3.6, it is protected by a password, which the links of Gladys give for you: see [The password of the Zigbee2MQTT interface](#the-password-of-the-zigbee2mqtt-interface).
+- **Zigbee2MQTT interface** opens the web interface of Zigbee2MQTT. Since Gladys 5.3.4, it is enabled on every installation: an existing installation gets it at the next start of Gladys, which restarts Zigbee2MQTT once. Since Gladys 5.3.6, the interface of a Zigbee2MQTT installed by Gladys is protected by a password, which the links of Gladys give for you: see [The password of the Zigbee2MQTT interface](#the-password-of-the-zigbee2mqtt-interface).
 
 ### Advanced settings
 

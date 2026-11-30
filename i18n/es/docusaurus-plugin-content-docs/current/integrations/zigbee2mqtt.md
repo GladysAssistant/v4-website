@@ -37,7 +37,7 @@ Antes de empezar, asegúrate de tener un coordinador Zigbee: un dongle USB conec
 Un dongle USB sencillo y económico que hemos probado con Gladys es el [dongle USB Sonoff Zigbee 3.0](https://amzn.to/3JZwzJy). Existe en dos versiones, cuyo modelo está escrito en el dongle y en su caja:
 
 - el **ZBDongle-P** (chip Texas Instruments, controlador `zstack`) funciona tal cual;
-- el **ZBDongle-E** (chip Silicon Labs, controlador `ember`) se vende a menudo con un firmware antiguo. Gladys lo gestiona por sí solo (consulta el [Paso 1](#step-1-the-dongle)), pero aun así te recomendamos actualizar su firmware.
+- el **ZBDongle-E** (chip Silicon Labs, controlador `ember`) se vende a menudo con un firmware antiguo. Gladys lo gestiona por sí solo (consulta el [Paso 1](#paso-1-la-llave)), pero aun así te recomendamos actualizar su firmware.
 
 La lista completa de adaptadores compatibles está disponible en la [lista de adaptadores compatibles con Zigbee2mqtt](https://www.zigbee2mqtt.io/guide/adapters/).
 
@@ -53,7 +53,7 @@ En Gladys, ve a `Integraciones / Zigbee2Mqtt` y abre la pestaña `Configuración
 
 ![Paso 1 del asistente: las llaves que Gladys ha detectado](../../../../../static/img/articles/gladys-assistant-5-3-4/04-zigbee2mqtt-wizard-es.webp)
 
-### Paso 1: la llave {/* #step-1-the-dongle */}
+### Paso 1: la llave
 
 Gladys reconoce los dongles más habituales (SONOFF ZBDongle-P y ZBDongle-E, Home Assistant Connect ZBT-1 y ZBT-2, ConBee II y III, SMLIGHT SLZB-06M y SLZB-07…). Lo que muestra el asistente depende de lo que esté conectado:
 
@@ -104,7 +104,7 @@ Si cierras la página o reinicias Gladys antes del final de una primera instalac
 
 **Tu red Zigbee está lista**: Gladys muestra el controlador, el firmware del coordinador y lo que ha tardado la instalación. Haz clic en **Emparejar mi primer dispositivo** o en **Más tarde**.
 
-### Paso 4: el primer dispositivo {/* #step-4-the-first-device */}
+### Paso 4: el primer dispositivo
 
 Se abre la ventana de emparejamiento, y Gladys permite la incorporación durante unos 4 minutos. Acerca el dispositivo a menos de 2 metros del dongle y ponlo en modo de emparejamiento: a menudo, una pulsación larga (5 s) en su botón; una bombilla, enciéndela y apágala 5 o 6 veces seguidas. La ventana sigue el dispositivo hasta que está listo y, después, lo añades a Gladys desde ahí (consulta [Emparejar un dispositivo](#pair-a-device)). Haz clic en **Terminar** cuando acabes.
 
@@ -142,7 +142,7 @@ Una vez instalado Zigbee2MQTT, la pestaña `Configuración` muestra un panel. Un
 
 ![La instalación en curso, la red lista y el panel, en un móvil](../../../../../static/img/articles/gladys-assistant-5-3-4/05-zigbee2mqtt-phone-es.webp)
 
-### El estado de Zigbee2MQTT {/* #the-state-of-zigbee2mqtt */}
+### El estado de Zigbee2MQTT
 
 Arriba, Gladys muestra en qué punto está Zigbee2MQTT y la acción que hay que realizar:
 
@@ -166,7 +166,7 @@ Los botones:
 
 - **Reiniciar** reinicia Zigbee2MQTT: tus dispositivos no responden durante los pocos segundos que tarda.
 - **Detener** detiene Zigbee2MQTT, y Gladys lo recuerda: ni un reinicio de Gladys ni un reinicio de la máquina lo vuelven a arrancar hasta que hagas clic en **Arrancar**. Práctico, por ejemplo, para flashear el dongle.
-- **Interfaz de Zigbee2MQTT** abre la interfaz web de Zigbee2MQTT. Desde Gladys 5.3.4, está activada en todas las instalaciones: una instalación existente la obtiene en el siguiente arranque de Gladys, que reinicia Zigbee2MQTT una vez. Desde Gladys 5.3.6, está protegida por una contraseña, que los enlaces de Gladys introducen por ti: consulta [La contraseña de la interfaz de Zigbee2MQTT](#the-password-of-the-zigbee2mqtt-interface).
+- **Interfaz de Zigbee2MQTT** abre la interfaz web de Zigbee2MQTT. Desde Gladys 5.3.4, está activada en todas las instalaciones: una instalación existente la obtiene en el siguiente arranque de Gladys, que reinicia Zigbee2MQTT una vez. Desde Gladys 5.3.6, la interfaz de un Zigbee2MQTT instalado por Gladys está protegida por una contraseña, que los enlaces de Gladys introducen por ti: consulta [La contraseña de la interfaz de Zigbee2MQTT](#the-password-of-the-zigbee2mqtt-interface).
 
 ### Ajustes avanzados
 
@@ -213,7 +213,7 @@ Tu red Zigbee se define por su clave de red, su PAN ID y su PAN ID extendido, gu
 
 ## Emparejar un dispositivo {/* #pair-a-device */}
 
-Desde Gladys 5.3.6, una ventana de emparejamiento sigue cada dispositivo en directo, desde que se une a la red hasta que lo añades a Gladys. Se abre desde el paso 4 del [asistente de configuración](#step-4-the-first-device), desde **Emparejar un dispositivo** en el [panel](#the-state-of-zigbee2mqtt) y desde **Emparejar un dispositivo** en la pestaña `Descubrir`.
+Desde Gladys 5.3.6, una ventana de emparejamiento sigue cada dispositivo en directo, desde que se une a la red hasta que lo añades a Gladys. Se abre desde el paso 4 del [asistente de configuración](#paso-4-el-primer-dispositivo), desde **Emparejar un dispositivo** en el [panel](#el-estado-de-zigbee2mqtt) y desde **Emparejar un dispositivo** en la pestaña `Descubrir`.
 
 ![La ventana de emparejamiento: una bombilla lista con su foto, un dispositivo en identificación y un sensor que ya está en Gladys](../../../../../static/img/articles/gladys-assistant-5-3-6/01-pairing-desktop-es.webp)
 
