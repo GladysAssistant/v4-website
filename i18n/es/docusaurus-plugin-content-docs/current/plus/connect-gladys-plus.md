@@ -26,7 +26,7 @@ Inicia sesión con tu **cuenta local de Gladys** (la cuenta que creaste al insta
 
 ## Paso 2: Ve a los ajustes
 
-Haz clic en tu foto de perfil, arriba a la derecha, y después en **"Ajustes"**.
+Haz clic en tu nombre, abajo a la izquierda del menú, y después en **"Configuración"**.
 
 ![Abrir los ajustes de Gladys](../../../../../static/img/docs/en/plus/connect-gladys-plus/open-settings.png)
 
@@ -46,13 +46,13 @@ Si es la primera vez que te conectas, Gladys te pedirá que configures la autent
 
 ## Paso 5: Autoriza a tu usuario en local
 
-Sin salir de la pestaña "Gladys Plus", desplázate hacia abajo hasta la sección **"Usuarios remotos"**: ahí aparecen todos los usuarios de tu cuenta de Gladys Plus. **Autoriza a tu usuario activando el interruptor que hay junto a su nombre.**
+Sin salir de la configuración, abre la pestaña **"Usuarios"**. En tu usuario, la sección **"Acceso remoto · Gladys Plus"** indica "Esperando su autorización": **activa el interruptor "Autorizado".**
 
-![Autorizar a un usuario remoto en local](../../../../../static/img/docs/en/plus/connect-gladys-plus/accept-user.png)
+![Autorizar tu acceso remoto en la pestaña Usuarios](../../../../../static/img/docs/en/plus/connect-gladys-plus/accept-user.png)
 
-**¿Por qué este paso?** Gladys Plus está cifrado de extremo a extremo: cada usuario de Gladys Plus tiene sus propias claves de cifrado, cuyas huellas se muestran bajo su nombre. Al autorizar aquí a un usuario, validas en local, en tu instancia, que sus claves son aceptadas. Esta validación local es lo que protege tu casa frente a ataques de intermediario (man-in-the-middle): nadie, ni siquiera los servidores de Gladys Plus, puede conceder acceso a tu instancia sin esta validación realizada en tu casa.
+**¿Por qué este paso?** Gladys Plus está cifrado de extremo a extremo: cada usuario de Gladys Plus tiene sus propias claves de cifrado, cuyas huellas se muestran en la sección "Acceso remoto · Gladys Plus" de su usuario. Al autorizar aquí a un usuario, validas en local, en tu instancia, que sus claves son aceptadas. Esta validación local es lo que protege tu casa frente a ataques de intermediario (man-in-the-middle): nadie, ni siquiera los servidores de Gladys Plus, puede conceder acceso a tu instancia sin esta validación realizada en tu casa.
 
-Por el mismo motivo, si las claves de un usuario cambian (por ejemplo, cuando se restablece su autenticación de dos factores), su acceso se revoca automáticamente y habrá que volver a autorizarlo aquí.
+Por el mismo motivo, si las claves de un usuario cambian (por ejemplo, tras restablecer su contraseña de Gladys Plus), su acceso se revoca automáticamente y habrá que volver a autorizarlo aquí.
 
 ## Paso 6: Vuelve a Gladys Plus
 
@@ -63,5 +63,5 @@ Después se te pedirá que **selecciones tu usuario de Gladys**: elige el usuari
 ## Solución de problemas
 
 - **La página "¡Un último paso!" vuelve a aparecer aunque ya completaste este paso en el pasado**: esto puede ocurrir cuando se ha restablecido tu autenticación de dos factores (2FA). Simplemente vuelve a iniciar sesión en la pestaña "Gladys Plus" de tu instancia local (pasos 1 a 5 anteriores).
-- **Error "El usuario no ha sido autorizado en local"**: en tu instancia local, ve a los ajustes, pestaña "Gladys Plus", sección "Usuarios remotos", y activa el interruptor junto al nombre del usuario (consulta el paso 5 anterior).
+- **Error "El usuario no ha sido autorizado en local"**: en tu instancia local, ve a la configuración, pestaña "Usuarios", y activa el interruptor "Autorizado" en la sección "Acceso remoto · Gladys Plus" del usuario (consulta el paso 5 anterior).
 - **¿Necesitas ayuda?** Escríbenos a [hello@gladysassistant.com](mailto:hello@gladysassistant.com) o pregunta en el [foro de la comunidad](https://community.gladysassistant.com/).

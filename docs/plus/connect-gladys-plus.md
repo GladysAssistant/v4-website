@@ -26,7 +26,7 @@ Log in with your **local Gladys account** (the account you created when you inst
 
 ## Step 2: Go to the settings
 
-Click on your profile picture at the top right, then click on **"Settings"**.
+Click on your name at the bottom left of the menu, then click on **"Settings"**.
 
 ![Open Gladys settings](../../static/img/docs/en/plus/connect-gladys-plus/open-settings.png)
 
@@ -46,13 +46,13 @@ If it's the first time you connect, Gladys will ask you to configure two-factor 
 
 ## Step 5: Authorize your user locally
 
-Still in the "Gladys Plus" tab, scroll down to the **"Remote users"** section: it lists all the users of your Gladys Plus account. **Authorize your user by turning on the switch next to their name.**
+Still in the settings, open the **"Users"** tab. On your user, the **"Remote access · Gladys Plus"** section shows "Waiting for your authorization": **turn on the "Authorized" switch.**
 
-![Authorize a remote user locally](../../static/img/docs/en/plus/connect-gladys-plus/accept-user.png)
+![Authorize your remote access in the Users tab](../../static/img/docs/en/plus/connect-gladys-plus/accept-user.png)
 
-**Why this step?** Gladys Plus is end-to-end encrypted: each Gladys Plus user has their own encryption keys, whose fingerprints are displayed under their name. By authorizing a user here, you validate locally, on your instance, that their keys are accepted. This local validation is what protects your home against man-in-the-middle attacks: nobody, not even the Gladys Plus servers, can grant access to your instance without this validation done at your home.
+**Why this step?** Gladys Plus is end-to-end encrypted: each Gladys Plus user has their own encryption keys, whose fingerprints are displayed in the "Remote access · Gladys Plus" section of their user. By authorizing a user here, you validate locally, on your instance, that their keys are accepted. This local validation is what protects your home against man-in-the-middle attacks: nobody, not even the Gladys Plus servers, can grant access to your instance without this validation done at your home.
 
-For the same reason, if a user's keys change (for example when their two-factor authentication is reset), their access is automatically revoked and needs to be authorized again here.
+For the same reason, if a user's keys change (for example after they reset their Gladys Plus password), their access is automatically revoked and needs to be authorized again here.
 
 ## Step 6: Go back to Gladys Plus
 
@@ -63,5 +63,5 @@ You will then be asked to **select your Gladys user**: choose the local user you
 ## Troubleshooting
 
 - **The "One last step!" page comes back even though you already completed this step in the past**: this can happen when your two-factor authentication (2FA) was reset. Simply log in again in the "Gladys Plus" tab of your local instance (steps 1 to 5 above).
-- **"The user has not been authorized locally" error**: in your local instance, go to the settings, "Gladys Plus" tab, "Remote users" section, and turn on the switch next to the user's name (see step 5 above).
+- **"The user has not been authorized locally" error**: in your local instance, go to the settings, "Users" tab, and turn on the "Authorized" switch in the "Remote access · Gladys Plus" section of the user (see step 5 above).
 - **Need help?** Contact us at [hello@gladysassistant.com](mailto:hello@gladysassistant.com) or ask on the [community forum](https://community.gladysassistant.com/).
