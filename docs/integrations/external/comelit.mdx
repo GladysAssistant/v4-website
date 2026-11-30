@@ -19,7 +19,7 @@ https://github.com/LM1LC3N7/gladys-comelit instead. */}
 
 import ExternalIntegrationHeader from "@site/src/components/ExternalIntegrationHeader";
 
-<ExternalIntegrationHeader integration={{"name":"Comelit","description":"Comelit SimpleHome lights, shutters, thermostats, Vedo alarm and intercom doors, locally.","owner":"LM1LC3N7","owner_avatar_url":"https://avatars.githubusercontent.com/u/14235706?v=4","repo_url":"https://github.com/LM1LC3N7/gladys-comelit","cover_url":"https://integration-store-storage.gladysassistant.com/covers/LM1LC3N7--gladys-comelit.png","type":"device","version":"0.1.3","gladys_version":">=5.1.0","stars":0,"pushed_at":"2026-11-01T20:38:20Z"}} />
+<ExternalIntegrationHeader integration={{"name":"Comelit","description":"Comelit SimpleHome lights, shutters, thermostats, Vedo alarm and intercom doors, locally.","owner":"LM1LC3N7","owner_avatar_url":"https://avatars.githubusercontent.com/u/14235706?v=4","repo_url":"https://github.com/LM1LC3N7/gladys-comelit","cover_url":"https://integration-store-storage.gladysassistant.com/covers/LM1LC3N7--gladys-comelit.png","type":"device","version":"0.1.4","gladys_version":">=5.1.0","stars":0,"pushed_at":"2026-11-30T00:11:21Z"}} />
 
 This integration connects a **Comelit** installation to Gladys Assistant,
 **locally** on your network, without the Comelit cloud:
@@ -101,8 +101,31 @@ included), waits for the connections and tells what was found.
 
 ## Safety
 
-- **Arming is off by default**, **so is disarming**: two separate options.
-  Once "Allow disarming" is checked, **every Gladys user, every scene and the
+- **Arming is always allowed** (it protects). Arming while someone is inside
+  (a scene, a mistake) may raise a false alarm, the sirens and a call of your
+  alarm monitoring company. An arm never lowers the protection: an arm whose
+  mode is already covered sends nothing (total covers everything, P1 + P2
+  covers P1 and P2, P1 only P1 and P2 only P2), and it is never forced. An
+  arm that raises the protection is sent on an area already armed: total
+  over P1, P2 or P1 + P2, and P1 + P2 over P1 or P2; it is a success only
+  when the state read shows the mode asked, otherwise "sent, without
+  confirmation". It goes ahead of the
+  confirmation reads, the polls and a disarm waiting on the line; the arms
+  of a scene ("arm everything") share one state read and all leave, on a
+  slow Vedo too; an arm total leaves even when the area state cannot be read;
+  an arm withdraws a disarm of its area still waiting. Arming is still
+  refused, nothing sent, in these cases only: the alarm unreachable; an
+  unknown area, or P1 / P2 absent on it; an entry or exit delay running, or
+  an alarm in progress (an arm could restart the delay or reset the alarm:
+  what the Vedo does then is not known, so the integration never risks it);
+  an arm P1 on an area armed P2 (two distinct groups of zones: the Vedo
+  might replace P2 by P1 and leave the zones of P2 disarmed; disarm it
+  first); an arm P1 whose state cannot be read unless the last state known
+  is disarmed, an arm P1 + P2 unless it is disarmed, P1 or P2; a partial
+  arm just after a disarm whose effect is not seen yet, unless it is P1 + P2
+  on an area read P1 or P2; its time run out (the line stayed busy for
+  more than 4.3 s).
+- **Disarming is off by default**. Once "Allow disarming" is checked, **every Gladys user, every scene and the
   Gladys mobile app can disarm without typing any code**: the PIN of the
   configuration is enough. Allow it only if your Gladys is well protected.
   Disarming also silences an alarm in progress.
@@ -114,11 +137,11 @@ included), waits for the connections and tells what was found.
   switched off while a command waits its turn stops that command.
 - Before each alarm, thermostat or shutter-stop command, the integration
   **reads the state from the bridge again** and decides on it, never on what
-  it has in memory. Commands go one at a time.
+  it has in memory. Commands go one at a time, the arms first.
 - Arming is never forced: an area the Vedo will not arm as it is (open zone,
   anomaly) stays disarmed.
-- A command that cannot leave in time (slow bridge, unreadable state) is
-  refused with "nothing was sent". A command that left without a clear answer
+- A command other than an arming that cannot leave in time (slow bridge,
+  unreadable state) is refused with "nothing was sent". A command that left without a clear answer
   (no answer, unexpected answer) is reported "sent, without confirmation"
   and the state is read again: it is never reported "not sent". Only a clear
   refusal of the bridge (HTTP 4xx) is reported "refused".
@@ -230,9 +253,8 @@ These are the settings Comelit asks for in its configuration screen in Gladys.
 | Port of the intercom bridge | `number` | No |  |
 | User token of the intercom | `secret` | No | The token of the Comelit app (see the guide). It opens your doors: it travels in clear on your local network. Kept by Gladys in its database, never shown again, sent only to the intercom bridge. |
 | Reading interval (seconds) | `number` | No | How often the bridge and the alarm are read (5 to 300). The bridge pushes nothing: a change shows within this time. |
-| Safety | `section` | No | Anyone who can control the devices in Gladys (dashboard, scenes, the Gladys app) can use what you allow here. Setting a thermostat, arming, disarming and opening a door are all off by default: allow them only if your Gladys is well protected. Every command is written in the integration logs; the PINs and the token never are. |
+| Safety | `section` | No | Anyone who can control the devices in Gladys (dashboard, scenes, the Gladys app) can use what you allow here. Setting a thermostat, disarming and opening a door are all off by default: allow them only if your Gladys is well protected. Arming is always allowed: arming with someone inside may raise a false alarm. Every command is written in the integration logs; the PINs and the token never are. |
 | Allow setting the thermostats from Gladys | `boolean` | No |  |
-| Allow arming the alarm from Gladys | `boolean` | No |  |
 | Allow disarming the alarm from Gladys | `boolean` | No | Once checked, every Gladys user, every scene and the Gladys mobile app can disarm, without typing any code: the PIN of the configuration is enough. Disarming also silences an alarm in progress. |
 | Allow opening the doors from Gladys | `boolean` | No | Once checked, every Gladys user, every scene and the Gladys mobile app can open your doors and gates. The protocol is little known: read the guide before. |
 | Language of the names | `select` | No | Used for the names of the devices and features added from now on, and for the area state. |
@@ -240,7 +262,7 @@ These are the settings Comelit asks for in its configuration screen in Gladys.
 ## How to install Comelit in Gladys
 
 1. In Gladys, open **Integrations**: Comelit appears in the catalog, next to the native integrations, with a community badge.
-2. Click **Install**. Gladys pulls the Docker image (`ghcr.io/lm1lc3n7/gladys-comelit:0.1.3`), starts it in a sandbox isolated from the core, and generates the integration's interface (devices, discovery and configuration).
+2. Click **Install**. Gladys pulls the Docker image (`ghcr.io/lm1lc3n7/gladys-comelit:0.1.4`), starts it in a sandbox isolated from the core, and generates the integration's interface (devices, discovery and configuration).
 3. Open the **Configuration** screen of the integration, fill in the settings, and save.
 4. You can also install it directly from its repository URL: [https://github.com/LM1LC3N7/gladys-comelit](https://github.com/LM1LC3N7/gladys-comelit).
 

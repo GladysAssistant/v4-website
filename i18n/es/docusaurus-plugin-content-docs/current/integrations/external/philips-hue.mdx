@@ -19,7 +19,7 @@ https://github.com/cicoub13/gladys-philips-hue instead. */}
 
 import ExternalIntegrationHeader from "@site/src/components/ExternalIntegrationHeader";
 
-<ExternalIntegrationHeader integration={{"name":"Philips Hue","description":"Control Philips Hue lights (on/off, brightness, color, white temperature) from Gladys, locally.","owner":"cicoub13","owner_avatar_url":"https://avatars.githubusercontent.com/u/1773153?v=4","repo_url":"https://github.com/cicoub13/gladys-philips-hue","cover_url":"https://integration-store-storage.gladysassistant.com/covers/cicoub13--gladys-philips-hue.jpg","type":"device","version":"2.0.3","gladys_version":">=5.1.0","stars":0,"pushed_at":"2026-11-22T20:31:45Z"}} />
+<ExternalIntegrationHeader integration={{"name":"Philips Hue","description":"Control Philips Hue lights (on/off, brightness, color, white temperature) from Gladys, locally.","owner":"cicoub13","owner_avatar_url":"https://avatars.githubusercontent.com/u/1773153?v=4","repo_url":"https://github.com/cicoub13/gladys-philips-hue","cover_url":"https://integration-store-storage.gladysassistant.com/covers/cicoub13--gladys-philips-hue.jpg","type":"device","version":"2.2.0","gladys_version":">=5.1.0","stars":0,"pushed_at":"2026-11-25T09:45:00Z"}} />
 
 :::info
 
@@ -44,10 +44,19 @@ Each Hue light is exposed as a Gladys device with the features it supports:
 | Color light             |   ✅   |     ✅     |  ✅   |                   |
 | Extended color light    |   ✅   |     ✅     |  ✅   |        ✅         |
 
-The integration reads your bridge at the interval you choose in **Refresh
-interval** (default: every minute): changes made outside Gladys — Hue app, wall
-switch, dimmer, Hue automations — show up in Gladys within that interval.
-Changes made from Gladys show up right away.
+Changes made outside Gladys — Hue app, wall switch, dimmer, Hue automations —
+show up in Gladys at once on a square bridge (firmware 1.48 or later) or a Hue
+Bridge Pro: the bridge pushes them to the integration. The integration also
+reads your bridge at the interval you choose in **Refresh interval** (default:
+every minute), as a safety net; on the round bridge, which pushes nothing,
+changes show up within that interval. Changes made from Gladys show up right
+away.
+
+To receive these changes, a bridge paired over plain HTTP is moved to HTTPS on
+its own, with no new pairing.
+
+A light powered off at the wall (its switch cut) shows as off in Gladys, with an
+**unreachable** badge on the Devices page, until it has power again.
 
 ### Hue scenes in Gladys scenes
 
@@ -89,13 +98,33 @@ running.
 4. Within 30 seconds, click **Pair bridge**. On success, your lights appear in
    the **Discovery** tab, ready to be created as devices.
 
+### Replacing a bridge
+
+After replacing your bridge or migrating to a Hue Bridge Pro, pair the new one
+(steps above).
+
+The integration recognizes the new bridge as the replacement of the old one when
+the old one no longer works (or was forgotten) and the new one holds at least
+half of its lights created in Gladys. It then
+takes the old bridge's place: the lights already created keep working, with
+their rooms, scenes and history, and the message says which bridge it replaces.
+
+Otherwise, the lights of the new bridge appear as new devices in the
+**Discovery** tab. Click **Forget unreachable bridges**: the integration forgets
+every paired bridge that no longer answers, or no longer accepts the
+integration, so it stops reporting it unreachable. A bridge that still works is
+never forgotten, even a busy one, and neither is one that has only just stopped
+answering (it may be restarting): click again once it has been silent for 5
+minutes. Then delete the old devices from the Devices page.
+
 ## How the bridge is found
 
-Three methods are tried, in order, and the first one that finds a bridge wins:
-
-1. **SSDP** on your local network, performed by Gladys on the integration's
-   behalf;
-2. **mDNS** (`_hue._tcp`), same mechanism;
+1. **mDNS** (`_hue._tcp`) on your local network, performed by Gladys on the
+   integration's behalf: the method Philips recommends, and the only one a Hue
+   Bridge Pro answers;
+2. **SSDP**, same mechanism, for the bridges whose mDNS does not reach Gladys.
+   The bridges both methods find are merged, so several bridges (a square bridge
+   and a Bridge Pro, say) are all found;
 3. Philips' **N-UPnP** endpoint (`discovery.meethue.com`) as a last resort. This
    one is a Philips _cloud_ service: it needs Internet access and only returns
    bridges seen from the same public IP address. It is only used when the two
@@ -135,14 +164,38 @@ Bridge**.
 missing. Press the round button on top of the bridge, then click **Pair bridge**
 again within the next 30 seconds.
 
-**Lights stopped responding**: check that the bridge did not change IP address
-(reserve it in your router), then run a discovery again.
+**Lights stopped responding**: the bridge may have changed IP address. The
+integration looks for it on your local network in the background, and follows
+it to its new address with no new pairing; **Discover bridges** does the same
+right away. If the lights still do not come back, press the link button on the
+bridge, then click **Pair bridge** again. Your lights keep their devices in
+Gladys. Reserve the bridge address in your router all the same, so it does not
+change again. Two exceptions:
+
+- A bridge still paired over plain HTTP (the round bridge, or a square bridge
+  the integration has not moved to HTTPS yet) is not followed: nothing proves
+  that what answers at the new address is your bridge, and its key would be
+  sent there in clear. Pair it again (link button): its lights keep their
+  devices.
+- A bridge paired with version 1.1.0 or earlier through **Bridge IP address**,
+  that the integration has not reached since you updated it, is not followed,
+  and comes back with new devices.
+
+**Lights stopped responding after a bridge firmware update**: since firmware
+1.78, the bridge refuses plain HTTP. A bridge paired over HTTP is switched to
+HTTPS automatically, with no new pairing, and the logs say `Bridge … blocks
+plain HTTP, switched to HTTPS`. If the logs show `HTTPS failed too` instead,
+press the link button on the bridge and click **Pair bridge** again: your
+lights keep their devices in Gladys.
 
 **"Hue bridge unreachable. Check that it is powered on and on the same network
 as Gladys."** in the connection status: the paired bridge no longer answers.
 While it is away, a command may fail with `Hue bridge unreachable: light … will be
 available again as soon as the bridge answers`. The integration keeps trying in
 the background, and the lights come back on their own once the bridge answers.
+If that bridge is gone for good (replaced, migrated to a Hue Bridge Pro), click
+**Forget unreachable bridges** (see "Replacing a bridge"). A bridge that was
+reset only needs to be paired again.
 
 **"A Hue bridge was found but could not be paired"**: the bridge answered
 discovery, then failed during pairing. Check that it stays reachable from
@@ -166,12 +219,12 @@ Estos son los parámetros que Philips Hue te pide en su pantalla de configuraci�
 | --- | --- | --- | --- |
 | Pairing your Hue bridge | `section` | No | Use the buttons below: first "Discover bridges" to find your Hue bridge on the network, then press the physical link button on top of the bridge and click "Pair bridge" within 30 seconds. You can also fill the bridge IP manually if auto-discovery fails. |
 | Bridge IP address (optional) | `string` | No | Only needed if automatic discovery does not find your bridge. Example: 192.168.1.42 |
-| Refresh interval | `select` | No | How often the light states are refreshed from the bridge. |
+| Refresh interval | `select` | No | How often the light states are read from the bridge. A square bridge or a Bridge Pro also pushes changes at once: this refresh is then a safety net. |
 
 ## Cómo instalar Philips Hue en Gladys
 
 1. En Gladys, abre **Integraciones**: Philips Hue aparece en el catálogo junto a las integraciones nativas, con una insignia de comunidad.
-2. Haz clic en **Instalar**. Gladys descarga la imagen Docker (`ghcr.io/cicoub13/gladys-philips-hue:2.0.3`), la ejecuta en un entorno aislado del núcleo y genera la interfaz de la integración (dispositivos, descubrimiento y configuración).
+2. Haz clic en **Instalar**. Gladys descarga la imagen Docker (`ghcr.io/cicoub13/gladys-philips-hue:2.2.0`), la ejecuta en un entorno aislado del núcleo y genera la interfaz de la integración (dispositivos, descubrimiento y configuración).
 3. Abre la pantalla de **Configuración** de la integración, rellena los parámetros y guarda.
 4. También puedes instalarla directamente desde la URL de su repositorio: [https://github.com/cicoub13/gladys-philips-hue](https://github.com/cicoub13/gladys-philips-hue).
 

@@ -1,0 +1,172 @@
+---
+title: "Integración domótica e-data (Datadis), gratuita y de código abierto"
+sidebar_label: "e-data (Datadis)"
+description: "Suministros eléctricos de Datadis: consumo, potencia máxima y alertas. Gratuita, de código abierto, se instala con un clic."
+image: "https://integration-store-storage.gladysassistant.com/covers/gboulvin--Gladys-e-data-Datadis.png"
+keywords:
+  - "e-data (datadis)"
+  - "domótica e-data (datadis)"
+  - "gladys e-data (datadis)"
+  - "e-data (datadis) gladys assistant"
+  - "integración externa"
+  - "domótica de código abierto"
+custom_edit_url: null
+---
+
+{/* GENERATED FILE: built by `yarn load-external-integrations` from the
+integration store. Do not edit by hand, edit docs/es.md in
+https://github.com/gboulvin/Gladys-e-data-Datadis instead. */}
+
+import ExternalIntegrationHeader from "@site/src/components/ExternalIntegrationHeader";
+
+<ExternalIntegrationHeader integration={{"name":"e-data (Datadis)","description":"Suministros eléctricos de Datadis: consumo, potencia máxima y alertas.","owner":"gboulvin","owner_avatar_url":"https://avatars.githubusercontent.com/u/78817935?v=4","repo_url":"https://github.com/gboulvin/Gladys-e-data-Datadis","cover_url":"https://integration-store-storage.gladysassistant.com/covers/gboulvin--Gladys-e-data-Datadis.png","type":"device","version":"1.0.0","gladys_version":">=5.1.0","stars":0,"pushed_at":"2026-11-29T21:51:21Z"}} />
+
+Esta integración trae a Gladys los suministros eléctricos de una cuenta de
+[Datadis](https://datadis.es). Datadis es la plataforma gratuita de las
+distribuidoras eléctricas españolas (i-DE, e-distribución, UFD, E-redes,
+Viesgo…): ofrece el consumo horario, el maxímetro y el contrato de cada punto
+de suministro (CUPS) de un titular.
+
+Es una integración **en la nube**: solo lee Datadis a través de Internet. No
+controla nada, y las lecturas llegan con **uno o dos días de retraso** (así
+funciona Datadis: los datos del contador de un día se publican los días
+siguientes).
+
+## Antes de empezar
+
+1. Cree una cuenta en [datadis.es](https://datadis.es/register) con el NIF/NIE
+   del titular del suministro (basta con una cuenta de particular).
+2. Inicie sesión una vez en datadis.es y compruebe que sus suministros
+   aparecen.
+
+## Configuración
+
+1. Abra la pestaña **Configuración** de la integración.
+2. Introduzca su **usuario (NIF/NIE)** y su **contraseña** de Datadis.
+3. Opcional: **NIF autorizado** — solo para leer los suministros de otro
+   titular que ha autorizado su cuenta en Datadis.
+4. Ajustes opcionales:
+   - **Intervalo de actualización** (horas, 12 por defecto, 6 como mínimo):
+     frecuencia de lectura de Datadis, que rechaza las consultas idénticas
+     demasiado frecuentes.
+   - **Historial a importar** (meses, 3 por defecto, hasta 24): se lee en la
+     primera sincronización de un suministro.
+   - **Consumo diario elevado** (kWh, 0 = desactivado): umbral del disparador
+     de escena del mismo nombre.
+   - **Alarma de pico de potencia** (% de la potencia contratada, 90 por
+     defecto).
+5. Guarde y pulse **Probar la conexión**: se muestra el número de suministros
+   encontrados.
+6. Sus suministros aparecen en la pestaña **Descubrimiento**: añádalos.
+
+## Qué obtiene
+
+Un dispositivo por suministro, con el nombre de su dirección, con:
+
+| Característica             | Descripción                                                               |
+| -------------------------- | ------------------------------------------------------------------------- |
+| Consumo                    | Consumo horario fechado, integrado en el seguimiento energético de Gladys |
+| Consumo del último día     | Total del último día completo (kWh)                                       |
+| Consumo del mes            | Total del mes en curso (kWh)                                              |
+| Potencia máxima del mes    | Pico más alto del maxímetro en el mes (W)                                 |
+| Potencia contratada        | Potencia contratada más alta del contrato (W)                             |
+| Fecha de los últimos datos | Fecha de la lectura más reciente                                          |
+
+## Acciones
+
+- **Probar la conexión** — inicia sesión y lista los suministros, sin leer el
+  consumo.
+- **Actualizar los datos ahora** — lee Datadis inmediatamente.
+
+## Escenas
+
+La integración añade sus propias tarjetas al editor de escenas (Gladys 5.1 o
+posterior):
+
+Disparadores:
+
+- **Nuevos datos diarios** — Datadis ha entregado un nuevo día completo.
+  Variables: `{{triggerEvent.data.date}}`,
+  `{{triggerEvent.data.consumption_kwh}}`.
+- **Consumo diario elevado** — un día ha superado el umbral configurado.
+  Variables: `date`, `consumption_kwh`, `threshold_kwh`.
+- **Alarma de pico de potencia** — el maxímetro ha registrado un pico igual o
+  superior a la parte configurada de la potencia contratada (riesgo de que
+  salte el ICP o de penalizaciones por exceso de potencia). Variables: `date`,
+  `time`, `max_power_w`, `contracted_power_w`, `percent`.
+- **Error de Datadis** — no se ha podido leer Datadis (credenciales
+  rechazadas, límite de consultas, servicio no disponible). Variables:
+  `reason`, `message`.
+
+Cada disparador puede limitarse a un suministro (o a una causa de error).
+
+Acciones:
+
+- **Actualizar los datos de Datadis** — lee Datadis ahora. Salidas:
+  `success`, `supplies`.
+- **Obtener el consumo** — consumo de un suministro en un periodo (último día
+  disponible, últimos 7 o 30 días, mes actual o anterior). Salidas:
+  `consumption_kwh`, `days`, `start_date`, `end_date`, `max_power_w` —
+  úselas en un mensaje para recibir un resumen semanal o mensual.
+
+## Panel
+
+- **Suministro eléctrico** — un suministro: último día, mes en curso,
+  indicador de potencia máxima frente a la contratada, los últimos 14 días en
+  barras, distribuidora, comercializadora y estado de la conexión, con un
+  botón **Actualizar**.
+- **Suministros Datadis** — todos los suministros de la cuenta y el estado de
+  la conexión.
+
+## Solución de problemas
+
+- **«Datadis ha rechazado el usuario o la contraseña»**: compruebe sus
+  credenciales en datadis.es. El usuario es el NIF/NIE, en mayúsculas.
+- **«Datadis limita el número de consultas»**: Datadis ha rechazado las
+  consultas temporalmente; la integración lo vuelve a intentar más tarde por
+  sí sola.
+- **No hay datos de ayer**: es normal, las distribuidoras publican las
+  lecturas con uno o dos días de retraso (a veces más).
+- Registros: abra los registros de la integración desde Gladys
+  (`LOG_LEVEL=debug` para todo el detalle). Las contraseñas, los tokens y los
+  CUPS completos nunca se registran.
+
+## Privacidad
+
+La integración solo se comunica con datadis.es. Guarda una caché de las
+lecturas en su propio volumen `/data` (nunca la contraseña) para no volver a
+leer nada tras un reinicio.
+
+## Parámetros de configuración
+
+Estos son los parámetros que e-data (Datadis) te pide en su pantalla de configuración en Gladys.
+
+| Parámetro | Tipo | Obligatorio | Descripción |
+| --- | --- | --- | --- |
+| Conecte su cuenta de Datadis | `section` | No | Datadis es la plataforma gratuita de las distribuidoras eléctricas españolas. Cree una cuenta en datadis.es con el NIF/NIE del titular del suministro e introduzca aquí las mismas credenciales. Las lecturas llegan con uno o dos días de retraso. |
+| Usuario (NIF/NIE) | `string` | Sí |  |
+| Contraseña | `secret` | Sí |  |
+| NIF autorizado (opcional) | `string` | No | Solo para leer los suministros de otro titular que ha autorizado su cuenta en Datadis. |
+| Intervalo de actualización (horas) | `number` | No | Frecuencia de lectura de Datadis. Datadis limita las consultas repetidas: 6 horas como mínimo. |
+| Historial a importar (meses) | `number` | No | Meses de consumo horario leídos en la primera sincronización (Datadis guarda dos años). |
+| Consumo diario elevado (kWh) | `number` | No | Umbral del disparador de escena «Consumo diario elevado». 0 lo desactiva. |
+| Alarma de pico de potencia (% de la contratada) | `number` | No | Un pico del maxímetro igual o superior a esta parte de la potencia contratada lanza el disparador «Alarma de pico de potencia». |
+
+## Cómo instalar e-data (Datadis) en Gladys
+
+1. En Gladys, abre **Integraciones**: e-data (Datadis) aparece en el catálogo junto a las integraciones nativas, con una insignia de comunidad.
+2. Haz clic en **Instalar**. Gladys descarga la imagen Docker (`ghcr.io/gboulvin/gladys-e-data-datadis:1.0.0`), la ejecuta en un entorno aislado del núcleo y genera la interfaz de la integración (dispositivos, descubrimiento y configuración).
+3. Abre la pantalla de **Configuración** de la integración, rellena los parámetros y guarda.
+4. También puedes instalarla directamente desde la URL de su repositorio: [https://github.com/gboulvin/Gladys-e-data-Datadis](https://github.com/gboulvin/Gladys-e-data-Datadis).
+
+e-data (Datadis) requiere Gladys `>=5.1.0`. El catálogo de Gladys se actualiza cada hora, así que una nueva versión está disponible como máximo una hora después de publicarse.
+
+¿Todavía no usas Gladys? Es gratuito y de código abierto: [sigue la guía de instalación](/es/docs/) para empezar.
+
+## Sobre las integraciones externas
+
+e-data (Datadis) es una **integración externa**: una integración comunitaria empaquetada como contenedor Docker y publicada en GitHub. Gladys la instala con un clic y la ejecuta en un entorno aislado del núcleo. La publica y mantiene [gboulvin](https://github.com/gboulvin), no el equipo principal de Gladys.
+
+- [Explorar todas las integraciones](/es/docs/integrations/), nativas y de la comunidad
+- [Crear y publicar tu propia integración externa](/es/docs/dev/external-integrations/)
+- [Código fuente en GitHub](https://github.com/gboulvin/Gladys-e-data-Datadis) — [fuente de esta documentación](https://github.com/gboulvin/Gladys-e-data-Datadis/blob/HEAD/docs/es.md)

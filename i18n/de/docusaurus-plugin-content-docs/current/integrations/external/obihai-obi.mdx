@@ -1,0 +1,154 @@
+---
+title: "Obihai OBi Smart-Home-Integration, kostenlos und Open Source"
+sidebar_label: "Obihai OBi"
+description: "Überwache deine Obihai-OBi-VoIP-Adapter: SIP-Leitungen, Telefonports, Anrufe und Neustart. Kostenlos, Open Source, mit einem Klick installiert."
+image: "https://integration-store-storage.gladysassistant.com/covers/prohand--gladys-obihaiobi.png"
+keywords:
+  - "obihai obi"
+  - "obihai obi smart home"
+  - "gladys obihai obi"
+  - "obihai obi gladys assistant"
+  - "externe Integration"
+  - "Open-Source-Hausautomation"
+custom_edit_url: null
+---
+
+{/* GENERATED FILE: built by `yarn load-external-integrations` from the
+integration store. Do not edit by hand, edit docs/de.md in
+https://github.com/prohand/gladys-obihaiobi instead. */}
+
+import ExternalIntegrationHeader from "@site/src/components/ExternalIntegrationHeader";
+
+<ExternalIntegrationHeader integration={{"name":"Obihai OBi","description":"Überwache deine Obihai-OBi-VoIP-Adapter: SIP-Leitungen, Telefonports, Anrufe und Neustart.","owner":"prohand","owner_avatar_url":"https://avatars.githubusercontent.com/u/20227162?v=4","repo_url":"https://github.com/prohand/gladys-obihaiobi","cover_url":"https://integration-store-storage.gladysassistant.com/covers/prohand--gladys-obihaiobi.png","type":"device","version":"0.1.1","gladys_version":">=5.3.0","stars":0,"pushed_at":"2026-11-23T09:48:03Z"}} />
+
+Überwache deine **Obihai-OBi**-VoIP-Adapter (OBi200, OBi202, OBi110, OBi300, OBi302…) in
+Gladys: den Status der SIP-Leitungen und der Telefonports, die eingehenden Anrufe, und
+starte die Box aus einer Szene oder dem Dashboard neu.
+
+Die Integration spricht **direkt mit der Box in deinem lokalen Netzwerk**, über die
+Statusseiten ihrer Weboberfläche. Keine Cloud, kein OBiTALK-Konto, nichts auf der Box zu
+installieren.
+
+## Vorbereitung
+
+1. Finde die **IP-Adresse** der Box: Schließe ein Telefon an und wähle `***1`, die Box sagt
+   ihre Adresse an. Du findest sie auch in der Geräteliste deines Routers.
+2. Prüfe, dass du `http://<Adresse>/` im Browser öffnen und dich an der Weboberfläche
+   anmelden kannst.
+3. Wähle das **Konto**:
+   - `admin`: voller Zugriff, nötig, um die Box aus Gladys **neu zu starten**;
+   - `user`: nur lesen (Status der Leitungen und Ports, kein Neustart).
+
+   Bei einer neuen Box entsprechen die Passwörter dem Kontonamen (`admin` / `user`): Ändere
+   sie in der Weboberfläche (_System Management → Device Admin_).
+
+> Tipp: Gib der Box eine feste IP-Adresse (DHCP-Reservierung im Router), damit sich die in
+> Gladys eingegebene Adresse nie ändert.
+
+## Konfiguration
+
+| Feld                         | Eingabe                                                                                                  |
+| ---------------------------- | -------------------------------------------------------------------------------------------------------- |
+| Adresse der OBi-Box          | `192.168.1.50` oder `192.168.1.50:8080`. Mehrere Boxen: `192.168.1.50, 192.168.1.51` (gleiches Passwort) |
+| Konto                        | `admin` (Neustart erlaubt) oder `user` (nur lesen)                                                       |
+| Passwort                     | Das Passwort dieses Kontos                                                                               |
+| Aktualisierungsintervall (s) | Standardmäßig 5. Kurz genug, um ein klingelndes Telefon zu erkennen (ein Klingelzyklus dauert etwa 6 s)  |
+
+Klicke auf **Verbindung testen**: Die Antwort listet jede Box, ihre Leitungen und Ports auf
+oder nennt den Grund des Fehlers (falsche Adresse, falsches Passwort…).
+
+Öffne dann **Erkennung** und füge die Box hinzu: Sie wird zu einem Gladys-Gerät.
+
+## Das Gerät
+
+Ein Gerät pro Box, benannt nach Modell und Adresse (`OBi202 (192.168.1.50)`). Es wird über
+seine **Seriennummer** erkannt: Eine neue IP-Adresse der Box behält das Gerät, seinen
+Verlauf und deine Szenen.
+
+| Funktion         | Inhalt                                                                          |
+| ---------------- | ------------------------------------------------------------------------------- |
+| `SP1 status`…    | Status jedes SIP-Kontos: `Registered`, `Backing Off`, `Service Not Configured`… |
+| `OBiTALK status` | Status des OBiTALK-Dienstes: `Normal`, `Offline`…                               |
+| `PHONE1 state`…  | Status jedes Telefonports: `On Hook`, `Off Hook`, `Ringing`                     |
+| `Uptime`         | Sekunden seit dem letzten Start der Box                                         |
+| `Firmware`       | Firmware-Version                                                                |
+
+Die Box zeigt ein Abzeichen **Lokal**, wenn sie antwortet, sonst **Nicht erreichbar**.
+
+## Szenen
+
+### Auslöser
+
+| Auslöser                    | Wann                                                          | Variablen                                             |
+| --------------------------- | ------------------------------------------------------------- | ----------------------------------------------------- |
+| Eingehender Anruf           | ein Telefon beginnt zu klingeln                               | `device_name`, `port`, `caller_number`, `caller_name` |
+| Anruf beendet               | ein Telefon wird aufgelegt                                    | `device_name`, `port`, `duration_seconds`             |
+| SIP-Leitungsstatus geändert | eine Leitung registriert sich oder verliert die Registrierung | `device_name`, `service`, `status`, `status_text`     |
+| Box online oder offline     | die Box antwortet nicht mehr oder wieder                      | `device_name`, `host`, `status`, `reason`             |
+
+Jeder Auslöser lässt sich auf eine Box, einen Port, eine Leitung oder einen Status
+beschränken. Beispiel: _Wenn PHONE1 klingelt, schicke mir „Anruf von
+\{\{triggerEvent.data.caller_number\}\}“_.
+
+### Aktionen
+
+| Aktion                     | Ergebnis (Ausgaben)                                                                |
+| -------------------------- | ---------------------------------------------------------------------------------- |
+| Eine OBi-Box neu starten   | `rebooted`, `message` (braucht das Konto `admin`; laufende Anrufe werden getrennt) |
+| Status einer OBi-Box lesen | `reachable`, `registered`, `status`, `in_call`, `ringing`                          |
+
+Beispiel: _Jede Nacht um 4 Uhr, wenn kein Anruf läuft (`in_call` falsch), die Box neu
+starten_.
+
+## Dashboard-Widget
+
+Das Widget **OBi-Box** zeigt die Leitungen, die Telefonports und die Laufzeit einer Box,
+mit einer Taste **Neu starten** (mit Bestätigung). Wähle die Box in den Einstellungen des
+Widgets.
+
+## Fehlerbehebung
+
+- **„nicht erreichbar“**: Prüfe die Adresse, ob die Box eingeschaltet ist und ob Gladys im
+  selben Netzwerk läuft.
+- **„falscher Benutzername oder falsches Passwort“**: Melde dich mit demselben Konto an der
+  Weboberfläche an, um das Passwort zu prüfen.
+- **„diese Adresse antwortet nicht wie eine OBi-Box“**: Die Adresse zeigt auf ein anderes
+  Gerät.
+- **Klingeln wird nicht erkannt**: Senke das Aktualisierungsintervall auf 5 s oder weniger.
+- **Neustart abgelehnt**: Verwende das Konto `admin`.
+
+## Datenschutz
+
+Die Integration spricht nur mit den eingegebenen Boxen in deinem lokalen Netzwerk. Das
+Passwort liegt in einem geheimen Feld von Gladys und wird nie in die Logs geschrieben.
+
+## Konfigurationseinstellungen
+
+Diese Einstellungen fragt Obihai OBi in seinem Konfigurationsbildschirm in Gladys ab.
+
+| Einstellung | Typ | Pflichtfeld | Beschreibung |
+| --- | --- | --- | --- |
+| Erste Schritte | `section` | Nein | Die Integration liest die Statusseiten deiner OBi-Box in deinem lokalen Netzwerk, wie ihre Weboberfläche. Keine Cloud und kein OBiTALK-Konto: Gib die IP-Adresse der Box und das Passwort ihrer Weboberfläche ein (Admin-Konto, um Neustarts zu erlauben). |
+| Adresse der OBi-Box | `string` | Ja | IP-Adresse oder Hostname der Box in deinem Netzwerk (wähle ***1 an einem angeschlossenen Telefon, um sie anzusagen). Mehrere Boxen mit demselben Passwort: durch Kommas trennen. |
+| Konto | `select` | Nein | Konto der OBi-Weboberfläche. admin kann die Box neu starten; user kann sie nur lesen. |
+| Passwort | `secret` | Ja | Passwort dieses Kontos (standardmäßig admin bei einer neuen Box: ändere es). |
+| Aktualisierungsintervall (s) | `number` | Nein | Wie oft die Boxen gelesen werden, in Sekunden. Kurz halten (5 s), um eingehende Anrufe zu sehen, solange das Telefon klingelt. |
+
+## So installierst du Obihai OBi in Gladys
+
+1. Öffne in Gladys **Integrationen**: Obihai OBi erscheint im Katalog neben den nativen Integrationen, mit einem Community-Badge.
+2. Klicke auf **Installieren**. Gladys lädt das Docker-Image (`ghcr.io/prohand/gladys-obihaiobi:0.1.1`) herunter, startet es in einer vom Kern isolierten Sandbox und erzeugt die Oberfläche der Integration (Geräte, Erkennung und Konfiguration).
+3. Öffne den Bildschirm **Konfiguration** der Integration, fülle die Einstellungen aus und speichere.
+4. Du kannst sie auch direkt über die URL ihres Repositorys installieren: [https://github.com/prohand/gladys-obihaiobi](https://github.com/prohand/gladys-obihaiobi).
+
+Obihai OBi benötigt Gladys `>=5.3.0`. Der Katalog in Gladys wird stündlich aktualisiert, eine neue Version ist also spätestens eine Stunde nach ihrer Veröffentlichung verfügbar.
+
+Du nutzt Gladys noch nicht? Es ist kostenlos und Open Source: [folge der Installationsanleitung](/de/docs/), um loszulegen.
+
+## Über externe Integrationen
+
+Obihai OBi ist eine **externe Integration**: eine Community-Integration, die als Docker-Container verpackt und auf GitHub veröffentlicht wird. Gladys installiert sie mit einem Klick und führt sie in einer vom Kern isolierten Sandbox aus. Sie wird von [prohand](https://github.com/prohand) veröffentlicht und gepflegt, nicht vom Gladys-Kernteam.
+
+- [Alle Integrationen durchsuchen](/de/docs/integrations/), native und aus der Community
+- [Deine eigene externe Integration bauen und veröffentlichen](/de/docs/dev/external-integrations/)
+- [Quellcode auf GitHub](https://github.com/prohand/gladys-obihaiobi) — [Quelle dieser Dokumentation](https://github.com/prohand/gladys-obihaiobi/blob/HEAD/docs/de.md)

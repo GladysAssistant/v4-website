@@ -1,0 +1,132 @@
+---
+title: "Integración domótica BorgBase, gratuita y de código abierto"
+sidebar_label: "BorgBase"
+description: "Vigile sus copias BorgBase: retrasos, cuotas y espacio en sus escenas y paneles. Gratuita, de código abierto, se instala con un clic."
+image: "https://integration-store-storage.gladysassistant.com/covers/William-De71--gladys-borgbase.jpg"
+keywords:
+  - "borgbase"
+  - "domótica borgbase"
+  - "gladys borgbase"
+  - "borgbase gladys assistant"
+  - "integración externa"
+  - "domótica de código abierto"
+custom_edit_url: null
+---
+
+{/* GENERATED FILE: built by `yarn load-external-integrations` from the
+integration store. Do not edit by hand, edit docs/es.md in
+https://github.com/William-De71/gladys-borgbase instead. */}
+
+import ExternalIntegrationHeader from "@site/src/components/ExternalIntegrationHeader";
+
+<ExternalIntegrationHeader integration={{"name":"BorgBase","description":"Vigile sus copias BorgBase: retrasos, cuotas y espacio en sus escenas y paneles.","owner":"William-De71","owner_avatar_url":"https://avatars.githubusercontent.com/u/11477113?v=4","repo_url":"https://github.com/William-De71/gladys-borgbase","cover_url":"https://integration-store-storage.gladysassistant.com/covers/William-De71--gladys-borgbase.jpg","type":"device","version":"0.1.0","gladys_version":">=5.3.0","stars":0,"pushed_at":"2026-11-25T21:05:09Z"}} />
+
+## Presentación
+
+Esta integración vigila en Gladys los repositorios de copias de una cuenta **BorgBase** (alojamiento externo para BorgBackup y restic): el tamaño de cada repositorio, su cuota, el tiempo desde su última copia y el espacio usado por la cuenta. Le avisa, mediante sus escenas, cuando una copia deja de llegar o una cuota se llena. Lee la API GraphQL oficial de BorgBase con un token de API **Read Only** y no modifica nada en su cuenta.
+
+Cada repositorio se convierte en un dispositivo, y la cuenta también. Los disparadores de escena reaccionan a una copia nueva, a una copia atrasada, a la reanudación de las copias y a una cuota que alcanza el 80, 90 o 100 %.
+
+Transporte: nube. Solo se contacta `api.borgbase.com`, cada 15 minutos por defecto; sus copias nunca pasan por Gladys.
+
+BorgBase es un servicio de BorgBase Ltd. Esta integración no está afiliada a BorgBase.
+
+## Requisitos
+
+- Gladys Assistant 5.3.0 o posterior.
+- Una cuenta BorgBase con al menos un repositorio.
+- Un token de API: en borgbase.com, abra **Account → API**, cree un token con el permiso **Read Only** (suficiente, y el más seguro), dele una fecha de caducidad si lo desea y cópielo.
+
+## Configuración
+
+| Campo                       | Función                                                                                                                          |
+| --------------------------- | -------------------------------------------------------------------------------------------------------------------------------- |
+| Token de API                | El token Read Only.                                                                                                              |
+| Atrasada después de (horas) | Para los repositorios sin supervisión de BorgBase: 26 por defecto (una copia diaria). Un repositorio supervisado usa sus X días. |
+| Intervalo de lectura (s)    | De 300 a 3600 segundos, 900 por defecto; también el retardo de los disparadores de escena.                                       |
+| Idioma de los textos        | Nombres de los dispositivos, resúmenes y salidas de las escenas; automático por defecto.                                         |
+
+Guarde y pulse **Probar la conexión**: indica cuántos repositorios se han leído y cuántos tienen una copia atrasada.
+
+Un repositorio está **atrasado** cuando lleva más tiempo que su plazo sin recibir una copia nueva: la **supervisión** del repositorio en BorgBase (**Edit repository → Monitoring: X días**) si está activa, si no el campo **Atrasada después de**. Un repositorio en el que nunca se ha escrito cuenta desde su creación.
+
+## Uso
+
+### Dispositivos
+
+En **Descubrimiento**, cree los dispositivos que quiera:
+
+- **Cuenta BorgBase \<correo>**: espacio usado (GB), límite de almacenamiento usado (%), repositorios, copias atrasadas.
+- **BorgBase \<repositorio>**: tamaño del repositorio (GB), cuota usada (%, solo si el repositorio tiene cuota), tiempo desde la última copia (horas).
+
+Gladys guarda su historial: compare «Tiempo desde la última copia» con cualquier plazo en una condición de escena, o dibuje el tamaño en un gráfico. Un valor que BorgBase no da se omite, nunca se pone a 0.
+
+### Disparadores de escena
+
+Todos filtran por dispositivo (déjelo vacío para cualquiera):
+
+- **Nueva copia**: se escribió en un repositorio. BorgBase da la hora de la última escritura: una purga (prune) o una compactación también cuentan.
+- **Copia atrasada**: un repositorio no ha recibido ninguna copia nueva en su plazo (variables `hours_since_backup`, `threshold_hours`).
+- **Copias reanudadas**: un repositorio atrasado ha vuelto a recibir una copia.
+- **Nivel de cuota alcanzado**: un repositorio (de su cuota) o la cuenta (de su límite de almacenamiento) alcanza el 80, 90 o 100 %; filtros por nivel y ámbito.
+
+Cada evento da el dispositivo, el nombre del repositorio, su tamaño y una frase `summary`. La primera lectura tras un arranque, un token nuevo o un plazo nuevo es una referencia: no se dispara nada.
+
+Ejemplos:
+
+- Cuando se dispara **Copia atrasada** → enviar el `summary` a su teléfono.
+- Cuando **Nivel de cuota alcanzado** al 90 % para la cuenta → enviar un mensaje para pensar en el plan.
+- Cada lunes a las 9 → **Leer la cuenta** y luego enviar su `summary`.
+
+### Acciones de escena
+
+- **Leer un repositorio** da su estado (`ok`, `overdue`, `never`), tamaño, cuota, horas desde la última copia y una frase `summary`. Un número desconocido vale -1.
+- **Leer la cuenta** da el plan, el espacio usado, el límite de almacenamiento, los repositorios atrasados y una frase `summary`.
+
+### Widgets
+
+![El widget BorgBase con el indicador de almacenamiento, tres mosaicos y los repositorios que requieren atención, el widget de repositorios de copias con una insignia por repositorio y el widget de espacio con el historial del tamaño de un repositorio (ilustración generada, no una captura de pantalla)](https://raw.githubusercontent.com/William-De71/gladys-borgbase/main/docs/assets/widgets.es.png)
+
+- **BorgBase**: límite de almacenamiento usado, espacio usado, repositorios, copias atrasadas, los repositorios que requieren atención (atrasados, cuota al 90 % o más) y un enlace a BorgBase.
+- **Repositorios de copias**: cada repositorio con su tamaño, cuota, última copia y una insignia; primero lo que requiere atención, por nombre o los más grandes primero.
+- **Espacio BorgBase**: el historial del tamaño de un repositorio o de toda la cuenta. Es el historial que guarda Gladys: cree primero el dispositivo.
+
+## Solución de problemas
+
+- **«BorgBase rechaza el token de API»**: el token es incorrecto, ha caducado o se ha eliminado: cree uno nuevo en **Account → API**.
+- **«El token no puede leer la cuenta»**: el token solo lee los repositorios; el dispositivo de la cuenta y el límite de almacenamiento se omiten.
+- **«BorgBase pide reducir el ritmo»**: aumente el intervalo de lectura.
+- **Una copia aparece atrasada demasiado pronto**: compruebe la **supervisión** del repositorio en BorgBase, o aumente **Atrasada después de**.
+- Informe de un problema con las versiones de Gladys y de la integración y sus registros; nunca pegue su token.
+
+## Parámetros de configuración
+
+Estos son los parámetros que BorgBase te pide en su pantalla de configuración en Gladys.
+
+| Parámetro | Tipo | Obligatorio | Descripción |
+| --- | --- | --- | --- |
+| Acceso a BorgBase | `section` | No | La integración lee sus repositorios con un token de API. En borgbase.com, abra Account y luego la pestaña API, y cree un token con el permiso Read Only (suficiente: la integración no modifica nada). Puede darle una fecha de caducidad. Copie el token aquí. |
+| Token de API | `secret` | Sí | Basta con un token Read Only. BorgBase lo rechaza después de su fecha de caducidad. |
+| Copias atrasadas | `section` | No | Un repositorio está atrasado cuando lleva demasiado tiempo sin recibir una copia nueva. Si su supervisión de BorgBase está activa (Edit repository, Monitoring: X días), se usan esos X días; si no, el plazo de abajo. |
+| Atrasada después de (horas) | `number` | No | Para los repositorios sin supervisión de BorgBase. 26 conviene a una copia diaria. |
+| Intervalo de lectura (s) | `number` | No | Cada cuánto se lee BorgBase, entre 300 y 3600 segundos. Es también el retardo de los disparadores de escena. |
+| Idioma de los textos | `select` | No | Nombres de los dispositivos, resúmenes y salidas de las escenas. Automático: el idioma de su panel, en cuanto se haya mostrado un widget de BorgBase. |
+
+## Cómo instalar BorgBase en Gladys
+
+1. En Gladys, abre **Integraciones**: BorgBase aparece en el catálogo junto a las integraciones nativas, con una insignia de comunidad.
+2. Haz clic en **Instalar**. Gladys descarga la imagen Docker (`ghcr.io/william-de71/gladys-borgbase:0.1.0`), la ejecuta en un entorno aislado del núcleo y genera la interfaz de la integración (dispositivos, descubrimiento y configuración).
+3. Abre la pantalla de **Configuración** de la integración, rellena los parámetros y guarda.
+4. También puedes instalarla directamente desde la URL de su repositorio: [https://github.com/William-De71/gladys-borgbase](https://github.com/William-De71/gladys-borgbase).
+
+BorgBase requiere Gladys `>=5.3.0`. El catálogo de Gladys se actualiza cada hora, así que una nueva versión está disponible como máximo una hora después de publicarse.
+
+¿Todavía no usas Gladys? Es gratuito y de código abierto: [sigue la guía de instalación](/es/docs/) para empezar.
+
+## Sobre las integraciones externas
+
+BorgBase es una **integración externa**: una integración comunitaria empaquetada como contenedor Docker y publicada en GitHub. Gladys la instala con un clic y la ejecuta en un entorno aislado del núcleo. La publica y mantiene [William-De71](https://github.com/William-De71), no el equipo principal de Gladys.
+
+- [Explorar todas las integraciones](/es/docs/integrations/), nativas y de la comunidad
+- [Crear y publicar tu propia integración externa](/es/docs/dev/external-integrations/)
+- [Código fuente en GitHub](https://github.com/William-De71/gladys-borgbase) — [fuente de esta documentación](https://github.com/William-De71/gladys-borgbase/blob/HEAD/docs/es.md)

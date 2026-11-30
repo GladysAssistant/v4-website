@@ -20,13 +20,14 @@ https://github.com/prohand/gladys-onkyo instead. */}
 import ExternalIntegrationHeader from "@site/src/components/ExternalIntegrationHeader";
 import ExternalIntegrationProducts from "@site/src/components/ExternalIntegrationProducts";
 
-<ExternalIntegrationHeader integration={{"name":"Onkyo","description":"Pilotez vos amplis Onkyo, Integra et Pioneer en réseau : marche, volume, entrées, zones.","owner":"prohand","owner_avatar_url":"https://avatars.githubusercontent.com/u/20227162?v=4","repo_url":"https://github.com/prohand/gladys-onkyo","cover_url":"https://integration-store-storage.gladysassistant.com/covers/prohand--gladys-onkyo.png","type":"device","version":"1.3.3","gladys_version":">=5.3.0","stars":0,"pushed_at":"2026-11-22T06:43:04Z"}} />
+<ExternalIntegrationHeader integration={{"name":"Onkyo","description":"Pilotez vos amplis Onkyo, Integra et Pioneer en réseau : marche, volume, entrées, zones.","owner":"prohand","owner_avatar_url":"https://avatars.githubusercontent.com/u/20227162?v=4","repo_url":"https://github.com/prohand/gladys-onkyo","cover_url":"https://integration-store-storage.gladysassistant.com/covers/prohand--gladys-onkyo.png","type":"device","version":"1.4.0","gladys_version":">=5.3.0","stars":0,"pushed_at":"2026-11-29T23:42:09Z"}} />
 
 <ExternalIntegrationProducts name={"Onkyo"} products={[{"label":"amplificateur home cinéma Onkyo","href":"https://www.amazon.fr/s?k=amplificateur+home+cin%C3%A9ma+Onkyo&tag=gladproj-21"},{"label":"amplificateur home cinéma Pioneer","href":"https://www.amazon.fr/s?k=amplificateur+home+cin%C3%A9ma+Pioneer&tag=gladproj-21"}]} />
 
 Cette intégration pilote depuis Gladys les **amplis audio-vidéo Onkyo** reliés au
 réseau, ainsi que les **Integra** et les **Pioneer** récents qui parlent le même
-protocole (eISCP).
+protocole (eISCP) — et les **Pioneer plus anciens** (2010–2015) qui utilisent
+l'ancien protocole Pioneer (voir plus bas).
 
 Tout reste **en local** : Gladys parle directement à l'ampli sur votre réseau
 (port 60128). Pas de compte, pas de cloud, pas d'Internet.
@@ -56,6 +57,32 @@ minute.
 L'ampli n'apparaît pas ? Il est peut-être sur un autre sous-réseau ou un VLAN :
 saisissez son IP dans **Adresses des amplis** (plusieurs séparées par des
 virgules), enregistrez, puis relancez la découverte.
+
+## Anciens amplis Pioneer (port 8102)
+
+Les amplis Pioneer d'environ 2010 à 2015 (VSX-5xx/8xx/9xx, SC-LX…, par exemple
+le VSX-528) ne parlent pas eISCP : ils utilisent l'ancien protocole Pioneer sur
+le port 8102 (23 sur les plus anciens). Ils marchent aussi, avec quelques
+différences :
+
+- L'onglet Découverte ne les trouve pas : saisissez leur IP dans **Adresses des
+  amplis**. Si rien ne répond sur le port 60128, l'intégration essaie d'elle-même
+  les ports Pioneer ; `192.168.1.50:8102` (ou `:23`) le force.
+- Donnez-leur une **IP fixe**, ou saisissez un nom d'hôte : ce protocole ne
+  donne pas l'adresse MAC, l'appareil est donc lié à l'adresse saisie.
+- Activez la **Veille réseau** de l'ampli (réglages réseau), sinon Gladys le
+  perd en veille et ne peut pas l'allumer.
+- Un seul appareil, la **zone principale** : marche, volume, sourdine, entrée,
+  mode d'écoute. Pas de zone 2/3, pas de lecteur réseau, pas de préréglage tuner.
+- Le volume suit l'échelle de l'ampli (0 à 185, +12 dB en haut) : le réglage
+  « Échelle de volume » ne s'applique pas, « Volume maximal » si (80 % = 148,
+  soit −6,5 dB à l'écran).
+- La liste des entrées est celle que donne l'ampli, avec les noms que vous avez
+  choisis. Dans l'action de scène « Jouer une entrée », les noms standard
+  choisissent l'entrée Pioneer correspondante (CD, TV → TV/SAT, BD/DVD → BD…) ;
+  les entrées HDMI sont dans la liste de l'appareil.
+- « Envoyer une commande ISCP » accepte les commandes traduites : `PWR`, `MVL`,
+  `AMT`, `SLI`, `LMD`.
 
 ## Réglages
 
@@ -174,6 +201,7 @@ formulaire demande Gladys 5.2 ou plus récent (l'intégration demande 5.3).
 | « Injoignable » dès que l'ampli est en veille | Activez la veille réseau (voir plus haut).                                                                                                     |
 | Le volume ne correspond pas à l'affichage     | Réglez « Échelle de volume de l'ampli » (80 ou 200 le plus souvent).                                                                           |
 | Une entrée manque dans la liste               | Les anciens modèles n'annoncent pas leurs entrées : la liste standard est utilisée. Utilisez « Envoyer une commande ISCP » avec `SLIxx`.       |
+| Un ancien Pioneer n'est pas trouvé            | Voir « Anciens amplis Pioneer » : saisissez son IP, activez sa veille réseau, vérifiez que le port 8102 répond.                                |
 | Lecture/Pause sans effet                      | Ces touches pilotent le lecteur réseau/USB/Bluetooth de l'ampli, pas une source HDMI.                                                          |
 | Pas de pochette dans la boîte musique         | Les anciens modèles envoient leurs pochettes en BMP, que Gladys ne sait pas afficher. La pochette n'existe que pour les sources réseau et USB. |
 
@@ -188,7 +216,7 @@ Voici les paramètres demandés par Onkyo dans son écran de configuration dans 
 | Paramètre | Type | Obligatoire | Description |
 | --- | --- | --- | --- |
 | Pour commencer | `section` | Non | Les amplis sont trouvés sur votre réseau : ouvrez l'onglet Découverte et ajoutez-les. Tout reste en local (protocole eISCP, port 60128), sans compte ni cloud. Sur l'ampli, activez la Veille réseau (Setup > Hardware > Power Management), sinon Gladys le perd dès sa mise en veille. |
-| Adresses des amplis | `string` | Non | Uniquement pour un ampli que l'onglet Découverte ne trouve pas (autre sous-réseau, VLAN) : son adresse IP, plusieurs séparées par des virgules. Une IP fixe dans votre box est conseillée. |
+| Adresses des amplis | `string` | Non | Uniquement pour un ampli que l'onglet Découverte ne trouve pas (autre sous-réseau, VLAN, ancien Pioneer sur le port 8102) : son adresse IP, plusieurs séparées par des virgules. Une IP fixe dans votre box est conseillée. |
 | Zones | `select` | Non | Un appareil Gladys par zone. Automatique : les zones que l'ampli déclare (la zone principale seule sur les anciens modèles). |
 | Échelle de volume de l'ampli | `select` | Non | La valeur de volume la plus haute affichée par l'ampli. 80 sur la plupart des modèles, 200 sur les récents qui avancent par 0,5. « Tester la connexion » indique ce que l'ampli déclare. |
 | Volume maximal (%) | `number` | Non | Gladys n'envoie jamais un volume au-dessus, quoi que demande une scène ou un curseur : protège vos enceintes et vos oreilles. |
@@ -197,7 +225,7 @@ Voici les paramètres demandés par Onkyo dans son écran de configuration dans 
 ## Comment installer Onkyo dans Gladys
 
 1. Dans Gladys, ouvrez **Intégrations** : Onkyo apparaît dans le catalogue, aux côtés des intégrations natives, avec un badge communautaire.
-2. Cliquez sur **Installer**. Gladys télécharge l'image Docker (`ghcr.io/prohand/gladys-onkyo:1.3.3`), la démarre dans un bac à sable isolé du cœur, et génère l'interface de l'intégration (appareils, découverte et configuration).
+2. Cliquez sur **Installer**. Gladys télécharge l'image Docker (`ghcr.io/prohand/gladys-onkyo:1.4.0`), la démarre dans un bac à sable isolé du cœur, et génère l'interface de l'intégration (appareils, découverte et configuration).
 3. Ouvrez l'écran **Configuration** de l'intégration, remplissez les paramètres, puis enregistrez.
 4. Vous pouvez aussi l'installer directement depuis l'URL de son dépôt : [https://github.com/prohand/gladys-onkyo](https://github.com/prohand/gladys-onkyo).
 

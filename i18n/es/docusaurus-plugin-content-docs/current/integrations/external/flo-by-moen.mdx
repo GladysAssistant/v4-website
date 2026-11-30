@@ -19,7 +19,7 @@ https://github.com/LM1LC3N7/gladys-flo instead. */}
 
 import ExternalIntegrationHeader from "@site/src/components/ExternalIntegrationHeader";
 
-<ExternalIntegrationHeader integration={{"name":"Flo by Moen","description":"Unofficial: Flo by Moen water shutoff and leak sensors, flow, pressure, alerts, Home/Away.","owner":"LM1LC3N7","owner_avatar_url":"https://avatars.githubusercontent.com/u/14235706?v=4","repo_url":"https://github.com/LM1LC3N7/gladys-flo","cover_url":"https://integration-store-storage.gladysassistant.com/covers/LM1LC3N7--gladys-flo.png","type":"device","version":"0.1.2","gladys_version":">=5.1.0","stars":0,"pushed_at":"2026-11-01T07:56:45Z"}} />
+<ExternalIntegrationHeader integration={{"name":"Flo by Moen","description":"Unofficial: Flo by Moen water shutoff and leak sensors, flow, pressure, alerts, Home/Away.","owner":"LM1LC3N7","owner_avatar_url":"https://avatars.githubusercontent.com/u/14235706?v=4","repo_url":"https://github.com/LM1LC3N7/gladys-flo","cover_url":"https://integration-store-storage.gladysassistant.com/covers/LM1LC3N7--gladys-flo.png","type":"device","version":"0.2.0","gladys_version":">=5.1.0","stars":0,"pushed_at":"2026-11-30T00:17:36Z"}} />
 
 :::info
 
@@ -40,10 +40,10 @@ with Moen or Fortune Brands.
 
 ## What you get
 
-| Flo device                  | In Gladys                                                                                                                                                                                         |
-| --------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Smart Water Shutoff (valve) | valve open/closed and away mode (settable, see "Safety"), mode (text: home, away, sleep), flow m³/h, pressure psi, water temperature °C, today's use in litres, leak alert, pending alerts (text) |
-| Water Sensor (leak sensor)  | water leak, temperature °C, humidity %, battery %                                                                                                                                                 |
+| Flo device                  | In Gladys                                                                                                                                                                                                                                                          |
+| --------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| Smart Water Shutoff (valve) | buttons **Shut the water off** and **Turn the water on**, valve open (0/1, read only), away mode (settable, see "Safety"), mode (text: home, away, sleep), flow m³/h, pressure psi, water temperature °C, today's use in litres, leak alert, pending alerts (text) |
+| Water Sensor (leak sensor)  | water leak, temperature °C, humidity %, battery %                                                                                                                                                                                                                  |
 
 Other Flo devices (bridge…) are skipped: the **Test the connection** button
 counts them.
@@ -67,36 +67,70 @@ Moen one (newer Moen Smartwater accounts) when Flo refuses or no longer
 answers there. Once Flo refused, only Moen is tried until the configuration
 changes. You can force either.
 
-## Safety: commands off by default
+## Safety: closing always allowed, the rest off by default
+
+**Closing the valve shuts the water off: it protects, so it is never refused
+and needs no option.** A shutoff (the **Shut the water off** button, the scene
+action "close", or the valve switch of a device added before 0.1.3 set to 0):
+
+- leaves at once, without waiting for another command of the valve, even
+  during a pause Flo asked for (one request; a second click within a minute
+  waits for the end of the pause); an opening still waiting its turn is
+  cancelled;
+- is **kept until Flo shows the valve closed** by a reading made after it was
+  sent (device online). Until then it is sent again: the valve is read again
+  90 seconds after each send and the shutoff sent again if it is not closed,
+  3 times, then every 15 minutes; also after a restart of the integration
+  (it is kept in its data) and when Flo answers again after an outage; a send
+  that failed is tried again after 15 seconds. The resends wait for the pause
+  Flo asks for (too many requests) and for new credentials when Flo refuses
+  them;
+- is **given up 24 hours after it first left** without Flo showing the valve
+  closed, said in the integration status; also when the device is deleted
+  in Gladys or Flo no longer knows it (two answers in a row);
+- once seen closed, or once Flo, after showing it took the shutoff (target
+  closed), shows an opening asked since (the Moen app; said in the status),
+  it is done: reopening the water elsewhere is never fought. A shutoff Flo
+  did not show it took is kept and sent again.
+
+If the shutoff could not reach Flo within the time Gladys waits (3.5 seconds
+from the dashboard), Gladys shows a message saying that it is kept and sent
+again. A scene action "close" never fails because of that: its "Command sent"
+output is then false.
 
 These commands are refused until you allow them in the configuration:
 
 | Option                            | Default | Off: Gladys…               |
 | --------------------------------- | ------- | -------------------------- |
-| Allow closing the valve           | no      | never shuts the water off  |
 | Allow opening the valve           | no      | never turns the water on   |
 | Allow changing the Home/Away mode | no      | never changes the Flo mode |
 
-To shut the water off from a scene when a leak is detected, turn on "Allow
-closing the valve". Even allowed, a valve command:
+Even allowed, an opening:
 
-- runs **one at a time** for a device (two "close" at once are never sent
-  together);
+- runs **one at a time** for a device;
 - reads the device from Flo **just before acting**: if that read fails, the
-  device is offline, or the valve is moving the other way or in an unknown
-  state, the command is **refused**; the state kept in memory never decides;
-- sends nothing when the valve is already where asked, or already moving
-  there;
+  device is offline, or the valve is moving or in an unknown state, the
+  opening is **refused**; the state kept in memory never decides;
+- is refused within 20 seconds of a shutoff of the same valve still waiting
+  to be seen closed, and cancelled when a shutoff is asked while it waits
+  its turn;
+- sends nothing when the valve is already open, or already opening;
 - is **refused rather than sent late** when it could not leave in time (3.5
   seconds after the request from the dashboard, 25 seconds for a scene
   action): Gladys would already have shown a failure;
+- lets go of a shutoff of the same valve asked before it (the opening is
+  what you asked last);
 - reads the device again 15 seconds and 60 seconds later (even after a
   failure), to show the real position.
 
-**Warning: as soon as a valve option is on, the valve is a Gladys switch like
-any other.** A voice assistant, a "turn everything off" command or a scene
-acting on every switch can then shut (or open) the water. Check your scenes
-and assistants before turning these options on.
+**The water commands are buttons**, never a switch: a voice assistant, a
+"turn everything off" command or a scene acting on every switch never
+reaches them. Since 0.1.3 the valve switch is no longer offered for a device
+added from now on; a device added before keeps it, even when saved again
+from Discovery (a scene "leak → valve to 0" keeps protecting), but it can be
+reached by a "turn everything off". **What to do**: in your scenes, replace
+the valve switch with the **Shut the water off** button (or the scene action "Flo: open or close the valve"). To get rid
+of the switch, delete the device in Gladys and add it again from Discovery.
 
 **Home / Away mode** (the "Away mode" switch or a scene action): off by
 default. **Switching to Home disarms the automatic shutoff Flo applies in
@@ -131,7 +165,8 @@ Water Sensor (or **Leak alert** of the shutoff) going to 1. That state is read
 again at every refresh, even if a scene event was missed.
 
 Actions: **Flo: set Home or Away** (one home or all) and **Flo: open or close
-the valve**, behind the options above.
+the valve**: closing is never refused, the others are behind the options
+above.
 
 ## Usage limits
 
@@ -153,7 +188,6 @@ the valve**, behind the options above.
 | Option                            | Default   | Role                                       |
 | --------------------------------- | --------- | ------------------------------------------ |
 | E-mail, password                  | —         | your Flo / Moen Smartwater account         |
-| Allow closing the valve           | no        | see "Safety"                               |
 | Allow opening the valve           | no        | see "Safety"                               |
 | Allow changing the Home/Away mode | no        | see "Safety"                               |
 | Sign-in                           | Automatic | Flo then Moen, or either one               |
@@ -193,10 +227,9 @@ Estos son los parámetros que Flo by Moen te pide en su pantalla de configuraci�
 
 | Parámetro | Tipo | Obligatorio | Descripción |
 | --- | --- | --- | --- |
-| Your Flo by Moen account | `section` | No | Brings the Flo by Moen Smart Water Shutoff (flow, pressure, water temperature, today's use, valve, Home/Away mode, alerts) and the Flo Water Sensors (leak, temperature, humidity, battery) into Gladys, through the Flo cloud the Moen Smartwater app uses (US and Canada products). Enter the e-mail and password of your Flo or Moen account. Scene triggers fire on new leak and abnormal flow alerts. Opening or closing the valve and changing the mode stay off until you allow them below. Unofficial, not affiliated with Moen or Fortune Brands; never tested on a real device yet. |
+| Your Flo by Moen account | `section` | No | Brings the Flo by Moen Smart Water Shutoff (flow, pressure, water temperature, today's use, valve, Home/Away mode, alerts) and the Flo Water Sensors (leak, temperature, humidity, battery) into Gladys, through the Flo cloud the Moen Smartwater app uses (US and Canada products). Enter the e-mail and password of your Flo or Moen account. Scene triggers fire on new leak and abnormal flow alerts. Closing the valve (shutting the water off) is always allowed; opening it and changing the mode stay off until you allow them below. Unofficial, not affiliated with Moen or Fortune Brands; never tested on a real device yet. |
 | E-mail of the Flo account | `string` | Sí |  |
 | Password | `secret` | Sí | Kept by Gladys in its database, never shown again, sent only to Flo/Moen (HTTPS). |
-| Allow closing the valve from Gladys | `boolean` | No | Off by default. Turn it on to shut the water off from a scene when a leak is detected. |
 | Allow opening the valve from Gladys | `boolean` | No | Off by default: reopening the water after a leak should be done on site. |
 | Allow changing the Home/Away mode from Gladys | `boolean` | No | Off by default. Warning: Home disarms the automatic shutoff Flo applies in Away. |
 | Sign-in | `select` | No | Automatic tries the Flo sign-in, then the Moen one (the newer Moen Smartwater accounts). |
@@ -206,7 +239,7 @@ Estos son los parámetros que Flo by Moen te pide en su pantalla de configuraci�
 ## Cómo instalar Flo by Moen en Gladys
 
 1. En Gladys, abre **Integraciones**: Flo by Moen aparece en el catálogo junto a las integraciones nativas, con una insignia de comunidad.
-2. Haz clic en **Instalar**. Gladys descarga la imagen Docker (`ghcr.io/lm1lc3n7/gladys-flo:0.1.2`), la ejecuta en un entorno aislado del núcleo y genera la interfaz de la integración (dispositivos, descubrimiento y configuración).
+2. Haz clic en **Instalar**. Gladys descarga la imagen Docker (`ghcr.io/lm1lc3n7/gladys-flo:0.2.0`), la ejecuta en un entorno aislado del núcleo y genera la interfaz de la integración (dispositivos, descubrimiento y configuración).
 3. Abre la pantalla de **Configuración** de la integración, rellena los parámetros y guarda.
 4. También puedes instalarla directamente desde la URL de su repositorio: [https://github.com/LM1LC3N7/gladys-flo](https://github.com/LM1LC3N7/gladys-flo).
 

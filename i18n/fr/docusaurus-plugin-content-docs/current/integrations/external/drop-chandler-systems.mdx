@@ -1,0 +1,203 @@
+---
+title: "Intégration domotique DROP (Chandler Systems), gratuite et open source"
+sidebar_label: "DROP (Chandler Systems)"
+description: "Gestion de l'eau DROP par MQTT local : vanne, fuites, adoucisseur, débit. Gratuite, open source, installable en un clic."
+image: "https://integration-store-storage.gladysassistant.com/covers/LM1LC3N7--gladys-drop.png"
+keywords:
+  - "drop (chandler systems)"
+  - "domotique drop (chandler systems)"
+  - "gladys drop (chandler systems)"
+  - "drop (chandler systems) gladys assistant"
+  - "intégration externe"
+  - "domotique open source"
+custom_edit_url: null
+---
+
+{/* GENERATED FILE: built by `yarn load-external-integrations` from the
+integration store. Do not edit by hand, edit docs/fr.md in
+https://github.com/LM1LC3N7/gladys-drop instead. */}
+
+import ExternalIntegrationHeader from "@site/src/components/ExternalIntegrationHeader";
+
+<ExternalIntegrationHeader integration={{"name":"DROP (Chandler Systems)","description":"Gestion de l'eau DROP par MQTT local : vanne, fuites, adoucisseur, débit.","owner":"LM1LC3N7","owner_avatar_url":"https://avatars.githubusercontent.com/u/14235706?v=4","repo_url":"https://github.com/LM1LC3N7/gladys-drop","cover_url":"https://integration-store-storage.gladysassistant.com/covers/LM1LC3N7--gladys-drop.png","type":"device","version":"0.1.1","gladys_version":">=5.3.0","stars":0,"pushed_at":"2026-11-30T00:13:24Z"}} />
+
+Cette intégration affiche dans Gladys les appareils de gestion de l'eau **DROP**
+(Chandler Systems, États-Unis) par **votre propre broker MQTT**, en local, sans le
+cloud DROP : le hub publie ses données vers votre broker (Mosquitto…), Gladys les y lit.
+
+Non officielle, sans lien avec Chandler Systems. **Jamais testé avec un vrai appareil** :
+elle suit les sujets MQTT publiés par le fabricant (dropmqttapi) et l'intégration Home
+Assistant. Vos retours sont précieux.
+
+## Ce qui est affiché
+
+| Appareil DROP       | Fonctionnalités                                                                                                                                                                                                                                      |
+| ------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Hub                 | eau ouverte, couper l'eau, ouvrir l'eau, fuite, débit, débit maximal du jour, eau consommée aujourd'hui, consommation moyenne par jour, pression (actuelle, maximale et minimale du jour), bypass, mode de protection, notification en attente, pile |
+| Vanne de protection | eau ouverte, couper l'eau, ouvrir l'eau, fuite, débit, pression, température, pile                                                                                                                                                                   |
+| Détecteur de fuite  | fuite, température, pile                                                                                                                                                                                                                             |
+| Adoucisseur         | capacité restante, réserve en service, débit, pression, bypass, pile                                                                                                                                                                                 |
+| Filtre              | débit, pression, bypass, pile                                                                                                                                                                                                                        |
+| Capteur de sel      | sel bas                                                                                                                                                                                                                                              |
+| Alerte              | alerte du capteur, alimenté, température, pile                                                                                                                                                                                                       |
+| Contrôleur de pompe | pompe en marche, fuite, débit, pression, température                                                                                                                                                                                                 |
+| Osmoseur            | fuite, TDS à l'entrée et à la sortie (ppm), vie des cartouches 1 à 3                                                                                                                                                                                 |
+
+Unités : les gallons deviennent des litres, les gallons par minute des m³/h ; la pression
+reste en PSI et la température en °F (Gladys les convertit à l'affichage). Une valeur
+absente, vide ou hors limites reste inconnue : jamais publiée comme 0.
+
+## Mise en place
+
+1. Un broker MQTT sur votre réseau (Mosquitto, ou celui de votre box domotique), de
+   préférence avec un utilisateur et un mot de passe.
+2. Dans l'application DROP Connect, réglez le hub pour qu'il publie vers ce broker
+   (la même réglage que pour Home Assistant). Les sujets commencent par `drop_connect/`.
+3. Dans Gladys, saisissez l'adresse du broker (`192.168.1.20`, ou
+   `mqtts://broker.lan:8883` en TLS), l'utilisateur et le mot de passe, enregistrez.
+4. Onglet **Découverte** : ajoutez les appareils annoncés par le hub.
+
+Broker en TLS au certificat auto-signé : saisissez l'empreinte SHA-256 de son certificat.
+La connexion n'est alors acceptée que pour ce certificat ; un autre certificat arrête tout
+avant l'envoi du mot de passe et le statut affiche l'empreinte vue. Sans empreinte, le
+certificat doit être signé par une autorité connue ; un certificat refusé affiche aussi son
+empreinte dans le statut (lue sur une connexion qui n'envoie rien), à coller dans le champ
+si vous lui faites confiance.
+
+## Commandes
+
+Ce ne sont jamais des interrupteurs : un « tout éteindre » ou un assistant vocal ne peut
+pas toucher la vanne. Couper et ouvrir l'eau sont deux boutons ; le bypass et le mode de
+protection sont des listes.
+
+### Couper l'eau : toujours permis
+
+**Couper l'eau** (hub, vanne de protection) n'a pas d'option : c'est la sécurité de
+l'appareil. Elle ne lit rien avant de partir et ne passe pas derrière les autres commandes :
+elle part tout de suite et annule celles du même hub qui attendent encore leur tour (rien de
+cliqué avant une coupure ne part après elle). Elle part même si la vanne semble déjà fermée.
+
+Elle est **gardée** (en mémoire et dans `/data`) jusqu'à ce que l'appareil montre l'eau
+coupée dans un message en direct reçu après son départ, ou qu'une ouverture de ce hub parte
+de Gladys après elle (écriture acceptée par le broker). Avant son départ, rien ne la lève.
+Le message conservé (« retained ») que le broker rejoue à une reconnexion ne la lève
+jamais : il peut dater d'avant votre clic (vanne rouverte depuis).
+
+- cliquée sans connexion au broker : réponse « coupure gardée », envoi juste après la
+  connexion suivante, sans attendre de message du hub ;
+- après un redémarrage de l'intégration : renvoyée d'après `/data` dès la connexion ;
+- renvoyée si l'appareil montre encore l'eau ouverte au moins 2 s après l'envoi, et 20 s
+  après chaque envoi sans confirmation : 3 fois, puis toutes les 10 min (« retenue »,
+  dit dans le statut), jusqu'à confirmation ;
+- une écriture de `/data` qui échoue ne la retarde jamais ;
+- si la vanne était connue fermée (par un message en direct) quand la coupure est partie,
+  une ouverture vue ensuite (faite dans l'application DROP, par exemple) la lève : elle
+  n'est jamais renvoyée contre cette ouverture ;
+- le prix du doute : si la confirmation en direct a été manquée (Gladys ou le broker coupé
+  à ce moment-là), la coupure reste gardée, et une ouverture faite dans l'application DROP
+  juste après peut être recoupée **une fois** (tout de suite, ou dans les 10 min si elle est
+  « retenue ») ; le message « eau coupée » que le hub publie alors en direct la lève. Le
+  statut liste les coupures gardées : ouvrir l'eau depuis Gladys (son option) les lève ;
+- jamais confirmée : elle est abandonnée 24 h après son premier envoi depuis le démarrage
+  de l'intégration (elle part toujours au moins une fois ; le statut la nomme ; les 24 h
+  repartent à chaque redémarrage de l'intégration), ou dès que vous supprimez l'appareil
+  dans Gladys (le statut le dit).
+
+Elle n'est pas envoyée seulement si l'identité ne va pas : une valeur autre que l'appui du
+bouton, ou un appareil dont le hub annonce maintenant un autre type (relancez une
+découverte). Sans connexion possible au broker (identifiants refusés, certificat refusé),
+elle reste gardée et part dès que la connexion revient.
+
+### Les autres commandes : désactivées par défaut
+
+Chacune a sa case dans la configuration, relue au clic et encore juste avant l'envoi. Une
+commande part dans les 2 s de son clic, une seule fois, sinon elle n'est pas envoyée.
+Gladys a sa réponse en 3,5 s au plus : « fait, confirmé par l'appareil » (un message de
+l'appareil reçu après l'envoi montre la valeur demandée), « envoyé, sans confirmation » (le
+statut dit ensuite si l'appareil l'a montré dans les 20 s), ou un refus qui finit par
+« Rien envoyé ». La dernière commande s'affiche dans le statut de la page de configuration.
+
+**Ouvrir l'eau** n'est envoyé que si tout cela est vrai, d'après ce que le hub a publié
+depuis la connexion au broker (DROP n'a pas de requête de lecture ; à chaque connexion ou
+déconnexion, tout redevient inconnu jusqu'aux messages suivants) :
+
+- « Autoriser l'ouverture de l'eau » est cochée, au clic et juste avant l'envoi ;
+- l'état de la vanne de l'appareil est connu ; déjà ouverte : rien n'est envoyé ;
+- son état de fuite est connu et sans fuite ;
+- chaque appareil du même hub qui peut signaler une fuite (hub, vanne, détecteurs, pompe,
+  osmoseur, alerte), annoncé par le hub ou créé dans Gladys, a un état connu, sans fuite
+  ni alerte. Une fuite signalée par n'importe quel appareil du hub, même d'un type que
+  l'intégration ne connaît pas, refuse aussi. Un détecteur retiré ou hors service bloque
+  l'ouverture : supprimez-le dans Gladys et retirez-le du hub (tant que le hub l'annonce,
+  il compte). Après une reconnexion, un détecteur qui ne publie que sur changement bloque
+  l'ouverture jusqu'à son prochain message (à vérifier sur un vrai hub) ;
+- aucun message du broker n'a été ignoré (plus de 200 par seconde) dans les 2 dernières
+  secondes ; après des messages ignorés, chaque valeur redevient inconnue jusqu'au message
+  suivant de son appareil ;
+- aucune coupure de ce hub n'est partie depuis moins de 20 s, et aucune n'a été cliquée
+  depuis ce clic.
+
+Une ouverture qui part abandonne les coupures gardées de ce hub.
+
+**Bypass** (hub, adoucisseur, filtre ; activé : l'eau contourne le traitement) et **mode de
+protection** (hub : Maison, Absent, Programmé ; Absent est le plus strict) : refusés si leur
+option est décochée ; rien n'est envoyé s'ils sont déjà dans l'état demandé. Passer en
+Absent n'est pas une coupure : cela reste derrière l'option du mode de protection.
+
+## Sécurité
+
+- Toute personne qui peut publier sur votre broker peut commander la vanne et inventer des
+  messages du hub : protégez le broker par un mot de passe et des droits (ACL), gardez-le
+  sur un réseau de confiance.
+- Le mot de passe est gardé par Gladys dans sa base, jamais réaffiché, envoyé seulement à
+  votre broker ; il n'apparaît ni dans les journaux, ni dans `/data`, ni dans le statut.
+- Identifiants refusés par le broker : l'intégration s'arrête et ne réessaie pas d'elle-même,
+  même après un redémarrage (elle garde dans `/data` une marque de 8 bits, inutilisable pour
+  retrouver le mot de passe). Enregistrez d'autres identifiants ou cliquez sur « Tester la
+  connexion ». Un mot de passe sur 256 tombe sur la même marque : le bouton lève alors l'arrêt.
+- Chaque message du broker est limité à 16 Ko avant d'être lu ; au-delà de 200 messages par
+  seconde, les suivants sont ignorés ; 8 hubs et 64 appareils au plus.
+
+## Limites
+
+- Jamais testé avec un vrai appareil ; le nom du réglage MQTT dans l'application DROP
+  Connect peut différer.
+- Le hub publie à son rythme : une valeur peut rester longtemps sans mise à jour (rien
+  n'est inventé entre deux messages).
+- Un type d'appareil que le hub annonce et que l'intégration ne connaît pas est ignoré
+  (compté dans le statut).
+
+## Paramètres de configuration
+
+Voici les paramètres demandés par DROP (Chandler Systems) dans son écran de configuration dans Gladys.
+
+| Paramètre | Type | Obligatoire | Description |
+| --- | --- | --- | --- |
+| Votre hub DROP | `section` | Non | Affiche vos appareils DROP (Chandler Systems) dans Gladys par votre propre broker MQTT, sans le cloud DROP : hub, vanne de protection, détecteurs de fuite, adoucisseur, filtres, sel, contrôleur de pompe, osmoseur ; débit, pression, eau consommée. Dans l'application DROP Connect, faites publier le hub vers votre broker (Mosquitto...), saisissez le broker ci-dessous, enregistrez, puis ajoutez les appareils depuis l'onglet Découverte. Couper l'eau marche toujours (jamais un interrupteur : un « tout éteindre » ne peut pas y toucher) ; l'ouvrir, le bypass et le mode de protection restent désactivés tant que vous ne les autorisez pas ci-dessous. Toute personne qui peut publier sur votre broker peut commander la vanne : protégez-le par un mot de passe. Jamais testé avec un vrai appareil. Sans lien avec Chandler Systems. |
+| Adresse du broker MQTT | `string` | Oui | Le broker où publie le hub DROP : son adresse IP ou son nom (port 1883), ou mqtts:\/\/adresse:8883 en TLS. |
+| Utilisateur | `string` | Non | L'utilisateur du broker, s'il en demande un. |
+| Mot de passe | `secret` | Non | Le mot de passe du broker : gardé par Gladys dans sa base, jamais réaffiché, envoyé seulement à votre broker. Un mot de passe demande un utilisateur. |
+| Empreinte du certificat (mqtts, facultatif) | `string` | Non | Seulement pour un broker en TLS au certificat auto-signé : son empreinte SHA-256 (64 caractères hexadécimaux, deux-points permis). La connexion n'est alors acceptée que pour ce certificat ; un autre l'arrête. Un certificat refusé affiche son empreinte dans le statut (lue sans rien envoyer). Vide : le certificat doit être signé par une autorité connue. |
+| Autoriser l'ouverture de l'eau | `boolean` | Non | Désactivé par défaut. Activé : le bouton « Ouvrir l'eau » ouvre la vanne, seulement si l'appareil a dit dans cette connexion que sa vanne est fermée et qu'il n'a pas de fuite, que chaque appareil du même hub capable de signaler une fuite a un état connu sans fuite ni alerte, et qu'aucune coupure du hub n'est partie depuis 20 s. Une ouverture qui part abandonne les coupures gardées du hub. Désactivé : il refuse toute commande. Couper l'eau marche toujours. |
+| Autoriser le changement du bypass | `boolean` | Non | Désactivé par défaut. Activé : la liste Bypass du hub, de l'adoucisseur et du filtre peut être changée (bypass activé : l'eau contourne le traitement). Désactivé : refusé. |
+| Autoriser le changement du mode de protection | `boolean` | Non | Désactivé par défaut. Activé : le mode de protection du hub (Maison, Absent, Programmé) peut être changé depuis Gladys ; Absent est le plus strict. Désactivé : refusé. Changer de mode n'est pas une coupure : cela reste derrière cette option, Absent compris. |
+| Langue des noms des fonctionnalités | `select` | Non | La langue des noms donnés aux appareils et à leurs fonctionnalités. |
+
+## Comment installer DROP (Chandler Systems) dans Gladys
+
+1. Dans Gladys, ouvrez **Intégrations** : DROP (Chandler Systems) apparaît dans le catalogue, aux côtés des intégrations natives, avec un badge communautaire.
+2. Cliquez sur **Installer**. Gladys télécharge l'image Docker (`ghcr.io/lm1lc3n7/gladys-drop:0.1.1`), la démarre dans un bac à sable isolé du cœur, et génère l'interface de l'intégration (appareils, découverte et configuration).
+3. Ouvrez l'écran **Configuration** de l'intégration, remplissez les paramètres, puis enregistrez.
+4. Vous pouvez aussi l'installer directement depuis l'URL de son dépôt : [https://github.com/LM1LC3N7/gladys-drop](https://github.com/LM1LC3N7/gladys-drop).
+
+DROP (Chandler Systems) nécessite Gladys `>=5.3.0`. Le catalogue dans Gladys se rafraîchit toutes les heures : une nouvelle version est donc disponible au plus tard une heure après sa sortie.
+
+Vous n'utilisez pas encore Gladys ? C'est gratuit et open source : [suivez le guide d'installation](/fr/docs/) pour démarrer.
+
+## À propos des intégrations externes
+
+DROP (Chandler Systems) est une **intégration externe** : une intégration communautaire empaquetée dans un conteneur Docker et publiée sur GitHub, que Gladys installe en un clic et exécute dans un bac à sable isolé de son cœur. Elle est publiée et maintenue par [LM1LC3N7](https://github.com/LM1LC3N7), et non par l'équipe cœur de Gladys.
+
+- [Parcourir toutes les intégrations](/fr/docs/integrations/), natives et communautaires
+- [Créer et publier votre propre intégration externe](/fr/docs/dev/external-integrations/)
+- [Code source sur GitHub](https://github.com/LM1LC3N7/gladys-drop) — [source de cette documentation](https://github.com/LM1LC3N7/gladys-drop/blob/HEAD/docs/fr.md)

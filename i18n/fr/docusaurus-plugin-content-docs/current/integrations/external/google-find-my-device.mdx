@@ -1,0 +1,134 @@
+---
+title: "Intégration domotique Google Find My Device, gratuite et open source"
+sidebar_label: "Google Find My Device"
+description: "Localisez et faites sonner vos téléphones Android et traceurs Find Hub depuis Gladys. Gratuite, open source, installable en un clic."
+image: "https://integration-store-storage.gladysassistant.com/covers/prohand--gladys-googlefindmydevice.png"
+keywords:
+  - "google find my device"
+  - "domotique google find my device"
+  - "gladys google find my device"
+  - "google find my device gladys assistant"
+  - "intégration externe"
+  - "domotique open source"
+custom_edit_url: null
+---
+
+{/* GENERATED FILE: built by `yarn load-external-integrations` from the
+integration store. Do not edit by hand, edit docs/fr.md in
+https://github.com/prohand/gladys-googlefindmydevice instead. */}
+
+import ExternalIntegrationHeader from "@site/src/components/ExternalIntegrationHeader";
+
+<ExternalIntegrationHeader integration={{"name":"Google Find My Device","description":"Localisez et faites sonner vos téléphones Android et traceurs Find Hub depuis Gladys.","owner":"prohand","owner_avatar_url":"https://avatars.githubusercontent.com/u/20227162?v=4","repo_url":"https://github.com/prohand/gladys-googlefindmydevice","cover_url":"https://integration-store-storage.gladysassistant.com/covers/prohand--gladys-googlefindmydevice.png","type":"device","version":"0.0.1","gladys_version":">=5.3.0","stars":0,"pushed_at":"2026-11-23T10:00:05Z"}} />
+
+## Présentation
+
+Cette intégration amène dans Gladys les appareils de votre compte Google **Localiser mon
+appareil** (Find Hub) : téléphones et tablettes Android, et traceurs Bluetooth du réseau Find Hub
+(Chipolo, Pebblebee, Moto Tag, écouteurs…).
+
+Pour chaque appareil, Gladys reçoit :
+
+- **Position** : le nom du lieu ou les coordonnées de la dernière position ;
+- **À la maison** : 1 quand l'appareil est dans le rayon de la maison, 0 sinon ;
+- **Distance de la maison** (km) et **Précision de la position** (m) ;
+- **Sonner** : un interrupteur qui fait sonner l'appareil à plein volume, même en mode silencieux.
+
+Elle ajoute aussi :
+
+- trois **déclencheurs de scène** : _Un appareil a une nouvelle position_, _Un appareil arrive à la
+  maison_, _Un appareil quitte la maison_ (avec en variables le nom de l'appareil, les coordonnées,
+  la distance et un lien Google Maps) ;
+- trois **actions de scène** : _Localiser un appareil_ (renvoie la position), _Faire sonner un
+  appareil_, _Arrêter la sonnerie d'un appareil_ ;
+- un **widget de tableau de bord** qui liste vos appareils, avec les boutons Localiser et Sonner.
+
+Les positions sont chiffrées de bout en bout par Google : l'intégration les déchiffre dans votre
+Gladys, avec vos propres clés. Elles ne partent nulle part ailleurs.
+
+## Prérequis
+
+Google ne propose **aucune API publique** pour Localiser mon appareil. Cette intégration utilise
+la même API privée que l'application Localiser mon appareil, telle que décrite par le projet libre
+[GoogleFindMyTools](https://github.com/leonboe1/GoogleFindMyTools). Google peut la changer à tout
+moment.
+
+La connexion demande une vraie fenêtre Chrome : elle se fait **une seule fois, sur un
+ordinateur** :
+
+1. Installez Python 3 et Google Chrome sur un ordinateur.
+2. Téléchargez GoogleFindMyTools, puis dans son dossier lancez `pip install -r requirements.txt`
+   et `python main.py`.
+3. Connectez-vous à votre compte Google dans la fenêtre Chrome qui s'ouvre.
+4. Quand la liste des appareils s'affiche, **choisissez un appareil à localiser** : l'outil demande
+   le code de verrouillage (ou le schéma) d'un de vos appareils Android. Cela débloque la clé de
+   chiffrement de vos positions (`owner_key`). Sans cette étape, les positions ne peuvent pas être
+   déchiffrées.
+5. L'outil écrit le fichier `Auth/secrets.json`. Ouvrez-le avec un éditeur de texte et copiez
+   **tout** son contenu.
+
+Votre maison Gladys doit avoir une position (Paramètres → Maisons) pour la présence et la
+distance.
+
+## Configuration
+
+1. Dans Gladys, installez l'intégration, puis ouvrez son onglet **Configuration**.
+2. Collez le contenu de `secrets.json` dans **Contenu de secrets.json** et enregistrez.
+3. Facultatif : choisissez la **Maison**, le **Rayon de la maison** (150 m par défaut) et la
+   fréquence **Localiser toutes les** (15 minutes par défaut, `0` = uniquement à la demande).
+   Chaque demande réveille les appareils : un intervalle très court coûte de la batterie.
+4. Cliquez sur **Tester la connexion** : elle affiche le compte, le nombre d'appareils et l'état du
+   canal push.
+5. Allez dans l'onglet **Appareils** et ajoutez ceux que vous voulez.
+
+`secrets.json` donne accès aux appareils de votre compte Google : gardez-le privé. Il est stocké
+dans un champ secret de Gladys (masqué dans l'interface) et n'est jamais écrit dans les logs. Utilisez un
+`secrets.json` dédié à Gladys : si le même fichier tourne ailleurs (Home Assistant…), les deux se
+disputent le même canal push.
+
+## Dépannage
+
+- **« secrets.json est incomplet »** : relancez GoogleFindMyTools jusqu'à ce qu'il liste vos
+  appareils, puis collez le nouveau fichier.
+- **« Les positions ne peuvent pas être déchiffrées : secrets.json n'a pas d'owner_key »** : dans
+  GoogleFindMyTools, localisez un appareil (étape 4 ci-dessus), puis collez le fichier mis à jour.
+- **« Google a refusé le jeton du compte (BadAuthentication) »** : le jeton a été révoqué
+  (changement de mot de passe, contrôle de sécurité du compte). Supprimez `Auth/secrets.json`,
+  relancez GoogleFindMyTools et collez le nouveau fichier.
+- **Un appareil ne répond jamais** : il doit être allumé, en ligne, avec Localiser mon appareil
+  activé. Un traceur n'est localisé que quand un téléphone Android passe à côté.
+- **Badge « Canal push coupé »** : Gladys ne joint pas `mtalk.google.com` sur le port 5228 (TCP).
+  Ouvrez ce port sortant sur votre pare-feu.
+- **Ni présence ni distance** : donnez une position à votre maison Gladys, ou choisissez-la dans
+  **Maison**.
+
+## Paramètres de configuration
+
+Voici les paramètres demandés par Google Find My Device dans son écran de configuration dans Gladys.
+
+| Paramètre | Type | Obligatoire | Description |
+| --- | --- | --- | --- |
+| Pour commencer | `section` | Non | Google ne propose pas d'API publique pour Localiser mon appareil. Sur un ordinateur avec Chrome, lancez une fois GoogleFindMyTools (python main.py), connectez-vous, puis localisez un de vos appareils : il demande le code de verrouillage d'un de vos appareils Android pour ouvrir les positions chiffrées. Il écrit alors Auth/secrets.json : collez tout son contenu ci-dessous. |
+| Contenu de secrets.json | `secret` | Oui | Tout le fichier, de \{ à \}. Il donne accès aux appareils de votre compte Google : gardez-le privé. |
+| Maison | `select` | Non | La maison Gladys utilisée pour la présence et la distance. Vide : la première maison localisée. |
+| Rayon de la maison (m) | `number` | Non | Un appareil plus proche que cela de la maison est à la maison. |
+| Localiser toutes les (minutes) | `number` | Non | Demandes de localisation automatiques, 5 minutes minimum. 0 : uniquement à la demande. Chaque demande réveille les appareils : restez raisonnable pour leur batterie. |
+
+## Comment installer Google Find My Device dans Gladys
+
+1. Dans Gladys, ouvrez **Intégrations** : Google Find My Device apparaît dans le catalogue, aux côtés des intégrations natives, avec un badge communautaire.
+2. Cliquez sur **Installer**. Gladys télécharge l'image Docker (`ghcr.io/prohand/gladys-googlefindmydevice:0.0.1`), la démarre dans un bac à sable isolé du cœur, et génère l'interface de l'intégration (appareils, découverte et configuration).
+3. Ouvrez l'écran **Configuration** de l'intégration, remplissez les paramètres, puis enregistrez.
+4. Vous pouvez aussi l'installer directement depuis l'URL de son dépôt : [https://github.com/prohand/gladys-googlefindmydevice](https://github.com/prohand/gladys-googlefindmydevice).
+
+Google Find My Device nécessite Gladys `>=5.3.0`. Le catalogue dans Gladys se rafraîchit toutes les heures : une nouvelle version est donc disponible au plus tard une heure après sa sortie.
+
+Vous n'utilisez pas encore Gladys ? C'est gratuit et open source : [suivez le guide d'installation](/fr/docs/) pour démarrer.
+
+## À propos des intégrations externes
+
+Google Find My Device est une **intégration externe** : une intégration communautaire empaquetée dans un conteneur Docker et publiée sur GitHub, que Gladys installe en un clic et exécute dans un bac à sable isolé de son cœur. Elle est publiée et maintenue par [prohand](https://github.com/prohand), et non par l'équipe cœur de Gladys.
+
+- [Parcourir toutes les intégrations](/fr/docs/integrations/), natives et communautaires
+- [Créer et publier votre propre intégration externe](/fr/docs/dev/external-integrations/)
+- [Code source sur GitHub](https://github.com/prohand/gladys-googlefindmydevice) — [source de cette documentation](https://github.com/prohand/gladys-googlefindmydevice/blob/HEAD/docs/fr.md)

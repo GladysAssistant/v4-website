@@ -19,7 +19,7 @@ https://github.com/LM1LC3N7/gladys-yolink instead. */}
 
 import ExternalIntegrationHeader from "@site/src/components/ExternalIntegrationHeader";
 
-<ExternalIntegrationHeader integration={{"name":"YoLink","description":"YoLink sensors, plugs, valves, locks, sirens and garage doors through the official API.","owner":"LM1LC3N7","owner_avatar_url":"https://avatars.githubusercontent.com/u/14235706?v=4","repo_url":"https://github.com/LM1LC3N7/gladys-yolink","cover_url":"https://integration-store-storage.gladysassistant.com/covers/LM1LC3N7--gladys-yolink.png","type":"device","version":"0.1.2","gladys_version":">=5.1.0","stars":0,"pushed_at":"2026-11-01T23:27:51Z"}} />
+<ExternalIntegrationHeader integration={{"name":"YoLink","description":"YoLink sensors, plugs, valves, locks, sirens and garage doors through the official API.","owner":"LM1LC3N7","owner_avatar_url":"https://avatars.githubusercontent.com/u/14235706?v=4","repo_url":"https://github.com/LM1LC3N7/gladys-yolink","cover_url":"https://integration-store-storage.gladysassistant.com/covers/LM1LC3N7--gladys-yolink.png","type":"device","version":"0.2.0","gladys_version":">=5.1.0","stars":0,"pushed_at":"2026-11-30T00:38:07Z"}} />
 
 :::info
 
@@ -40,19 +40,19 @@ YoLink app, no hack. Unofficial, not affiliated with YoSmart.
 
 One Gladys device per supported YoLink device:
 
-| YoLink device                                          | In Gladys                                                        |
-| ------------------------------------------------------ | ---------------------------------------------------------------- |
-| Door sensor (DoorSensor)                               | open/closed, battery %                                           |
-| Motion sensor (MotionSensor)                           | motion, battery %                                                |
-| Leak sensor (LeakSensor)                               | water leak, battery %                                            |
-| Temperature & humidity sensor (THSensor)               | temperature °C, humidity % (not on probe-less models), battery % |
-| Vibration sensor (VibrationSensor)                     | vibration, battery %                                             |
-| Plug, switch (Outlet, Switch)                          | on/off (settable), power W (Energy plugs)                        |
-| Power strip (MultiOutlet)                              | each socket on/off (settable)                                    |
-| Water valve (Manipulator, LeakStop, FlowSmart Control) | valve open/closed (settable), battery %                          |
-| Lock (Lock M1, Lock M2)                                | locked (settable), battery %                                     |
-| Siren (Siren)                                          | siren on/off (settable), battery %                               |
-| Garage door (GarageDoor, Finger)                       | cover command open/close, state from its door sensor             |
+| YoLink device                                          | In Gladys                                                                         |
+| ------------------------------------------------------ | --------------------------------------------------------------------------------- |
+| Door sensor (DoorSensor)                               | open/closed, battery %                                                            |
+| Motion sensor (MotionSensor)                           | motion, battery %                                                                 |
+| Leak sensor (LeakSensor)                               | water leak, battery %                                                             |
+| Temperature & humidity sensor (THSensor)               | temperature °C, humidity % (not on probe-less models), battery %                  |
+| Vibration sensor (VibrationSensor)                     | vibration, battery %                                                              |
+| Plug, switch (Outlet, Switch)                          | on/off (settable), power W (Energy plugs)                                         |
+| Power strip (MultiOutlet)                              | each socket on/off (settable)                                                     |
+| Water valve (Manipulator, LeakStop, FlowSmart Control) | buttons Shut the water off / Turn the water on, valve open (read only), battery % |
+| Lock (Lock M1, Lock M2)                                | locked (settable), battery %                                                      |
+| Siren (Siren)                                          | siren on/off (settable), battery %                                                |
+| Garage door (GarageDoor, Finger)                       | cover command open/close, state from its door sensor                              |
 
 Hubs, remotes, thermostats, sprinklers and other types are not supported yet:
 the **Test the connection** button tells how many devices are skipped.
@@ -76,13 +76,50 @@ These commands are refused until you allow them in the configuration:
 | Allow unlocking the locks      | no      | can lock, never unlock                   |
 | Allow opening the garage doors | no      | can close a door its sensor reports open |
 | Allow opening the water valves | no      | never opens a valve                      |
-| Allow closing the water valves | no      | never closes a valve                     |
 | Allow stopping the sirens      | yes     | can start a siren, never stop it         |
 
-A refused command shows a message pointing to the option. To shut the water
-off from a scene on a leak, turn on "Allow closing the water valves". A siren
-whose stopping is off stops by itself after the alarm duration set in the
-YoLink app.
+A refused command shows a message pointing to the option. A siren whose
+stopping is off stops by itself after the alarm duration set in the YoLink
+app.
+
+**Closing a water valve shuts the water off: it protects, so it is never
+refused and needs no option** (a scene on a leak works as installed). A
+shutoff (the **Shut the water off** button, or the valve switch of a device
+added before 0.1.3 set to 0):
+
+- leaves at once, without reading the valve first, even during a pause
+  YoLink asked for (one request; a second click within a minute waits for the
+  end of the pause); clicked before the account is read, it leaves as soon as
+  the device list is read;
+- is **kept until the valve itself shows it closed** after it was sent: its
+  answer to the command, a live event of the valve, or a state read with a
+  report newer than the send (the cloud's cache never confirms it). Until
+  then it is sent again: the valve is read again 60 seconds after each send
+  (15 seconds after a failed one, a LeakStop asleep in class A for example)
+  and the shutoff sent again if it is not closed, 3 times, then every 15
+  minutes; also after a restart of the integration (it is kept in its data)
+  and when YoLink answers again after an outage. The resends wait for the
+  pause YoLink asks for (limits reached) and for working credentials;
+- is **given up 24 hours after it first left** without the valve showing it
+  closed, said in the integration status; also when the device is deleted in
+  Gladys or is missing from two device lists in a row;
+- once seen closed, it is done: reopening the water in the YoLink app later
+  is never fought.
+
+If the shutoff could not reach the valve within 3.5 seconds, Gladys shows a
+message saying that it is kept and sent again. An opening (the **Turn the
+water on** button, when allowed) must leave within 3.5 seconds, is refused
+within 20 seconds of a shutoff of the same valve not yet seen closed, and
+lets go of a shutoff asked before it (the opening is what you asked last).
+
+**The water commands are buttons**, never a switch: a voice assistant, a
+"turn everything off" command or a scene acting on every switch never
+reaches them. Since 0.1.3 the valve switch is no longer offered for a device
+added from now on; a device added before keeps it, even when saved again
+from Discovery (a scene "leak → valve to 0" keeps protecting), but it can be
+reached by a "turn everything off". **What to do**: in your scenes, replace
+the valve switch with the **Shut the water off** button. To get rid
+of the switch, delete the device in Gladys and add it again from Discovery.
 
 A YoLink garage door appears in Gladys as a **cover command** (like a
 shutter: open, close), never as a switch, so a scene that turns everything on
@@ -139,14 +176,14 @@ or off never reaches it. The YoLink controller itself only knows "toggle":
 
 ## Options
 
-| Option                          | Default | Role                                           |
-| ------------------------------- | ------- | ---------------------------------------------- |
-| UAID, secret key                | —       | the access credential made in the YoLink app   |
-| Allow unlocking, garage, valves | no      | see "Safety"                                   |
-| Allow stopping the sirens       | yes     | see "Safety"                                   |
-| Live events (unencrypted MQTT)  | yes     | see "Privacy"                                  |
-| Full refresh interval (min)     | 30      | how often everything is read again             |
-| Language of the feature names   | French  | feature names of the devices added from now on |
+| Option                                  | Default | Role                                           |
+| --------------------------------------- | ------- | ---------------------------------------------- |
+| UAID, secret key                        | —       | the access credential made in the YoLink app   |
+| Allow unlocking, garage, opening valves | no      | see "Safety"                                   |
+| Allow stopping the sirens               | yes     | see "Safety"                                   |
+| Live events (unencrypted MQTT)          | yes     | see "Privacy"                                  |
+| Full refresh interval (min)             | 30      | how often everything is read again             |
+| Language of the feature names           | French  | feature names of the devices added from now on |
 
 ## Troubleshooting
 
@@ -217,13 +254,12 @@ Diese Einstellungen fragt YoLink in seinem Konfigurationsbildschirm in Gladys ab
 
 | Einstellung | Typ | Pflichtfeld | Beschreibung |
 | --- | --- | --- | --- |
-| Your YoLink account | `section` | Nein | Brings your YoLink devices into Gladys through the official YoLink Open API v2 (a YoLink hub is required): door, motion, water leak, temperature and humidity, and vibration sensors, plugs, switches and power strips, water valves, locks, sirens and garage doors, with their batteries. Changes arrive live (MQTT), and everything is read again every 30 minutes. In the YoLink app, open Account > Advanced Settings > Personal Access Credentials, add one, and copy its UAID and secret key here. Unlocking, opening the garage door and opening or closing a water valve stay off until you allow them below. Unofficial, not affiliated with YoSmart. |
+| Your YoLink account | `section` | Nein | Brings your YoLink devices into Gladys through the official YoLink Open API v2 (a YoLink hub is required): door, motion, water leak, temperature and humidity, and vibration sensors, plugs, switches and power strips, water valves, locks, sirens and garage doors, with their batteries. Changes arrive live (MQTT), and everything is read again every 30 minutes. In the YoLink app, open Account > Advanced Settings > Personal Access Credentials, add one, and copy its UAID and secret key here. Unlocking, opening the garage door and opening a water valve stay off until you allow them below; closing a valve (shutting the water off) is always allowed. Unofficial, not affiliated with YoSmart. |
 | UAID | `string` | Ja |  |
 | Secret key | `secret` | Ja |  |
 | Allow unlocking the locks from Gladys | `boolean` | Nein | Off by default: Gladys can lock, never unlock. |
 | Allow opening the garage doors from Gladys | `boolean` | Nein | Off by default: Gladys never sends an opening; it can close a door its sensor reports open. The controller can only toggle: if the sensor is wrong, or if the door is already closing by other means, a "close" can stop it or open it again (see the guide). |
 | Allow opening the water valves from Gladys | `boolean` | Nein | Off by default: Gladys never opens a valve. |
-| Allow closing the water valves from Gladys | `boolean` | Nein | Off by default: turn it on to cut the water from a scene (on a leak, for example). |
 | Allow stopping the sirens from Gladys | `boolean` | Nein | On by default. Off: Gladys can start a siren, never stop it (it stops after its own alarm duration). |
 | Live events (unencrypted MQTT) | `boolean` | Nein | On by default. YoLink's MQTT (port 8003) has no encryption: between this Gladys and YoLink's broker (mqtt.api.yosmart.com, api-eu.yosmart.com for EU devices), the access token and every event of your devices (doors, motions, leaks, temperatures, lock and valve states, batteries) travel in clear over your network and the internet. Whoever reads the token can command every YoLink device (unlocking and the garage included) for about 2 hours. The secret key and the commands always go over HTTPS. Untick and save to turn it off: the values then arrive only at each full refresh, over HTTPS. |
 | Full refresh interval (min) | `number` | Nein | How often the device list and every state are read again, in minutes (10 to 1440). Live events arrive in between. |
@@ -232,7 +268,7 @@ Diese Einstellungen fragt YoLink in seinem Konfigurationsbildschirm in Gladys ab
 ## So installierst du YoLink in Gladys
 
 1. Öffne in Gladys **Integrationen**: YoLink erscheint im Katalog neben den nativen Integrationen, mit einem Community-Badge.
-2. Klicke auf **Installieren**. Gladys lädt das Docker-Image (`ghcr.io/lm1lc3n7/gladys-yolink:0.1.2`) herunter, startet es in einer vom Kern isolierten Sandbox und erzeugt die Oberfläche der Integration (Geräte, Erkennung und Konfiguration).
+2. Klicke auf **Installieren**. Gladys lädt das Docker-Image (`ghcr.io/lm1lc3n7/gladys-yolink:0.2.0`) herunter, startet es in einer vom Kern isolierten Sandbox und erzeugt die Oberfläche der Integration (Geräte, Erkennung und Konfiguration).
 3. Öffne den Bildschirm **Konfiguration** der Integration, fülle die Einstellungen aus und speichere.
 4. Du kannst sie auch direkt über die URL ihres Repositorys installieren: [https://github.com/LM1LC3N7/gladys-yolink](https://github.com/LM1LC3N7/gladys-yolink).
 

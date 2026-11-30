@@ -1,0 +1,182 @@
+---
+title: "Intégration domotique Yale Smart Living, gratuite et open source"
+sidebar_label: "Yale Smart Living"
+description: "Armez ou désarmez votre alarme Yale Smart Living, suivez contacts de porte et serrures. Gratuite, open source, installable en un clic."
+image: "https://integration-store-storage.gladysassistant.com/covers/prohand--gladys-yalesmartliving.png"
+keywords:
+  - "yale smart living"
+  - "domotique yale smart living"
+  - "gladys yale smart living"
+  - "yale smart living gladys assistant"
+  - "intégration externe"
+  - "domotique open source"
+custom_edit_url: null
+---
+
+{/* GENERATED FILE: built by `yarn load-external-integrations` from the
+integration store. Do not edit by hand, edit docs/fr.md in
+https://github.com/prohand/gladys-yalesmartliving instead. */}
+
+import ExternalIntegrationHeader from "@site/src/components/ExternalIntegrationHeader";
+
+<ExternalIntegrationHeader integration={{"name":"Yale Smart Living","description":"Armez ou désarmez votre alarme Yale Smart Living, suivez contacts de porte et serrures.","owner":"prohand","owner_avatar_url":"https://avatars.githubusercontent.com/u/20227162?v=4","repo_url":"https://github.com/prohand/gladys-yalesmartliving","cover_url":"https://integration-store-storage.gladysassistant.com/covers/prohand--gladys-yalesmartliving.png","type":"device","version":"1.0.1","gladys_version":">=5.3.0","stars":0,"pushed_at":"2026-11-27T10:43:30Z"}} />
+
+Cette intégration relie Gladys à une alarme **Yale Smart Living** (centrales
+Sync Smart Home Alarm et Smart Home Alarm gérées avec l'application _Yale Smart
+Living_) : l'armer ou la désarmer, suivre ses contacts de porte, et verrouiller
+ou déverrouiller les serrures connectées Yale associées à la centrale.
+
+Nécessite **Gladys 5.3 ou plus récent**.
+
+## Ce qu'il faut
+
+- La centrale d'alarme, installée et en ligne : l'intégration la lit via le
+  cloud Yale, exactement comme l'application. Il n'y a pas de connexion locale.
+- L'e-mail et le mot de passe d'un compte Yale Smart Living.
+- Pour déverrouiller une serrure depuis Gladys : un code PIN de cette serrure.
+
+> **Conseil :** dans l'application Yale, invitez un second utilisateur juste
+> pour Gladys. Votre propre mot de passe n'a alors jamais à être saisi dans
+> Gladys, et vous pouvez retirer cet accès à tout moment depuis l'application.
+
+## Installation
+
+1. Installez l'intégration depuis le store Gladys.
+2. Dans son onglet **Configuration**, renseignez :
+   - **E-mail du compte Yale** et **Mot de passe du compte Yale** ;
+   - **Zone de l'alarme** : laissez `1` sauf si votre centrale a plusieurs zones ;
+   - **Code PIN des serrures** : seulement pour _déverrouiller_ des portes depuis Gladys ;
+   - **Intervalle de rafraîchissement** : fréquence de lecture du cloud, 60 s par défaut.
+3. Cliquez sur **Tester la connexion** : la réponse donne le mode actuel de
+   l'alarme et le nombre d'appareils trouvés.
+4. Ouvrez l'onglet **Découverte** et ajoutez les appareils voulus.
+
+## Les appareils
+
+| Appareil dans Gladys | Fonctionnalités                                                         |
+| -------------------- | ----------------------------------------------------------------------- |
+| Yale alarm           | Mode de l'alarme (liste), batterie centrale faible, autoprotection      |
+| Contact de porte     | Capteur d'ouverture (ouvert / fermé)                                    |
+| Serrure connectée    | Verrou (verrouillé / déverrouillé, pilotable), porte (ouverte / fermée) |
+| Température          | Température (°C), pour les accessoires qui la donnent                   |
+
+Les détecteurs de mouvement, claviers, sirènes et badges ne sont pas publiés :
+le cloud ne donne pas d'état utilisable pour eux quand l'alarme est désarmée.
+
+### Le mode de l'alarme
+
+La fonctionnalité **Alarm mode** a trois valeurs :
+
+| Valeur   | Signification          |
+| -------- | ---------------------- |
+| `disarm` | Désarmée               |
+| `home`   | Armée partielle (nuit) |
+| `arm`    | Armée totale (absence) |
+
+Changez-la depuis l'appareil, une scène ou le widget. Gladys affiche le nouveau
+mode tout de suite et relit le cloud dix secondes plus tard pour le confirmer.
+
+### Serrures connectées
+
+- **Verrouiller** ne demande rien de plus : la porte doit être fermée.
+- **Déverrouiller** demande le **Code PIN des serrures** de la configuration.
+  Sans lui, Gladys refuse de déverrouiller et n'interroge jamais le cloud.
+- Quand la porte est ouverte, la serrure ne peut pas dire où est son pêne :
+  seule la fonctionnalité **Porte** est mise à jour.
+
+## Scènes (Gladys 5.1+)
+
+### Déclencheurs
+
+| Déclencheur                                       | Filtres                      | Variables                         |
+| ------------------------------------------------- | ---------------------------- | --------------------------------- |
+| Le mode de l'alarme Yale change                   | nouveau mode, changé depuis  | `mode`, `previous_mode`, `origin` |
+| Une porte Yale s'ouvre ou se ferme                | porte, état                  | `device_name`, `state`            |
+| Une serrure Yale est verrouillée ou déverrouillée | serrure, état, changé depuis | `device_name`, `state`, `origin`  |
+| La centrale Yale signale un défaut                | défaut                       | `fault`                           |
+
+Le filtre **changé depuis** distingue un ordre donné par Gladys (`gladys`) de
+tout le reste (`yale` : l'application, un clavier, un badge, une clé). Une
+scène qui donne un ordre en réponse à un changement doit filtrer sur `yale` :
+elle ne pourra jamais se déclencher elle-même.
+
+Un changement est vu à la lecture suivante du cloud, donc jusqu'à un intervalle
+de rafraîchissement plus tard.
+
+### Actions
+
+| Action                           | Sorties                                |
+| -------------------------------- | -------------------------------------- |
+| Changer le mode de l'alarme Yale | `done`, `mode`                         |
+| Verrouiller une serrure Yale     | `done`                                 |
+| Déverrouiller une serrure Yale   | `done`                                 |
+| Lire l'alarme Yale maintenant    | `mode`, `open_doors`, `unlocked_locks` |
+
+Une action refusée par la centrale n'arrête pas la scène : sa sortie `done`
+vaut `false`. Ajoutez une condition dessus si la suite de la scène en dépend.
+
+Exemple : _quand la dernière personne part, armer l'alarme, sauf si une porte
+est ouverte_ : ajoutez **Lire l'alarme Yale maintenant**, une condition
+`open_doors` égale à `0`, puis **Changer le mode de l'alarme Yale** sur
+_Armer en total_.
+
+## Widget du tableau de bord
+
+Le widget **Alarme Yale** affiche le mode de l'alarme, la connexion au cloud,
+l'état de la centrale et jusqu'à sept portes et serrures.
+
+Il peut aussi afficher les boutons **Armer (total)**, **Armer (partiel)** et
+**Désarmer**. Ils sont **désactivés par défaut** : toute personne voyant le
+tableau de bord pourrait désarmer l'alarme. Activez-les dans les réglages du
+widget uniquement pour un tableau de bord de confiance. Chaque bouton demande
+une confirmation.
+
+## Dépannage
+
+| Message ou symptôme                           | Que faire                                                                                                                                                     |
+| --------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| « Yale a refusé l'e-mail ou le mot de passe » | Vérifiez-les en vous connectant à l'application Yale Smart Living. Après un refus, Gladys attend 5 minutes avant de réessayer, pour ne pas bloquer le compte. |
+| « Le cloud Yale est injoignable »             | La centrale ou le cloud Yale est hors ligne. Gladys réessaie à chaque intervalle.                                                                             |
+| Pas de mode d'alarme                          | Vérifiez le numéro de **Zone de l'alarme**.                                                                                                                   |
+| Un appareil manque                            | Seuls les contacts de porte, serrures et capteurs de température sont publiés. Cliquez sur **Tester la connexion** pour voir ce que la centrale liste.        |
+| Le déverrouillage échoue                      | Renseignez le **Code PIN des serrures**, et vérifiez-le sur la serrure.                                                                                       |
+
+## Vie privée et sécurité
+
+- Le mot de passe et le code PIN sont conservés par Gladys comme des secrets.
+  Ils ne sont jamais écrits dans les journaux.
+- L'intégration ne parle qu'au cloud Yale (`mob.yalehomesystem.co.uk`), en HTTPS.
+- Cette intégration n'est ni faite ni approuvée par Yale ou ASSA ABLOY. Elle
+  utilise le même service cloud que l'application Yale Smart Living.
+
+## Paramètres de configuration
+
+Voici les paramètres demandés par Yale Smart Living dans son écran de configuration dans Gladys.
+
+| Paramètre | Type | Obligatoire | Description |
+| --- | --- | --- | --- |
+| Pour commencer | `section` | Non | Utilisez l'e-mail et le mot de passe de votre compte de l'application Yale Smart Living. L'intégration lit votre alarme via le cloud Yale, comme l'application : la centrale doit être en ligne. Conseil : créez un second utilisateur dans l'application Yale pour Gladys, ainsi votre propre mot de passe n'est jamais concerné. |
+| E-mail du compte Yale | `string` | Oui | L'e-mail avec lequel vous vous connectez à l'application Yale Smart Living. |
+| Mot de passe du compte Yale | `secret` | Oui | Conservé par Gladys comme un secret, jamais écrit dans les journaux. |
+| Zone de l'alarme | `number` | Non | La zone de la centrale que Gladys arme et désarme. Laissez 1 sauf si votre centrale a plusieurs zones. |
+| Code PIN des serrures | `secret` | Non | Uniquement pour déverrouiller une serrure Yale depuis Gladys : un code PIN de la serrure. Laissez vide et Gladys pourra verrouiller les portes, jamais les déverrouiller. |
+| Intervalle de rafraîchissement (s) | `number` | Non | Fréquence de lecture du cloud Yale, en secondes (30 à 3600). Un changement n'est pas vu plus tôt. |
+
+## Comment installer Yale Smart Living dans Gladys
+
+1. Dans Gladys, ouvrez **Intégrations** : Yale Smart Living apparaît dans le catalogue, aux côtés des intégrations natives, avec un badge communautaire.
+2. Cliquez sur **Installer**. Gladys télécharge l'image Docker (`ghcr.io/prohand/gladys-yalesmartliving:1.0.1`), la démarre dans un bac à sable isolé du cœur, et génère l'interface de l'intégration (appareils, découverte et configuration).
+3. Ouvrez l'écran **Configuration** de l'intégration, remplissez les paramètres, puis enregistrez.
+4. Vous pouvez aussi l'installer directement depuis l'URL de son dépôt : [https://github.com/prohand/gladys-yalesmartliving](https://github.com/prohand/gladys-yalesmartliving).
+
+Yale Smart Living nécessite Gladys `>=5.3.0`. Le catalogue dans Gladys se rafraîchit toutes les heures : une nouvelle version est donc disponible au plus tard une heure après sa sortie.
+
+Vous n'utilisez pas encore Gladys ? C'est gratuit et open source : [suivez le guide d'installation](/fr/docs/) pour démarrer.
+
+## À propos des intégrations externes
+
+Yale Smart Living est une **intégration externe** : une intégration communautaire empaquetée dans un conteneur Docker et publiée sur GitHub, que Gladys installe en un clic et exécute dans un bac à sable isolé de son cœur. Elle est publiée et maintenue par [prohand](https://github.com/prohand), et non par l'équipe cœur de Gladys.
+
+- [Parcourir toutes les intégrations](/fr/docs/integrations/), natives et communautaires
+- [Créer et publier votre propre intégration externe](/fr/docs/dev/external-integrations/)
+- [Code source sur GitHub](https://github.com/prohand/gladys-yalesmartliving) — [source de cette documentation](https://github.com/prohand/gladys-yalesmartliving/blob/HEAD/docs/fr.md)

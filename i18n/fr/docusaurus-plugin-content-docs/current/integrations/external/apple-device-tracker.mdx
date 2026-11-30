@@ -20,7 +20,7 @@ https://github.com/prohand/gladys-appledevicetracker instead. */}
 import ExternalIntegrationHeader from "@site/src/components/ExternalIntegrationHeader";
 import ExternalIntegrationProducts from "@site/src/components/ExternalIntegrationProducts";
 
-<ExternalIntegrationHeader integration={{"name":"Apple Device Tracker","description":"Suivez vos appareils Apple via Localiser et utilisez-les comme capteurs de présence.","owner":"prohand","owner_avatar_url":"https://avatars.githubusercontent.com/u/20227162?v=4","repo_url":"https://github.com/prohand/gladys-appledevicetracker","cover_url":"https://integration-store-storage.gladysassistant.com/covers/prohand--gladys-appledevicetracker.png","type":"device","version":"2.6.4","gladys_version":">=5.3.0","stars":0,"pushed_at":"2026-11-18T13:54:52Z"}} />
+<ExternalIntegrationHeader integration={{"name":"Apple Device Tracker","description":"Suivez vos appareils Apple via Localiser et utilisez-les comme capteurs de présence.","owner":"prohand","owner_avatar_url":"https://avatars.githubusercontent.com/u/20227162?v=4","repo_url":"https://github.com/prohand/gladys-appledevicetracker","cover_url":"https://integration-store-storage.gladysassistant.com/covers/prohand--gladys-appledevicetracker.png","type":"device","version":"2.7.1","gladys_version":">=5.3.0","stars":0,"pushed_at":"2026-11-29T10:49:21Z"}} />
 
 <ExternalIntegrationProducts name={"Apple Device Tracker"} products={[{"label":"Apple AirTag","href":"https://www.amazon.fr/s?k=Apple+AirTag&tag=gladproj-21"}]} />
 
@@ -223,9 +223,40 @@ reçoit par **SMS**.
 
 Si rien n'arrive, cliquez sur **M'envoyer un nouveau code de double
 authentification** : Apple renvoie un code (push sur les appareils, puis SMS en
-secours) sans repartir de zéro. Et si la notification n'arrive toujours pas sur
-vos appareils, **M'envoyer le code par SMS** force l'envoi sur un numéro de
-confiance.
+secours). Si Apple refuse un nouveau code pour la connexion en cours (erreur
+« HTTP 412 »), l'intégration se reconnecte, ce qui envoie un code tout neuf. Et
+si la notification n'arrive toujours pas sur vos appareils, **M'envoyer le code
+par SMS** force l'envoi sur un numéro de confiance.
+
+### Un second compte iCloud (facultatif)
+
+Apple ne permet d'être que dans **une seule famille**. Si une personne du foyer
+est déjà dans une autre famille — par exemple celle créée pour partager un
+abonnement Apple Music — elle ne peut pas rejoindre la vôtre, et ses appareils
+n'apparaissent donc pas avec _Inclure les appareils de la famille_. La section
+**Second compte iCloud** de la Configuration règle ce cas : saisissez son
+**propre identifiant Apple** et son mot de passe, puis enregistrez.
+
+- Ce compte a **sa propre double authentification** : le code arrive sur ses
+  appareils à elle. Les actions **Envoyer le code de double authentification**,
+  **M'envoyer un nouveau code…** et **M'envoyer le code par SMS** ont un champ
+  **Compte** : laissez _Automatique_ (le compte qui attend un code) ou
+  choisissez _Second identifiant Apple_.
+- Ses appareils apparaissent dans l'onglet Découverte à côté des vôtres, avec
+  les mêmes fonctions (présence, distance, batterie, sonnerie, scènes, widgets).
+  Les réglages du domicile, du rayon et de l'intervalle sont communs.
+- _Inclure les appareils de la famille de ce compte_ est **décoché** par défaut :
+  ce compte est en général ajouté pour ses propres appareils.
+- Un appareil vu par les deux comptes n'est lu qu'**une fois**, par le compte
+  principal.
+- Quand un seul des deux comptes a un problème (code demandé, Apple ne répond
+  pas), l'intégration reste connectée et l'écran Configuration nomme le compte
+  concerné.
+- **Oublier la session enregistrée** oublie les deux comptes, sauf si vous en
+  choisissez un dans le champ **Compte**.
+- Pour arrêter, videz les deux champs du second compte et enregistrez : ses
+  appareils quittent l'onglet Découverte et sa session est effacée. Les
+  appareils déjà ajoutés à Gladys restent : supprimez-les à la main si besoin.
 
 ## Réglages avancés
 
@@ -324,7 +355,9 @@ Apple charge les appareils de la famille après les vôtres : ils peuvent mettre
 quelques minutes à arriver. Le journal indique ce qu'Apple renvoie, par exemple
 « Family Sharing: Apple lists 3 member(s), 1 of them still loading ». Un membre
 qui reste « loading » ne partage pas sa position ; « no family member » veut
-dire qu'Apple ne voit aucun membre pour ce compte.
+dire qu'Apple ne voit aucun membre pour ce compte. Si
+la personne est déjà dans une autre famille, ajoutez plutôt son compte comme
+**second compte iCloud** (voir plus haut).
 
 **Aucun appareil n'apparaît** : vérifiez que **Localiser mon iPhone** est
 activé sur les appareils concernés (Réglages → votre nom → Localiser). Un
@@ -445,11 +478,15 @@ Voici les paramètres demandés par Apple Device Tracker dans son écran de conf
 | Intervalle de rafraichissement (s) | `number` | Non | Frequence a laquelle l'integration demande une nouvelle position a Apple, en secondes. Gladys interroge l'integration chaque minute (sa propre limite) et l'integration repond depuis son cache tant que cet intervalle n'est pas ecoule. |
 | Precision maximale (m) | `number` | Non | Les positions dont le rayon de precision depasse cette valeur sont ignorees. |
 | Inclure les appareils de la famille | `boolean` | Non | Exposer aussi les appareils partages via le partage familial. |
+| Second compte iCloud (facultatif) | `section` | Non | Apple ne permet d'etre que dans une seule famille. Si une personne du foyer est deja dans une autre famille (pour Apple Music, par exemple), ses appareils ne peuvent pas apparaitre via "Inclure les appareils de la famille" : saisissez plutot son propre identifiant Apple ici. Laissez vide si vous n'en avez pas besoin. Ce compte a son propre code de double authentification : dans les actions ci-dessous, choisissez "Second identifiant Apple" (ou laissez "Automatique"). Un appareil vu par les deux comptes est lu par le compte principal. |
+| Second identifiant Apple | `string` | Non | L'adresse e-mail de l'autre compte iCloud. Vide : seul le compte principal est lu. |
+| Mot de passe du second identifiant | `secret` | Non | Stocke chiffre par Gladys et envoye uniquement a Apple. Le modifier force une nouvelle connexion de ce compte seulement. |
+| Inclure les appareils de la famille de ce compte | `boolean` | Non | Desactive par defaut : ce compte est en general ajoute pour ses propres appareils. |
 
 ## Comment installer Apple Device Tracker dans Gladys
 
 1. Dans Gladys, ouvrez **Intégrations** : Apple Device Tracker apparaît dans le catalogue, aux côtés des intégrations natives, avec un badge communautaire.
-2. Cliquez sur **Installer**. Gladys télécharge l'image Docker (`ghcr.io/prohand/gladys-appledevicetracker:2.6.4`), la démarre dans un bac à sable isolé du cœur, et génère l'interface de l'intégration (appareils, découverte et configuration).
+2. Cliquez sur **Installer**. Gladys télécharge l'image Docker (`ghcr.io/prohand/gladys-appledevicetracker:2.7.1`), la démarre dans un bac à sable isolé du cœur, et génère l'interface de l'intégration (appareils, découverte et configuration).
 3. Ouvrez l'écran **Configuration** de l'intégration, remplissez les paramètres, puis enregistrez.
 4. Vous pouvez aussi l'installer directement depuis l'URL de son dépôt : [https://github.com/prohand/gladys-appledevicetracker](https://github.com/prohand/gladys-appledevicetracker).
 
