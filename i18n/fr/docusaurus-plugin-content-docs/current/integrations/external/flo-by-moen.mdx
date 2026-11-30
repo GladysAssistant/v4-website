@@ -19,7 +19,7 @@ https://github.com/LM1LC3N7/gladys-flo instead. */}
 
 import ExternalIntegrationHeader from "@site/src/components/ExternalIntegrationHeader";
 
-<ExternalIntegrationHeader integration={{"name":"Flo by Moen","description":"Non officiel : vanne d'arrêt et détecteurs de fuite Flo by Moen, débit, pression, alertes.","owner":"LM1LC3N7","owner_avatar_url":"https://avatars.githubusercontent.com/u/14235706?v=4","repo_url":"https://github.com/LM1LC3N7/gladys-flo","cover_url":"https://integration-store-storage.gladysassistant.com/covers/LM1LC3N7--gladys-flo.png","type":"device","version":"0.1.2","gladys_version":">=5.1.0","stars":0,"pushed_at":"2026-11-01T07:56:45Z"}} />
+<ExternalIntegrationHeader integration={{"name":"Flo by Moen","description":"Non officiel : vanne d'arrêt et détecteurs de fuite Flo by Moen, débit, pression, alertes.","owner":"LM1LC3N7","owner_avatar_url":"https://avatars.githubusercontent.com/u/14235706?v=4","repo_url":"https://github.com/LM1LC3N7/gladys-flo","cover_url":"https://integration-store-storage.gladysassistant.com/covers/LM1LC3N7--gladys-flo.png","type":"device","version":"0.2.0","gladys_version":">=5.1.0","stars":0,"pushed_at":"2026-11-30T00:17:36Z"}} />
 
 Cette intégration amène dans Gladys la vanne d'arrêt **Flo by Moen Smart Water
 Shutoff** et les détecteurs de fuite **Flo Water Sensor**, par le cloud Flo
@@ -35,10 +35,10 @@ Canada. Non officielle, sans lien avec Moen ni Fortune Brands.
 
 ## Ce que vous obtenez
 
-| Appareil Flo                      | Dans Gladys                                                                                                                                                                                                                          |
-| --------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| Smart Water Shutoff (vanne)       | vanne ouverte/fermée et mode absent (commandables, voir « Sécurité »), mode (texte : home, away, sleep), débit m³/h, pression psi, température de l'eau °C, consommation du jour en litres, alerte fuite, alertes en attente (texte) |
-| Water Sensor (détecteur de fuite) | fuite d'eau, température °C, humidité %, batterie %                                                                                                                                                                                  |
+| Appareil Flo                      | Dans Gladys                                                                                                                                                                                                                                                                                   |
+| --------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Smart Water Shutoff (vanne)       | boutons **Couper l'eau** et **Ouvrir l'eau**, vanne ouverte (0/1, lecture seule), mode absent (commandable, voir « Sécurité »), mode (texte : home, away, sleep), débit m³/h, pression psi, température de l'eau °C, consommation du jour en litres, alerte fuite, alertes en attente (texte) |
+| Water Sensor (détecteur de fuite) | fuite d'eau, température °C, humidité %, batterie %                                                                                                                                                                                                                                           |
 
 Les autres appareils Flo (pont, etc.) sont ignorés : le bouton **Tester la
 connexion** les compte.
@@ -63,39 +63,77 @@ ou ne répond plus à cette adresse. Une fois Flo refusé, seule Moen est essay�
 jusqu'à une modification de la configuration. Vous pouvez forcer l'une ou
 l'autre.
 
-## Sécurité : commandes désactivées par défaut
+## Sécurité : fermeture toujours permise, le reste désactivé par défaut
+
+**Fermer la vanne coupe l'eau : c'est une protection, elle n'est jamais
+refusée et ne demande aucune option.** Une coupure (le bouton **Couper
+l'eau**, l'action de scène « fermer », ou l'interrupteur de vanne d'un
+appareil ajouté avant la 0.1.3 mis à 0) :
+
+- part tout de suite, sans attendre une autre commande de la vanne, même
+  pendant une pause demandée par Flo (une requête ; un second clic dans la
+  minute attend la fin de la pause) ; une ouverture qui attend encore son
+  tour est annulée ;
+- est **gardée jusqu'à ce que Flo montre la vanne fermée** par une lecture
+  faite après son envoi (appareil en ligne). D'ici là elle est renvoyée : la
+  vanne est relue 90 secondes après chaque envoi et la coupure renvoyée si
+  elle n'est pas fermée, 3 fois, puis toutes les 15 minutes ; aussi après un
+  redémarrage de l'intégration (elle est gardée dans ses données) et quand
+  Flo répond de nouveau après une panne ; un envoi en échec est réessayé
+  après 15 secondes. Les renvois attendent la pause que Flo demande (trop de
+  requêtes) et de nouveaux identifiants quand Flo les refuse ;
+- est **abandonnée 24 heures après son premier envoi** si Flo ne montre
+  toujours pas la vanne fermée, ce que dit le statut de l'intégration ; aussi
+  quand l'appareil est supprimé dans Gladys ou que Flo ne le connaît plus
+  (deux réponses de suite) ;
+- une fois vue fermée, ou dès que Flo, après avoir montré qu'il a pris la
+  coupure (cible fermée), montre une ouverture demandée depuis (application
+  Moen ; dit dans le statut), c'est terminé : rouvrir l'eau ailleurs n'est
+  jamais contré. Une coupure dont Flo n'a pas montré la prise est gardée et
+  renvoyée.
+
+Si la coupure n'a pas pu partir chez Flo dans le temps que Gladys attend
+(3,5 secondes depuis le tableau de bord), Gladys affiche un message disant
+qu'elle est gardée et renvoyée. Une action de scène « fermer » n'échoue
+jamais pour cette raison : sa sortie « Commande envoyée » vaut alors faux.
 
 Ces commandes sont refusées tant que vous ne les autorisez pas dans la
 configuration :
 
 | Option                                        | Par défaut | Désactivée : Gladys…         |
 | --------------------------------------------- | ---------- | ---------------------------- |
-| Autoriser la fermeture de la vanne            | non        | ne ferme jamais l'eau        |
 | Autoriser l'ouverture de la vanne             | non        | ne rouvre jamais l'eau       |
 | Autoriser le changement de mode Maison/Absent | non        | ne change jamais le mode Flo |
 
-Pour couper l'eau depuis une scène en cas de fuite, activez « Autoriser la
-fermeture de la vanne ». Même autorisée, une commande de vanne :
+Même autorisée, une ouverture :
 
-- passe **une par une** pour un même appareil (deux « fermer » simultanés ne
-  sont jamais envoyés ensemble) ;
+- passe **une par une** pour un même appareil ;
 - relit l'appareil chez Flo **juste avant d'agir** : si cette lecture échoue,
-  si l'appareil est hors ligne, si la vanne bouge dans l'autre sens ou est
-  dans un état inconnu, la commande est **refusée** ; l'état gardé en mémoire
-  ne décide jamais ;
-- n'envoie rien si la vanne est déjà dans la position demandée, ou s'y rend
-  déjà ;
+  si l'appareil est hors ligne, si la vanne bouge ou est dans un état
+  inconnu, l'ouverture est **refusée** ; l'état gardé en mémoire ne décide
+  jamais ;
+- est refusée dans les 20 secondes qui suivent une coupure de la même vanne
+  pas encore vue fermée, et annulée si une coupure est demandée pendant
+  qu'elle attend son tour ;
+- n'envoie rien si la vanne est déjà ouverte, ou s'ouvre déjà ;
 - est **refusée plutôt qu'envoyée en retard** si elle n'a pas pu partir à
   temps (3,5 secondes après la demande depuis le tableau de bord, 25 secondes
   pour une action de scène) : Gladys aurait déjà affiché un échec ;
+- met fin à une coupure de la même vanne demandée avant elle (l'ouverture est
+  ce que vous avez demandé en dernier) ;
 - relit l'appareil 15 secondes puis 60 secondes après (même en cas d'échec),
   pour afficher la position réelle.
 
-**Attention : dès qu'une option de vanne est activée, la vanne est un
-interrupteur Gladys comme un autre.** Un assistant vocal, une commande
-« tout éteindre » ou une scène qui agit sur tous les interrupteurs peut alors
-fermer (ou ouvrir) l'eau. Vérifiez vos scènes et vos assistants avant
-d'activer ces options.
+**Les commandes de l'eau sont des boutons**, jamais un interrupteur : un
+assistant vocal, une commande « tout éteindre » ou une scène qui agit sur
+tous les interrupteurs ne les atteint pas. Depuis la 0.1.3, l'interrupteur de
+vanne n'est plus proposé pour un appareil ajouté désormais ; un appareil
+ajouté avant le garde, même enregistré de nouveau depuis la Découverte (une
+scène « fuite → vanne à 0 » protège encore), mais un « tout éteindre » peut
+l'atteindre. **À faire** : dans vos scènes, remplacez l'interrupteur de vanne
+par le bouton **Couper l'eau** (ou l'action de scène « Flo : ouvrir ou fermer la vanne »). Pour retirer l'interrupteur,
+supprimez l'appareil dans Gladys puis ajoutez-le de nouveau depuis la
+Découverte.
 
 **Mode Maison / Absent** (interrupteur « Mode absent » ou action de scène) :
 désactivé par défaut. **Passer en Maison désarme la coupure automatique que
@@ -136,7 +174,8 @@ vanne) passant à 1. Cet état est relu à chaque rafraîchissement, même si un
 événement de scène a été manqué.
 
 Actions : **Flo : passer en Maison ou Absent** (un logement ou tous) et
-**Flo : ouvrir ou fermer la vanne**, soumises aux options ci-dessus.
+**Flo : ouvrir ou fermer la vanne** : la fermeture n'est jamais refusée,
+les autres sont soumises aux options ci-dessus.
 
 ## Limites d'usage
 
@@ -160,7 +199,6 @@ Actions : **Flo : passer en Maison ou Absent** (un logement ou tous) et
 | Option                                        | Défaut      | Rôle                                           |
 | --------------------------------------------- | ----------- | ---------------------------------------------- |
 | E-mail, mot de passe                          | —           | votre compte Flo / Moen Smartwater             |
-| Autoriser la fermeture de la vanne            | non         | voir « Sécurité »                              |
 | Autoriser l'ouverture de la vanne             | non         | voir « Sécurité »                              |
 | Autoriser le changement de mode Maison/Absent | non         | voir « Sécurité »                              |
 | Identification                                | Automatique | Flo puis Moen, ou l'une des deux               |
@@ -202,10 +240,9 @@ Voici les paramètres demandés par Flo by Moen dans son écran de configuration
 
 | Paramètre | Type | Obligatoire | Description |
 | --- | --- | --- | --- |
-| Votre compte Flo by Moen | `section` | Non | Amène dans Gladys la vanne d'arrêt Flo by Moen Smart Water Shutoff (débit, pression, température de l'eau, consommation du jour, vanne, mode Maison/Absent, alertes) et les détecteurs de fuite Flo Water Sensor (fuite, température, humidité, batterie), par le cloud Flo qu'utilise l'application Moen Smartwater (produits des États-Unis et du Canada). Saisissez l'e-mail et le mot de passe de votre compte Flo ou Moen. Des déclencheurs de scène réagissent aux nouvelles alertes de fuite et de débit anormal. L'ouverture, la fermeture de la vanne et le changement de mode restent désactivés tant que vous ne les autorisez pas ci-dessous. Non officiel, sans lien avec Moen ni Fortune Brands ; jamais testé sur un vrai appareil. |
+| Votre compte Flo by Moen | `section` | Non | Amène dans Gladys la vanne d'arrêt Flo by Moen Smart Water Shutoff (débit, pression, température de l'eau, consommation du jour, vanne, mode Maison/Absent, alertes) et les détecteurs de fuite Flo Water Sensor (fuite, température, humidité, batterie), par le cloud Flo qu'utilise l'application Moen Smartwater (produits des États-Unis et du Canada). Saisissez l'e-mail et le mot de passe de votre compte Flo ou Moen. Des déclencheurs de scène réagissent aux nouvelles alertes de fuite et de débit anormal. Fermer la vanne (couper l'eau) est toujours permis ; l'ouverture et le changement de mode restent désactivés tant que vous ne les autorisez pas ci-dessous. Non officiel, sans lien avec Moen ni Fortune Brands ; jamais testé sur un vrai appareil. |
 | E-mail du compte Flo | `string` | Oui |  |
 | Mot de passe | `secret` | Oui | Gardé par Gladys dans sa base, jamais réaffiché, envoyé seulement à Flo/Moen (HTTPS). |
-| Autoriser la fermeture de la vanne depuis Gladys | `boolean` | Non | Désactivé par défaut. Activez-le pour couper l'eau depuis une scène quand une fuite est détectée. |
 | Autoriser l'ouverture de la vanne depuis Gladys | `boolean` | Non | Désactivé par défaut : rouvrir l'eau après une fuite devrait se faire sur place. |
 | Autoriser le changement de mode Maison/Absent depuis Gladys | `boolean` | Non | Désactivé par défaut. Attention : Maison désarme la coupure automatique que Flo applique en Absent. |
 | Identification | `select` | Non | Automatique essaie l'identification Flo, puis celle de Moen (comptes Moen Smartwater récents). |
@@ -215,7 +252,7 @@ Voici les paramètres demandés par Flo by Moen dans son écran de configuration
 ## Comment installer Flo by Moen dans Gladys
 
 1. Dans Gladys, ouvrez **Intégrations** : Flo by Moen apparaît dans le catalogue, aux côtés des intégrations natives, avec un badge communautaire.
-2. Cliquez sur **Installer**. Gladys télécharge l'image Docker (`ghcr.io/lm1lc3n7/gladys-flo:0.1.2`), la démarre dans un bac à sable isolé du cœur, et génère l'interface de l'intégration (appareils, découverte et configuration).
+2. Cliquez sur **Installer**. Gladys télécharge l'image Docker (`ghcr.io/lm1lc3n7/gladys-flo:0.2.0`), la démarre dans un bac à sable isolé du cœur, et génère l'interface de l'intégration (appareils, découverte et configuration).
 3. Ouvrez l'écran **Configuration** de l'intégration, remplissez les paramètres, puis enregistrez.
 4. Vous pouvez aussi l'installer directement depuis l'URL de son dépôt : [https://github.com/LM1LC3N7/gladys-flo](https://github.com/LM1LC3N7/gladys-flo).
 

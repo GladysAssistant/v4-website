@@ -19,7 +19,7 @@ https://github.com/guim31/gladys-switchbot instead. */}
 
 import ExternalIntegrationHeader from "@site/src/components/ExternalIntegrationHeader";
 
-<ExternalIntegrationHeader integration={{"name":"SwitchBot","description":"Dispositivos SwitchBot por la API oficial en la nube: bots, enchufes, cortinas, cerraduras, luces.","owner":"guim31","owner_avatar_url":"https://avatars.githubusercontent.com/u/33096540?v=4","repo_url":"https://github.com/guim31/gladys-switchbot","cover_url":"https://integration-store-storage.gladysassistant.com/covers/guim31--gladys-switchbot.png","type":"device","version":"1.2.0","gladys_version":">=5.1.0","stars":0,"pushed_at":"2026-11-23T07:27:33Z"}} />
+<ExternalIntegrationHeader integration={{"name":"SwitchBot","description":"Dispositivos SwitchBot por la API oficial en la nube: bots, enchufes, cortinas, cerraduras, luces.","owner":"guim31","owner_avatar_url":"https://avatars.githubusercontent.com/u/33096540?v=4","repo_url":"https://github.com/guim31/gladys-switchbot","cover_url":"https://integration-store-storage.gladysassistant.com/covers/guim31--gladys-switchbot.png","type":"device","version":"1.4.0","gladys_version":">=5.1.0","stars":0,"pushed_at":"2026-11-27T10:08:06Z"}} />
 
 Controle sus dispositivos [SwitchBot](https://www.switch-bot.com) desde Gladys con la API oficial
 en la nube de SwitchBot (v1.1): bots, enchufes, cortinas y persianas, cerraduras, termómetros,
@@ -162,6 +162,19 @@ para SwitchBot, el estado habitual de una Lock Ultra desbloqueada) se lee **desb
 cualquiera puede abrir con la manilla. Los demás modelos la siguen leyendo
 bloqueada mientras un diagnóstico no muestre lo contrario.
 
+En una Lock Ultra o Ultra Max (desde la versión posterior a la 1.3.0), **desbloquear ya no envía
+`unlock`**, que abre la puerta: en estos modelos, el comando `unlock` de SwitchBot desbloquea y retrae el pestillo, y la
+puerta se abre (comprobado en una Ultra Max). Por eso el interruptor **Bloquear / desbloquear** envía
+`deadbolt` para desbloquear: el cerrojo se retrae y la puerta sigue cerrada hasta que se baja la
+manilla (comprobado en una Ultra Max; en algunas Lock Ultra, usuarios indican que `deadbolt`
+también retrae brevemente el pestillo, OpenWonderLabs/SwitchBotAPI#416: díganos qué hace la suya).
+Abrir la puerta desde Gladys pasa por un botón aparte, **Abrir la puerta** (`unlock`), solo
+con la segunda opción **Permitir abrir la puerta (Lock Ultra)**, desactivada por defecto; añada o
+actualice la cerradura después de activarla. Déjela desactivada si no la necesita: quien alcance el
+botón abre la puerta. El estado de la puerta de estas cerraduras no es fiable (la propia aplicación
+SwitchBot puede mostrar la puerta abierta estando cerrada): la integración nunca se basa en él para
+enviar o rechazar un comando.
+
 Etiquetas (desde la versión posterior a la 1.1.0): **Bloquear / desbloquear** es el comando (el interruptor del panel envía
 la acción elegida), **Estado de la cerradura** indica si está bloqueada, y **Estado de la puerta**
 solo indica si la puerta está abierta o cerrada: una puerta «Cerrada» puede estar desbloqueada.
@@ -170,10 +183,13 @@ nombres antiguos (puede renombrar las funciones en Gladys), sin perder nada, los
 cambian.
 
 El botón **Desbloquear solo el cerrojo** solo sirve desde una cerradura bloqueada: no vuelve a
-bloquear. Si la cerradura ya se lee desbloqueada, se rechaza (mensaje en rojo, según una lectura hecha justo antes), porque una Lock
-Ultra Max intentó bloquearse en ese caso. Cuando SwitchBot responde que un comando de bloqueo ha
-fallado en la cerradura (error 190, a menudo «estado no sincronizado»), la integración lo reenvía
-una vez tras 3 segundos y luego muestra el fallo en rojo.
+bloquear. Si la cerradura ya se lee desbloqueada (según una lectura hecha justo antes), no se envía
+nada y nada falla: `deadbolt` enviado en ese caso volvió a bloquear una Lock Ultra Max. Si esa lectura falla, o la cerradura se lee en movimiento,
+atascada o desconocida, la orden se rechaza y no se envía nada. Se bloquea con
+el interruptor **Bloquear / desbloquear**. Cuando SwitchBot responde que un comando de bloqueo o
+desbloqueo ha fallado en la cerradura (error 190, a menudo «estado no sincronizado»), la integración
+reenvía `lock` o `unlock` una vez tras 1,5 segundos (nunca `deadbolt`) y luego muestra el fallo en
+rojo. Una cerradura no bloquea una puerta que ha quedado abierta: ciérrela primero. Gladys espera 5 segundos una orden: una respuesta posterior no se muestra, y un fallo solo aparece entonces en los registros de la integración.
 
 ### Mandos IR
 
@@ -289,12 +305,13 @@ Estos son los parámetros que SwitchBot te pide en su pantalla de configuración
 | Tiempo real con Gladys Plus | `boolean` | No | Requiere Gladys Plus y su clave Open API en el bloque de webhooks. SwitchBot guarda UN webhook por cuenta: se sustituye el de otra aplicación (Home Assistant…). |
 | Mandos IR | `boolean` | No | Publicar también los mandos infrarrojos virtuales de sus hubs (TV, aire acondicionado…), para su botón de encendido y la acción de escena «Enviar un comando IR». |
 | Permitir bloquear y desbloquear | `boolean` | No | Desactivado: las cerraduras son de solo lectura. Activado: las cerraduras añadidas después se bloquean y desbloquean desde Gladys, sus escenas y sus asistentes. |
+| Permitir abrir la puerta (Lock Ultra) | `boolean` | No | Requiere la opción anterior. Activado: las Lock Ultra y Ultra Max añadidas después reciben un botón «Abrir la puerta» que desbloquea y retrae el pestillo (la puerta se abre). El interruptor de la cerradura nunca envía este comando para desbloquear. |
 | Idioma de los nombres de las funciones | `select` | No | Nombres dados a las funciones de los nuevos dispositivos (Temperatura, Posición, Batería…). |
 
 ## Cómo instalar SwitchBot en Gladys
 
 1. En Gladys, abre **Integraciones**: SwitchBot aparece en el catálogo junto a las integraciones nativas, con una insignia de comunidad.
-2. Haz clic en **Instalar**. Gladys descarga la imagen Docker (`ghcr.io/guim31/gladys-switchbot:1.2.0`), la ejecuta en un entorno aislado del núcleo y genera la interfaz de la integración (dispositivos, descubrimiento y configuración).
+2. Haz clic en **Instalar**. Gladys descarga la imagen Docker (`ghcr.io/guim31/gladys-switchbot:1.4.0`), la ejecuta en un entorno aislado del núcleo y genera la interfaz de la integración (dispositivos, descubrimiento y configuración).
 3. Abre la pantalla de **Configuración** de la integración, rellena los parámetros y guarda.
 4. También puedes instalarla directamente desde la URL de su repositorio: [https://github.com/guim31/gladys-switchbot](https://github.com/guim31/gladys-switchbot).
 

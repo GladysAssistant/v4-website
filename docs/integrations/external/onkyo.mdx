@@ -20,13 +20,14 @@ https://github.com/prohand/gladys-onkyo instead. */}
 import ExternalIntegrationHeader from "@site/src/components/ExternalIntegrationHeader";
 import ExternalIntegrationProducts from "@site/src/components/ExternalIntegrationProducts";
 
-<ExternalIntegrationHeader integration={{"name":"Onkyo","description":"Control Onkyo, Integra and Pioneer network AV receivers: power, volume, inputs, zones.","owner":"prohand","owner_avatar_url":"https://avatars.githubusercontent.com/u/20227162?v=4","repo_url":"https://github.com/prohand/gladys-onkyo","cover_url":"https://integration-store-storage.gladysassistant.com/covers/prohand--gladys-onkyo.png","type":"device","version":"1.3.3","gladys_version":">=5.3.0","stars":0,"pushed_at":"2026-11-22T06:43:04Z"}} />
+<ExternalIntegrationHeader integration={{"name":"Onkyo","description":"Control Onkyo, Integra and Pioneer network AV receivers: power, volume, inputs, zones.","owner":"prohand","owner_avatar_url":"https://avatars.githubusercontent.com/u/20227162?v=4","repo_url":"https://github.com/prohand/gladys-onkyo","cover_url":"https://integration-store-storage.gladysassistant.com/covers/prohand--gladys-onkyo.png","type":"device","version":"1.4.0","gladys_version":">=5.3.0","stars":0,"pushed_at":"2026-11-29T23:42:09Z"}} />
 
 <ExternalIntegrationProducts name={"Onkyo"} products={[{"label":"Onkyo AV receiver","href":"https://www.amazon.com/s?k=Onkyo+AV+receiver&tag=gladproj-20"},{"label":"Pioneer AV receiver","href":"https://www.amazon.com/s?k=Pioneer+AV+receiver&tag=gladproj-20"}]} />
 
 This integration drives **Onkyo network AV receivers** from Gladys, as well as
 the **Integra** and recent **Pioneer** models that speak the same protocol
-(eISCP).
+(eISCP) — and the **older Pioneer** models (2010–2015) that use Pioneer's
+legacy protocol instead (see below).
 
 Everything stays **local**: Gladys talks to the receiver directly on your
 network (port 60128). No account, no cloud, no Internet.
@@ -55,6 +56,31 @@ open, the receiver may refuse Gladys. Close the app and wait a minute.
 The receiver does not show up? It may sit on another subnet or a VLAN: type its
 IP in **Receiver addresses** (several separated by commas), save, then run the
 discovery again.
+
+## Older Pioneer receivers (port 8102)
+
+Pioneer receivers from about 2010 to 2015 (VSX-5xx/8xx/9xx, SC-LX…, e.g.
+VSX-528) do not speak eISCP: they use Pioneer's legacy protocol on port 8102
+(23 on the oldest). They work too, with a few differences:
+
+- The Discover tab cannot find them: type their IP in **Receiver addresses**.
+  When nothing answers on port 60128, the integration tries the Pioneer ports
+  by itself; `192.168.1.50:8102` (or `:23`) forces it.
+- Give them a **fixed IP**, or type a host name: this protocol does not tell
+  the MAC address, so the device is tied to the address typed.
+- Turn on **Network Standby** on the receiver (network settings), or Gladys
+  loses it in standby and cannot switch it on.
+- One device, the **main zone**: power, volume, mute, input, listening mode.
+  No zone 2/3, no network player, no tuner preset.
+- The volume uses the receiver's own scale (0 to 185, +12 dB at the top): the
+  "Volume scale" setting does not apply, "Maximum volume" does (80 % = 148,
+  i.e. −6.5 dB on the display).
+- The input list is the one the receiver gives, with the names you set. In
+  the "Play an input" scene action, the standard names select the matching
+  Pioneer input (CD, TV → TV/SAT, BD/DVD → BD…); the HDMI inputs are in the
+  device's own list.
+- "Send an ISCP command" accepts the translated commands: `PWR`, `MVL`, `AMT`,
+  `SLI`, `LMD`.
 
 ## Settings
 
@@ -168,6 +194,7 @@ Gladys 5.2 or later (the integration requires 5.3).
 | "Unreachable" as soon as it is in standby | Turn on network standby (see above).                                                                                       |
 | The volume does not match the display     | Set "Volume scale of the receiver" (80 or 200 most of the time).                                                           |
 | An input is missing from the list         | Older models do not announce their inputs: the standard list is used. Use "Send an ISCP command" with `SLIxx`.             |
+| An older Pioneer is not found             | See "Older Pioneer receivers": type its IP, turn on its network standby, check that port 8102 answers.                     |
 | Play/Pause do nothing                     | These keys drive the receiver's own network/USB/Bluetooth player, not an HDMI source.                                      |
 | No cover in the music box                 | Older models send their covers as BMP images, which Gladys cannot show. The cover only exists for network and USB sources. |
 
@@ -182,7 +209,7 @@ These are the settings Onkyo asks for in its configuration screen in Gladys.
 | Setting | Type | Required | Description |
 | --- | --- | --- | --- |
 | Getting started | `section` | No | The receivers are found on your network: open the Discover tab and add them. Everything stays local (eISCP protocol, port 60128), no account, no cloud. On the receiver, turn on Network Standby (Setup > Hardware > Power Management), or Gladys loses it as soon as it goes to standby. |
-| Receiver addresses | `string` | No | Only for a receiver the Discover tab does not find (another subnet, a VLAN): its IP address, several separated by commas. A fixed IP in your router is recommended. |
+| Receiver addresses | `string` | No | Only for a receiver the Discover tab does not find (another subnet, a VLAN, an older Pioneer using port 8102): its IP address, several separated by commas. A fixed IP in your router is recommended. |
 | Zones | `select` | No | One Gladys device per zone. Automatic: the zones the receiver declares (the main zone alone on older models). |
 | Volume scale of the receiver | `select` | No | The highest volume value the receiver shows. 80 on most models, 200 on recent ones that step by 0.5. "Test the connection" tells what the receiver declares. |
 | Maximum volume (%) | `number` | No | Gladys never sends a volume above this, whatever a scene or a slider asks: protects your speakers and your ears. |
@@ -191,7 +218,7 @@ These are the settings Onkyo asks for in its configuration screen in Gladys.
 ## How to install Onkyo in Gladys
 
 1. In Gladys, open **Integrations**: Onkyo appears in the catalog, next to the native integrations, with a community badge.
-2. Click **Install**. Gladys pulls the Docker image (`ghcr.io/prohand/gladys-onkyo:1.3.3`), starts it in a sandbox isolated from the core, and generates the integration's interface (devices, discovery and configuration).
+2. Click **Install**. Gladys pulls the Docker image (`ghcr.io/prohand/gladys-onkyo:1.4.0`), starts it in a sandbox isolated from the core, and generates the integration's interface (devices, discovery and configuration).
 3. Open the **Configuration** screen of the integration, fill in the settings, and save.
 4. You can also install it directly from its repository URL: [https://github.com/prohand/gladys-onkyo](https://github.com/prohand/gladys-onkyo).
 

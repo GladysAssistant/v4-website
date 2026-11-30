@@ -20,7 +20,7 @@ https://github.com/William-De71/gladys-somfy-tahoma instead. */}
 import ExternalIntegrationHeader from "@site/src/components/ExternalIntegrationHeader";
 import ExternalIntegrationProducts from "@site/src/components/ExternalIntegrationProducts";
 
-<ExternalIntegrationHeader integration={{"name":"Somfy TaHoma","description":"Somfy TaHoma box: covers, lights, plugs and sensors, on the local network or via the cloud.","owner":"William-De71","owner_avatar_url":"https://avatars.githubusercontent.com/u/11477113?v=4","repo_url":"https://github.com/William-De71/gladys-somfy-tahoma","cover_url":"https://integration-store-storage.gladysassistant.com/covers/William-De71--gladys-somfy-tahoma.jpg","type":"device","version":"0.1.0","gladys_version":">=5.3.0","stars":0,"pushed_at":"2026-11-18T20:16:02Z"}} />
+<ExternalIntegrationHeader integration={{"name":"Somfy TaHoma","description":"Somfy TaHoma box: covers, lights, plugs and sensors, on the local network or via the cloud.","owner":"William-De71","owner_avatar_url":"https://avatars.githubusercontent.com/u/11477113?v=4","repo_url":"https://github.com/William-De71/gladys-somfy-tahoma","cover_url":"https://integration-store-storage.gladysassistant.com/covers/William-De71--gladys-somfy-tahoma.jpg","type":"device","version":"0.5.0","gladys_version":">=5.3.0","stars":0,"pushed_at":"2026-11-28T18:44:45Z"}} />
 
 <ExternalIntegrationProducts name={"Somfy TaHoma"} products={[{"label":"Somfy TaHoma switch","href":"https://www.amazon.com/s?k=Somfy+TaHoma+switch&tag=gladproj-20"},{"label":"Somfy Connectivity Kit","href":"https://www.amazon.com/s?k=Somfy+Connectivity+Kit&tag=gladproj-20"}]} />
 
@@ -99,19 +99,26 @@ scene: choose the language of the feature names and of the scene errors.
 Open the **Discover** tab: every device of the box that Gladys can show
 appears, with the name given in the TaHoma app. Add the ones you want.
 
-| TaHoma device                                                     | In Gladys                                                                                                 |
-| ----------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------- |
-| Roller shutter, blind, screen, window, pergola, garage door, gate | Shutter: open / stop / close, position when the motor reports it, slats when it has some                  |
-| Awning                                                            | Shutter, position = how far out                                                                           |
-| Curtain                                                           | Curtain                                                                                                   |
-| One-button opener                                                 | Shutter, open and close press the button                                                                  |
-| RTS motor                                                         | Shutter without feedback (RTS is one-way)                                                                 |
-| Light                                                             | Light: on / off, intensity when dimmable                                                                  |
-| Plug, relay, pool                                                 | Switch                                                                                                    |
-| Sensors                                                           | Temperature, light, humidity, opening, motion, smoke, water leak, battery, CO2, power, energy index (kWh) |
+| TaHoma device                                                     | In Gladys                                                                                                                 |
+| ----------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------- |
+| Roller shutter, blind, screen, window, pergola, garage door, gate | Shutter: open / stop / close, position when the motor reports it, slats when it has some                                  |
+| Awning                                                            | Shutter, position = how far out                                                                                           |
+| Curtain                                                           | Curtain                                                                                                                   |
+| One-button opener                                                 | Shutter, open and close press the button                                                                                  |
+| RTS motor                                                         | Shutter without feedback (RTS is one-way)                                                                                 |
+| Light                                                             | Light: on / off, intensity when dimmable                                                                                  |
+| Plug, relay, pool                                                 | Switch                                                                                                                    |
+| Sensors                                                           | Temperature, light, humidity, opening, motion, smoke, water leak, battery and low battery, CO2, power, energy index (kWh) |
 
 Positions count how open the cover is (100 % = open), like everywhere in
 Gladys. The box pushes the changes: nothing is polled.
+
+Batteries: most devices (solar Velux covers, sirens, IO sensors) do not give
+a percentage, only a level in words. The integration turns it into an
+estimate (good or full 100 %, normal 75 %, medium 50 %, low 15 %, very low
+or critical 5 %) and adds a **Low battery** sensor, on when the level is low
+or below. A device that already reported a battery after its creation in
+Gladys gets these sensors with **Update** in the discovery screen.
 
 Not handled yet: heating (thermostats, valves, heat pumps), alarms, cameras
 and Hue lamps behind the box.
@@ -130,10 +137,22 @@ go through Somfy.
 
 ![The TaHoma cover, TaHoma box and TaHoma scenarios widgets (generated illustration, not a screenshot)](https://raw.githubusercontent.com/William-De71/gladys-somfy-tahoma/main/docs/assets/widgets.en.png)
 
-- **TaHoma cover**: one cover, how open it is, its state, slats and “My”
-  position, with the open, stop, “My” and close buttons.
+- **TaHoma cover**: one cover, how open it is, its state, slats, “My”
+  position and battery (solar covers), with the open, stop, “My” and close
+  buttons. For a motor offering the discreet mode: a “Discreet mode” line, and
+  the **Discreet buttons** setting making this widget open and close at low
+  speed.
+- **Discreet mode of each cover**: a cover whose motor offers low speed gets a
+  “Discreet mode” switch (add it to the covers already created with
+  **Update** in the Discover tab). While it is on, every command Gladys sends
+  to this cover (open, close, position, buttons, scenes) goes at low speed.
+  Turn it on in the evening and off in the morning from a scene; it is kept
+  across restarts.
 - **TaHoma box**: the covers at a glance, the channel in use, the firmware,
-  the devices not answering, and a button to read the states again.
+  the devices not answering, and a button to read the states again. Gladys
+  shows eight cards at most: past that, seven covers are shown (the moving
+  and open ones first) and the last card names the others. Setting: the
+  covers to show, names separated by commas, in that order.
 - **TaHoma scenarios**: your TaHoma scenarios and buttons to run up to four
   of them (setting: names separated by commas).
 
@@ -150,7 +169,15 @@ go through Somfy.
 
 - **Run a TaHoma scenario**, by its name. In local mode, its commands are
   replayed on the local network.
-- **Send a TaHoma command**: “My”, open, close, stop, identify.
+- **Send a TaHoma command**: “My”, open, close, stop, identify. “Discreet”
+  option to open and close at low speed, like the switch of the TaHoma app.
+- **Move a TaHoma cover to a position**: how open in %, with the “Discreet”
+  option (low speed). Only for the motors offering this mode in the TaHoma
+  app; otherwise Gladys answers that the cover has no discreet mode.
+- **Set the “My” position of a TaHoma cover**: saves the favourite position
+  in the motor (how open in %, or empty for where it stands now), like the
+  TaHoma app. Only for the io motors that allow it: Velux covers have no “My”
+  position, so Gladys does not show it for them.
 
 ### Scene examples
 
@@ -195,7 +222,7 @@ These are the settings Somfy TaHoma asks for in its configuration screen in Glad
 ## How to install Somfy TaHoma in Gladys
 
 1. In Gladys, open **Integrations**: Somfy TaHoma appears in the catalog, next to the native integrations, with a community badge.
-2. Click **Install**. Gladys pulls the Docker image (`ghcr.io/william-de71/gladys-somfy-tahoma:0.1.0`), starts it in a sandbox isolated from the core, and generates the integration's interface (devices, discovery and configuration).
+2. Click **Install**. Gladys pulls the Docker image (`ghcr.io/william-de71/gladys-somfy-tahoma:0.5.0`), starts it in a sandbox isolated from the core, and generates the integration's interface (devices, discovery and configuration).
 3. Open the **Configuration** screen of the integration, fill in the settings, and save.
 4. You can also install it directly from its repository URL: [https://github.com/William-De71/gladys-somfy-tahoma](https://github.com/William-De71/gladys-somfy-tahoma).
 

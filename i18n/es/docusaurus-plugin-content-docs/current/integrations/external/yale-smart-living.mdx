@@ -1,0 +1,182 @@
+---
+title: "Integración domótica Yale Smart Living, gratuita y de código abierto"
+sidebar_label: "Yale Smart Living"
+description: "Arme o desarme su alarma Yale Smart Living y siga sus contactos de puerta y cerraduras. Gratuita, de código abierto, se instala con un clic."
+image: "https://integration-store-storage.gladysassistant.com/covers/prohand--gladys-yalesmartliving.png"
+keywords:
+  - "yale smart living"
+  - "domótica yale smart living"
+  - "gladys yale smart living"
+  - "yale smart living gladys assistant"
+  - "integración externa"
+  - "domótica de código abierto"
+custom_edit_url: null
+---
+
+{/* GENERATED FILE: built by `yarn load-external-integrations` from the
+integration store. Do not edit by hand, edit docs/es.md in
+https://github.com/prohand/gladys-yalesmartliving instead. */}
+
+import ExternalIntegrationHeader from "@site/src/components/ExternalIntegrationHeader";
+
+<ExternalIntegrationHeader integration={{"name":"Yale Smart Living","description":"Arme o desarme su alarma Yale Smart Living y siga sus contactos de puerta y cerraduras.","owner":"prohand","owner_avatar_url":"https://avatars.githubusercontent.com/u/20227162?v=4","repo_url":"https://github.com/prohand/gladys-yalesmartliving","cover_url":"https://integration-store-storage.gladysassistant.com/covers/prohand--gladys-yalesmartliving.png","type":"device","version":"1.0.1","gladys_version":">=5.3.0","stars":0,"pushed_at":"2026-11-27T10:43:30Z"}} />
+
+Esta integración conecta Gladys con una alarma **Yale Smart Living** (centrales
+Sync Smart Home Alarm y Smart Home Alarm gestionadas con la app _Yale Smart
+Living_): armarla o desarmarla, seguir sus contactos de puerta, y cerrar o abrir
+las cerraduras inteligentes Yale asociadas a la central.
+
+Requiere **Gladys 5.3 o posterior**.
+
+## Lo que necesita
+
+- La central de alarma, instalada y en línea: la integración la lee a través de
+  la nube de Yale, exactamente como la app. No hay conexión local.
+- El correo y la contraseña de una cuenta Yale Smart Living.
+- Para abrir una cerradura desde Gladys: un código PIN de esa cerradura.
+
+> **Consejo:** en la app Yale, invite a un segundo usuario solo para Gladys. Así
+> su propia contraseña nunca tiene que escribirse en Gladys, y puede retirar ese
+> acceso en cualquier momento desde la app.
+
+## Instalación
+
+1. Instale la integración desde la tienda de Gladys.
+2. En su pestaña **Configuración**, indique:
+   - **Correo de la cuenta Yale** y **Contraseña de la cuenta Yale**;
+   - **Zona de la alarma**: deje `1` salvo que su central tenga varias zonas;
+   - **Código PIN de las cerraduras**: solo si quiere _abrir_ puertas desde Gladys;
+   - **Intervalo de actualización**: frecuencia de lectura de la nube, 60 s por defecto.
+3. Pulse **Probar la conexión**: la respuesta da el modo actual de la alarma y
+   cuántos dispositivos se han encontrado.
+4. Abra la pestaña **Descubrimiento** y añada los dispositivos que quiera.
+
+## Los dispositivos
+
+| Dispositivo en Gladys | Funciones                                                            |
+| --------------------- | -------------------------------------------------------------------- |
+| Yale alarm            | Modo de alarma (lista), batería de la central baja, sabotaje         |
+| Contacto de puerta    | Sensor de apertura (abierta / cerrada)                               |
+| Cerradura inteligente | Cerrojo (cerrado / abierto, controlable), puerta (abierta / cerrada) |
+| Temperatura           | Temperatura (°C), para los accesorios que la indican                 |
+
+Los detectores de movimiento, teclados, sirenas y llaveros no se publican: la
+nube no da un estado utilizable para ellos mientras la alarma está desarmada.
+
+### El modo de la alarma
+
+La función **Alarm mode** tiene tres valores:
+
+| Valor    | Significado             |
+| -------- | ----------------------- |
+| `disarm` | Desarmada               |
+| `home`   | Armada parcial (noche)  |
+| `arm`    | Armada total (ausencia) |
+
+Cámbielo desde el dispositivo, una escena o el widget. Gladys muestra el nuevo
+modo al momento y vuelve a leer la nube diez segundos después para confirmarlo.
+
+### Cerraduras inteligentes
+
+- **Cerrar** no necesita nada más: la puerta debe estar cerrada.
+- **Abrir** necesita el **Código PIN de las cerraduras** de la configuración.
+  Sin él, Gladys se niega a abrir y nunca consulta la nube.
+- Con la puerta abierta, la cerradura no puede indicar su cerrojo: solo se
+  actualiza la función **Puerta**.
+
+## Escenas (Gladys 5.1+)
+
+### Disparadores
+
+| Disparador                             | Filtros                           | Variables                         |
+| -------------------------------------- | --------------------------------- | --------------------------------- |
+| Cambia el modo de la alarma Yale       | nuevo modo, cambiado desde        | `mode`, `previous_mode`, `origin` |
+| Una puerta Yale se abre o se cierra    | puerta, estado                    | `device_name`, `state`            |
+| Una cerradura Yale se cierra o se abre | cerradura, estado, cambiado desde | `device_name`, `state`, `origin`  |
+| La central Yale indica un fallo        | fallo                             | `fault`                           |
+
+El filtro **cambiado desde** distingue una orden dada por Gladys (`gladys`) de
+todo lo demás (`yale`: la app, un teclado, un llavero, una llave). Una escena
+que da una orden en respuesta a un cambio debe filtrar por `yale`: así nunca
+podrá activarse a sí misma.
+
+Un cambio se ve en la siguiente lectura de la nube, es decir hasta un intervalo
+de actualización más tarde.
+
+### Acciones
+
+| Acción                            | Salidas                                |
+| --------------------------------- | -------------------------------------- |
+| Cambiar el modo de la alarma Yale | `done`, `mode`                         |
+| Cerrar una cerradura Yale         | `done`                                 |
+| Abrir una cerradura Yale          | `done`                                 |
+| Leer la alarma Yale ahora         | `mode`, `open_doors`, `unlocked_locks` |
+
+Una acción rechazada por la central no detiene la escena: su salida `done` vale
+`false`. Añada una condición sobre ella si el resto de la escena depende de ella.
+
+Ejemplo: _cuando sale la última persona, armar la alarma, salvo si hay una
+puerta abierta_: añada **Leer la alarma Yale ahora**, una condición
+`open_doors` igual a `0`, y luego **Cambiar el modo de la alarma Yale** a
+_Armar total_.
+
+## Widget del panel
+
+El widget **Alarma Yale** muestra el modo de la alarma, la conexión con la nube,
+el estado de la central y hasta siete puertas y cerraduras.
+
+También puede mostrar los botones **Armar (total)**, **Armar (parcial)** y
+**Desarmar**. Están **desactivados por defecto**: cualquiera que vea el panel
+podría desarmar la alarma. Actívelos en los ajustes del widget solo para un
+panel de confianza. Cada botón pide una confirmación.
+
+## Solución de problemas
+
+| Mensaje o síntoma                             | Qué hacer                                                                                                                                            |
+| --------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------- |
+| «Yale ha rechazado el correo o la contraseña» | Compruébelos iniciando sesión en la app Yale Smart Living. Tras un rechazo, Gladys espera 5 minutos antes de reintentar, para no bloquear la cuenta. |
+| «No se puede acceder a la nube de Yale»       | La central o la nube de Yale está desconectada. Gladys lo reintenta en cada intervalo.                                                               |
+| Sin modo de alarma                            | Compruebe el número de **Zona de la alarma**.                                                                                                        |
+| Falta un dispositivo                          | Solo se publican contactos de puerta, cerraduras y sensores de temperatura. Pulse **Probar la conexión** para ver lo que lista la central.           |
+| No se consigue abrir                          | Indique el **Código PIN de las cerraduras** y compruébelo en la cerradura.                                                                           |
+
+## Privacidad y seguridad
+
+- La contraseña y el código PIN los guarda Gladys como secretos. Nunca se
+  escriben en los registros.
+- La integración solo habla con la nube de Yale (`mob.yalehomesystem.co.uk`),
+  por HTTPS.
+- Esta integración no está hecha ni respaldada por Yale ni por ASSA ABLOY.
+  Utiliza el mismo servicio en la nube que la app Yale Smart Living.
+
+## Parámetros de configuración
+
+Estos son los parámetros que Yale Smart Living te pide en su pantalla de configuración en Gladys.
+
+| Parámetro | Tipo | Obligatorio | Descripción |
+| --- | --- | --- | --- |
+| Primeros pasos | `section` | No | Use el correo y la contraseña de su cuenta de la app Yale Smart Living. La integración lee su alarma a través de la nube de Yale, como la app: la central debe estar en línea. Consejo: cree un segundo usuario en la app Yale para Gladys, así su propia contraseña nunca se ve afectada. |
+| Correo de la cuenta Yale | `string` | Sí | El correo con el que inicia sesión en la app Yale Smart Living. |
+| Contraseña de la cuenta Yale | `secret` | Sí | Gladys lo guarda como secreto, nunca se escribe en los registros. |
+| Zona de la alarma | `number` | No | La zona de la central que Gladys arma y desarma. Deje 1 salvo que su central tenga varias zonas. |
+| Código PIN de las cerraduras | `secret` | No | Solo para abrir una cerradura Yale desde Gladys: un código PIN de la cerradura. Si lo deja vacío, Gladys podrá cerrar las puertas, nunca abrirlas. |
+| Intervalo de actualización (s) | `number` | No | Frecuencia de lectura de la nube de Yale, en segundos (30 a 3600). Un cambio no se ve antes. |
+
+## Cómo instalar Yale Smart Living en Gladys
+
+1. En Gladys, abre **Integraciones**: Yale Smart Living aparece en el catálogo junto a las integraciones nativas, con una insignia de comunidad.
+2. Haz clic en **Instalar**. Gladys descarga la imagen Docker (`ghcr.io/prohand/gladys-yalesmartliving:1.0.1`), la ejecuta en un entorno aislado del núcleo y genera la interfaz de la integración (dispositivos, descubrimiento y configuración).
+3. Abre la pantalla de **Configuración** de la integración, rellena los parámetros y guarda.
+4. También puedes instalarla directamente desde la URL de su repositorio: [https://github.com/prohand/gladys-yalesmartliving](https://github.com/prohand/gladys-yalesmartliving).
+
+Yale Smart Living requiere Gladys `>=5.3.0`. El catálogo de Gladys se actualiza cada hora, así que una nueva versión está disponible como máximo una hora después de publicarse.
+
+¿Todavía no usas Gladys? Es gratuito y de código abierto: [sigue la guía de instalación](/es/docs/) para empezar.
+
+## Sobre las integraciones externas
+
+Yale Smart Living es una **integración externa**: una integración comunitaria empaquetada como contenedor Docker y publicada en GitHub. Gladys la instala con un clic y la ejecuta en un entorno aislado del núcleo. La publica y mantiene [prohand](https://github.com/prohand), no el equipo principal de Gladys.
+
+- [Explorar todas las integraciones](/es/docs/integrations/), nativas y de la comunidad
+- [Crear y publicar tu propia integración externa](/es/docs/dev/external-integrations/)
+- [Código fuente en GitHub](https://github.com/prohand/gladys-yalesmartliving) — [fuente de esta documentación](https://github.com/prohand/gladys-yalesmartliving/blob/HEAD/docs/es.md)

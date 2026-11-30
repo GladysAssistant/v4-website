@@ -1,0 +1,152 @@
+---
+title: "Integración domótica Obihai OBi, gratuita y de código abierto"
+sidebar_label: "Obihai OBi"
+description: "Siga sus adaptadores VoIP Obihai OBi: líneas SIP, puertos, llamadas entrantes y reinicio. Gratuita, de código abierto, se instala con un clic."
+image: "https://integration-store-storage.gladysassistant.com/covers/prohand--gladys-obihaiobi.png"
+keywords:
+  - "obihai obi"
+  - "domótica obihai obi"
+  - "gladys obihai obi"
+  - "obihai obi gladys assistant"
+  - "integración externa"
+  - "domótica de código abierto"
+custom_edit_url: null
+---
+
+{/* GENERATED FILE: built by `yarn load-external-integrations` from the
+integration store. Do not edit by hand, edit docs/es.md in
+https://github.com/prohand/gladys-obihaiobi instead. */}
+
+import ExternalIntegrationHeader from "@site/src/components/ExternalIntegrationHeader";
+
+<ExternalIntegrationHeader integration={{"name":"Obihai OBi","description":"Siga sus adaptadores VoIP Obihai OBi: líneas SIP, puertos, llamadas entrantes y reinicio.","owner":"prohand","owner_avatar_url":"https://avatars.githubusercontent.com/u/20227162?v=4","repo_url":"https://github.com/prohand/gladys-obihaiobi","cover_url":"https://integration-store-storage.gladysassistant.com/covers/prohand--gladys-obihaiobi.png","type":"device","version":"0.1.1","gladys_version":">=5.3.0","stars":0,"pushed_at":"2026-11-23T09:48:03Z"}} />
+
+Siga sus adaptadores VoIP **Obihai OBi** (OBi200, OBi202, OBi110, OBi300, OBi302…) en
+Gladys: el estado de las líneas SIP, de los puertos de teléfono, las llamadas entrantes, y
+reinicie el equipo desde una escena o el panel.
+
+La integración habla **directamente con el equipo en su red local**, a través de las páginas
+de estado de su interfaz web. Sin nube, sin cuenta OBiTALK, nada que instalar en el equipo.
+
+## Antes de empezar
+
+1. Busque la **dirección IP** del equipo: conecte un teléfono y marque `***1`, el equipo
+   dice su dirección. También puede verla en la lista de dispositivos de su router.
+2. Compruebe que puede abrir `http://<dirección>/` en un navegador e iniciar sesión en la
+   interfaz web.
+3. Elija la **cuenta**:
+   - `admin`: acceso completo, necesario para **reiniciar** el equipo desde Gladys;
+   - `user`: solo lectura (estado de las líneas y puertos, sin reinicio).
+
+   En un equipo nuevo, las contraseñas son iguales al nombre de la cuenta (`admin` /
+   `user`): cámbielas en la interfaz web (_System Management → Device Admin_).
+
+> Consejo: asigne una IP fija al equipo (reserva DHCP en su router), para que la dirección
+> introducida en Gladys no cambie nunca.
+
+## Configuración
+
+| Campo                    | Qué introducir                                                                                        |
+| ------------------------ | ----------------------------------------------------------------------------------------------------- |
+| Dirección del equipo OBi | `192.168.1.50` o `192.168.1.50:8080`. Varios equipos: `192.168.1.50, 192.168.1.51` (misma contraseña) |
+| Cuenta                   | `admin` (reinicio permitido) o `user` (solo lectura)                                                  |
+| Contraseña               | La contraseña de esa cuenta                                                                           |
+| Intervalo (s)            | 5 por defecto. Lo bastante corto para ver sonar un teléfono (un ciclo de timbre dura unos 6 s)        |
+
+Pulse **Probar la conexión**: la respuesta enumera cada equipo, sus líneas y sus puertos, o
+explica el fallo (dirección incorrecta, contraseña incorrecta…).
+
+Después abra **Descubrimiento** y añada el equipo: se convierte en un dispositivo de Gladys.
+
+## El dispositivo
+
+Un dispositivo por equipo, con el nombre de su modelo y su dirección
+(`OBi202 (192.168.1.50)`). Se identifica por su **número de serie**: cambiar la dirección IP
+del equipo conserva el dispositivo, su historial y sus escenas.
+
+| Función          | Contenido                                                                         |
+| ---------------- | --------------------------------------------------------------------------------- |
+| `SP1 status`…    | Estado de cada cuenta SIP: `Registered`, `Backing Off`, `Service Not Configured`… |
+| `OBiTALK status` | Estado del servicio OBiTALK: `Normal`, `Offline`…                                 |
+| `PHONE1 state`…  | Estado de cada puerto de teléfono: `On Hook`, `Off Hook`, `Ringing`               |
+| `Uptime`         | Segundos desde el último arranque del equipo                                      |
+| `Firmware`       | Versión del firmware                                                              |
+
+El equipo muestra una insignia **Local** cuando responde, **Inaccesible** si no.
+
+## Escenas
+
+### Disparadores
+
+| Disparador                   | Cuándo                                            | Variables                                             |
+| ---------------------------- | ------------------------------------------------- | ----------------------------------------------------- |
+| Llamada entrante             | un teléfono empieza a sonar                       | `device_name`, `port`, `caller_number`, `caller_name` |
+| Llamada terminada            | se cuelga un teléfono                             | `device_name`, `port`, `duration_seconds`             |
+| Estado de línea SIP cambiado | una línea se registra o pierde su registro        | `device_name`, `service`, `status`, `status_text`     |
+| Equipo en línea o no         | el equipo deja de responder, o vuelve a responder | `device_name`, `host`, `status`, `reason`             |
+
+Cada disparador puede limitarse a un equipo, un puerto, una línea o un estado. Ejemplo:
+_cuando suene PHONE1, envíame «Llamada de \{\{triggerEvent.data.caller_number\}\}»_.
+
+### Acciones
+
+| Acción                          | Resultado (salidas)                                                                 |
+| ------------------------------- | ----------------------------------------------------------------------------------- |
+| Reiniciar un equipo OBi         | `rebooted`, `message` (necesita la cuenta `admin`; las llamadas en curso se cortan) |
+| Leer el estado de un equipo OBi | `reachable`, `registered`, `status`, `in_call`, `ringing`                           |
+
+Ejemplo: _cada noche a las 4, si no hay ninguna llamada en curso (`in_call` falso), reinicia
+el equipo_.
+
+## Widget del panel
+
+El widget **Equipo OBi** muestra las líneas, los puertos de teléfono y el tiempo activo de
+un equipo, con un botón **Reiniciar** (pide confirmación). Elija el equipo en los ajustes
+del widget.
+
+## Solución de problemas
+
+- **«inaccesible»**: compruebe la dirección, que el equipo esté encendido y que Gladys esté
+  en la misma red.
+- **«usuario o contraseña incorrectos»**: inicie sesión en la interfaz web con la misma
+  cuenta para comprobar la contraseña.
+- **«esta dirección no responde como un equipo OBi»**: la dirección apunta a otro
+  dispositivo.
+- **No se detecta el timbre**: baje el intervalo de actualización a 5 s o menos.
+- **Reinicio rechazado**: use la cuenta `admin`.
+
+## Privacidad
+
+La integración solo habla con los equipos que ha introducido, en su red local. La contraseña
+se guarda en un campo secreto de Gladys y nunca se escribe en los registros.
+
+## Parámetros de configuración
+
+Estos son los parámetros que Obihai OBi te pide en su pantalla de configuración en Gladys.
+
+| Parámetro | Tipo | Obligatorio | Descripción |
+| --- | --- | --- | --- |
+| Primeros pasos | `section` | No | La integración lee las páginas de estado de su equipo OBi en su red local, como su interfaz web. Sin nube ni cuenta OBiTALK: introduzca la dirección IP del equipo y la contraseña de su interfaz web (cuenta admin para permitir reinicios). |
+| Dirección del equipo OBi | `string` | Sí | Dirección IP o nombre del equipo en su red (marque ***1 en un teléfono conectado para oírla). Varios equipos con la misma contraseña: sepárelos con comas. |
+| Cuenta | `select` | No | Cuenta de la interfaz web del OBi. admin puede reiniciar el equipo; user solo puede leerlo. |
+| Contraseña | `secret` | Sí | Contraseña de esa cuenta (admin por defecto en un equipo nuevo: cámbiela). |
+| Intervalo de actualización (s) | `number` | No | Frecuencia de lectura de los equipos, en segundos. Manténgala corta (5 s) para detectar las llamadas entrantes mientras suena el teléfono. |
+
+## Cómo instalar Obihai OBi en Gladys
+
+1. En Gladys, abre **Integraciones**: Obihai OBi aparece en el catálogo junto a las integraciones nativas, con una insignia de comunidad.
+2. Haz clic en **Instalar**. Gladys descarga la imagen Docker (`ghcr.io/prohand/gladys-obihaiobi:0.1.1`), la ejecuta en un entorno aislado del núcleo y genera la interfaz de la integración (dispositivos, descubrimiento y configuración).
+3. Abre la pantalla de **Configuración** de la integración, rellena los parámetros y guarda.
+4. También puedes instalarla directamente desde la URL de su repositorio: [https://github.com/prohand/gladys-obihaiobi](https://github.com/prohand/gladys-obihaiobi).
+
+Obihai OBi requiere Gladys `>=5.3.0`. El catálogo de Gladys se actualiza cada hora, así que una nueva versión está disponible como máximo una hora después de publicarse.
+
+¿Todavía no usas Gladys? Es gratuito y de código abierto: [sigue la guía de instalación](/es/docs/) para empezar.
+
+## Sobre las integraciones externas
+
+Obihai OBi es una **integración externa**: una integración comunitaria empaquetada como contenedor Docker y publicada en GitHub. Gladys la instala con un clic y la ejecuta en un entorno aislado del núcleo. La publica y mantiene [prohand](https://github.com/prohand), no el equipo principal de Gladys.
+
+- [Explorar todas las integraciones](/es/docs/integrations/), nativas y de la comunidad
+- [Crear y publicar tu propia integración externa](/es/docs/dev/external-integrations/)
+- [Código fuente en GitHub](https://github.com/prohand/gladys-obihaiobi) — [fuente de esta documentación](https://github.com/prohand/gladys-obihaiobi/blob/HEAD/docs/es.md)

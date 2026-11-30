@@ -20,7 +20,7 @@ https://github.com/cicoub13/gladys-philips-hue instead. */}
 import ExternalIntegrationHeader from "@site/src/components/ExternalIntegrationHeader";
 import ExternalIntegrationProducts from "@site/src/components/ExternalIntegrationProducts";
 
-<ExternalIntegrationHeader integration={{"name":"Philips Hue","description":"Pilotez vos lampes Philips Hue (marche/arrêt, luminosité, couleur, température de blanc) en local.","owner":"cicoub13","owner_avatar_url":"https://avatars.githubusercontent.com/u/1773153?v=4","repo_url":"https://github.com/cicoub13/gladys-philips-hue","cover_url":"https://integration-store-storage.gladysassistant.com/covers/cicoub13--gladys-philips-hue.jpg","type":"device","version":"2.0.3","gladys_version":">=5.1.0","stars":0,"pushed_at":"2026-11-22T20:31:45Z"}} />
+<ExternalIntegrationHeader integration={{"name":"Philips Hue","description":"Pilotez vos lampes Philips Hue (marche/arrêt, luminosité, couleur, température de blanc) en local.","owner":"cicoub13","owner_avatar_url":"https://avatars.githubusercontent.com/u/1773153?v=4","repo_url":"https://github.com/cicoub13/gladys-philips-hue","cover_url":"https://integration-store-storage.gladysassistant.com/covers/cicoub13--gladys-philips-hue.jpg","type":"device","version":"2.2.0","gladys_version":">=5.1.0","stars":0,"pushed_at":"2026-11-25T09:45:00Z"}} />
 
 <ExternalIntegrationProducts name={"Philips Hue"} products={[{"label":"pont Philips Hue","href":"https://www.amazon.fr/s?k=pont+Philips+Hue&tag=gladproj-21"},{"label":"kit de démarrage Philips Hue White and Color","href":"https://www.amazon.fr/s?k=kit+de+d%C3%A9marrage+Philips+Hue+White+and+Color&tag=gladproj-21"},{"label":"Philips Hue Lightstrip","href":"https://www.amazon.fr/s?k=Philips+Hue+Lightstrip&tag=gladproj-21"}]} />
 
@@ -42,11 +42,21 @@ qu'elle prend en charge :
 | Color light             |      ✅      |     ✅     |   ✅    |                      |
 | Extended color light    |      ✅      |     ✅     |   ✅    |          ✅          |
 
-L'intégration interroge votre bridge à l'intervalle choisi dans **Intervalle de
-rafraîchissement** (toutes les minutes par défaut) : les changements faits hors
-de Gladys — application Hue, interrupteur mural, variateur, automatisations Hue
-— apparaissent dans Gladys dans cet intervalle. Ceux faits depuis Gladys
+Les changements faits hors de Gladys — application Hue, interrupteur mural,
+variateur, automatisations Hue — apparaissent immédiatement dans Gladys avec un
+bridge carré (firmware 1.48 ou plus récent) ou un Hue Bridge Pro : le bridge les
+envoie à l'intégration. L'intégration interroge aussi votre bridge à
+l'intervalle choisi dans **Intervalle de rafraîchissement** (toutes les minutes
+par défaut), par sécurité ; avec le bridge rond, qui n'envoie rien, les
+changements apparaissent dans cet intervalle. Ceux faits depuis Gladys
 apparaissent immédiatement.
+
+Pour recevoir ces changements, un bridge appairé en HTTP simple passe de
+lui-même en HTTPS, sans nouvel appairage.
+
+Une lampe coupée à l'interrupteur mural apparaît éteinte dans Gladys, avec un
+badge **injoignable** sur la page Appareils, jusqu'à ce qu'elle soit de nouveau
+alimentée.
 
 ### Scènes Hue dans les scènes Gladys
 
@@ -88,14 +98,34 @@ la scène Gladys continue de s'exécuter.
 4. Dans les 30 secondes, cliquez sur **Appairer le bridge**. En cas de succès,
    vos lampes apparaissent dans l'onglet **Découverte**, prêtes à être créées.
 
+### Remplacer un bridge
+
+Après avoir remplacé votre bridge ou migré vers un Hue Bridge Pro, appairez le
+nouveau (étapes ci-dessus).
+
+L'intégration reconnaît le nouveau bridge comme le remplaçant de l'ancien quand
+l'ancien ne fonctionne plus (ou a été oublié) et que le nouveau porte au moins
+la moitié de ses lampes créées dans Gladys. Il prend alors la
+place de l'ancien : les lampes déjà créées continuent de fonctionner, avec leurs
+pièces, scènes et historique, et le message indique quel bridge il remplace.
+
+Sinon, les lampes du nouveau bridge apparaissent comme de nouveaux appareils
+dans l'onglet **Découverte**. Cliquez sur **Oublier les bridges injoignables** :
+l'intégration oublie tous les bridges appairés qui ne répondent plus, ou
+n'acceptent plus l'intégration, et cesse de les signaler injoignables. Un bridge
+qui fonctionne n'est jamais oublié, même s'il est occupé, pas plus qu'un bridge
+qui vient tout juste de cesser de répondre (il redémarre peut-être) : recliquez
+quand il ne répond plus depuis 5 minutes. Supprimez ensuite les anciens
+appareils depuis la page Appareils.
+
 ## Comment le bridge est trouvé
 
-Trois méthodes sont tentées, dans cet ordre, et la première qui trouve un bridge
-l'emporte :
-
-1. **SSDP** sur votre réseau local, effectué par Gladys pour le compte de
-   l'intégration ;
-2. **mDNS** (`_hue._tcp`), par le même mécanisme ;
+1. **mDNS** (`_hue._tcp`) sur votre réseau local, effectué par Gladys pour le
+   compte de l'intégration : la méthode recommandée par Philips, et la seule à
+   laquelle répond un Hue Bridge Pro ;
+2. **SSDP**, par le même mécanisme, pour les bridges dont le mDNS n'atteint pas
+   Gladys. Les bridges trouvés par les deux méthodes sont réunis : plusieurs
+   bridges (un bridge carré et un Bridge Pro, par exemple) sont tous trouvés ;
 3. le service **N-UPnP** de Philips (`discovery.meethue.com`) en dernier recours.
    Celui-ci est un service _cloud_ Philips : il nécessite un accès Internet et ne
    renvoie que les bridges vus depuis la même adresse IP publique. Il n'est
@@ -138,15 +168,39 @@ trouverez dans l'application Hue, dans **Paramètres → Mes appareils → Bridg
 l'appairage manque. Appuyez sur le bouton rond du bridge, puis recliquez sur
 **Appairer le bridge** dans les 30 secondes qui suivent.
 
-**Les lampes ne répondent plus** : vérifiez que le bridge n'a pas changé
-d'adresse IP (fixez-la dans votre box), puis relancez une découverte.
+**Les lampes ne répondent plus** : le bridge a peut-être changé d'adresse IP.
+L'intégration le cherche sur votre réseau local en arrière-plan, et le suit à sa
+nouvelle adresse sans nouvel appairage ; **Découvrir les bridges** fait de même
+tout de suite. Si les lampes ne reviennent toujours pas, appuyez sur le bouton
+du bridge, puis recliquez sur **Appairer le bridge**. Vos lampes gardent leurs
+appareils dans Gladys. Fixez tout de même l'adresse du bridge dans votre box
+pour qu'elle ne change plus. Deux exceptions :
+
+- Un bridge encore appairé en HTTP simple (le bridge rond, ou un bridge carré
+  que l'intégration n'a pas encore passé en HTTPS) n'est pas suivi : rien ne
+  prouve que ce qui répond à la nouvelle adresse est bien votre bridge, et sa
+  clé y partirait en clair. Appairez-le à nouveau (bouton du bridge) : ses
+  lampes gardent leurs appareils.
+- Un bridge appairé avec la version 1.1.0 ou antérieure via **Adresse IP du
+  bridge**, que l'intégration n'a pas joint depuis sa mise à jour, n'est pas
+  suivi et revient avec de nouveaux appareils.
+
+**Les lampes ne répondent plus après une mise à jour du bridge** : depuis le
+firmware 1.78, le bridge refuse le HTTP simple. Un bridge appairé en HTTP passe
+automatiquement en HTTPS, sans nouvel appairage, et les logs indiquent
+`Bridge … blocks plain HTTP, switched to HTTPS`. Si les logs indiquent plutôt
+`HTTPS failed too`, appuyez sur le bouton du bridge et recliquez sur
+**Appairer le bridge** : vos lampes gardent leurs appareils dans Gladys.
 
 **« Bridge Hue injoignable. Vérifiez qu'il est allumé et sur le même réseau que
 Gladys. »** dans l'état de connexion : le bridge appairé ne répond plus. Tant
 qu'il est absent, une commande peut échouer avec
 `Hue bridge unreachable: light … will be available again as soon as the bridge answers`.
 L'intégration continue d'essayer en arrière-plan, et les lampes reviennent
-d'elles-mêmes dès que le bridge répond.
+d'elles-mêmes dès que le bridge répond. Si ce bridge a disparu pour de bon
+(remplacé, migré vers un Hue Bridge Pro), cliquez sur **Oublier les bridges
+injoignables** (voir « Remplacer un bridge »). Un bridge réinitialisé n'a besoin
+que d'être appairé à nouveau.
 
 **« Un bridge Hue a été trouvé mais n'a pas pu être appairé »** : le bridge a
 répondu à la découverte, puis a échoué pendant l'appairage. Vérifiez qu'il reste
@@ -171,12 +225,12 @@ Voici les paramètres demandés par Philips Hue dans son écran de configuration
 | --- | --- | --- | --- |
 | Appairer votre bridge Hue | `section` | Non | Utilisez les boutons ci-dessous : d'abord « Découvrir les bridges » pour trouver votre bridge Hue sur le réseau, puis appuyez sur le bouton physique du bridge et cliquez sur « Appairer le bridge » dans les 30 secondes. Vous pouvez aussi renseigner l'IP du bridge manuellement si la découverte automatique échoue. |
 | Adresse IP du bridge (optionnel) | `string` | Non | Nécessaire uniquement si la découverte automatique ne trouve pas votre bridge. Exemple : 192.168.1.42 |
-| Intervalle de rafraîchissement | `select` | Non | Fréquence de rafraîchissement de l'état des lampes depuis le bridge. |
+| Intervalle de rafraîchissement | `select` | Non | Fréquence de lecture de l'état des lampes depuis le bridge. Un bridge carré ou un Bridge Pro envoie aussi les changements immédiatement : ce rafraîchissement sert alors de filet de sécurité. |
 
 ## Comment installer Philips Hue dans Gladys
 
 1. Dans Gladys, ouvrez **Intégrations** : Philips Hue apparaît dans le catalogue, aux côtés des intégrations natives, avec un badge communautaire.
-2. Cliquez sur **Installer**. Gladys télécharge l'image Docker (`ghcr.io/cicoub13/gladys-philips-hue:2.0.3`), la démarre dans un bac à sable isolé du cœur, et génère l'interface de l'intégration (appareils, découverte et configuration).
+2. Cliquez sur **Installer**. Gladys télécharge l'image Docker (`ghcr.io/cicoub13/gladys-philips-hue:2.2.0`), la démarre dans un bac à sable isolé du cœur, et génère l'interface de l'intégration (appareils, découverte et configuration).
 3. Ouvrez l'écran **Configuration** de l'intégration, remplissez les paramètres, puis enregistrez.
 4. Vous pouvez aussi l'installer directement depuis l'URL de son dépôt : [https://github.com/cicoub13/gladys-philips-hue](https://github.com/cicoub13/gladys-philips-hue).
 

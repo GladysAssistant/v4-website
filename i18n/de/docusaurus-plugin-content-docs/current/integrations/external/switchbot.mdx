@@ -20,7 +20,7 @@ https://github.com/guim31/gladys-switchbot instead. */}
 import ExternalIntegrationHeader from "@site/src/components/ExternalIntegrationHeader";
 import ExternalIntegrationProducts from "@site/src/components/ExternalIntegrationProducts";
 
-<ExternalIntegrationHeader integration={{"name":"SwitchBot","description":"SwitchBot-Geräte über die offizielle Cloud-API: Bots, Steckdosen, Vorhänge, Schlösser, Sensoren.","owner":"guim31","owner_avatar_url":"https://avatars.githubusercontent.com/u/33096540?v=4","repo_url":"https://github.com/guim31/gladys-switchbot","cover_url":"https://integration-store-storage.gladysassistant.com/covers/guim31--gladys-switchbot.png","type":"device","version":"1.2.0","gladys_version":">=5.1.0","stars":0,"pushed_at":"2026-11-23T07:27:33Z"}} />
+<ExternalIntegrationHeader integration={{"name":"SwitchBot","description":"SwitchBot-Geräte über die offizielle Cloud-API: Bots, Steckdosen, Vorhänge, Schlösser, Sensoren.","owner":"guim31","owner_avatar_url":"https://avatars.githubusercontent.com/u/33096540?v=4","repo_url":"https://github.com/guim31/gladys-switchbot","cover_url":"https://integration-store-storage.gladysassistant.com/covers/guim31--gladys-switchbot.png","type":"device","version":"1.4.0","gladys_version":">=5.1.0","stars":0,"pushed_at":"2026-11-27T10:08:06Z"}} />
 
 <ExternalIntegrationProducts name={"SwitchBot"} products={[{"label":"SwitchBot Hub 2","href":"https://www.amazon.de/s?k=SwitchBot+Hub+2&tag=gladproj0e-21"},{"label":"SwitchBot Bot","href":"https://www.amazon.de/s?k=SwitchBot+Bot&tag=gladproj0e-21"},{"label":"SwitchBot Curtain 3","href":"https://www.amazon.de/s?k=SwitchBot+Curtain+3&tag=gladproj0e-21"}]} />
 
@@ -165,6 +165,19 @@ SwitchBot, der übliche Zustand eines entriegelten Lock Ultra), als **entriegelt
 mit der Klinke öffnen. Die anderen Modelle lesen diesen Zustand weiter als verriegelt, bis eine Diagnose
 etwas anderes zeigt.
 
+Bei einem Lock Ultra oder Ultra Max (seit der Version nach 1.3.0) **sendet Entriegeln kein `unlock`
+mehr**, das die Tür öffnet:
+Der SwitchBot-Befehl `unlock` entriegelt bei diesen Modellen und zieht die Falle zurück, die Tür geht
+auf (bei einem Ultra Max beobachtet). Der Schalter **Verriegeln / entriegeln** sendet zum Entriegeln
+deshalb `deadbolt`: Der Riegel fährt ein, die Tür bleibt zu, bis du die Klinke drückst (an einem Ultra Max geprüft; bei manchen Lock Ultra zieht `deadbolt`
+laut Nutzern die Falle kurz mit, OpenWonderLabs/SwitchBotAPI#416: sag uns, was deins tut). Die Tür aus
+Gladys öffnen geht über einen eigenen Knopf **Tür öffnen** (`unlock`), nur mit der zweiten Option
+**Öffnen der Tür erlauben (Lock Ultra)**, standardmäßig aus; füge das Schloss danach hinzu oder
+aktualisiere es. Lass sie aus, wenn du sie nicht brauchst: Wer den Knopf erreicht, öffnet die Tür.
+Der Türstatus dieser Schlösser ist unzuverlässig (die SwitchBot-App selbst kann die Tür offen
+zeigen, obwohl sie zu ist): Die Integration verlässt sich nie darauf, um einen Befehl zu senden oder
+abzulehnen.
+
 Bezeichnungen (seit der Version nach 1.1.0): **Verriegeln / entriegeln** ist der Befehl (der Schalter im
 Dashboard sendet die gewählte Aktion), **Schlossstatus** zeigt, ob das Schloss verriegelt ist, und
 **Türstatus** zeigt nur, ob die Tür offen oder geschlossen ist: Eine „geschlossene“ Tür kann
@@ -173,10 +186,14 @@ Schloss behält die alten Namen (du kannst die Funktionen in Gladys umbenennen),
 Kennungen ändern sich nicht.
 
 Der Knopf **Nur den Riegel entriegeln** wirkt nur bei einem verriegelten Schloss: Er verriegelt
-nicht wieder. Ist das Schloss schon als entriegelt gelesen, wird er abgelehnt (rote Meldung, nach einer Abfrage direkt davor), denn
-ein Lock Ultra Max hat in diesem Fall versucht zu verriegeln. Meldet SwitchBot, dass ein
-Verriegelungsbefehl am Schloss gescheitert ist (Fehler 190, oft „Status nicht synchronisiert“),
-sendet die Integration ihn nach 3 Sekunden noch einmal und zeigt dann den Fehler rot an.
+nicht wieder. Ist das Schloss schon als entriegelt gelesen (nach einer Abfrage direkt davor), wird
+nichts gesendet und nichts schlägt fehl: `deadbolt` hat ein Lock Ultra Max in diesem Fall wieder
+verriegelt. Schlägt diese Abfrage fehl oder ist das Schloss in Bewegung, blockiert oder unbekannt,
+wird der Befehl abgelehnt und nichts gesendet. Verriegeln geht mit dem Schalter **Verriegeln / entriegeln**. Meldet SwitchBot, dass ein
+Ver- oder Entriegelungsbefehl am Schloss gescheitert ist (Fehler 190, oft „Status nicht
+synchronisiert“), sendet die Integration `lock` oder `unlock` nach 1,5 Sekunden noch einmal (nie
+`deadbolt`) und zeigt dann den Fehler rot an. Ein Schloss verriegelt keine offen gebliebene Tür:
+schließ sie zuerst. Gladys wartet 5 Sekunden auf einen Befehl: Eine spätere Antwort wird nicht angezeigt, ein Fehler steht dann nur in den Protokollen der Integration.
 
 ### IR-Fernbedienungen
 
@@ -292,12 +309,13 @@ Diese Einstellungen fragt SwitchBot in seinem Konfigurationsbildschirm in Gladys
 | Echtzeit über Gladys Plus | `boolean` | Nein | Braucht Gladys Plus und dessen Open-API-Schlüssel im Webhook-Block. SwitchBot speichert EINEN Webhook pro Konto: Der einer anderen App (Home Assistant…) wird ersetzt. |
 | IR-Fernbedienungen | `boolean` | Nein | Auch die virtuellen Infrarot-Fernbedienungen deiner Hubs (TV, Klimaanlage…) veröffentlichen, für ihren Ein/Aus-Knopf und die Szenenaktion „IR-Befehl senden“. |
 | Ver- und Entriegeln erlauben | `boolean` | Nein | Aus: Die Schlösser werden nur gelesen. Ein: Danach hinzugefügte Schlösser lassen sich von Gladys, ihren Szenen und Assistenten ver- und entriegeln. |
+| Öffnen der Tür erlauben (Lock Ultra) | `boolean` | Nein | Braucht die Option darüber. Ein: Danach hinzugefügte Lock Ultra und Ultra Max bekommen einen Knopf „Tür öffnen“, der entriegelt und die Falle zieht (die Tür geht auf). Der Schalter des Schlosses sendet diesen Befehl nie zum Entriegeln. |
 | Sprache der Funktionsnamen | `select` | Nein | Namen, die den Funktionen neuer Geräte gegeben werden (Temperatur, Position, Batterie…). |
 
 ## So installierst du SwitchBot in Gladys
 
 1. Öffne in Gladys **Integrationen**: SwitchBot erscheint im Katalog neben den nativen Integrationen, mit einem Community-Badge.
-2. Klicke auf **Installieren**. Gladys lädt das Docker-Image (`ghcr.io/guim31/gladys-switchbot:1.2.0`) herunter, startet es in einer vom Kern isolierten Sandbox und erzeugt die Oberfläche der Integration (Geräte, Erkennung und Konfiguration).
+2. Klicke auf **Installieren**. Gladys lädt das Docker-Image (`ghcr.io/guim31/gladys-switchbot:1.4.0`) herunter, startet es in einer vom Kern isolierten Sandbox und erzeugt die Oberfläche der Integration (Geräte, Erkennung und Konfiguration).
 3. Öffne den Bildschirm **Konfiguration** der Integration, fülle die Einstellungen aus und speichere.
 4. Du kannst sie auch direkt über die URL ihres Repositorys installieren: [https://github.com/guim31/gladys-switchbot](https://github.com/guim31/gladys-switchbot).
 

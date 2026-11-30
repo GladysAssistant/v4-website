@@ -1,0 +1,132 @@
+---
+title: "BorgBase Smart-Home-Integration, kostenlos und Open Source"
+sidebar_label: "BorgBase"
+description: "BorgBase-Sicherungen im Blick: Verzug, Kontingente und Belegung in Szenen und Dashboards. Kostenlos, Open Source, mit einem Klick installiert."
+image: "https://integration-store-storage.gladysassistant.com/covers/William-De71--gladys-borgbase.jpg"
+keywords:
+  - "borgbase"
+  - "borgbase smart home"
+  - "gladys borgbase"
+  - "borgbase gladys assistant"
+  - "externe Integration"
+  - "Open-Source-Hausautomation"
+custom_edit_url: null
+---
+
+{/* GENERATED FILE: built by `yarn load-external-integrations` from the
+integration store. Do not edit by hand, edit docs/de.md in
+https://github.com/William-De71/gladys-borgbase instead. */}
+
+import ExternalIntegrationHeader from "@site/src/components/ExternalIntegrationHeader";
+
+<ExternalIntegrationHeader integration={{"name":"BorgBase","description":"BorgBase-Sicherungen im Blick: Verzug, Kontingente und Belegung in Szenen und Dashboards.","owner":"William-De71","owner_avatar_url":"https://avatars.githubusercontent.com/u/11477113?v=4","repo_url":"https://github.com/William-De71/gladys-borgbase","cover_url":"https://integration-store-storage.gladysassistant.com/covers/William-De71--gladys-borgbase.jpg","type":"device","version":"0.1.0","gladys_version":">=5.3.0","stars":0,"pushed_at":"2026-11-25T21:05:09Z"}} />
+
+## Überblick
+
+Diese Integration überwacht in Gladys die Sicherungs-Repositories eines **BorgBase**-Kontos (Offsite-Hosting für BorgBackup und restic): die Größe jedes Repositorys, sein Kontingent, die Zeit seit der letzten Sicherung und den belegten Speicher des Kontos. Sie warnt dich über deine Szenen, wenn keine Sicherung mehr ankommt oder ein Kontingent voll wird. Sie liest die offizielle GraphQL-API von BorgBase mit einem **Read-Only**-API-Token und ändert nichts an deinem Konto.
+
+Jedes Repository wird ein Gerät, das Konto ebenfalls. Szenenauslöser reagieren auf eine neue Sicherung, eine überfällige Sicherung, wieder laufende Sicherungen und ein Kontingent, das 80, 90 oder 100 % erreicht.
+
+Transport: Cloud. Nur `api.borgbase.com` wird kontaktiert, standardmäßig alle 15 Minuten; deine Sicherungen laufen nie über Gladys.
+
+BorgBase ist ein Dienst der BorgBase Ltd. Diese Integration ist nicht mit BorgBase verbunden.
+
+## Voraussetzungen
+
+- Gladys Assistant 5.3.0 oder neuer.
+- Ein BorgBase-Konto mit mindestens einem Repository.
+- Ein API-Token: Öffne auf borgbase.com **Account → API**, erstelle ein Token mit der Berechtigung **Read Only** (reicht und ist am sichersten), gib ihm bei Bedarf ein Ablaufdatum und kopiere es.
+
+## Konfiguration
+
+| Feld                      | Zweck                                                                                                                             |
+| ------------------------- | --------------------------------------------------------------------------------------------------------------------------------- |
+| API-Token                 | Das Read-Only-Token.                                                                                                              |
+| Überfällig nach (Stunden) | Für Repositories ohne BorgBase-Überwachung: standardmäßig 26 (tägliche Sicherung). Ein überwachtes Repository nutzt seine X Tage. |
+| Abfrageintervall (s)      | 300 bis 3.600 Sekunden, standardmäßig 900; auch die Reaktionszeit der Szenenauslöser.                                             |
+| Sprache der Texte         | Gerätenamen, Zusammenfassungen und Ausgaben der Szenen; standardmäßig automatisch.                                                |
+
+Speichere und drücke dann **Verbindung testen**: Es zeigt, wie viele Repositories gelesen wurden und wie viele eine überfällige Sicherung haben.
+
+Ein Repository ist **überfällig**, wenn es länger als seine Frist keine neue Sicherung erhalten hat: die **Überwachung** des Repositorys auf BorgBase (**Edit repository → Monitoring: X Tage**), wenn sie aktiv ist, sonst das Feld **Überfällig nach**. Ein nie beschriebenes Repository zählt ab seiner Erstellung.
+
+## Verwendung
+
+### Geräte
+
+Erstelle unter **Erkennung** die gewünschten Geräte:
+
+- **BorgBase-Konto \<E-Mail>**: belegter Speicher (GB), Speicherlimit belegt (%), Repositories, überfällige Sicherungen.
+- **BorgBase \<Repository>**: Repository-Größe (GB), Kontingent belegt (%, nur mit Kontingent), Zeit seit der letzten Sicherung (Stunden).
+
+Gladys speichert ihren Verlauf: Vergleiche „Zeit seit der letzten Sicherung“ in einer Szenenbedingung mit jeder Frist oder zeige die Größe in einem Diagramm. Ein Wert, den BorgBase nicht liefert, wird weggelassen, nie auf 0 gesetzt.
+
+### Szenenauslöser
+
+Alle filtern nach Gerät (leer lassen für alle):
+
+- **Neue Sicherung**: In ein Repository wurde geschrieben. BorgBase liefert die Zeit des letzten Schreibvorgangs, daher zählen auch ein Prune oder eine Komprimierung.
+- **Sicherung überfällig**: Ein Repository hat in seiner Frist keine neue Sicherung erhalten (Variablen `hours_since_backup`, `threshold_hours`).
+- **Sicherungen wieder da**: Ein überfälliges Repository hat wieder eine Sicherung erhalten.
+- **Kontingentstufe erreicht**: Ein Repository (seines Kontingents) oder das Konto (seines Speicherlimits) erreicht 80, 90 oder 100 %; Filter auf Stufe und Bereich.
+
+Jedes Ereignis liefert das Gerät, den Repository-Namen, seine Größe und einen Satz `summary`. Die erste Abfrage nach einem Start, einem neuen Token oder einer neuen Frist ist eine Referenz: Nichts wird ausgelöst.
+
+Beispiele:
+
+- Wenn **Sicherung überfällig** auslöst → den `summary` an dein Handy senden.
+- Wenn **Kontingentstufe erreicht** bei 90 % für das Konto → eine Nachricht senden, um an den Tarif zu denken.
+- Jeden Montag um 9 Uhr → **Konto lesen**, dann seinen `summary` senden.
+
+### Szenenaktionen
+
+- **Repository lesen** liefert seinen Status (`ok`, `overdue`, `never`), Größe, Kontingent, Stunden seit der letzten Sicherung und einen Satz `summary`. Eine unbekannte Zahl ist -1.
+- **Konto lesen** liefert den Tarif, den belegten Speicher, das Speicherlimit, die überfälligen Repositories und einen Satz `summary`.
+
+### Widgets
+
+![Das BorgBase-Widget mit der Speicheranzeige, drei Kacheln und den offenen Punkten, das Widget der Sicherungs-Repositories mit einem Badge pro Repository und das Belegungs-Widget mit dem Größenverlauf eines Repositorys (generierte Illustration, kein Screenshot)](https://raw.githubusercontent.com/William-De71/gladys-borgbase/main/docs/assets/widgets.de.png)
+
+- **BorgBase**: Speicherlimit belegt, belegter Speicher, Repositories, überfällige Sicherungen, die Repositories mit offenen Punkten (überfällig, Kontingent ab 90 %) und ein Link zu BorgBase.
+- **Sicherungs-Repositories**: jedes Repository mit Größe, Kontingent, letzter Sicherung und einem Badge; offene Punkte zuerst, nach Name oder größte zuerst.
+- **BorgBase-Belegung**: der Größenverlauf eines Repositorys oder des ganzen Kontos. Es ist der Verlauf, den Gladys speichert: Erstelle zuerst das Gerät.
+
+## Fehlerbehebung
+
+- **„BorgBase lehnt das API-Token ab“**: Das Token ist falsch, abgelaufen oder gelöscht: Erstelle ein neues unter **Account → API**.
+- **„Das Token kann das Konto nicht lesen“**: Das Token liest nur die Repositories; das Kontogerät und das Speicherlimit fehlen.
+- **„BorgBase bittet um weniger Anfragen“**: Erhöhe das Abfrageintervall.
+- **Eine Sicherung ist zu früh überfällig**: Prüfe die **Überwachung** des Repositorys auf BorgBase oder erhöhe **Überfällig nach**.
+- Melde ein Problem mit den Versionen von Gladys und der Integration und ihren Logs; füge nie dein Token ein.
+
+## Konfigurationseinstellungen
+
+Diese Einstellungen fragt BorgBase in seinem Konfigurationsbildschirm in Gladys ab.
+
+| Einstellung | Typ | Pflichtfeld | Beschreibung |
+| --- | --- | --- | --- |
+| Zugriff auf BorgBase | `section` | Nein | Die Integration liest deine Repositories mit einem API-Token. Öffne auf borgbase.com Account, dann den Reiter API, und erstelle ein Token mit der Berechtigung Read Only (das reicht: die Integration ändert nichts). Du kannst ein Ablaufdatum angeben. Kopiere das Token hierher. |
+| API-Token | `secret` | Ja | Ein Read-Only-Token reicht. Nach dem Ablaufdatum lehnt BorgBase es ab. |
+| Überfällige Sicherungen | `section` | Nein | Ein Repository ist überfällig, wenn es zu lange keine neue Sicherung erhalten hat. Ist seine BorgBase-Überwachung aktiv (Edit repository, Monitoring: X Tage), gelten diese X Tage, sonst die Frist unten. |
+| Überfällig nach (Stunden) | `number` | Nein | Für Repositories ohne BorgBase-Überwachung. 26 passt zu einer täglichen Sicherung. |
+| Abfrageintervall (s) | `number` | Nein | Wie oft BorgBase gelesen wird, zwischen 300 und 3600 Sekunden. Das ist auch die Reaktionszeit der Szenenauslöser. |
+| Sprache der Texte | `select` | Nein | Gerätenamen, Zusammenfassungen und Ausgaben der Szenen. Automatisch: die Sprache deines Dashboards, sobald ein BorgBase-Widget angezeigt wurde. |
+
+## So installierst du BorgBase in Gladys
+
+1. Öffne in Gladys **Integrationen**: BorgBase erscheint im Katalog neben den nativen Integrationen, mit einem Community-Badge.
+2. Klicke auf **Installieren**. Gladys lädt das Docker-Image (`ghcr.io/william-de71/gladys-borgbase:0.1.0`) herunter, startet es in einer vom Kern isolierten Sandbox und erzeugt die Oberfläche der Integration (Geräte, Erkennung und Konfiguration).
+3. Öffne den Bildschirm **Konfiguration** der Integration, fülle die Einstellungen aus und speichere.
+4. Du kannst sie auch direkt über die URL ihres Repositorys installieren: [https://github.com/William-De71/gladys-borgbase](https://github.com/William-De71/gladys-borgbase).
+
+BorgBase benötigt Gladys `>=5.3.0`. Der Katalog in Gladys wird stündlich aktualisiert, eine neue Version ist also spätestens eine Stunde nach ihrer Veröffentlichung verfügbar.
+
+Du nutzt Gladys noch nicht? Es ist kostenlos und Open Source: [folge der Installationsanleitung](/de/docs/), um loszulegen.
+
+## Über externe Integrationen
+
+BorgBase ist eine **externe Integration**: eine Community-Integration, die als Docker-Container verpackt und auf GitHub veröffentlicht wird. Gladys installiert sie mit einem Klick und führt sie in einer vom Kern isolierten Sandbox aus. Sie wird von [William-De71](https://github.com/William-De71) veröffentlicht und gepflegt, nicht vom Gladys-Kernteam.
+
+- [Alle Integrationen durchsuchen](/de/docs/integrations/), native und aus der Community
+- [Deine eigene externe Integration bauen und veröffentlichen](/de/docs/dev/external-integrations/)
+- [Quellcode auf GitHub](https://github.com/William-De71/gladys-borgbase) — [Quelle dieser Dokumentation](https://github.com/William-De71/gladys-borgbase/blob/HEAD/docs/de.md)

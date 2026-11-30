@@ -1,0 +1,294 @@
+---
+title: "Integración domótica Aduro, gratuita y de código abierto"
+sidebar_label: "Aduro"
+description: "Control Aduro hybrid pellet stoves (H1 to H6) on your local network. Free, open source, installable in one click."
+image: "https://integration-store-storage.gladysassistant.com/covers/McFlyPartages--gladys-aduro.png"
+keywords:
+  - "aduro"
+  - "domótica aduro"
+  - "gladys aduro"
+  - "aduro gladys assistant"
+  - "integración externa"
+  - "domótica de código abierto"
+custom_edit_url: null
+---
+
+{/* GENERATED FILE: built by `yarn load-external-integrations` from the
+integration store. Do not edit by hand, edit docs/en.md in
+https://github.com/McFlyPartages/gladys-aduro instead. */}
+
+import ExternalIntegrationHeader from "@site/src/components/ExternalIntegrationHeader";
+
+<ExternalIntegrationHeader integration={{"name":"Aduro","description":"Control Aduro hybrid pellet stoves (H1 to H6) on your local network.","owner":"McFlyPartages","owner_avatar_url":"https://avatars.githubusercontent.com/u/44530252?v=4","repo_url":"https://github.com/McFlyPartages/gladys-aduro","cover_url":"https://integration-store-storage.gladysassistant.com/covers/McFlyPartages--gladys-aduro.png","type":"device","version":"1.0.0","gladys_version":">=5.1.0","stars":0,"pushed_at":"2026-11-26T21:18:08Z"}} />
+
+:::info
+
+La documentación de esta integración la escribe su autor y, por ahora, solo está disponible en inglés.
+
+:::
+
+This integration controls **Aduro H1, H2, H3 and H5** hybrid pellet stoves
+(H4 and H6 likely, not confirmed) from Gladys. It talks to the stove **locally**,
+with the protocol of the Aduro Hybrid app: nothing goes through the Internet,
+unless you turn the Aduro cloud relay on yourself.
+
+## 1. Before you start
+
+- The stove is connected to your Wi-Fi (set up with the Aduro Hybrid app).
+- Note its **serial number** and **PIN code**: they are on the sticker of the
+  stove, the ones the app asks for.
+- Give the stove a **fixed IP address** (DHCP reservation on your router). It
+  is required when the stove and Gladys are not on the same network.
+- Gladys 5.1.0 or later.
+
+## 2. Network and firewall
+
+The stove listens on **UDP port 8483**. The integration sends its requests from
+port **1901** and the stove answers to that port.
+
+| Direction | Source            | Destination       | Protocol |
+| --------- | ----------------- | ----------------- | -------- |
+| Request   | Gladys, port 1901 | Stove, port 8483  | UDP      |
+| Reply     | Stove, port 8483  | Gladys, port 1901 | UDP      |
+
+- **Same network**: nothing to do.
+- **Different networks (VLANs)**: allow the request from the IP address of
+  Gladys to the stove's (UDP 8483). A stateful firewall lets the reply back. If
+  yours blocks it, add the return rule (stove:8483 to Gladys:1901).
+  Integrations run in a Docker container: seen from the firewall, the request
+  comes from the IP address of the Gladys machine. Docker's NAT normally keeps
+  the source port 1901.
+- **Automatic search**: it uses a broadcast, which does not cross VLANs.
+  Between two networks, enter the IP address of the stove.
+
+## 3. Installation and configuration
+
+1. Install the **Aduro** integration from the Gladys integration catalog.
+2. Open **Configuration** and fill in:
+
+| Field                     | Purpose                                                              | Default   |
+| ------------------------- | -------------------------------------------------------------------- | --------- |
+| Serial number             | Identifies the stove (sticker)                                       | —         |
+| PIN code                  | Password of the stove (sticker)                                      | —         |
+| IP address                | Fixed IP of the stove; empty = search on the local network           | empty     |
+| Model                     | H1 to H6, used for the device name                                   | H2        |
+| Use the Aduro cloud relay | See section 7                                                        | off       |
+| Language of the states    | Language of the state texts and of the feature names of a new device | English   |
+| Hopper capacity (kg)      | Content of a full hopper                                             | 9.5       |
+| Low pellets alert (%)     | Level that fires "Stove pellets low"                                 | 10        |
+| Automatic stop level (%)  | Stop level when "Stop at low pellets" is on                          | 5         |
+| Smoke too hot (°C / s)    | Threshold and duration of the overheating alert                      | 370 / 30  |
+| Wood fire dying (°C / s)  | Threshold and duration of the wood mode alert                        | 175 / 300 |
+| Forced fan / auger (s)    | Longest run of the forced outputs                                    | 60 / 15   |
+
+3. Save. The integration status turns "connected" once the stove answers.
+4. In the **Devices** tab, add the stove and put it in a room.
+
+Thresholds, capacity and language apply without a restart. Changing the serial
+number, the PIN or the IP address restarts the connection.
+
+## 4. The device
+
+### Controls
+
+| Feature             | Effect                                                                 |
+| ------------------- | ---------------------------------------------------------------------- |
+| Power               | Starts or stops the stove                                              |
+| Heat level          | I, II or III; switches the stove to heat level mode                    |
+| Target temperature  | 5 to 35 °C; switches the stove to temperature mode                     |
+| Operation mode      | Heat level, temperature or wood                                        |
+| Stop at low pellets | Stops the stove at the automatic stop level                            |
+| Resume after wood   | In heat level mode, back to pellets when the wood fire dies (\< 110 °C) |
+| Forced fan          | Manual mode; stops after its duration or above 320 °C of smoke         |
+| Forced auger        | Manual mode; stops after its duration                                  |
+| Pellets refilled    | Sets the hopper back to full capacity                                  |
+| Stove cleaned       | Resets "Burnt since cleaning"                                          |
+| Resume pellets      | Leaves wood mode with the settings used before                         |
+| Reset alarm         | Acknowledges the stove alarm                                           |
+
+A change of heat level, target temperature or mode is followed until the stove
+applies it: it is sent again up to three times, then abandoned after
+100 seconds or when the stove is stopped from elsewhere (button, app). Changes
+made from the Aduro app show up in Gladys.
+
+### Readings
+
+Temperatures (room, smoke, shaft), heat output (kW), carbon monoxide (ppm),
+state and detail as text (with a countdown during ignition), consumption
+(today, yesterday, month, year, total), pellets left (% and kg), pellets time
+left and run-out time, burnt since cleaning, operating times of the stove, the auger and the ignition.
+
+Values are read every 45 seconds, every 5 seconds right after a command.
+Consumption and network are read every 5 minutes.
+
+### Pellets
+
+The stove does not measure its hopper: the integration works out what is left
+from the consumption the stove reports. To keep the level right:
+
+1. set the **hopper capacity**;
+2. press **Pellets refilled** after each full refill;
+3. press **Stove cleaned** after a cleaning.
+
+Counters and switches are kept across restarts.
+
+### Pellets run-out prediction (heat level mode)
+
+In heat level mode, two features tell when the hopper will be empty at the
+current level:
+
+- **Pellets time left**: hours left (usable in scenes);
+- **Pellets run out**: date and time, with "estimate" or "reliable".
+
+The integration learns by itself the consumption of each level (I, II, III)
+while the stove burns steadily: one measurement every 30 minutes at the same
+level, or on a level change after 15 minutes or more. It also learns what an
+ignition burns, added when the stove is not burning yet. When "Stop at low
+pellets" is on, the prediction stops at the automatic stop level.
+
+- While the current level has less than **2 hours** learned, the feature shows
+  "Learning (x h of 2 h at level II)".
+- Past **10 hours** learned at the current level, with measurements under 60
+  days old, the prediction becomes "reliable".
+- In temperature or wood mode, it shows "Not available".
+
+What is learned is kept across restarts. The prediction relies on the hopper
+level: it is only right when "Pellets refilled" is pressed after each refill.
+
+## 5. Dashboard widgets
+
+Two widgets can be added from the dashboard editor.
+
+**Aduro stove**: a drawing of the stove that follows its state:
+
+- **ignition**: the burn pot glows, smoke rises, the light blinks, no flame
+  yet;
+- **heating**: small, medium or large flame by the chosen heat level (I, II,
+  III; in temperature mode, the one the stove picked itself);
+- **wood mode**: logs burning;
+- **off or waiting** (room warm enough): dark glass.
+
+Below it:
+
+- the **fire** (smoke) and **room** temperatures, live;
+- the state, the detail (ignition countdown) and the mode;
+- four buttons: **Start the stove / Stop the stove** (stopping asks for a
+  confirmation), **Small
+  flame**, **Medium flame**, **Large flame**. A flame switches the stove to
+  heat level mode; the button of the current level is highlighted.
+
+**Aduro statistics**: pellets level (gauge), time left, consumption of the day,
+the month and the year, heat output; a chart of the pellets burnt **per day**
+(last 31 days) or **per month** (last 12 months), picked in the widget
+settings; then the run-out time ("≈" while it is not reliable), smoke and shaft
+temperatures, carbon monoxide (orange or red past the stove's thresholds),
+operating times, the ignitions and the consumption learned per level (kg/h),
+the pellets burnt since cleaning and the total.
+
+## 6. Scenes
+
+| Trigger                      | Variables                    |
+| ---------------------------- | ---------------------------- |
+| Stove smoke too hot          | temperature                  |
+| Stove wood fire dying        | temperature                  |
+| Stove pellets low            | level (%), pellets left (kg) |
+| Stove stopped at low pellets | level (%), pellets left (kg) |
+| Stove fault                  | state code, label            |
+
+Each alert fires once. The smoke alert only re-arms once the temperature has
+dropped 20 °C under the threshold.
+
+Examples:
+
+- **Refill reminder**: "Stove pellets low" → send a message "Only
+  \{\{triggerEvent.data.remaining_kg\}\} kg of pellets left".
+- **Fault**: "Stove fault" → send a message with
+  `{{triggerEvent.data.state_label}}`.
+- **Scheduled heating**: at 6:30 on weekdays → set the target temperature to
+  21 °C; at 10 pm → power off.
+
+## 7. Aduro cloud relay (optional)
+
+Off by default. When you turn it on, a stove that cannot be reached locally is
+reached through the Aduro relay (`apprelay20.stokercloud.dk`), as the app does
+away from home. The device badge then shows "cloud", and the integration tries
+the local network again every 15 minutes.
+
+In that mode the serial number, the PIN code and the commands travel
+**unencrypted** over the Internet (the protocol has no encryption). With the
+relay on, turning "Prefer the local connection" off always goes through the
+cloud.
+
+## 8. Troubleshooting
+
+| Symptom                     | What to check                                                      |
+| --------------------------- | ------------------------------------------------------------------ |
+| "The stove does not answer" | IP address, serial number and PIN, then the firewall (section 2)   |
+| No device to add            | The device only shows up once the stove answered                   |
+| "Unreachable" badge         | Three reads failed; the integration searches again by itself       |
+| Unexpected "cloud" badge    | The relay is on and local fails: enter the IP address              |
+| "Unknown state (NN)"        | State code not listed yet: note it and report it                   |
+| Wrong pellet level          | Set the capacity, then press "Pellets refilled" with a full hopper |
+
+The integration logs (integration supervision screen of Gladys) detail every
+failure. The PIN code never appears in them.
+
+## 9. Limits
+
+- The pellets run-out prediction only covers the heat level mode: the
+  temperature mode one (heating / waiting cycles, weather forecast) is not
+  ported.
+- Gladys has no "kg" unit: weights are shown without a unit, the feature name
+  says it.
+- One stove per integration.
+
+## Origin
+
+Port of the Home Assistant module
+[NewImproved/Aduro](https://github.com/NewImproved/Aduro) and of the
+[pyduro](https://github.com/clementprevot/pyduro) library, both MIT-licensed.
+
+## Parámetros de configuración
+
+Estos son los parámetros que Aduro te pide en su pantalla de configuración en Gladys.
+
+| Parámetro | Tipo | Obligatorio | Descripción |
+| --- | --- | --- | --- |
+| Your stove | `section` | No | The serial number and the PIN code are on the sticker of the stove, the same ones the Aduro Hybrid app asks for. Give a fixed IP address when the stove is on another network (VLAN) than Gladys: it cannot be found by broadcast then. |
+| Serial number | `string` | Sí |  |
+| PIN code | `secret` | Sí |  |
+| IP address (optional) | `string` | No | Leave empty to find the stove on the local network. |
+| Model | `select` | No |  |
+| Use the Aduro cloud relay | `boolean` | No | Off by default. When on, a stove that cannot be reached locally is reached through the Aduro relay (apprelay20.stokercloud.dk), as the Aduro app does: the serial number and the PIN code then travel unencrypted over the Internet. |
+| Language of the states | `select` | No | Language of the state texts and of the feature names given to a new device. |
+| Pellets | `section` | No | What is left in the hopper is computed from the consumption the stove reports: press the "Pellets refilled" button of the device after filling it up. |
+| Hopper capacity (kg) | `number` | No |  |
+| Low pellets alert (%) | `number` | No |  |
+| Automatic stop level (%) | `number` | No | Used when the "Stop at low pellets" switch of the device is on. |
+| Temperature alerts | `section` | No | An alert fires the matching scene trigger once the temperature stayed past its threshold for the given duration. |
+| Smoke too hot (°C) | `number` | No |  |
+| Smoke too hot for (s) | `number` | No |  |
+| Wood fire dying (°C) | `number` | No |  |
+| Wood fire dying for (s) | `number` | No |  |
+| Forced outputs | `section` | No | Longest run of the "Forced fan" and "Forced auger" switches. The forced fan also stops above 320 °C of smoke. |
+| Forced fan (s) | `number` | No |  |
+| Forced auger (s) | `number` | No |  |
+
+## Cómo instalar Aduro en Gladys
+
+1. En Gladys, abre **Integraciones**: Aduro aparece en el catálogo junto a las integraciones nativas, con una insignia de comunidad.
+2. Haz clic en **Instalar**. Gladys descarga la imagen Docker (`ghcr.io/mcflypartages/gladys-aduro:1.0.0`), la ejecuta en un entorno aislado del núcleo y genera la interfaz de la integración (dispositivos, descubrimiento y configuración).
+3. Abre la pantalla de **Configuración** de la integración, rellena los parámetros y guarda.
+4. También puedes instalarla directamente desde la URL de su repositorio: [https://github.com/McFlyPartages/gladys-aduro](https://github.com/McFlyPartages/gladys-aduro).
+
+Aduro requiere Gladys `>=5.1.0`. El catálogo de Gladys se actualiza cada hora, así que una nueva versión está disponible como máximo una hora después de publicarse.
+
+¿Todavía no usas Gladys? Es gratuito y de código abierto: [sigue la guía de instalación](/es/docs/) para empezar.
+
+## Sobre las integraciones externas
+
+Aduro es una **integración externa**: una integración comunitaria empaquetada como contenedor Docker y publicada en GitHub. Gladys la instala con un clic y la ejecuta en un entorno aislado del núcleo. La publica y mantiene [McFlyPartages](https://github.com/McFlyPartages), no el equipo principal de Gladys.
+
+- [Explorar todas las integraciones](/es/docs/integrations/), nativas y de la comunidad
+- [Crear y publicar tu propia integración externa](/es/docs/dev/external-integrations/)
+- [Código fuente en GitHub](https://github.com/McFlyPartages/gladys-aduro) — [fuente de esta documentación](https://github.com/McFlyPartages/gladys-aduro/blob/HEAD/docs/en.md)

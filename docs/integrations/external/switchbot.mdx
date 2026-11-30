@@ -20,7 +20,7 @@ https://github.com/guim31/gladys-switchbot instead. */}
 import ExternalIntegrationHeader from "@site/src/components/ExternalIntegrationHeader";
 import ExternalIntegrationProducts from "@site/src/components/ExternalIntegrationProducts";
 
-<ExternalIntegrationHeader integration={{"name":"SwitchBot","description":"SwitchBot devices through the official cloud API: bots, plugs, curtains, locks, sensors, lights.","owner":"guim31","owner_avatar_url":"https://avatars.githubusercontent.com/u/33096540?v=4","repo_url":"https://github.com/guim31/gladys-switchbot","cover_url":"https://integration-store-storage.gladysassistant.com/covers/guim31--gladys-switchbot.png","type":"device","version":"1.2.0","gladys_version":">=5.1.0","stars":0,"pushed_at":"2026-11-23T07:27:33Z"}} />
+<ExternalIntegrationHeader integration={{"name":"SwitchBot","description":"SwitchBot devices through the official cloud API: bots, plugs, curtains, locks, sensors, lights.","owner":"guim31","owner_avatar_url":"https://avatars.githubusercontent.com/u/33096540?v=4","repo_url":"https://github.com/guim31/gladys-switchbot","cover_url":"https://integration-store-storage.gladysassistant.com/covers/guim31--gladys-switchbot.png","type":"device","version":"1.4.0","gladys_version":">=5.1.0","stars":0,"pushed_at":"2026-11-27T10:08:06Z"}} />
 
 <ExternalIntegrationProducts name={"SwitchBot"} products={[{"label":"SwitchBot Hub 2","href":"https://www.amazon.com/s?k=SwitchBot+Hub+2&tag=gladproj-20"},{"label":"SwitchBot Bot","href":"https://www.amazon.com/s?k=SwitchBot+Bot&tag=gladproj-20"},{"label":"SwitchBot Curtain 3","href":"https://www.amazon.com/s?k=SwitchBot+Curtain+3&tag=gladproj-20"}]} />
 
@@ -156,6 +156,17 @@ On a Lock Ultra or Ultra Max, a lock whose deadbolt is retracted while the latch
 the usual state of a Lock Ultra once unlocked) reads **unlocked**: anyone can open with the handle. The other models keep reading
 it locked until a diagnostic shows otherwise.
 
+On a Lock Ultra or Ultra Max (since the version after 1.3.0), **unlocking no longer sends `unlock`**, which opens the door:
+SwitchBot's `unlock` unlocks and pulls the latch on those models, so the door opens, seen on an Ultra
+Max. The **Lock / unlock** switch therefore sends `deadbolt` to unlock: the deadbolt retracts, the
+door stays closed until the handle is turned (checked on an Ultra Max; on some Lock Ultra, users report that `deadbolt` pulls the latch briefly too, OpenWonderLabs/SwitchBotAPI#416: tell
+us what yours does). Opening the door from Gladys is a separate **Open the
+door** button (`unlock`), only with the second option **Allow opening the door (Lock Ultra)**, off
+by default; add or update the lock after turning it on. Leave it off unless you need it: anyone who
+reaches the button opens the door. The door state of these locks is not reliable (the SwitchBot app
+itself can show the door open while it is closed): the integration never relies on it to send or
+refuse a command.
+
 Labels (since the version after 1.1.0): **Lock / unlock** is the command (the dashboard switch sends the action
 you choose), **Lock state** tells whether the lock is locked, and **Door state** only tells
 whether the door is open or closed: a "Closed" door may be unlocked. Names are set when the device
@@ -163,10 +174,14 @@ is added to Gladys: a lock added earlier keeps its old names (rename the feature
 wish), with nothing lost, identifiers do not change.
 
 The **Unlock the deadbolt only** button works from a locked lock only: it does not lock again. If
-the lock already reads unlocked, it is refused (red message, from a read made just before), since a Lock Ultra Max tried to lock
-in that case. When SwitchBot answers that a lock command failed on the lock (error 190, often
-"states not synchronized"), the integration sends it once more after 3 seconds, then shows the
-failure in red.
+the lock already reads unlocked (from a read made just before), nothing is sent and nothing fails:
+`deadbolt` sent then made a Lock Ultra Max lock again. If that read fails, or the lock reads
+moving, jammed or unknown, the command is refused and nothing is sent. Lock with the **Lock / unlock** switch. When
+SwitchBot answers that a lock or unlock command failed on the lock (error 190, often "states not
+synchronized"), the integration sends `lock` or `unlock` once more after 1.5 seconds (never
+`deadbolt`), then shows the failure in red. A lock refuses to lock a door left open: close it
+first. Gladys waits 5 seconds for a command: an answer that comes later is not shown, a
+failure then only goes to the integration logs.
 
 ### IR remotes
 
@@ -279,12 +294,13 @@ These are the settings SwitchBot asks for in its configuration screen in Gladys.
 | Real time through Gladys Plus | `boolean` | No | Needs Gladys Plus and its Open API key in the webhooks block. SwitchBot keeps ONE webhook per account: this replaces the one of another app (Home Assistant...). |
 | IR remotes | `boolean` | No | Also publish the virtual infrared remotes of your hubs (TV, air conditioner...), for their power button and the "Send an IR command" scene action. |
 | Allow locking and unlocking | `boolean` | No | Off: the locks are read only. On: the locks added afterwards can be locked and unlocked from Gladys, its scenes and its assistants. |
+| Allow opening the door (Lock Ultra) | `boolean` | No | Needs the option above. On: the Lock Ultra and Ultra Max added afterwards get an "Open the door" button that unlocks and pulls the latch (the door opens). The lock switch never sends this command to unlock. |
 | Language of the feature names | `select` | No | Names given to the features of new devices (Temperature, Position, Battery...). |
 
 ## How to install SwitchBot in Gladys
 
 1. In Gladys, open **Integrations**: SwitchBot appears in the catalog, next to the native integrations, with a community badge.
-2. Click **Install**. Gladys pulls the Docker image (`ghcr.io/guim31/gladys-switchbot:1.2.0`), starts it in a sandbox isolated from the core, and generates the integration's interface (devices, discovery and configuration).
+2. Click **Install**. Gladys pulls the Docker image (`ghcr.io/guim31/gladys-switchbot:1.4.0`), starts it in a sandbox isolated from the core, and generates the integration's interface (devices, discovery and configuration).
 3. Open the **Configuration** screen of the integration, fill in the settings, and save.
 4. You can also install it directly from its repository URL: [https://github.com/guim31/gladys-switchbot](https://github.com/guim31/gladys-switchbot).
 

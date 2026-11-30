@@ -1,0 +1,197 @@
+---
+title: "Intégration domotique EDL21, gratuite et open source"
+sidebar_label: "EDL21"
+description: "Lisez votre compteur électrique EDL21 / SML via une tête de lecture infrarouge. Gratuite, open source, installable en un clic."
+image: "https://integration-store-storage.gladysassistant.com/covers/gboulvin--Gladys-EDL21.png"
+keywords:
+  - "edl21"
+  - "domotique edl21"
+  - "gladys edl21"
+  - "edl21 gladys assistant"
+  - "intégration externe"
+  - "domotique open source"
+custom_edit_url: null
+---
+
+{/* GENERATED FILE: built by `yarn load-external-integrations` from the
+integration store. Do not edit by hand, edit docs/fr.md in
+https://github.com/gboulvin/Gladys-EDL21 instead. */}
+
+import ExternalIntegrationHeader from "@site/src/components/ExternalIntegrationHeader";
+
+<ExternalIntegrationHeader integration={{"name":"EDL21","description":"Lisez votre compteur électrique EDL21 / SML via une tête de lecture infrarouge.","owner":"gboulvin","owner_avatar_url":"https://avatars.githubusercontent.com/u/78817935?v=4","repo_url":"https://github.com/gboulvin/Gladys-EDL21","cover_url":"https://integration-store-storage.gladysassistant.com/covers/gboulvin--Gladys-EDL21.png","type":"device","version":"1.0.0","gladys_version":">=5.3.0","stars":0,"pushed_at":"2026-11-29T21:51:29Z"}} />
+
+Cette intégration lit les **compteurs électriques intelligents allemands
+EDL21 / eHZ** (EMH, EasyMeter, Iskra, Itron, Landis+Gyr, DZG, Holley,
+Logarex…) via leur interface optique, au format **SML** (Smart Message
+Language). Elle fonctionne à 100 % en local : pas de cloud, pas de compte.
+
+Un compteur EDL21 est un instrument de mesure : rien ne s'y commande.
+L'intégration le **relève** donc — index de soutirage et d'injection,
+puissance réseau, valeurs par phase — et construit sur ces relevés des
+déclencheurs de scène, des actions de scène et des widgets de tableau de bord.
+
+## Matériel nécessaire
+
+1. Une **tête de lecture infrarouge** posée sur l'interface optique du
+   compteur (la fenêtre ronde avec la LED infrarouge, tenue par un aimant).
+2. Un moyen pour Gladys de la joindre **sur votre réseau**. Les intégrations
+   Gladys tournent dans un conteneur isolé : elles ne peuvent pas ouvrir un
+   port USB, la tête doit donc être joignable sur le réseau local, de l'une
+   de ces deux façons :
+   - **SML brut en TCP** (recommandé) : la tête relaie les octets du
+     compteur tels quels sur un port TCP. Exemples : une tête Wi-Fi
+     (Volkszähler, Hichi, bitShake) avec un pont série TCP, Tasmota avec
+     `TCPStart 8888`, ou une tête USB branchée sur une autre machine et
+     partagée avec `ser2net` (`8888:raw:0:/dev/ttyUSB0:9600 8DATABITS NONE 1STOPBIT`) ;
+   - **Tasmota avec un script SML** : la tête décode elle-même le SML et
+     l'intégration interroge son `Status 10` en HTTP.
+
+## Configuration
+
+1. Ouvrez l'onglet **Configuration** de l'intégration.
+2. Renseignez les **Têtes de lecture**, séparées par des virgules :
+   - `192.168.1.50:8888` — SML brut en TCP ;
+   - `http://192.168.1.60` — tête Tasmota ;
+   - un nom facultatif avant un signe égal : `Garage=192.168.1.50:8888`.
+3. Réglages facultatifs :
+   - **Mot de passe web Tasmota**, seulement si votre Tasmota protège son
+     interface web ;
+   - **Intervalle de publication** (10 s par défaut) : délai minimal entre
+     deux relevés envoyés à Gladys. Les valeurs inchangées ne sont pas
+     renvoyées ;
+   - **Seuil de forte consommation** (3000 W par défaut, 0 pour désactiver) :
+     utilisé par le déclencheur de scène « Seuil de consommation » ;
+   - **Hors ligne après** (60 s par défaut) : une tête sans donnée valide
+     pendant cette durée est signalée hors ligne.
+4. Enregistrez, puis cliquez sur **Tester les têtes de lecture** :
+   l'intégration attend un relevé de chaque tête et affiche ce qu'elle a reçu.
+5. Ouvrez l'onglet **Découverte** et ajoutez votre ou vos compteurs.
+
+## Appareils et fonctionnalités
+
+Chaque compteur devient un appareil, identifié par l'identifiant serveur que
+le compteur envoie (il survit à un changement de tête ou d'adresse IP).
+Seules les valeurs réellement envoyées par le compteur deviennent des
+fonctionnalités :
+
+| Code OBIS        | Fonctionnalité                          | Unité |
+| ---------------- | --------------------------------------- | ----- |
+| 1.8.0            | Index de soutirage                      | kWh   |
+| 2.8.0            | Index d'injection                       | kWh   |
+| 1.8.1 / 1.8.2    | Index tarif 1 / 2                       | kWh   |
+| 16.7.0           | Puissance réseau (négative = injection) | W     |
+| 36.7.0 / 56 / 76 | Puissance L1 / L2 / L3                  | W     |
+| 32.7.0 / 52 / 72 | Tension L1 / L2 / L3                    | V     |
+| 31.7.0 / 51 / 71 | Courant L1 / L2 / L3                    | A     |
+
+> La plupart des compteurs EDL21 n'envoient que l'index de soutirage tant que
+> le **jeu de données étendu** n'est pas déverrouillé. Demandez le **code PIN**
+> à 4 chiffres à votre gestionnaire de comptage (Messstellenbetreiber),
+> saisissez-le avec une lampe de poche sur le capteur optique, puis passez
+> `InF` sur `On`. Les nouvelles valeurs apparaissent d'elles-mêmes : un bouton
+> **Mettre à jour** s'affiche dans l'onglet Découverte.
+
+La connexion de la tête apparaît comme un badge **local** sur l'appareil, ou
+**injoignable** quand aucune donnée n'arrive.
+
+## Têtes Tasmota
+
+Tasmota nomme les valeurs d'après votre script SML. L'intégration reconnaît
+le code OBIS dans le nom (`1_8_0`, `16_7_0`…) et les libellés habituels des
+exemples Tasmota : `Total_in`, `Total_out`, `Power_curr`, `Power_L1`…`L3`,
+`Volt_p1`…`p3`, `Amperage_p1`…`p3` et `Meter_Number` (l'identifiant du
+compteur). Nommez ainsi les valeurs de votre script pour qu'elles soient
+reprises.
+
+## Actions (écran de configuration)
+
+- **Tester les têtes de lecture** — attend jusqu'à 15 s un relevé de chaque
+  tête et affiche l'index et la puissance reçus.
+- **Reconnecter les têtes de lecture** — rouvre chaque session (après avoir
+  déplacé ou redémarré une tête).
+
+## Scènes
+
+L'intégration ajoute ses propres cartes à l'éditeur de scènes (Gladys 5.1 ou
+plus récent).
+
+Déclencheurs :
+
+- **Sens du flux d'énergie inversé** — le compteur est passé du soutirage à
+  l'injection, ou l'inverse (une zone morte de 20 W évite les va-et-vient).
+  Variables : `direction` (`import`/`export`), `power`, `meter_name`.
+- **Seuil de consommation** — la puissance réseau a dépassé le seuil configuré
+  (`above`), ou est redescendue 10 % en dessous (`below`). Variables : `state`,
+  `power`, `threshold`, `meter_name`.
+- **Connexion de la tête modifiée** — une tête de lecture s'est tue
+  (`offline`) ou est revenue (`online`). Variables : `status`, `meter_name`.
+
+Actions :
+
+- **Relever un compteur** — renvoie `online`, `power`, `import_kwh`,
+  `export_kwh`, `today_import_kwh`, `today_export_kwh` et `meter_name`.
+- **Relever tous les compteurs** — renvoie la puissance totale (`power`), les
+  totaux du jour et le nombre de compteurs qui répondent.
+- **Reconnecter une tête de lecture** — rouvre la session de la tête d'un
+  compteur et renvoie `online` : si des données fraîches sont arrivées en
+  moins de 10 s.
+
+Pour un simple seuil sur une valeur (tension, puissance d'une phase…), les
+déclencheurs natifs de Gladys sur les fonctionnalités fonctionnent aussi.
+
+## Tableau de bord
+
+- **Compteur électrique** — puissance réseau et index en direct, soutirage et
+  injection du jour, état de la tête, sens du flux et bouton **Reconnecter**.
+  Choisissez le compteur dans les réglages du widget (le premier sinon).
+- **Tous les compteurs** — puissance totale, totaux du jour et une ligne par
+  compteur.
+
+« Aujourd'hui » compte depuis minuit heure locale (le fuseau du conteneur),
+ou depuis le premier relevé le jour où l'intégration démarre.
+
+## Dépannage
+
+- **Aucune donnée** : vérifiez que la tête est bien posée sur la fenêtre
+  optique, que le port TCP répond (`nc 192.168.1.50 8888 | xxd` doit afficher
+  `1b1b 1b1b 0101 0101` toutes les quelques secondes) et que la vitesse est de
+  9600 bauds 8N1.
+- **Erreurs CRC** dans les logs : la tête est mal alignée ou exposée à la
+  lumière ambiante.
+- **Seulement l'index de soutirage** : déverrouillez le jeu de données étendu
+  avec le PIN (voir plus haut).
+- Consultez les logs de l'intégration depuis l'interface Gladys avec
+  `LOG_LEVEL=debug` pour le détail complet.
+
+## Paramètres de configuration
+
+Voici les paramètres demandés par EDL21 dans son écran de configuration dans Gladys.
+
+| Paramètre | Type | Obligatoire | Description |
+| --- | --- | --- | --- |
+| Pour commencer | `section` | Non | Posez une tête de lecture infrarouge sur l'interface optique du compteur et rendez-la joignable sur votre réseau : SML brut en TCP (ser2net, pont série Tasmota, tête Wi-Fi) sous la forme hôte:port, ou une tête Tasmota avec un script SML sous la forme http:\/\/adresse. Séparez plusieurs têtes par des virgules. |
+| Têtes de lecture | `string` | Oui | hôte:port pour du SML brut en TCP, http:\/\/adresse pour Tasmota. Nom facultatif avant un signe égal : Garage=192.168.1.50:8888. |
+| Mot de passe web Tasmota | `secret` | Non | Seulement si votre tête Tasmota protège son interface web (utilisateur admin). |
+| Intervalle de publication (s) | `number` | Non | Délai minimal entre deux relevés envoyés à Gladys. Les valeurs inchangées ne sont pas renvoyées. |
+| Seuil de forte consommation (W) | `number` | Non | Puissance réseau au-delà de laquelle le déclencheur de scène « Seuil de consommation » se déclenche. 0 le désactive. |
+| Hors ligne après (s) | `number` | Non | Une tête de lecture sans donnée valide pendant cette durée est signalée hors ligne. |
+
+## Comment installer EDL21 dans Gladys
+
+1. Dans Gladys, ouvrez **Intégrations** : EDL21 apparaît dans le catalogue, aux côtés des intégrations natives, avec un badge communautaire.
+2. Cliquez sur **Installer**. Gladys télécharge l'image Docker (`ghcr.io/gboulvin/gladys-edl21:1.0.0`), la démarre dans un bac à sable isolé du cœur, et génère l'interface de l'intégration (appareils, découverte et configuration).
+3. Ouvrez l'écran **Configuration** de l'intégration, remplissez les paramètres, puis enregistrez.
+4. Vous pouvez aussi l'installer directement depuis l'URL de son dépôt : [https://github.com/gboulvin/Gladys-EDL21](https://github.com/gboulvin/Gladys-EDL21).
+
+EDL21 nécessite Gladys `>=5.3.0`. Le catalogue dans Gladys se rafraîchit toutes les heures : une nouvelle version est donc disponible au plus tard une heure après sa sortie.
+
+Vous n'utilisez pas encore Gladys ? C'est gratuit et open source : [suivez le guide d'installation](/fr/docs/) pour démarrer.
+
+## À propos des intégrations externes
+
+EDL21 est une **intégration externe** : une intégration communautaire empaquetée dans un conteneur Docker et publiée sur GitHub, que Gladys installe en un clic et exécute dans un bac à sable isolé de son cœur. Elle est publiée et maintenue par [gboulvin](https://github.com/gboulvin), et non par l'équipe cœur de Gladys.
+
+- [Parcourir toutes les intégrations](/fr/docs/integrations/), natives et communautaires
+- [Créer et publier votre propre intégration externe](/fr/docs/dev/external-integrations/)
+- [Code source sur GitHub](https://github.com/gboulvin/Gladys-EDL21) — [source de cette documentation](https://github.com/gboulvin/Gladys-EDL21/blob/HEAD/docs/fr.md)
