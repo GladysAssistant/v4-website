@@ -32,7 +32,7 @@ Cliquez sur votre nom en bas à gauche du menu, puis cliquez sur **« Paramètre
 
 ## Étape 3 : Ouvrez l'onglet « Gladys Plus »
 
-Dans les paramètres, cliquez sur l'onglet **« Gladys Plus »** dans le menu de gauche, puis cliquez sur **« J'ai déjà un compte »**.
+Dans les paramètres, cliquez sur l'onglet **« Gladys Plus »** dans la rangée d'onglets en haut, puis cliquez sur **« J'ai déjà un compte »**.
 
 ![Onglet Gladys Plus dans les paramètres](../../../../../static/img/docs/fr/plus/connect-gladys-plus/settings-gladys-plus.png)
 

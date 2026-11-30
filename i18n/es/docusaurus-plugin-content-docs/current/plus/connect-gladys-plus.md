@@ -32,7 +32,7 @@ Haz clic en tu nombre, abajo a la izquierda del menú, y después en **"Configur
 
 ## Paso 3: Abre la pestaña "Gladys Plus"
 
-En los ajustes, haz clic en la pestaña **"Gladys Plus"** del menú de la izquierda y después en **"Ya tengo una cuenta"**.
+En la configuración, haz clic en la pestaña **"Gladys Plus"** de la fila de pestañas de arriba y después en **"Ya tengo una cuenta"**.
 
 ![Pestaña "Gladys Plus" en los ajustes](../../../../../static/img/docs/en/plus/connect-gladys-plus/settings-gladys-plus.png)
 
@@ -56,7 +56,7 @@ Por el mismo motivo, si las claves de un usuario cambian (por ejemplo, tras rest
 
 ## Paso 6: Vuelve a Gladys Plus
 
-¡Tu instancia ya está conectada! Vuelve a [plus.gladysassistant.com](https://plus.gladysassistant.com) y haz clic en el botón **"He conectado mi instancia, reintentar"** de la página "¡Un último paso!".
+¡Tu instancia ya está conectada! Vuelve a [plus.gladysassistant.com](https://plus.gladysassistant.com) y haz clic en el botón **"He conectado mi instancia, volver a intentarlo"** de la página "¡Un último paso!".
 
 Después se te pedirá que **selecciones tu usuario de Gladys**: elige el usuario local que quieres vincular a tu cuenta de Gladys Plus. ¡Y listo! Ya puedes acceder a tu casa a distancia, de forma segura. 🎉
 

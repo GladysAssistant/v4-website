@@ -808,6 +808,8 @@ function PaymentSuccessContent() {
             </Link>
             <a
               href={COMMUNITY_URL}
+              target="_blank"
+              rel="noopener noreferrer"
               className={styles.helpCard}
               data-track="payment_success_help_forum"
             >

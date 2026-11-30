@@ -32,7 +32,7 @@ Click on your name at the bottom left of the menu, then click on **"Settings"**.
 
 ## Step 3: Open the "Gladys Plus" tab
 
-In the settings, click on the **"Gladys Plus"** tab in the left menu, then click on **"I already have an account"**.
+In the settings, click on the **"Gladys Plus"** tab in the row of tabs at the top, then click on **"I already have an account"**.
 
 ![Gladys Plus tab in settings](../../static/img/docs/en/plus/connect-gladys-plus/settings-gladys-plus.png)
 
