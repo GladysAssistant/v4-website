@@ -19,13 +19,13 @@ Du kannst es [hier](/de/plus) abschließen.
 
 Zuerst musst du in Gladys Plus einen neuen API-Schlüssel erstellen.
 
-Öffne [https://plus.gladysassistant.com/dashboard/settings/gateway-open-api](https://plus.gladysassistant.com/dashboard/settings/gateway-open-api).
+Öffne in Gladys Plus **Einstellungen** > **Open API** oder direkt [https://plus.gladysassistant.com/dashboard/settings/gateway-open-api](https://plus.gladysassistant.com/dashboard/settings/gateway-open-api).
 
 Gib einen Namen für das Gerät ein, das deinen API-Schlüssel verwenden wird.
 
 ![Open-API-Schlüssel erzeugen](../../../../../static/img/docs/en/plus/open-api/create-open-api-key.png)
 
-Klicke auf „Erzeugen“, kopiere dann den API-Schlüssel und speichere ihn irgendwo: Er wird nie wieder angezeigt.
+Klicke auf „Generieren“, kopiere dann den API-Schlüssel und speichere ihn irgendwo: Er wird nie wieder angezeigt.
 
 ## Einen neuen Sensorwert senden
 

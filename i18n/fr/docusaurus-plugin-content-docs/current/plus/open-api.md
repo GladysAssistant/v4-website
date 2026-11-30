@@ -17,7 +17,7 @@ Vous pouvez souscrire à Gladys Plus [ici](/fr/plus).
 
 Vous devez d'abord générer une clé d'API dans Gladys Plus.
 
-Allez à [https://plus.gladysassistant.com/dashboard/settings/gateway-open-api](https://plus.gladysassistant.com/dashboard/settings/gateway-open-api).
+Dans Gladys Plus, ouvrez **Paramètres** > **Open API**, ou allez directement à [https://plus.gladysassistant.com/dashboard/settings/gateway-open-api](https://plus.gladysassistant.com/dashboard/settings/gateway-open-api).
 
 Tapez un nom pour votre clé d'API (le nom du périphérique qui va l'utiliser par exemple), puis cliquez sur "Générer".
 
