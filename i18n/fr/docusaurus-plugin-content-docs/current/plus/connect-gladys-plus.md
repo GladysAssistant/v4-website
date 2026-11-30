@@ -64,4 +64,4 @@ Il vous sera alors demandé de **sélectionner votre utilisateur Gladys** : choi
 
 - **La page « Plus qu'une étape ! » réapparaît alors que vous aviez déjà fait cette étape par le passé** : cela peut arriver lorsque votre double authentification (2FA) a été réinitialisée. Reconnectez-vous simplement dans l'onglet « Gladys Plus » de votre instance locale (étapes 1 à 5 ci-dessus).
 - **Erreur « L'utilisateur n'a pas encore été autorisé localement »** : dans votre instance locale, allez dans les paramètres, onglet « Utilisateurs », et activez l'interrupteur « Autorisé » dans la section « Accès à distance · Gladys Plus » de l'utilisateur (voir l'étape 5 ci-dessus).
-- **Besoin d'aide ?** Écrivez-nous à [hello@gladysassistant.com](mailto:hello@gladysassistant.com) ou posez votre question sur le [forum de la communauté](https://community.gladysassistant.com/).
+- **Besoin d'aide ?** Posez votre question sur le [forum de la communauté](https://community.gladysassistant.com/) : quelqu'un a sûrement eu la même.

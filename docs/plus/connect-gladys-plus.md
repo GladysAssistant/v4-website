@@ -64,4 +64,4 @@ You will then be asked to **select your Gladys user**: choose the local user you
 
 - **The "One last step!" page comes back even though you already completed this step in the past**: this can happen when your two-factor authentication (2FA) was reset. Simply log in again in the "Gladys Plus" tab of your local instance (steps 1 to 5 above).
 - **"The user has not been authorized locally" error**: in your local instance, go to the settings, "Users" tab, and turn on the "Authorized" switch in the "Remote access · Gladys Plus" section of the user (see step 5 above).
-- **Need help?** Contact us at [hello@gladysassistant.com](mailto:hello@gladysassistant.com) or ask on the [community forum](https://community.gladysassistant.com/).
+- **Need help?** Ask on the [community forum](https://community.gladysassistant.com/): someone has probably had the same question.

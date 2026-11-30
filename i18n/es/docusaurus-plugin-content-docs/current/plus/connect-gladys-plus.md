@@ -64,4 +64,4 @@ Después se te pedirá que **selecciones tu usuario de Gladys**: elige el usuari
 
 - **La página "¡Un último paso!" vuelve a aparecer aunque ya completaste este paso en el pasado**: esto puede ocurrir cuando se ha restablecido tu autenticación de dos factores (2FA). Simplemente vuelve a iniciar sesión en la pestaña "Gladys Plus" de tu instancia local (pasos 1 a 5 anteriores).
 - **Error "El usuario no ha sido autorizado en local"**: en tu instancia local, ve a la configuración, pestaña "Usuarios", y activa el interruptor "Autorizado" en la sección "Acceso remoto · Gladys Plus" del usuario (consulta el paso 5 anterior).
-- **¿Necesitas ayuda?** Escríbenos a [hello@gladysassistant.com](mailto:hello@gladysassistant.com) o pregunta en el [foro de la comunidad](https://community.gladysassistant.com/).
+- **¿Necesitas ayuda?** Pregunta en el [foro de la comunidad](https://community.gladysassistant.com/): seguro que alguien ha tenido la misma duda.

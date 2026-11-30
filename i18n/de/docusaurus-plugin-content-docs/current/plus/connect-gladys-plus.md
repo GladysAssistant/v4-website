@@ -64,4 +64,4 @@ Anschließend wirst du aufgefordert, **deinen Gladys-Benutzer auszuwählen**: W�
 
 - **Die Seite „Ein letzter Schritt!“ erscheint wieder, obwohl du diesen Schritt bereits erledigt hast**: Das kann passieren, wenn deine Zwei-Faktor-Authentifizierung (2FA) zurückgesetzt wurde. Melde dich einfach erneut im Tab „Gladys Plus“ deiner lokalen Instanz an (Schritte 1 bis 5 oben).
 - **Fehler „Der Benutzer wurde nicht lokal autorisiert“**: Öffne in deiner lokalen Instanz die Einstellungen, Tab „Benutzer“, und schalte im Abschnitt „Fernzugriff · Gladys Plus“ des Benutzers den Schalter „Autorisiert“ ein (siehe Schritt 5 oben).
-- **Du brauchst Hilfe?** Schreib uns an [hello@gladysassistant.com](mailto:hello@gladysassistant.com) oder frag im [Community-Forum](https://community.gladysassistant.com/).
+- **Du brauchst Hilfe?** Frag im [Community-Forum](https://community.gladysassistant.com/): Jemand hatte bestimmt schon dieselbe Frage.

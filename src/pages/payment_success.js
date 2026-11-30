@@ -81,8 +81,10 @@ function MissingEmailHelp() {
           <Icon name="check" size={16} className={styles.mailHelpIcon} />
           <span>
             <Translate id="paymentSuccess.mail.help.used">
-              The link says it was already used or has expired? Your account is
-              probably already created: log in on plus.gladysassistant.com.
+              The page says the link was already used or has expired? Activation
+              links don't expire with time: yours has most likely already been
+              used, so your account exists. Log in on plus.gladysassistant.com,
+              with “I forgot my password” if needed.
             </Translate>{" "}
             <a href={GLADYS_PLUS_URL} target="_blank" rel="noopener noreferrer">
               <Translate id="paymentSuccess.mail.help.usedLink">
