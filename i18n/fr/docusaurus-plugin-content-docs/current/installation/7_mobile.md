@@ -13,42 +13,27 @@ Pour palier à ça, nous proposons [Gladys Plus](/fr/plus), un service qui proxy
 
 Si vous voulez utiliser Gladys uniquement en local, ou via votre propre domaine, suivez ce tutoriel de la même façon, en remplaçant l'URL de Gladys Plus par l'URL de votre instance Gladys.
 
+Voici Gladys sur un téléphone : la page de connexion de Gladys Plus, puis votre tableau de bord une fois Gladys installée comme une application.
+
+![La page de connexion de Gladys Plus et le tableau de bord de Gladys sur un téléphone](../../../../../static/img/docs/fr/installation/phone/gladys-plus-on-phone.jpg)
+
 ## Sur Android
 
-Il est très simple d'installer Gladys sur un téléphone ou une tablette Android
+Il est très simple d'installer Gladys sur un téléphone ou une tablette Android.
 
-Ouvrez [plus.gladysassistant.com](https://plus.gladysassistant.com/) sur Chrome.
+1. Ouvrez [plus.gladysassistant.com](https://plus.gladysassistant.com/) dans Chrome et connectez-vous avec votre compte Gladys Plus.
+2. Chrome peut vous proposer d'installer Gladys avec un bandeau en bas de l'écran : appuyez dessus.
+3. Si le bandeau n'apparaît pas, appuyez sur les 3 petits points en haut à droite, puis sur "Installer l'application" (ou "Ajouter à l'écran d'accueil", selon votre version de Chrome), et confirmez.
 
-![Android Step 1](../../../../../static/img/docs/fr/installation/phone/android-step-1.jpg)
-
-Vous devriez voir un bouton "Ajouter Gladys à l'écran d'accueil".
-
-Si ce n'est pas le cas, cliquez sur les 3 petits points en haut à droite, et cliquez sur "Ajouter à l'écran d'accueil" :
-
-![Android Step 2](../../../../../static/img/docs/fr/installation/phone/android-step-2.jpg)
-
-Donnez un nom à l'application, et c'est bon !
-
-![Android Step 3](../../../../../static/img/docs/fr/installation/phone/android-step-3.jpg)
-
-Vous avez maintenant une application qui est en tout point semblable à une application native.
+C'est bon ! Gladys a maintenant sa propre icône sur votre écran d'accueil et s'ouvre en plein écran, comme une application native.
 
 ## Sur iOS
 
-Il est très simple d'installer Gladys sur un appareil iOS (Autant un iPhone qu'un iPad).
+Il est très simple d'installer Gladys sur un appareil iOS (autant un iPhone qu'un iPad).
 
-Ouvrez [plus.gladysassistant.com](https://plus.gladysassistant.com/) dans Safari, and cliquez sur le bouton "Partager" en bas de l'écran :
-
-![iOS Step 1](../../../../../static/img/docs/en/installation/phone/ios-step-1.jpg)
-
-Cliquez sur "Ajouter à l'écran d'accueil" :
-
-![iOS Step 2](../../../../../static/img/docs/en/installation/phone/ios-step-2.jpg)
-
-Donnez un nom à l'application, et "Ajouter" :
-
-![iOS Step 3](../../../../../static/img/docs/en/installation/phone/ios-step-3.jpg)
+1. Ouvrez [plus.gladysassistant.com](https://plus.gladysassistant.com/) dans Safari et connectez-vous avec votre compte Gladys Plus.
+2. Appuyez sur le bouton "Partager". Sur les versions récentes d'iOS, il se trouve dans le menu "⋯" à côté de la barre d'adresse.
+3. Appuyez sur "Sur l'écran d'accueil".
+4. Donnez un nom à l'application, et appuyez sur "Ajouter".
 
 C'est bon, vous avez installé Gladys sur votre téléphone !
-
-![iOS Step 4](../../../../../static/img/docs/en/installation/phone/ios-step-4.jpg)

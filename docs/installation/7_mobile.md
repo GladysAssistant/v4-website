@@ -22,43 +22,30 @@ We offer [Gladys Plus](/plus), a service that proxy the traffic from [plus.glady
 
 If you want to use Gladys locally only, or with your own domain, you can follow this tutorial with the address of your Gladys instance.
 
+Here is Gladys on a phone: the Gladys Plus sign-in page, then your dashboard once Gladys is installed as an app.
+
+![Gladys Plus sign-in page and the Gladys dashboard on a phone](../../static/img/docs/en/installation/phone/gladys-plus-on-phone.jpg)
+
 ## On Android
 
 It's super simple to install Gladys on an Android phone or tablet.
 
-Open [plus.gladysassistant.com](https://plus.gladysassistant.com/) in Chrome.
+1. Open [plus.gladysassistant.com](https://plus.gladysassistant.com/) in Chrome and sign in with your Gladys Plus account.
+2. Chrome may offer to install Gladys with a banner at the bottom of the screen: tap it.
+3. If you don't see the banner, tap the three dots in the top right corner, then "Install app" (or "Add to home screen", depending on your version of Chrome), and confirm.
 
-You should see a button "Add Gladys to home screen" at the bottom.
-
-![Android Step 1](../../static/img/docs/en/installation/phone/android-step-1.jpg)
-
-If not, you can still go to the three dots in the right-hand corner, and click on "Install app":
-
-![Android Step 2](../../static/img/docs/en/installation/phone/android-step-2.jpg)
-
-Success! You can now enjoy Gladys/Gladys Plus as an app.
-
-![Android Step 3](../../static/img/docs/en/installation/phone/android-step-3.jpg)
+Success! Gladys now has its own icon on your home screen and opens full screen, like a native app.
 
 ## On iOS
 
-It's super simple to install Gladys on an iOS device (iPhone/iPad)
+It's super simple to install Gladys on an iOS device (iPhone/iPad).
 
-Open [plus.gladysassistant.com](https://plus.gladysassistant.com/) in Safari, and click on the share button on the bottom of the page.
-
-![iOS Step 1](../../static/img/docs/en/installation/phone/ios-step-1.jpg)
-
-Click on "Add to home screen":
-
-![iOS Step 2](../../static/img/docs/en/installation/phone/ios-step-2.jpg)
-
-Give a name to the app, and click "add":
-
-![iOS Step 3](../../static/img/docs/en/installation/phone/ios-step-3.jpg)
+1. Open [plus.gladysassistant.com](https://plus.gladysassistant.com/) in Safari and sign in with your Gladys Plus account.
+2. Tap the Share button. On recent versions of iOS, it is in the "⋯" menu next to the address bar.
+3. Tap "Add to Home Screen".
+4. Give a name to the app, and tap "Add".
 
 Success! You have Gladys Plus on your home screen.
-
-![iOS Step 4](../../static/img/docs/en/installation/phone/ios-step-4.jpg)
 
 ## Frequently asked questions
 

@@ -22,43 +22,30 @@ Ofrecemos [Gladys Plus](/es/plus), un servicio que redirige el tráfico desde [p
 
 Si quieres usar Gladys solo en local, o con tu propio dominio, puedes seguir este tutorial con la dirección de tu instancia de Gladys.
 
+Así se ve Gladys en un móvil: la página de inicio de sesión de Gladys Plus y, después, tu panel una vez que Gladys está instalado como una app.
+
+![La página de inicio de sesión de Gladys Plus y el panel de Gladys en un móvil](../../../../../static/img/docs/en/installation/phone/gladys-plus-on-phone.jpg)
+
 ## En Android
 
 Instalar Gladys en un móvil o tablet Android es superfácil.
 
-Abre [plus.gladysassistant.com](https://plus.gladysassistant.com/) en Chrome.
+1. Abre [plus.gladysassistant.com](https://plus.gladysassistant.com/) en Chrome e inicia sesión con tu cuenta de Gladys Plus.
+2. Es posible que Chrome te proponga instalar Gladys con un aviso en la parte inferior de la pantalla: tócalo.
+3. Si no aparece el aviso, toca los tres puntos de la esquina superior derecha, luego "Instalar aplicación" (o "Añadir a pantalla de inicio", según tu versión de Chrome) y confirma.
 
-Deberías ver un botón "Añadir Gladys a la pantalla de inicio" en la parte inferior.
-
-![Android paso 1](../../../../../static/img/docs/en/installation/phone/android-step-1.jpg)
-
-Si no aparece, también puedes tocar los tres puntos de la esquina superior derecha y seleccionar "Instalar aplicación":
-
-![Android paso 2](../../../../../static/img/docs/en/installation/phone/android-step-2.jpg)
-
-¡Listo! Ya puedes disfrutar de Gladys/Gladys Plus como una app.
-
-![Android paso 3](../../../../../static/img/docs/en/installation/phone/android-step-3.jpg)
+¡Listo! Gladys ya tiene su propio icono en tu pantalla de inicio y se abre a pantalla completa, como una app nativa.
 
 ## En iOS
 
 Instalar Gladys en un dispositivo iOS (iPhone/iPad) es superfácil.
 
-Abre [plus.gladysassistant.com](https://plus.gladysassistant.com/) en Safari y toca el botón de compartir en la parte inferior de la página.
-
-![iOS paso 1](../../../../../static/img/docs/en/installation/phone/ios-step-1.jpg)
-
-Toca "Añadir a pantalla de inicio":
-
-![iOS paso 2](../../../../../static/img/docs/en/installation/phone/ios-step-2.jpg)
-
-Ponle un nombre a la app y toca "Añadir":
-
-![iOS paso 3](../../../../../static/img/docs/en/installation/phone/ios-step-3.jpg)
+1. Abre [plus.gladysassistant.com](https://plus.gladysassistant.com/) en Safari e inicia sesión con tu cuenta de Gladys Plus.
+2. Toca el botón de compartir. En las versiones recientes de iOS, está en el menú "⋯" junto a la barra de direcciones.
+3. Toca "Añadir a pantalla de inicio".
+4. Ponle un nombre a la app y toca "Añadir".
 
 ¡Listo! Ya tienes Gladys Plus en tu pantalla de inicio.
-
-![iOS paso 4](../../../../../static/img/docs/en/installation/phone/ios-step-4.jpg)
 
 ## Preguntas frecuentes
 
