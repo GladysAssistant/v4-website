@@ -1,7 +1,11 @@
 import React, { useEffect, useState } from "react";
 import cx from "classnames";
 import Translate from "@docusaurus/Translate";
-import { getCheckoutUrl, handleCheckoutClick } from "./checkout";
+import {
+  getCheckoutUrl,
+  handleCheckoutClick,
+  RECOMMENDED_PERIOD,
+} from "./checkout";
 import styles from "./styles.module.css";
 
 const MOBILE_MAX_WIDTH = 996;
@@ -36,7 +40,7 @@ function StickyMobileCta({ language }) {
         href={checkoutHref}
         onClick={handleCheckoutClick}
         className={cx("button button--primary button--block", styles.stickyMobileCtaBtn)}
-        data-track="plus_sticky_mobile_cta_plus_yearly"
+        data-track={`plus_sticky_mobile_cta_plus_${RECOMMENDED_PERIOD}`}
       >
         <Translate id="gladysPlusPage.v2.stickyCta.label">
           Start my free trial →

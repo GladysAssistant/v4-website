@@ -2,7 +2,11 @@ import React from "react";
 import Translate, { translate } from "@docusaurus/Translate";
 import useBaseUrl from "@docusaurus/useBaseUrl";
 import useDocusaurusContext from "@docusaurus/useDocusaurusContext";
-import { getCheckoutUrl, handleCheckoutClick } from "./checkout";
+import {
+  getCheckoutUrl,
+  handleCheckoutClick,
+  RECOMMENDED_PERIOD,
+} from "./checkout";
 import styles from "./styles.module.css";
 
 // Shipped with Gladys 5.1: Gladys Plus already sees the instance connect and
@@ -101,7 +105,7 @@ function OfflineAlert() {
             href={getCheckoutUrl(language)}
             onClick={handleCheckoutClick}
             className="button button--primary button--lg"
-            data-track="plus_offline_alert_start_trial_plus_yearly"
+            data-track={`plus_offline_alert_start_trial_plus_${RECOMMENDED_PERIOD}`}
           >
             <Translate id="gladysPlusPage.v2.offlineAlert.cta">
               Try it free for 1 month →

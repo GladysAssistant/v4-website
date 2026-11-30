@@ -26,6 +26,7 @@ import StickyMobileCta from "../components/plus/StickyMobileCta";
 import {
   getCheckoutUrl,
   handleCheckoutClick,
+  RECOMMENDED_PERIOD,
 } from "../components/plus/checkout";
 
 import plusStyles from "../components/plus/styles.module.css";
@@ -92,7 +93,7 @@ function PlusContent() {
                 href={recommendedCheckoutHref}
                 onClick={handleCheckoutClick}
                 className={plusStyles.heroTrialBanner}
-                data-track="plus_hero_trial_banner_plus_yearly"
+                data-track={`plus_hero_trial_banner_plus_${RECOMMENDED_PERIOD}`}
               >
                 <span
                   className={plusStyles.heroTrialBannerIcon}
@@ -140,7 +141,7 @@ function PlusContent() {
                   href={recommendedCheckoutHref}
                   onClick={handleCheckoutClick}
                   className="button button--primary button--lg"
-                  data-track="plus_hero_start_trial_plus_yearly"
+                  data-track={`plus_hero_start_trial_plus_${RECOMMENDED_PERIOD}`}
                 >
                   <Translate id="gladysPlusPage.v2.hero.cta.primary">
                     Start my free trial →

@@ -3,9 +3,16 @@ import { appendConversionAttributionToUrl } from "../../utils/conversionAttribut
 export const CHECKOUT_URL =
   "https://direct-pay-gladys-plus.gladysassistant.workers.dev";
 
-/** Default recommended plan for primary CTAs (matches pricing default: yearly Plus). */
+/**
+ * Default plan for the trial CTAs, and the period the pricing table opens on.
+ *
+ * Trials start monthly: the Stripe Checkout page then reads "then 9,99 €/month"
+ * rather than "then 99,99 €/year", a much smaller step for a free trial, and
+ * the yearly plan is offered as an upsell from Stripe. A visitor who picks
+ * "Yearly" in the pricing table still starts a yearly trial.
+ */
 export const RECOMMENDED_PLAN = "plus";
-export const RECOMMENDED_PERIOD = "yearly";
+export const RECOMMENDED_PERIOD = "monthly";
 
 /**
  * Builds the plain checkout URL, without any campaign attribution.
