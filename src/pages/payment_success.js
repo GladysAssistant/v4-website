@@ -489,19 +489,20 @@ function PaymentSuccessContent() {
               </h3>
               <p>
                 <Translate id="paymentSuccess.step4.text">
-                  Still in the Gladys Plus tab, scroll down to “Remote users”
-                  and turn on the switch next to your name.
+                  Still in Settings, open the Users tab. On your user, in the
+                  “Remote access · Gladys Plus” section, turn on the
+                  “Authorized” switch.
                 </Translate>
               </p>
               <Shot
                 src={shot("authorize")}
-                width="1176"
-                height="208"
+                width="2382"
+                height="690"
                 label={`${LOCAL_ADDRESS} · Gladys`}
                 alt={translate({
                   id: "paymentSuccess.step4.alt",
                   message:
-                    "The Remote users list, with the switch next to the user's name highlighted",
+                    "Settings, Users tab: the “Authorized” switch of the Remote access · Gladys Plus section is highlighted",
                 })}
               />
               <p className={styles.why}>
