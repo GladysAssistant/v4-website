@@ -53,11 +53,11 @@ Für die Installation eines Steuerdrahtmoduls musst du an deiner 230-V-Elektroin
 
 Das Modul wird wie jedes andere Zigbee-Gerät über [Zigbee2MQTT](/de/docs/integrations/zigbee2mqtt) mit Gladys verbunden:
 
-1. Öffne in Gladys `Integrationen / Zigbee2Mqtt` und dann das Menü **Erkennen**.
-2. Klicke auf **Beitritt erlauben**.
+1. Öffne in Gladys `Integrationen / Zigbee2Mqtt` und dann den Tab **Geräte in der Nähe**.
+2. Klicke auf **Gerät anlernen**: Das Anlern-Fenster öffnet sich.
 3. Versetze das Modul in den Kopplungsmodus. Bei den meisten Modulen hältst du dazu die Taste an der Vorderseite gedrückt, bis die LED blinkt.
-4. Das Modul erscheint mit seinen erkannten Funktionen in der Liste. Gib ihm einen Namen, ordne es einem Raum zu und speichere es.
-5. Deaktiviere den Beitritt anschließend aus Sicherheitsgründen wieder.
+4. Sobald das Modul im Fenster bereit ist, gib ihm einen Namen, ordne es einem Raum zu und klicke auf **Zu Gladys hinzufügen**.
+5. Das Anlernen endet nach etwa 4 Minuten von selbst: Klicke auf **Beenden**, um es früher zu schließen.
 
 Taucht das Modul nicht auf, bring es zum Koppeln näher an den Koordinator oder sieh dir den Abschnitt zur Fehlerbehebung in der [Zigbee2MQTT-Dokumentation](/de/docs/integrations/zigbee2mqtt) an.
 

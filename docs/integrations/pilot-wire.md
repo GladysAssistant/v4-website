@@ -53,10 +53,10 @@ Installing a pilot wire module means working on your 230 V electrical installati
 The module connects to Gladys through [Zigbee2MQTT](/docs/integrations/zigbee2mqtt), like any other Zigbee device:
 
 1. In Gladys, open `Integrations / Zigbee2Mqtt`, then the **Discover** menu.
-2. Click **Permit joining**.
+2. Click **Pair a device**: the pairing window opens.
 3. Put the module into pairing mode. On most modules this is a long press on the front button, until the LED blinks.
-4. The module appears in the list with its detected features. Name it, assign it to a room, and save it.
-5. Turn joining off again once you are done, for security.
+4. Once the module is ready in the window, name it, assign it to a room, and click **Add to Gladys**.
+5. Joining closes on its own after about 4 minutes: click **Stop** to close it sooner.
 
 If the module does not show up, move it closer to the coordinator for pairing, or check the troubleshooting section of the [Zigbee2MQTT documentation](/docs/integrations/zigbee2mqtt).
 

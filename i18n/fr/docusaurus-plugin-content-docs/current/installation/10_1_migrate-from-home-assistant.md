@@ -157,7 +157,7 @@ ZHA (l'intégration Zigbee intégrée à Home Assistant), c'est un autre cas :
 - **ZHA ne passe pas par MQTT.** Gladys ne peut donc pas s'y connecter, et l'option A ne marche pas pour ces appareils.
 - **Gladys gère un seul Zigbee2MQTT, donc une seule clé Zigbee.** Si vous utilisiez une clé pour Zigbee2MQTT et une autre pour ZHA, vous ne pourrez pas faire tourner les deux dans Gladys.
 
-Le plus simple et le plus fiable : migrer le réseau Zigbee2MQTT (option B), puis ré-appairer dessus les appareils qui étaient sous ZHA, depuis l'onglet `Découverte Zigbee`, avec **Autoriser l'association**. C'est un peu de manipulation une fois, mais vous avez ensuite un seul réseau, et un maillage plus solide.
+Le plus simple et le plus fiable : migrer le réseau Zigbee2MQTT (option B), puis ré-appairer dessus les appareils qui étaient sous ZHA, depuis l'onglet `Découverte Zigbee`, avec **Appairer un appareil**. C'est un peu de manipulation une fois, mais vous avez ensuite un seul réseau, et un maillage plus solide.
 
 Si tous vos appareils Zigbee sont sous ZHA, arrêtez ZHA dans Home Assistant (ou éteignez Home Assistant), branchez la clé sur la machine Gladys, [installez Zigbee2MQTT](/fr/docs/integrations/zigbee2mqtt#install-zigbee2mqtt-with-the-setup-wizard) et ré-appairez vos appareils.
 

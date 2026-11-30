@@ -157,7 +157,7 @@ ZHA (the built-in Zigbee integration of Home Assistant) is a different case:
 - **ZHA does not use MQTT.** Gladys cannot connect to it, so option A does not work for these devices.
 - **Gladys runs a single Zigbee2MQTT, so a single Zigbee dongle.** If you used one dongle for Zigbee2MQTT and another one for ZHA, you can't run both in Gladys.
 
-The simplest and most reliable way: move the Zigbee2MQTT network (option B), then pair the devices that were on ZHA again on it, from the **Discover** tab, with **Permit joining**. It takes a bit of work once, but you then have a single network, and a stronger mesh.
+The simplest and most reliable way: move the Zigbee2MQTT network (option B), then pair the devices that were on ZHA again on it, from the **Discover** tab, with **Pair a device**. It takes a bit of work once, but you then have a single network, and a stronger mesh.
 
 If all your Zigbee devices are on ZHA, stop ZHA in Home Assistant (or turn Home Assistant off), plug the dongle into the Gladys machine, [install Zigbee2MQTT](/docs/integrations/zigbee2mqtt#install-zigbee2mqtt-with-the-setup-wizard) and pair your devices again.
 
