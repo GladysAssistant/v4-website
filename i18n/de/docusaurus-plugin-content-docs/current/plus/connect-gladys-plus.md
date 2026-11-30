@@ -7,9 +7,9 @@ sidebar_label: Instanz verbinden
 
 Wenn du ein [Gladys Plus](/de/plus/)-Konto erstellst, fehlt noch ein letzter Schritt: **die Verbindung deiner lokalen Gladys-Instanz (der Instanz, die bei dir zu Hause installiert ist) mit deinem Gladys-Plus-Konto.**
 
-Solange dieser Schritt nicht erledigt ist, zeigt [plus.gladysassistant.com](https://plus.gladysassistant.com) die Seite „**Ein letzter Schritt!**“ an: Das ist völlig normal, nichts ist kaputt! Dein Gladys-Plus-Konto ist aktiv, es weiß nur noch nicht, mit welcher Gladys-Instanz es sich verbinden soll.
+Solange dieser Schritt nicht erledigt ist, zeigt [plus.gladysassistant.com](https://plus.gladysassistant.com) die Seite „**Nur noch ein Schritt!**“ an: Das ist völlig normal, nichts ist kaputt! Dein Gladys-Plus-Konto ist aktiv, es weiß nur noch nicht, mit welcher Gladys-Instanz es sich verbinden soll.
 
-![Seite „Ein letzter Schritt“ in Gladys Plus](../../../../../static/img/docs/en/plus/connect-gladys-plus/link-gateway-user.png)
+![Seite „Nur noch ein Schritt!“ in Gladys Plus](../../../../../static/img/docs/en/plus/connect-gladys-plus/link-gateway-user.png)
 
 Dieses Tutorial führt dich mit Screenshots durch diesen Schritt.
 
@@ -26,13 +26,13 @@ Melde dich mit deinem **lokalen Gladys-Konto** an (dem Konto, das du bei der Ins
 
 ## Schritt 2: Die Einstellungen öffnen
 
-Klicke oben rechts auf dein Profilbild und dann auf **„Einstellungen“**.
+Klicke unten links im Menü auf deinen Namen und dann auf **„Einstellungen“**.
 
 ![Gladys-Einstellungen öffnen](../../../../../static/img/docs/en/plus/connect-gladys-plus/open-settings.png)
 
 ## Schritt 3: Den Tab „Gladys Plus“ öffnen
 
-Klicke in den Einstellungen im linken Menü auf den Tab **„Gladys Plus“** und dann auf **„Ich habe bereits ein Konto“**.
+Klicke in den Einstellungen in der Tab-Leiste oben auf den Tab **„Gladys Plus“** und dann auf **„Ich habe bereits ein Konto“**.
 
 ![Tab „Gladys Plus“ in den Einstellungen](../../../../../static/img/docs/en/plus/connect-gladys-plus/settings-gladys-plus.png)
 
@@ -46,22 +46,22 @@ Wenn du dich zum ersten Mal verbindest, fordert Gladys dich auf, die Zwei-Faktor
 
 ## Schritt 5: Deinen Benutzer lokal autorisieren
 
-Scrolle im Tab „Gladys Plus“ nach unten zum Abschnitt **„Remote-Benutzer“**: Dort sind alle Benutzer deines Gladys-Plus-Kontos aufgeführt. **Autorisiere deinen Benutzer, indem du den Schalter neben seinem Namen aktivierst.**
+Öffne in den Einstellungen den Tab **„Benutzer“**. Bei deinem Benutzer zeigt der Abschnitt **„Fernzugriff · Gladys Plus“** „Wartet auf deine Autorisierung“: **Schalte den Schalter „Autorisiert“ ein.**
 
-![Einen Remote-Benutzer lokal autorisieren](../../../../../static/img/docs/en/plus/connect-gladys-plus/accept-user.png)
+![Deinen Fernzugriff im Tab Benutzer autorisieren](../../../../../static/img/docs/en/plus/connect-gladys-plus/accept-user.png)
 
-**Warum dieser Schritt?** Gladys Plus ist Ende-zu-Ende-verschlüsselt: Jeder Gladys-Plus-Benutzer hat seine eigenen Schlüssel, deren Fingerabdrücke unter seinem Namen angezeigt werden. Indem du einen Benutzer hier autorisierst, bestätigst du lokal auf deiner Instanz, dass seine Schlüssel akzeptiert werden. Genau diese lokale Bestätigung schützt dein Zuhause vor Man-in-the-Middle-Angriffen: Niemand – nicht einmal die Server von Gladys Plus – kann ohne diese bei dir zu Hause durchgeführte Bestätigung Zugriff auf deine Instanz gewähren.
+**Warum dieser Schritt?** Gladys Plus ist Ende-zu-Ende-verschlüsselt: Jeder Gladys-Plus-Benutzer hat seine eigenen Schlüssel, deren Fingerabdrücke im Abschnitt „Fernzugriff · Gladys Plus“ seines Benutzers angezeigt werden. Indem du einen Benutzer hier autorisierst, bestätigst du lokal auf deiner Instanz, dass seine Schlüssel akzeptiert werden. Genau diese lokale Bestätigung schützt dein Zuhause vor Man-in-the-Middle-Angriffen: Niemand – nicht einmal die Server von Gladys Plus – kann ohne diese bei dir zu Hause durchgeführte Bestätigung Zugriff auf deine Instanz gewähren.
 
-Aus demselben Grund wird der Zugriff eines Benutzers automatisch widerrufen, wenn sich seine Schlüssel ändern (zum Beispiel weil seine Zwei-Faktor-Authentifizierung zurückgesetzt wurde). Er muss dann hier erneut autorisiert werden.
+Aus demselben Grund wird der Zugriff eines Benutzers automatisch widerrufen, wenn sich seine Schlüssel ändern (zum Beispiel nach dem Zurücksetzen seines Gladys-Plus-Passworts). Er muss dann hier erneut autorisiert werden.
 
 ## Schritt 6: Zurück zu Gladys Plus
 
-Deine Instanz ist jetzt verbunden! Geh zurück zu [plus.gladysassistant.com](https://plus.gladysassistant.com) und klicke auf der Seite „Ein letzter Schritt!“ auf die Schaltfläche **„Ich habe meine Instanz verbunden, erneut versuchen“**.
+Deine Instanz ist jetzt verbunden! Geh zurück zu [plus.gladysassistant.com](https://plus.gladysassistant.com) und klicke auf der Seite „Nur noch ein Schritt!“ auf die Schaltfläche **„Ich habe meine Instanz verbunden, erneut versuchen“**.
 
 Anschließend wirst du aufgefordert, **deinen Gladys-Benutzer auszuwählen**: Wähle den lokalen Benutzer, den du mit deinem Gladys-Plus-Konto verknüpfen möchtest. Das war's – du kannst jetzt sicher aus der Ferne auf dein Zuhause zugreifen! 🎉
 
 ## Fehlerbehebung
 
-- **Die Seite „Ein letzter Schritt!“ erscheint wieder, obwohl du diesen Schritt bereits erledigt hast**: Das kann passieren, wenn deine Zwei-Faktor-Authentifizierung (2FA) zurückgesetzt wurde. Melde dich einfach erneut im Tab „Gladys Plus“ deiner lokalen Instanz an (Schritte 1 bis 5 oben).
-- **Fehler „Der Benutzer wurde nicht lokal autorisiert“**: Öffne in deiner lokalen Instanz die Einstellungen, Tab „Gladys Plus“, Abschnitt „Remote-Benutzer“, und aktiviere den Schalter neben dem Namen des Benutzers (siehe Schritt 5 oben).
-- **Du brauchst Hilfe?** Schreib uns an [hello@gladysassistant.com](mailto:hello@gladysassistant.com) oder frag im [Community-Forum](https://community.gladysassistant.com/).
+- **Die Seite „Nur noch ein Schritt!“ erscheint wieder, obwohl du diesen Schritt bereits erledigt hast**: Das kann passieren, wenn deine Zwei-Faktor-Authentifizierung (2FA) zurückgesetzt wurde. Melde dich einfach erneut im Tab „Gladys Plus“ deiner lokalen Instanz an (Schritte 1 bis 5 oben).
+- **Fehler „Der Benutzer wurde nicht lokal autorisiert“**: Öffne in deiner lokalen Instanz die Einstellungen, Tab „Benutzer“, und schalte im Abschnitt „Fernzugriff · Gladys Plus“ des Benutzers den Schalter „Autorisiert“ ein (siehe Schritt 5 oben).
+- **Du brauchst Hilfe?** Frag im [Community-Forum](https://community.gladysassistant.com/): Jemand hatte bestimmt schon dieselbe Frage.

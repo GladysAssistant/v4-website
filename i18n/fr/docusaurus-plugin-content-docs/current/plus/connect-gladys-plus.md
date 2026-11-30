@@ -26,13 +26,13 @@ Connectez-vous avec votre **compte Gladys local** (le compte créé lors de l'in
 
 ## Étape 2 : Allez dans les paramètres
 
-Cliquez sur votre photo de profil en haut à droite, puis cliquez sur **« Paramètres »**.
+Cliquez sur votre nom en bas à gauche du menu, puis cliquez sur **« Paramètres »**.
 
 ![Ouvrir les paramètres de Gladys](../../../../../static/img/docs/fr/plus/connect-gladys-plus/open-settings.png)
 
 ## Étape 3 : Ouvrez l'onglet « Gladys Plus »
 
-Dans les paramètres, cliquez sur l'onglet **« Gladys Plus »** dans le menu de gauche, puis cliquez sur **« J'ai déjà un compte »**.
+Dans les paramètres, cliquez sur l'onglet **« Gladys Plus »** dans la rangée d'onglets en haut, puis cliquez sur **« J'ai déjà un compte »**.
 
 ![Onglet Gladys Plus dans les paramètres](../../../../../static/img/docs/fr/plus/connect-gladys-plus/settings-gladys-plus.png)
 
@@ -46,13 +46,13 @@ Si c'est votre première connexion, Gladys vous demandera de configurer la doubl
 
 ## Étape 5 : Autorisez votre utilisateur localement
 
-Toujours dans l'onglet « Gladys Plus », descendez jusqu'à la section **« Utilisateurs distants »** : elle liste tous les utilisateurs de votre compte Gladys Plus. **Autorisez votre utilisateur en activant l'interrupteur en face de son nom.**
+Toujours dans les paramètres, ouvrez l'onglet **« Utilisateurs »**. Sur votre utilisateur, la section **« Accès à distance · Gladys Plus »** indique « En attente de votre autorisation » : **activez l'interrupteur « Autorisé ».**
 
-![Autoriser un utilisateur distant localement](../../../../../static/img/docs/fr/plus/connect-gladys-plus/accept-user.png)
+![Autoriser votre accès à distance dans l'onglet Utilisateurs](../../../../../static/img/docs/fr/plus/connect-gladys-plus/accept-user.png)
 
-**Pourquoi cette étape ?** Gladys Plus est chiffré de bout en bout : chaque utilisateur Gladys Plus possède ses propres clés de chiffrement, dont les empreintes sont affichées sous son nom. En autorisant un utilisateur ici, vous validez localement, sur votre instance, que ses clés sont acceptées. C'est cette validation locale qui protège votre maison des attaques « de l'homme du milieu » (man-in-the-middle) : personne, pas même les serveurs Gladys Plus, ne peut donner accès à votre instance sans cette validation faite chez vous.
+**Pourquoi cette étape ?** Gladys Plus est chiffré de bout en bout : chaque utilisateur Gladys Plus possède ses propres clés de chiffrement, dont les empreintes sont affichées dans la section « Accès à distance · Gladys Plus » de son utilisateur. En autorisant un utilisateur ici, vous validez localement, sur votre instance, que ses clés sont acceptées. C'est cette validation locale qui protège votre maison des attaques « de l'homme du milieu » (man-in-the-middle) : personne, pas même les serveurs Gladys Plus, ne peut donner accès à votre instance sans cette validation faite chez vous.
 
-Pour la même raison, si les clés d'un utilisateur changent (par exemple lorsque sa double authentification est réinitialisée), son accès est automatiquement révoqué et devra être autorisé à nouveau ici.
+Pour la même raison, si les clés d'un utilisateur changent (par exemple après une réinitialisation de son mot de passe Gladys Plus), son accès est automatiquement révoqué et devra être autorisé à nouveau ici.
 
 ## Étape 6 : Retournez sur Gladys Plus
 
@@ -63,5 +63,5 @@ Il vous sera alors demandé de **sélectionner votre utilisateur Gladys** : choi
 ## En cas de problème
 
 - **La page « Plus qu'une étape ! » réapparaît alors que vous aviez déjà fait cette étape par le passé** : cela peut arriver lorsque votre double authentification (2FA) a été réinitialisée. Reconnectez-vous simplement dans l'onglet « Gladys Plus » de votre instance locale (étapes 1 à 5 ci-dessus).
-- **Erreur « L'utilisateur n'a pas encore été autorisé localement »** : dans votre instance locale, allez dans les paramètres, onglet « Gladys Plus », section « Utilisateurs distants », et activez l'interrupteur en face de son nom (voir l'étape 5 ci-dessus).
-- **Besoin d'aide ?** Écrivez-nous à [hello@gladysassistant.com](mailto:hello@gladysassistant.com) ou posez votre question sur le [forum de la communauté](https://community.gladysassistant.com/).
+- **Erreur « L'utilisateur n'a pas encore été autorisé localement »** : dans votre instance locale, allez dans les paramètres, onglet « Utilisateurs », et activez l'interrupteur « Autorisé » dans la section « Accès à distance · Gladys Plus » de l'utilisateur (voir l'étape 5 ci-dessus).
+- **Besoin d'aide ?** Posez votre question sur le [forum de la communauté](https://community.gladysassistant.com/) : quelqu'un a sûrement eu la même.

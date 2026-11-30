@@ -2,7 +2,11 @@ import React from "react";
 import cx from "classnames";
 import Translate from "@docusaurus/Translate";
 import useBaseUrl from "@docusaurus/useBaseUrl";
-import { getCheckoutUrl, handleCheckoutClick } from "./checkout";
+import {
+  getCheckoutUrl,
+  handleCheckoutClick,
+  RECOMMENDED_PERIOD,
+} from "./checkout";
 import styles from "./styles.module.css";
 
 function FinalCTA({ language }) {
@@ -25,7 +29,7 @@ function FinalCTA({ language }) {
           href={checkoutHref}
           onClick={handleCheckoutClick}
           className={cx("button button--primary button--lg")}
-          data-track="plus_final_cta_subscribe_plus_yearly"
+          data-track={`plus_final_cta_subscribe_plus_${RECOMMENDED_PERIOD}`}
         >
           <Translate id="gladysPlusPage.v2.finalCta.primary">
             Start free trial

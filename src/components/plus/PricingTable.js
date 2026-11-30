@@ -21,7 +21,11 @@ const Check = () => (
   </svg>
 );
 
-import { getCheckoutUrl, handleCheckoutClick } from "./checkout";
+import {
+  getCheckoutUrl,
+  handleCheckoutClick,
+  RECOMMENDED_PERIOD,
+} from "./checkout";
 import useRegion from "./useRegion";
 import { PRICES, formatPrice } from "./pricing";
 
@@ -154,7 +158,7 @@ function Plan({
 }
 
 function PricingTable({ language }) {
-  const [period, setPeriod] = useState("yearly");
+  const [period, setPeriod] = useState(RECOMMENDED_PERIOD);
   const region = useRegion();
   const prices = PRICES[region];
   const { currency } = prices;
