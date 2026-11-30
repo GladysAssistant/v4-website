@@ -19,7 +19,7 @@ Puedes suscribirte [aquí](/es/plus).
 
 Primero, debes crear una nueva clave API en Gladys Plus.
 
-Ve a [https://plus.gladysassistant.com/dashboard/settings/gateway-open-api](https://plus.gladysassistant.com/dashboard/settings/gateway-open-api).
+En Gladys Plus, abre **Configuración** > **Open API**, o ve directamente a [https://plus.gladysassistant.com/dashboard/settings/gateway-open-api](https://plus.gladysassistant.com/dashboard/settings/gateway-open-api).
 
 Escribe un nombre para el dispositivo que usará tu clave API.
 

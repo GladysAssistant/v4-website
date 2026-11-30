@@ -19,7 +19,7 @@ You can subscribe [here](/plus).
 
 First, you need to create a new API key in Gladys Plus.
 
-Go to [https://plus.gladysassistant.com/dashboard/settings/gateway-open-api](https://plus.gladysassistant.com/dashboard/settings/gateway-open-api).
+In Gladys Plus, open **Settings** > **Open API**, or go directly to [https://plus.gladysassistant.com/dashboard/settings/gateway-open-api](https://plus.gladysassistant.com/dashboard/settings/gateway-open-api).
 
 Type a name for the device that will use your API key.
 
