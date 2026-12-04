@@ -16,6 +16,8 @@ keywords:
   - error while starting zigbee-herdsman
   - zigbee2mqtt mac channel access failure
   - zigbee2mqtt failed to connect to the adapter
+  - zigbee2mqtt gerät nicht unterstützt
+  - zigbee2mqtt frontend passwort
 ---
 
 import JsonLd from '@site/src/components/seo/JsonLd';
@@ -32,7 +34,10 @@ Die Liste der kompatiblen Geräte findest du [hier](https://www.zigbee2mqtt.io/s
 
 Bevor du loslegst, stelle sicher, dass du einen Zigbee-Koordinator hast: entweder einen USB-Dongle, der im Rechner mit Gladys steckt, oder einen Netzwerk-Koordinator (siehe [Einen Netzwerk-Koordinator verwenden](#use-a-network-coordinator) weiter unten). Läuft Zigbee2MQTT schon woanders, kann sich Gladys auch [damit verbinden](#connect-to-an-existing-zigbee2mqtt).
 
-Ein einfacher und günstiger USB-Dongle, den wir mit Gladys getestet haben, ist der [Sonoff Zigbee 3.0 USB Dongle](https://www.amazon.de/s?k=Sonoff%20Zigbee%203.0%20USB%20Dongle%20Plus).
+Ein einfacher und günstiger USB-Dongle, den wir mit Gladys getestet haben, ist der [Sonoff Zigbee 3.0 USB Dongle](https://www.amazon.de/s?k=Sonoff%20Zigbee%203.0%20USB%20Dongle%20Plus). Es gibt ihn in zwei Versionen, deren Modell auf dem Dongle und auf seiner Verpackung steht:
+
+- der **ZBDongle-P** (Texas-Instruments-Chip, Treiber `zstack`) funktioniert so, wie er ist;
+- der **ZBDongle-E** (Silicon-Labs-Chip, Treiber `ember`) wird oft mit einer alten Firmware verkauft. Gladys kümmert sich selbst darum (siehe [Schritt 1](#schritt-1-der-stick)), wir empfehlen aber trotzdem, seine Firmware zu aktualisieren.
 
 Die vollständige Liste der kompatiblen Adapter findest du in der [Liste der von Zigbee2mqtt unterstützten Adapter](https://www.zigbee2mqtt.io/guide/adapters/).
 
@@ -101,7 +106,7 @@ Schließt du die Seite oder startest Gladys vor dem Ende einer ersten Installati
 
 ### Schritt 4: das erste Gerät
 
-Klicke auf **Anlernen aktivieren**: Gladys erlaubt neuen Geräten 4 Minuten lang, dem Netzwerk beizutreten. Bringe das Gerät auf höchstens 2 Meter an den Dongle heran und versetze es in den Anlernmodus: oft ein langer Druck (5 s) auf seine Taste; eine Lampe schaltest du 5- bis 6-mal hintereinander ein und aus. Klicke dann auf **Geräte in der Nähe öffnen**, um es zu Gladys hinzuzufügen (siehe [Geräte hinzufügen](#add-devices)).
+Das Anlern-Fenster öffnet sich, und Gladys erlaubt neuen Geräten etwa 4 Minuten lang, dem Netzwerk beizutreten. Bringe das Gerät auf höchstens 2 Meter an den Dongle heran und versetze es in den Anlernmodus: oft ein langer Druck (5 s) auf seine Taste; eine Lampe schaltest du 5- bis 6-mal hintereinander ein und aus. Das Fenster verfolgt das Gerät, bis es bereit ist, und du fügst es direkt dort zu Gladys hinzu (siehe [Ein Gerät anlernen](#pair-a-device)). Klicke zum Schluss auf **Fertig**.
 
 :::note[Gladys kann Zigbee2MQTT auf diesem Rechner nicht installieren?]
 Läuft Gladys nicht in Docker oder wurde sein Container nicht mit dem Netzwerk `host` gestartet, sagt der Assistent es dir und verweist auf den [Installationsbefehl von Gladys](/de/docs/installation/docker/). Du kannst Gladys trotzdem mit einem [Zigbee2MQTT verbinden, das woanders läuft](#connect-to-an-existing-zigbee2mqtt).
@@ -141,7 +146,7 @@ Sobald Zigbee2MQTT installiert ist, zeigt der Tab `Einrichtung` ein Dashboard. E
 
 Oben zeigt Gladys, wo Zigbee2MQTT steht, und was zu tun ist:
 
-- **Zigbee-Netzwerk online**, mit der Anzahl der Geräte im Netzwerk. Sind Geräte dem Netzwerk beigetreten, aber noch nicht in Gladys, führt ein Link zum Tab `Geräte in der Nähe` (**1 neues Gerät zu Gladys hinzuzufügen**). **Gerät anlernen** erlaubt neuen Geräten 4 Minuten lang den Beitritt.
+- **Zigbee-Netzwerk online**, mit der Anzahl der Geräte im Netzwerk. Sind Geräte dem Netzwerk beigetreten, aber noch nicht in Gladys, führt ein Link zum Tab `Geräte in der Nähe` (**1 neues Gerät zu Gladys hinzuzufügen**): Er zählt nur die Geräte, die Zigbee2MQTT unterstützt. **Gerät anlernen** öffnet das [Anlern-Fenster](#pair-a-device).
 - **Zigbee2MQTT startet…**: Gladys wartet auf seine Antwort. Es zeigt Zigbee2MQTT erst als online an, wenn es wirklich gestartet ist und Gladys geantwortet hat.
 - Eine Installation, ein Update oder ein Wechsel des Koordinators, mit dem Fortschritt.
 - **Zigbee2MQTT startet nicht**: Gladys liest die Logs von Zigbee2MQTT und erklärt den Grund, mit dem, was zu tun ist. Klicke auf **Neu starten**, sobald es behoben ist, oder auf **Stick oder Modell ändern**. Siehe [Häufige Zigbee2MQTT-Fehler beheben](#häufige-zigbee2mqtt-fehler-beheben).
@@ -161,19 +166,31 @@ Die Schaltflächen:
 
 - **Neu starten** startet Zigbee2MQTT neu: Deine Geräte reagieren in den wenigen Sekunden nicht.
 - **Stoppen** stoppt Zigbee2MQTT, und Gladys merkt es sich: Weder ein Neustart von Gladys noch ein Neustart des Rechners startet es wieder, bis du auf **Starten** klickst. Praktisch, um zum Beispiel den Dongle zu flashen.
-- **Zigbee2MQTT-Oberfläche** öffnet die Weboberfläche von Zigbee2MQTT. Seit Gladys 5.3.4 ist sie bei jeder Installation aktiviert: Eine bestehende Installation bekommt sie beim nächsten Start von Gladys, das Zigbee2MQTT dabei einmal neu startet.
+- **Zigbee2MQTT-Oberfläche** öffnet die Weboberfläche von Zigbee2MQTT. Seit Gladys 5.3.4 ist sie bei jeder Installation aktiviert: Eine bestehende Installation bekommt sie beim nächsten Start von Gladys, das Zigbee2MQTT dabei einmal neu startet. Seit Gladys 5.3.6 ist die Oberfläche eines von Gladys installierten Zigbee2MQTT durch ein Passwort geschützt, das die Links von Gladys schon für dich enthalten: siehe [Das Passwort der Zigbee2MQTT-Oberfläche](#the-password-of-the-zigbee2mqtt-interface).
 
 ### Erweiterte Einstellungen
 
 Die **Erweiterten Einstellungen** enthalten:
 
 - den **Port** der Zigbee2MQTT-Oberfläche (eine Änderung startet Zigbee2MQTT neu; seine Daten bleiben erhalten);
+- das **Passwort der Oberfläche** von Zigbee2MQTT (siehe unten);
 - die Verbindung zum MQTT-Broker, für ein [bestehendes Zigbee2MQTT](#connect-to-an-existing-zigbee2mqtt);
 - den Zustand jeder **Komponente**: Gladys ↔ MQTT-Broker, MQTT-Broker und Zigbee2MQTT;
 - die **Verbindung für externe Tools**: schreibgeschützte Zugangsdaten, um Tools wie Node-RED mit dem von Gladys verwalteten MQTT-Broker zu verbinden, mit einer Kopieren-Schaltfläche. Läuft das Tool auf einem anderen Rechner, ersetze `localhost` in der URL durch die IP-Adresse deines Gladys-Rechners;
 - **Integration zurücksetzen**: entfernt die Container, die Konfiguration und das Zigbee-Netzwerk. Du musst alle deine Geräte neu anlernen: Behalte das für einen Neuanfang vor.
 
 Verlässt du diese Ansicht mit ungespeicherten Änderungen, fragt Gladys vorher nach.
+
+### Das Passwort der Zigbee2MQTT-Oberfläche {/* #the-password-of-the-zigbee2mqtt-interface */}
+
+Seit Gladys 5.3.6 verlangt die Weboberfläche des von Gladys installierten Zigbee2MQTT ein Passwort. Vorher konnte jeder in deinem lokalen Netzwerk sie öffnen, das Anlernen erlauben, Geräte entfernen oder die Einstellungen ändern.
+
+- **Gladys erzeugt das Passwort** und schreibt es in die Konfiguration von Zigbee2MQTT. Eine Installation, die vor Gladys 5.3.6 eingerichtet wurde, bekommt es beim nächsten Start von Gladys, das Zigbee2MQTT dabei einmal neu startet.
+- **Du musst es nie eintippen**: Die Links von Gladys zur Oberfläche (Dashboard, erweiterte Einstellungen, Seite eines Geräts) enthalten es. Beim allerersten Öffnen in einem Browser kann die Oberfläche trotzdem noch ihren Anmeldebildschirm zeigen: Lade die Seite neu, danach öffnet sie sich, ohne zu fragen.
+- **Von einem Lesezeichen oder einem anderen Gerät aus** fügst du das Passwort ein: Die Zeile **Passwort der Oberfläche** in den **Erweiterten Einstellungen** zeigt es 5 Sekunden lang an und kopiert es mit einem Klick.
+- **Ein Passwort, das du selbst gesetzt hast**, in `configuration.yaml` (`frontend.auth_token`) oder in den Einstellungen der Oberfläche, bleibt erhalten: Gladys verwendet es in seinen Links. Ein Verweis auf eine andere Datei (`!secret …`) bleibt unverändert, und Gladys zeigt das Passwort dann nicht an.
+- **Über Gladys Plus** verlinkt Gladys nicht auf die Oberfläche: Sie lässt sich nur aus deinem lokalen Netzwerk öffnen.
+- Ein [Zigbee2MQTT, das außerhalb von Gladys läuft](#connect-to-an-existing-zigbee2mqtt), bleibt unberührt.
 
 ### Updates von Zigbee2MQTT
 
@@ -194,23 +211,44 @@ Dein Zigbee-Netzwerk wird durch seinen Netzwerkschlüssel, seine PAN-ID und sein
 - Um dein Netzwerk zu behalten, wenn du deinen Koordinator auf eine neue Gladys-Installation umziehst, stelle dein Gladys-Plus-Backup wieder her, **bevor** du Zigbee2MQTT einrichtest: siehe die [Anleitung zum Umzug auf einen neuen Rechner](/de/docs/installation/migrate).
 - **Integration zurücksetzen** oder ein neuer Dongle mit einem anderen Treiber bildet ein neues Netzwerk: Deine Geräte müssen neu angelernt werden.
 
-## Kopplung von Geräten erlauben
+## Ein Gerät anlernen {/* #pair-a-device */}
 
-Damit Geräte deinem Zigbee-Netzwerk beitreten können, öffne den Tab `Geräte in der Nähe` und klicke auf die Schaltfläche **Anlernen aktivieren**. Gladys zeigt den Beitritt erst als geöffnet an, wenn Zigbee2MQTT es bestätigt.
+Seit Gladys 5.3.6 verfolgt ein Anlern-Fenster jedes Gerät live, von dem Moment an, in dem es dem Netzwerk beitritt, bis du es zu Gladys hinzufügst. Es öffnet sich in Schritt 4 des [Einrichtungsassistenten](#schritt-4-das-erste-gerät), über **Gerät anlernen** im [Dashboard](#der-zustand-von-zigbee2mqtt) und über **Gerät anlernen** im Tab `Geräte in der Nähe`.
 
-![Kopplung erlauben](../../../../../static/img/docs/en/configuration/zigbee2mqtt/z2m_authorize_association_en.png)
+![Das Anlern-Fenster: eine bereite Lampe mit Foto, ein Gerät in der Identifizierung und ein Sensor, der schon in Gladys ist](../../../../../static/img/articles/gladys-assistant-5-3-6/01-pairing-desktop-de.webp)
 
-Seit Gladys 5.3.4 schließt sich der Beitritt nach etwa 4 Minuten von selbst: Du musst nicht mehr zurückkommen, um ihn zu sperren. Klicke auf **Anlernen beenden**, um ihn früher zu schließen.
+Das Fenster erlaubt das Anlernen, sobald es sich öffnet: Seine Kopfzeile zeigt **Anlernen erlaubt** mit einem Countdown. Das Anlernen endet nach etwa 4 Minuten von selbst: **Verlängern** startet die 4 Minuten neu, **Beenden** schließt es früher. Gladys wartet bei jeder Anfrage, bis Zigbee2MQTT sie bestätigt.
+
+Versetze dein Gerät in den Anlernmodus: siehe seine Anleitung, meistens ein langer Druck auf seine Taste. Jedes Gerät bekommt eine Zeile mit seinen Schritten: **Beigetreten**, **Identifizierung**, dann **Bereit**.
+
+- **Ein bereites Gerät** zeigt das Foto seines Modells, einen vorgeschlagenen Namen („Licht IKEA“) und einen Raum, die du ändern kannst. Klicke auf **Zu Gladys hinzufügen**.
+- **Ein Gerät, das schon in Gladys ist** (erneut angelernt), zeigt **Bereits in Gladys**, mit **Gerät öffnen**.
+- **Eine fehlgeschlagene Identifizierung**: Bring das Gerät näher an den Stick oder an ein Gerät mit Netzanschluss und versetze es erneut in den Anlernmodus. Derselbe Rat gilt, wenn das Gerät das Netzwerk vor dem Ende seiner Identifizierung verlassen hat.
+- **Ein Gerät, das Zigbee2MQTT nicht unterstützt**, zeigt als letzten Schritt **Generische Funktionen** oder **Nicht unterstützt**: siehe [Geräte, die Zigbee2MQTT nicht unterstützt](#devices-zigbee2mqtt-does-not-support).
+
+Klicke zum Schluss auf **Schließen** (im Assistenten auf **Fertig**). Das Schließen des Fensters beendet das Anlernen nicht: Es endet von selbst. Ein bereites Gerät, das du nicht hinzugefügt hast, bleibt im Fenster, bis du es hinzufügst. Auf dem Smartphone tippst du auf die Zeile eines Geräts, um sein Panel zu öffnen.
+
+Das Foto kommt von der Website von Zigbee2MQTT: Dein Browser lädt es, wie es auch die Oberfläche von Zigbee2MQTT tut, sodass diese Website das Modell des Geräts erfährt.
 
 ## Geräte hinzufügen {/* #add-devices */}
 
-Wie du dein Gerät dem Netzwerk beitreten lässt, steht in seiner Anleitung. Meistens genügt ein langer Druck auf die physische Taste.
-
-Die bereits mit deinem Zigbee-Netzwerk gekoppelten Geräte erscheinen automatisch mit ihren erkannten Funktionen in der Liste. Du kannst sie umbenennen, über die Auswahlliste einem Raum zuordnen und dann auf **Zu Gladys hinzufügen** klicken. **Bereits hinzugefügte Geräte ausblenden** zeigt nur die neuen.
+Der Tab `Geräte in der Nähe` listet die Geräte deines Zigbee-Netzwerks auf, die noch nicht in Gladys sind: früher angelernt, über die Oberfläche von Zigbee2MQTT oder von einer Installation, die Gladys übernommen hat. Jedes zeigt seine erkannten Funktionen: Benenne es um, wähle seinen Raum und klicke dann auf **Zu Gladys hinzufügen**. **Bereits hinzugefügte Geräte ausblenden** zeigt nur die neuen. Ein Gerät, das schon in Gladys ist und dessen Funktionen sich geändert haben (zum Beispiel nach einem Update von Zigbee2MQTT), bietet **Aktualisieren** an.
 
 ![Ein Gerät hinzufügen](../../../../../static/img/docs/en/configuration/zigbee2mqtt/z2m_add_device_en.png)
 
 Seit Gladys 5.3.4 zeigt ein Gerät seine Werte, sobald es hinzugefügt ist: Gladys behält die Werte, die Zigbee2MQTT gesendet hat, seit Gladys mit ihm verbunden ist, und fragt Geräte am Stromnetz (Steckdosen, Lampen…) nach ihren aktuellen Werten. Ein batteriebetriebener Sensor, der seitdem nichts gesendet hat, zeigt seine Werte bei seiner nächsten Meldung: wenn ein Kontaktsensor geöffnet wird, nach etwa einer Stunde bei einem Temperatursensor.
+
+### Geräte, die Zigbee2MQTT nicht unterstützt {/* #devices-zigbee2mqtt-does-not-support */}
+
+Seit Gladys 5.3.6 verschwinden die Geräte, die Zigbee2MQTT nicht unterstützt oder nicht identifizieren konnte, nicht mehr: Sie sind unten im Tab `Geräte in der Nähe` im Abschnitt **Von Zigbee2MQTT nicht unterstützt** gesammelt. Er ist eingeklappt, außer wenn sich ein Gerät darin hinzufügen lässt.
+
+![Der Abschnitt „Von Zigbee2MQTT nicht unterstützt“ im Tab „Geräte in der Nähe“](../../../../../static/img/articles/gladys-assistant-5-3-6/02-unsupported-de.webp)
+
+- **Generische Funktionen**: Für ein Modell, das es nicht kennt, leitet Zigbee2MQTT (ab Version 2) Funktionen aus den Angaben des Geräts ab (Ein/Aus, Helligkeit, Temperatur…). Kann Gladys mindestens eine davon nutzen, kannst du das Gerät nach einer Bestätigung mit diesen generischen Funktionen hinzufügen: Einige können fehlen oder nicht funktionieren. Einmal hinzugefügt, funktioniert es wie jedes andere Gerät. Unterstützt eine spätere Version von Zigbee2MQTT sein Modell, bietet der Tab `Geräte in der Nähe` **Aktualisieren** an, das die Funktionen des Modells übernimmt: Die generischen Funktionen, die das Modell nicht hat, werden entfernt, prüfe also die Szenen und Dashboards, die sie verwendet haben.
+- **Zigbee2MQTT unbekannt**: Zigbee2MQTT kennt das Modell nicht und hat nichts gefunden, was Gladys steuern kann. **Unterstützung bei Zigbee2MQTT anfragen** öffnet seine Anleitung zur Unterstützung neuer Geräte, und **Informationen kopieren** kopiert, was Zigbee2MQTT braucht (Modell, Hersteller, Cluster…), um es in deine Anfrage einzufügen.
+- **Identifizierung fehlgeschlagen**: Bring das Gerät näher an den Stick oder an ein Gerät mit Netzanschluss und lerne es dann erneut an.
+
+Ein Gerät, das Zigbee2MQTT unterstützt, von dem Gladys aber nur die Batterie oder das Signal nutzt, bleibt in der Hauptliste, und du kannst es trotzdem hinzufügen. **Dieses Gerät vorschlagen** öffnet ein vorausgefülltes Thema im [Gladys-Forum](https://community.gladysassistant.com/), damit Gladys seine Funktionen bekommt. Kein GitHub-Konto nötig.
 
 ## Die Geräte bearbeiten
 
@@ -236,6 +274,8 @@ Zigbee2MQTT konnte überhaupt nicht mit deinem Dongle kommunizieren. Wenn der Tr
 2. Das **Dongle-Modell** passt zu deiner Hardware: Es bestimmt den Treiber, den Zigbee2MQTT verwendet. Ein Silicon-Labs-Dongle, der als Texas-Instruments-Dongle konfiguriert ist (oder umgekehrt), scheitert genau hier. Zum Korrigieren klicke auf **Stick oder Modell ändern**.
 3. Keine andere Software verwendet den Koordinator (Home Assistant, ein anderes Zigbee2MQTT…). Nur eine einzige kann ihn belegen.
 4. Der Dongle bekommt genug Strom. Ziehe ihn ab, stecke ihn über einen **USB-Hub mit eigener Stromversorgung** oder ein kurzes USB-Verlängerungskabel wieder ein und starte die Integration neu. Einen Netzwerk-Koordinator startest du neu.
+
+Mit einem **Home Assistant Connect ZBT-2** scheiterte Zigbee2MQTT vor Gladys 5.3.6 genau so (`Failed to start EZSP layer with status=HOST_FATAL_ERROR`): Dieser Stick braucht eine Geschwindigkeit von 460.800 Baud und Hardware-Flusskontrolle. Seit Gladys 5.3.6 schreibt Gladys diese Einstellungen, wenn der ZBT-2 als Modell ausgewählt ist: Aktualisiere Gladys.
 
 ### Failed to connect to the adapter (SRSP - SYS - ping after 6000ms)
 
@@ -300,11 +340,11 @@ Falls dein Problem hier nicht aufgeführt ist, behandelt die [Zigbee2MQTT-Dokume
 
 ### Wie füge ich in Gladys ein Gerät zu Zigbee2MQTT hinzu?
 
-Sobald Zigbee2MQTT installiert ist, öffne den Tab `Geräte in der Nähe`, klicke auf `Anlernen aktivieren` und versetze dein Gerät dann in den Kopplungsmodus (meist durch einen langen Druck auf seine Taste). Das Gerät erscheint automatisch mit seinen erkannten Funktionen in der Liste, wo du es umbenennen, einem Raum zuordnen und zu Gladys hinzufügen kannst. Seit Gladys 5.3.4 schließt sich der Beitritt nach etwa 4 Minuten von selbst, und das Gerät zeigt seine Werte, sobald es hinzugefügt ist.
+Sobald Zigbee2MQTT installiert ist, klicke im Tab `Geräte in der Nähe` (oder im Dashboard des Tabs `Einrichtung`) auf **Gerät anlernen** und versetze dein Gerät dann in den Anlernmodus (meist durch einen langen Druck auf seine Taste). Seit Gladys 5.3.6 verfolgt ein Anlern-Fenster das Gerät live, bis es bereit ist: Gib ihm einen Namen und einen Raum und klicke dann auf **Zu Gladys hinzufügen**. Das Anlernen endet nach etwa 4 Minuten von selbst, und das Gerät zeigt seine Werte, sobald es hinzugefügt ist.
 
 ### Welchen USB-Zigbee-Dongle sollte ich mit einem Raspberry Pi oder NAS verwenden?
 
-Jeder Adapter aus der [Liste der von Zigbee2MQTT unterstützten Adapter](https://www.zigbee2mqtt.io/guide/adapters/) funktioniert. Ein günstiger Dongle, den wir mit Gladys getestet haben, ist der Sonoff Zigbee 3.0 USB Dongle. Stecke ihn in den Rechner, auf dem Gladys läuft (deinen Raspberry Pi oder dein NAS); wenn du von einer USB-Festplatte bootest, verwende einen USB-Hub mit eigener Stromversorgung, damit der Dongle genug Strom bekommt. Unser [Kaufratgeber für Zigbee-Dongles](/de/best-zigbee-dongle/) vergleicht die gängigsten Modelle.
+Jeder Adapter aus der [Liste der von Zigbee2MQTT unterstützten Adapter](https://www.zigbee2mqtt.io/guide/adapters/) funktioniert. Ein günstiger Dongle, den wir mit Gladys getestet haben, ist der Sonoff Zigbee 3.0 USB Dongle: Seine Version ZBDongle-P funktioniert so, wie sie ist, und um seine Version ZBDongle-E, die oft mit einer alten Firmware verkauft wird, kümmert sich Gladys selbst. Stecke ihn in den Rechner, auf dem Gladys läuft (deinen Raspberry Pi oder dein NAS); wenn du von einer USB-Festplatte bootest, verwende einen USB-Hub mit eigener Stromversorgung, damit der Dongle genug Strom bekommt. Unser [Kaufratgeber für Zigbee-Dongles](/de/best-zigbee-dongle/) vergleicht die gängigsten Modelle.
 
 ### Funktioniert Zigbee2MQTT mit Gladys ohne Cloud?
 
@@ -336,7 +376,7 @@ Hauptursache sind Störungen im 2,4-GHz-Band, die in den Logs als `MAC channel a
         name: "Wie füge ich in Gladys ein Gerät zu Zigbee2MQTT hinzu?",
         acceptedAnswer: {
           "@type": "Answer",
-          text: "Sobald Zigbee2MQTT installiert ist, öffne den Tab Geräte in der Nähe, klicke auf Anlernen aktivieren und versetze dein Gerät dann in den Kopplungsmodus (meist durch einen langen Druck auf seine Taste). Das Gerät erscheint automatisch mit seinen erkannten Funktionen in der Liste, wo du es umbenennen, einem Raum zuordnen und zu Gladys hinzufügen kannst. Seit Gladys 5.3.4 schließt sich der Beitritt nach etwa 4 Minuten von selbst, und das Gerät zeigt seine Werte, sobald es hinzugefügt ist.",
+          text: "Sobald Zigbee2MQTT installiert ist, klicke im Tab Geräte in der Nähe (oder im Dashboard des Tabs Einrichtung) auf Gerät anlernen und versetze dein Gerät dann in den Anlernmodus (meist durch einen langen Druck auf seine Taste). Seit Gladys 5.3.6 verfolgt ein Anlern-Fenster das Gerät live, bis es bereit ist: Gib ihm einen Namen und einen Raum und klicke dann auf Zu Gladys hinzufügen. Das Anlernen endet nach etwa 4 Minuten von selbst, und das Gerät zeigt seine Werte, sobald es hinzugefügt ist.",
         },
       },
       {
@@ -344,7 +384,7 @@ Hauptursache sind Störungen im 2,4-GHz-Band, die in den Logs als `MAC channel a
         name: "Welchen USB-Zigbee-Dongle sollte ich mit einem Raspberry Pi oder NAS verwenden?",
         acceptedAnswer: {
           "@type": "Answer",
-          text: "Jeder Adapter aus der Liste der von Zigbee2MQTT unterstützten Adapter funktioniert. Ein günstiger, mit Gladys getesteter Dongle ist der Sonoff Zigbee 3.0 USB Dongle. Stecke ihn in den Rechner, auf dem Gladys läuft, zum Beispiel deinen Raspberry Pi oder dein NAS. Wenn du von einer USB-Festplatte bootest, verwende einen USB-Hub mit eigener Stromversorgung, damit der Dongle genug Strom bekommt.",
+          text: "Jeder Adapter aus der Liste der von Zigbee2MQTT unterstützten Adapter funktioniert. Ein günstiger, mit Gladys getesteter Dongle ist der Sonoff Zigbee 3.0 USB Dongle: Seine Version ZBDongle-P funktioniert so, wie sie ist, und um seine Version ZBDongle-E, die oft mit einer alten Firmware verkauft wird, kümmert sich Gladys selbst. Stecke ihn in den Rechner, auf dem Gladys läuft, zum Beispiel deinen Raspberry Pi oder dein NAS. Wenn du von einer USB-Festplatte bootest, verwende einen USB-Hub mit eigener Stromversorgung, damit der Dongle genug Strom bekommt.",
         },
       },
       {

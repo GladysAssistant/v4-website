@@ -53,11 +53,11 @@ L'installation d'un module fil pilote est une intervention sur votre installatio
 
 Le module se connecte à Gladys via [Zigbee2MQTT](/fr/docs/integrations/zigbee2mqtt/), comme n'importe quel autre appareil Zigbee :
 
-1. Dans Gladys, ouvrez `Intégrations / Zigbee2Mqtt`, puis le menu **Découvrir**.
-2. Cliquez sur **Autoriser l'association**.
+1. Dans Gladys, ouvrez `Intégrations / Zigbee2Mqtt`, puis l'onglet **Découverte Zigbee**.
+2. Cliquez sur **Appairer un appareil** : la fenêtre d'appairage s'ouvre.
 3. Mettez le module en mode appairage. Sur la plupart des modules, c'est un appui long sur le bouton de la façade, jusqu'à ce que la LED clignote.
-4. Le module apparaît dans la liste avec ses fonctionnalités détectées. Nommez-le, affectez-le à une pièce, et enregistrez-le.
-5. Repassez l'association en interdit une fois terminé, par sécurité.
+4. Une fois le module prêt dans la fenêtre, nommez-le, affectez-le à une pièce, et cliquez sur **Ajouter à Gladys**.
+5. L'association se referme d'elle-même au bout de 4 minutes environ : cliquez sur **Arrêter** pour la fermer plus tôt.
 
 Si le module n'apparaît pas, rapprochez-le du coordinateur pour l'appairage, ou vérifiez la section de dépannage de la [documentation Zigbee2MQTT](/fr/docs/integrations/zigbee2mqtt/).
 

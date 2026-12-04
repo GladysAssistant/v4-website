@@ -54,10 +54,10 @@ Instalar un módulo de hilo piloto implica trabajar en tu instalación eléctric
 El módulo se conecta a Gladys a través de [Zigbee2MQTT](/es/docs/integrations/zigbee2mqtt), como cualquier otro dispositivo Zigbee:
 
 1. En Gladys, abre `Integraciones / Zigbee2Mqtt` y luego el menú **Descubrir**.
-2. Haz clic en **Permitir la unión**.
+2. Haz clic en **Emparejar un dispositivo**: se abre la ventana de emparejamiento.
 3. Pon el módulo en modo de emparejamiento. En la mayoría de los módulos, basta con mantener pulsado el botón frontal hasta que el LED parpadee.
-4. El módulo aparece en la lista con sus funciones detectadas. Ponle un nombre, asígnalo a una habitación y guárdalo.
-5. Por seguridad, vuelve a desactivar la unión cuando hayas terminado.
+4. Cuando el módulo esté listo en la ventana, ponle un nombre, asígnalo a una habitación y haz clic en **Añadir a Gladys**.
+5. La incorporación se cierra sola al cabo de unos 4 minutos: haz clic en **Detener** para cerrarla antes.
 
 Si el módulo no aparece, acércalo al coordinador para emparejarlo o consulta la sección de solución de problemas de la [documentación de Zigbee2MQTT](/es/docs/integrations/zigbee2mqtt).
 
