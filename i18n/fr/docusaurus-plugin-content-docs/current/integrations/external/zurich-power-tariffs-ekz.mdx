@@ -1,0 +1,189 @@
+---
+title: "Intégration domotique Zurich Power Tariffs (EKZ), gratuite et open source"
+sidebar_label: "Zurich Power Tariffs (EKZ)"
+description: "Non officiel : tarifs d’électricité EKZ (Zurich) au quart d’heure, dynamiques ou fixes. Gratuite, open source, installable en un clic."
+image: "https://integration-store-storage.gladysassistant.com/covers/LM1LC3N7--gladys-zurich-power-tariffs.png"
+keywords:
+  - "zurich power tariffs (ekz)"
+  - "domotique zurich power tariffs (ekz)"
+  - "gladys zurich power tariffs (ekz)"
+  - "zurich power tariffs (ekz) gladys assistant"
+  - "intégration externe"
+  - "domotique open source"
+custom_edit_url: null
+---
+
+{/* GENERATED FILE: built by `yarn load-external-integrations` from the
+integration store. Do not edit by hand, edit docs/fr.md in
+https://github.com/LM1LC3N7/gladys-zurich-power-tariffs instead. */}
+
+import ExternalIntegrationHeader from "@site/src/components/ExternalIntegrationHeader";
+
+<ExternalIntegrationHeader integration={{"name":"Zurich Power Tariffs (EKZ)","description":"Non officiel : tarifs d’électricité EKZ (Zurich) au quart d’heure, dynamiques ou fixes.","owner":"LM1LC3N7","owner_avatar_url":"https://avatars.githubusercontent.com/u/14235706?v=4","repo_url":"https://github.com/LM1LC3N7/gladys-zurich-power-tariffs","cover_url":"https://integration-store-storage.gladysassistant.com/covers/LM1LC3N7--gladys-zurich-power-tariffs.png","type":"device","version":"0.1.1","gladys_version":">=5.3.0","stars":0,"pushed_at":"2026-12-03T09:36:04Z"}} />
+
+Intégration non officielle, non approuvée par EKZ. Elle affiche les tarifs
+d’électricité d’**EKZ** (Elektrizitätswerke des Kantons Zürich) pour chaque
+quart d’heure : le **tarif dynamique** (EKZ Energie Dynamisch + EKZ Netz 400D,
+prix qui changent toutes les 15 minutes) ou un tarif fixe (400ST, 400F,
+400WP), pour EKZ et EKZ Einsiedeln. Données : l’**API publique EKZ Tariffs**,
+sans compte ni clé. Rien n’est jamais piloté : l’intégration lit seulement des
+prix ; vos scènes décident quoi en faire.
+
+Elle n’a jamais été testée avec un vrai contrat EKZ ni un vrai EMS : la
+lecture est vérifiée par les tests sur de vraies réponses de l’API (décembre
+2026), et l’API a été appelée pour de vrai depuis une machine de test. Signalez
+toute différence avec votre facture.
+
+## Votre tarif : à choisir vous-même
+
+L’API publique donne **tous** les tarifs EKZ ; elle ne connaît pas votre point
+de mesure. Choisissez le vôtre (sur votre facture ou dans myEKZ). Limites à
+connaître :
+
+- le **tarif réseau dynamique (Netz 400D)** dépend de la zone de réseau de
+  votre poste de transformation (« Tarifcluster » d’EKZ) ; l’API publique donne
+  un seul profil, votre facture peut donc différer un peu. Le point d’accès
+  par client d’EKZ (`/customerTariffs`, connexion myEKZ, inscription de l’EMS
+  auprès d’EKZ) n’est pas utilisé dans cette version ;
+- prix **hors TVA** (8,1 %) et hors taxes régionales (fonds d’efficacité
+  énergétique, redevances de concession) ; les taxes de base mensuelles ne
+  sont pas comptées.
+
+## Mise en place
+
+1. Installez l’intégration (Gladys 5.3.0 ou plus récent).
+2. Dans sa configuration, choisissez **votre ou vos tarifs** (6 au plus, un
+   appareil chacun) :
+   - `Tarif dynamique EKZ 400D : énergie + réseau + taxes nationales`
+     (`integrated_400D`), le prix tout compris du tarif dynamique ;
+     Einsiedeln : `integrated_400D_E` ;
+   - `EKZ Energie Dynamisch : énergie seule` (`electricity_dynamic`) ;
+   - `EKZ Netz 400D avec taxes nationales : réseau seul`
+     (`grid_400D_inclFees`, et `_E` pour Einsiedeln) ;
+   - les tarifs fixes `400ST` (standard), `400F`, `400WP` (pompe à chaleur),
+     tout compris, pour EKZ et EKZ Einsiedeln.
+3. Réglez au besoin **Quarts d’heure bon marché par jour** et **Quarts
+   d’heure chers par jour** (16 chacun par défaut, soit 4 heures ; de 0 à 48)
+   pour les déclencheurs de scène.
+4. Créez les appareils dans **Découverte**.
+
+Chaque appareil a six fonctions en lecture seule, en **CHF par kWh hors TVA** :
+prix actuel, quart d’heure suivant, minimum du jour, maximum du jour, moyenne
+du jour et moyenne de demain. Une valeur pas encore connue (demain avant sa
+publication, le quart d’heure suivant à 23 h 45) n’est pas publiée : elle
+n’apparaît jamais comme 0.
+Gladys garde la dernière valeur d’une fonction jusqu’à l’arrivée d’une
+nouvelle : une tuile sans nouvelle valeur n’est **pas vidée**. De minuit
+jusqu’à l’arrivée des prix de demain (vers 18 h 05), « moyenne de demain »
+montre encore l’ancienne valeur (la moyenne du jour qui vient de commencer) ;
+pendant une panne, « prix actuel » reste au dernier quart d’heure connu.
+Regardez l’heure de la valeur.
+
+## Quand les prix sont lus
+
+EKZ publie les prix dynamiques du lendemain **chaque jour avant 18 h**.
+L’intégration lit chaque jour une fois : ceux du jour au démarrage si elle ne
+les a pas encore, ceux du lendemain à partir de **18 h 05**, puis toutes les 30
+minutes jusqu’à leur arrivée. Un jour lu en entier n’est plus relu (sauf `/data` illisible au redémarrage)
+(EKZ : une fois publiés, les prix ne changent pas). Ce qui a été lu est gardé
+dans `/data` (de la veille au lendemain) : un redémarrage ne refait pas de
+requête. Un jour commencé sans ses prix est redemandé toutes les heures (un jour
+dynamique : une fois après son échéance, il serait publié trop tard).
+
+Erreurs : une erreur réseau ou une réponse illisible est réessayée après 5
+minutes, puis 10, 20 et ainsi de suite jusqu’à une heure (30 minutes pour le
+lendemain). Une réponse 429 ou 5xx met toutes les requêtes en pause le temps
+demandé par EKZ (Retry-After), une minute au moins, doublée jusqu’à 6 heures ;
+la pause survit à un redémarrage. Les requêtes partent une par une, à 5
+secondes au moins d’écart, avec le User-Agent propre à l’intégration, réponses
+coupées à 256 ko et 30 secondes.
+
+## Repli : le tarif standard
+
+Règle d’EKZ : si les prix dynamiques d’un jour ne sont pas disponibles à temps
+sur son API (2026 : avant minuit ; à partir de 2027, la fiche tarifaire dit
+**avant 20 h la veille**), le **tarif standard** s’applique ce jour-là (EKZ
+Energie Erneuerbar, EKZ Netz 400ST). L’intégration la suit :
+
+- avant cette échéance, un jour sans prix reste inconnu (rien d’affiché) ;
+- après, l’intégration lit l’équivalent standard (`integrated_400ST` pour
+  `integrated_400D`, `electricity_standard`, `grid_400ST_inclFees`) et
+  l’affiche, en le disant dans le statut (« le tarif standard s’applique »),
+  dans le bouton Tester (« tarif standard, repli ») et dans la `source` des
+  événements de scène (`standard`) ;
+- des prix dynamiques publiés **après** l’échéance ne comptent pas (le tarif
+  standard s’applique, dit EKZ) ;
+- l’intégration ne peut pas distinguer sa propre panne réseau d’une panne
+  d’EKZ : si elle lit plus tard les prix dynamiques et que leur heure de
+  publication précède l’échéance, ils remplacent le repli.
+
+## Déclencheurs de scène
+
+- **Début / fin de prix bas EKZ** : le quart d’heure actuel fait (ne fait
+  plus) partie des _N_ moins chers du jour (_N_ = « Quarts d’heure bon marché
+  par jour »).
+- **Début / fin de prix haut EKZ** : de même avec les _N_ plus chers.
+
+À prix égal, le quart d’heure le plus tôt passe d’abord. Un quart d’heure au
+prix le plus haut du jour n’est jamais « bon marché », un au prix le plus bas
+jamais « cher » : un jour plat (tarif fixe, repli) n’a ni prix bas ni prix
+haut. Variables : `price` (CHF/kWh), `level` (`cheap`, `normal`,
+`expensive`), `source` (`dynamic`, `standard`, `fixed`) et `next_change`
+(heure ISO du prochain changement de niveau, vide si inconnue).
+
+Un événement par changement, au début du quart d’heure (quelques secondes
+après). Le premier niveau vu après une installation est seulement enregistré ;
+un redémarrage au milieu d’une période ne l’annonce pas de nouveau ; un
+changement manqué pendant un arrêt de plus de 2 heures n’est pas annoncé. Pour
+un seuil absolu (« prix sous 0,20 »), utilisez le **prix actuel** de
+l’appareil dans un déclencheur Gladys « valeur d’un appareil ».
+
+## Bouton Tester
+
+Affiche, pour chaque tarif, le prix actuel et sa source, celui du quart
+d’heure suivant, l’écart et la moyenne du jour, la moyenne de demain. Il ne
+fait aucune requête.
+
+## Statut
+
+« N tarif(s) suivi(s). Prix du jour connus pour K d’entre eux », puis, le cas
+échéant : le repli en cours, un tarif sans prix pour aujourd’hui, la dernière
+requête en échec, une pause demandée par EKZ, `/data` illisible, des valeurs
+de la configuration ignorées. « Connecté » signifie qu’au moins un tarif a ses
+prix du jour.
+
+## Données et crédits
+
+Source : API EKZ Tariffs ([https://api.tariffs.ekz.ch](https://api.tariffs.ekz.ch)), Elektrizitätswerke
+des Kantons Zürich. EKZ n’approuve pas cette intégration ; les prix affichés ne
+sont pas une facture. Détails dans `THIRD_PARTY_NOTICES.md`.
+
+## Paramètres de configuration
+
+Voici les paramètres demandés par Zurich Power Tariffs (EKZ) dans son écran de configuration dans Gladys.
+
+| Paramètre | Type | Obligatoire | Description |
+| --- | --- | --- | --- |
+| Tarifs d’électricité EKZ | `section` | Non | Non officielle, non approuvée par EKZ. Lit l’API publique EKZ Tariffs (sans compte ni clé) une fois par jour : les prix du lendemain après 18 h. Choisissez VOTRE tarif ci-dessous : l’API publique ne connaît pas votre point de mesure, et la part réseau dynamique du 400D dépend de votre zone de réseau, votre facture peut donc différer un peu. Prix en CHF par kWh hors TVA, taxes régionales non comprises. Si les prix dynamiques d’un jour ne sont pas publiés à temps, EKZ applique son tarif standard ce jour-là : l’intégration montre alors le tarif standard et le dit. |
+| Votre ou vos tarifs | `multi_select` | Oui | Un appareil chacun (6 au plus). Choisissez le tarif de votre contrat : 400D pour le tarif dynamique, « énergie seule » ou « réseau seul » pour suivre une part. |
+| Quarts d’heure bon marché par jour | `number` | Non | Les quarts d’heure les moins chers du jour qui comptent comme « prix bas » pour les déclencheurs de scène (16 = 4 heures ; 0 = aucun). |
+| Quarts d’heure chers par jour | `number` | Non | Les quarts d’heure les plus chers du jour qui comptent comme « prix haut » (16 = 4 heures ; 0 = aucun). |
+
+## Comment installer Zurich Power Tariffs (EKZ) dans Gladys
+
+1. Dans Gladys, ouvrez **Intégrations** : Zurich Power Tariffs (EKZ) apparaît dans le catalogue, aux côtés des intégrations natives, avec un badge communautaire.
+2. Cliquez sur **Installer**. Gladys télécharge l'image Docker (`ghcr.io/lm1lc3n7/gladys-zurich-power-tariffs:0.1.1`), la démarre dans un bac à sable isolé du cœur, et génère l'interface de l'intégration (appareils, découverte et configuration).
+3. Ouvrez l'écran **Configuration** de l'intégration, remplissez les paramètres, puis enregistrez.
+4. Vous pouvez aussi l'installer directement depuis l'URL de son dépôt : [https://github.com/LM1LC3N7/gladys-zurich-power-tariffs](https://github.com/LM1LC3N7/gladys-zurich-power-tariffs).
+
+Zurich Power Tariffs (EKZ) nécessite Gladys `>=5.3.0`. Le catalogue dans Gladys se rafraîchit toutes les heures : une nouvelle version est donc disponible au plus tard une heure après sa sortie.
+
+Vous n'utilisez pas encore Gladys ? C'est gratuit et open source : [suivez le guide d'installation](/fr/docs/) pour démarrer.
+
+## À propos des intégrations externes
+
+Zurich Power Tariffs (EKZ) est une **intégration externe** : une intégration communautaire empaquetée dans un conteneur Docker et publiée sur GitHub, que Gladys installe en un clic et exécute dans un bac à sable isolé de son cœur. Elle est publiée et maintenue par [LM1LC3N7](https://github.com/LM1LC3N7), et non par l'équipe cœur de Gladys.
+
+- [Parcourir toutes les intégrations](/fr/docs/integrations/), natives et communautaires
+- [Créer et publier votre propre intégration externe](/fr/docs/dev/external-integrations/)
+- [Code source sur GitHub](https://github.com/LM1LC3N7/gladys-zurich-power-tariffs) — [source de cette documentation](https://github.com/LM1LC3N7/gladys-zurich-power-tariffs/blob/HEAD/docs/fr.md)

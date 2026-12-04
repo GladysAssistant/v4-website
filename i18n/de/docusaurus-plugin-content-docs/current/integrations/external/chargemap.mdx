@@ -19,7 +19,7 @@ https://github.com/prohand/gladys-chargemap instead. */}
 
 import ExternalIntegrationHeader from "@site/src/components/ExternalIntegrationHeader";
 
-<ExternalIntegrationHeader integration={{"name":"Chargemap","description":"Chargemap-Ladevorgänge und Ausgaben des Ladeausweises: letzte Ladung, Monats- und Jahressummen.","owner":"prohand","owner_avatar_url":"https://avatars.githubusercontent.com/u/20227162?v=4","repo_url":"https://github.com/prohand/gladys-chargemap","cover_url":"https://integration-store-storage.gladysassistant.com/covers/prohand--gladys-chargemap.png","type":"device","version":"1.2.0","gladys_version":">=5.1.0","stars":0,"pushed_at":"2026-11-29T08:28:44Z"}} />
+<ExternalIntegrationHeader integration={{"name":"Chargemap","description":"Chargemap-Ladevorgänge und Ausgaben des Ladeausweises: letzte Ladung, Monats- und Jahressummen.","owner":"prohand","owner_avatar_url":"https://avatars.githubusercontent.com/u/20227162?v=4","repo_url":"https://github.com/prohand/gladys-chargemap","cover_url":"https://integration-store-storage.gladysassistant.com/covers/prohand--gladys-chargemap.png","type":"device","version":"1.3.0","gladys_version":">=5.1.0","stars":0,"pushed_at":"2026-11-30T15:39:40Z"}} />
 
 Holt Ihren Chargemap-Ladeverlauf in Gladys: den letzten Ladevorgang und die Ausgaben Ihres Chargemap-Ladeausweises im laufenden Monat und Jahr.
 
@@ -59,6 +59,29 @@ Fügen Sie unter **Erkennung** das Gerät **Chargemap badge** hinzu. Es liefert:
 
 Ein Ladevorgang zählt in dem Monat und Jahr, in dem er begonnen hat. Zeigen Sie die Werte auf einem Dashboard an oder nutzen Sie sie in einer Szene, etwa für eine Nachricht, wenn die Monatsausgaben ein Budget überschreiten.
 
+## Szenen und Dashboards
+
+### Szenen-Auslöser
+
+| Auslöser                                      | Wann                                                                                            | Filter                                                   | Variablen                                                                                           |
+| --------------------------------------------- | ----------------------------------------------------------------------------------------------- | -------------------------------------------------------- | --------------------------------------------------------------------------------------------------- |
+| **Neuer Chargemap-Ladevorgang**               | ein Ladevorgang erscheint im Verlauf                                                            | Ladestation (genauer Name, leer für alle)                | Ladestation, Energie (kWh), Kosten (€), Dauer (Minuten), Beginn, Ausgaben und Ladevorgänge im Monat |
+| **Chargemap-Monatsausgaben erreicht**         | die Ausgaben des Monats erreichen eine Schwelle (10, 25, 50, 75, 100, 150, 200, 300 oder 500 €) | Schwelle                                                 | erreichte Schwelle, Ausgaben, Energie und Ladevorgänge im Monat                                     |
+| **Verbindung zu Chargemap verloren**          | die Verbindung schlägt fehl, nachdem sie funktioniert hat (oder beim Start)                     | Ursache: Anmeldung abgelehnt, Chargemap nicht erreichbar | Ursache (`auth_refused` oder `unreachable`)                                                         |
+| **Verbindung zu Chargemap wiederhergestellt** | die Verbindung funktioniert nach einem Ausfall wieder                                           | keiner                                                   | Minuten ohne Verbindung                                                                             |
+
+Jede Ausgabenschwelle löst einmal pro Monat aus. Ladevorgänge werden durch den Vergleich zweier Lesungen des Verlaufs erkannt: Die erste Lesung nach einem Start dient als Referenz, und ein Ladevorgang, während Gladys gestoppt war, wird nicht gemeldet.
+
+Beispiel: „Wenn die Monatsausgaben 50 € erreichen, sende mir eine Nachricht mit `{{triggerEvent.data.month_cost}}`“.
+
+### Szenen-Aktion
+
+**Chargemap-Verlauf aktualisieren** liest den Verlauf sofort und veröffentlicht die Werte des Geräts. Feld **Summen für**: laufender Monat (Standard) oder laufendes Jahr. Ausgaben für die folgenden Aktionen: Ladevorgänge, Energie (kWh) und Ausgaben (€) des Zeitraums, dann Beginn, Ladestation, Energie und Kosten des letzten Ladevorgangs. Die Aktion startet selbst nie eine Szene: Ein neuer Ladevorgang, den sie findet, wie auch eine verlorene oder wiederhergestellte Verbindung, wird von der nächsten automatischen Lesung innerhalb einer Minute gemeldet. Dasselbe gilt für die Schaltfläche **Aktualisieren** des Widgets und die Testschaltfläche.
+
+### Dashboard-Widget
+
+Das Widget **Chargemap-Ladeausweis** zeigt die Ausgaben, die Energie und die Anzahl der Ladevorgänge im Monat (oder im Jahr, je nach Einstellung **Summen für**), den Verbindungsstatus, den letzten Ladevorgang (Datum, Ladestation, Energie, Kosten, Dauer), eine Schaltfläche **Aktualisieren** und einen Link zu Ihren Ladevorgängen auf chargemap.com.
+
 ## Einschränkungen
 
 - Chargemap bietet keine öffentliche API für Fahrer: Die Integration liest den Verlauf Ihres Benutzerbereichs wie die Website. Eine Änderung bei Chargemap kann sie bis zu einem Update unterbrechen.
@@ -74,15 +97,15 @@ Diese Einstellungen fragt Chargemap in seinem Konfigurationsbildschirm in Gladys
 
 | Einstellung | Typ | Pflichtfeld | Beschreibung |
 | --- | --- | --- | --- |
-| Your Chargemap account | `section` | Nein | Sign in with the e-mail and password of your Chargemap account (the one you use on chargemap.com or in the app). The integration reads your charge history and the spending of your Chargemap badge. |
-| E-mail | `string` | Ja |  |
-| Password | `secret` | Ja |  |
-| Refresh interval (s) | `number` | Nein | How often the charge history is read, in seconds (15 minutes minimum). |
+| Ihr Chargemap-Konto | `section` | Nein | Melden Sie sich mit der E-Mail-Adresse und dem Passwort Ihres Chargemap-Kontos an (das von chargemap.com oder der App). Die Integration liest Ihren Ladeverlauf und die Ausgaben Ihres Chargemap-Ladeausweises. |
+| E-Mail | `string` | Ja |  |
+| Passwort | `secret` | Ja |  |
+| Aktualisierungsintervall (s) | `number` | Nein | Wie oft der Ladeverlauf gelesen wird, in Sekunden (mindestens 15 Minuten). |
 
 ## So installierst du Chargemap in Gladys
 
 1. Öffne in Gladys **Integrationen**: Chargemap erscheint im Katalog neben den nativen Integrationen, mit einem Community-Badge.
-2. Klicke auf **Installieren**. Gladys lädt das Docker-Image (`ghcr.io/prohand/gladys-chargemap:1.2.0`) herunter, startet es in einer vom Kern isolierten Sandbox und erzeugt die Oberfläche der Integration (Geräte, Erkennung und Konfiguration).
+2. Klicke auf **Installieren**. Gladys lädt das Docker-Image (`ghcr.io/prohand/gladys-chargemap:1.3.0`) herunter, startet es in einer vom Kern isolierten Sandbox und erzeugt die Oberfläche der Integration (Geräte, Erkennung und Konfiguration).
 3. Öffne den Bildschirm **Konfiguration** der Integration, fülle die Einstellungen aus und speichere.
 4. Du kannst sie auch direkt über die URL ihres Repositorys installieren: [https://github.com/prohand/gladys-chargemap](https://github.com/prohand/gladys-chargemap).
 

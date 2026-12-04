@@ -1,0 +1,170 @@
+---
+title: "Intégration domotique Cartesia, gratuite et open source"
+sidebar_label: "Cartesia"
+description: "Voix Cartesia Sonic pour les annonces de Gladys, avec votre propre clé d’API. Gratuite, open source, installable en un clic."
+image: "https://integration-store-storage.gladysassistant.com/covers/LM1LC3N7--gladys-cartesia.png"
+keywords:
+  - "cartesia"
+  - "domotique cartesia"
+  - "gladys cartesia"
+  - "cartesia gladys assistant"
+  - "intégration externe"
+  - "domotique open source"
+custom_edit_url: null
+---
+
+{/* GENERATED FILE: built by `yarn load-external-integrations` from the
+integration store. Do not edit by hand, edit docs/fr.md in
+https://github.com/LM1LC3N7/gladys-cartesia instead. */}
+
+import ExternalIntegrationHeader from "@site/src/components/ExternalIntegrationHeader";
+
+<ExternalIntegrationHeader integration={{"name":"Cartesia","description":"Voix Cartesia Sonic pour les annonces de Gladys, avec votre propre clé d’API.","owner":"LM1LC3N7","owner_avatar_url":"https://avatars.githubusercontent.com/u/14235706?v=4","repo_url":"https://github.com/LM1LC3N7/gladys-cartesia","cover_url":"https://integration-store-storage.gladysassistant.com/covers/LM1LC3N7--gladys-cartesia.png","type":"tts","version":"0.1.1","gladys_version":">=5.3.0","stars":0,"pushed_at":"2026-12-03T17:00:26Z"}} />
+
+Donne à Gladys les voix de **Cartesia** (les modèles Sonic : sa bibliothèque de voix, ou une voix que vous y avez
+clonée) pour ses annonces (l’action de scène « Jouer une notification ») et la réponse de l’assistant vocal, avec
+**la clé d’API de votre propre compte Cartesia**. Non officielle : sans lien avec Cartesia.
+
+Cette intégration n’a encore jamais été testée avec un vrai compte Cartesia : elle a été écrite d’après la
+documentation de l’API Cartesia (docs.cartesia.ai, « Text-to-Speech (Bytes) », « API Errors », « Pricing »,
+« Concurrency », décembre 2026) et testée contre une imitation locale de cette API.
+
+## Ce qu’elle fait
+
+Gladys envoie un texte (2 000 caractères au plus) et la langue de l’utilisateur. L’intégration prend la voix que
+vous avez choisie pour cette langue (français, anglais ou allemand ; sinon la voix de la « Langue si inconnue »,
+qui parle alors la langue demandée), demande à Cartesia un clip MP3 (44,1 kHz, 128 kbit/s) avec le modèle choisi,
+et le remet à Gladys, qui le joue sur vos enceintes.
+
+Ensuite, dans Gladys, ouvrez **Intégrations → Intelligence artificielle**, carte **Voix**, et choisissez
+**Cartesia**.
+
+Limites de Gladys elle-même (pas de cette intégration) : le clip est servi aux enceintes de votre réseau local, et
+la réponse de l’assistant vocal reste en texte dans une page HTTPS (voir la documentation de Gladys).
+
+## Ce que cela coûte
+
+Cartesia facture la synthèse vocale en **crédits**, « environ 1 crédit par caractère » de texte, un peu plus ou
+moins selon son prétraitement ([docs.cartesia.ai/pricing](https://docs.cartesia.ai/pricing), décembre 2026), sur
+les crédits mensuels de votre offre (offre gratuite comprise). Une fois épuisés, les requêtes échouent, sauf si
+les dépassements sont activés sur votre compte (ils sont alors facturés en plus).
+
+Pour garder la facture en main :
+
+- **Longueur maximale d’un texte** (1 000 caractères par défaut, environ une minute de parole) : un texte plus long
+  est coupé avant l’envoi, sur une espace s’il y en a une dans la seconde moitié.
+- **Limite quotidienne** (10 000 crédits par défaut, environ 8 000 caractères) : l’intégration compte **1,25 crédit
+  par caractère** (une unité UTF-16, jamais moins que les caractères affichés), une marge au-dessus du compte
+  annoncé par Cartesia (qui varie un peu avec son pré-traitement). La limite vaut pour **n’importe quelles 24
+  heures** (une fenêtre glissante, comptée à la minute), pas pour un jour du calendrier. Chaque requête est comptée
+  en mémoire avant de partir, et écrite dans `/data` (l’écriture attendue 1 s au plus). Une requête qui a pu être
+  facturée reste comptée : pas de réponse, connexion coupée, clip inutilisable, redirection, et tout autre statut
+  d’erreur (429, 402, 403, 5xx, autres). Seule une requête jamais partie, ou refusée en 400, 401, 404 ou 422, est
+  rendue : ces refus sont supposés intervenir avant toute synthèse, d’après la phrase générale de la page de tarifs
+  de Cartesia, « errors will not consume credits » (aucun statut n’y est cité). Une annonce n’est pas retenue par
+  `/data` plus de 3 s (2 s au plus pour la première lecture, 1 s pour une écriture).
+- **Budget de secours** : tant que `/data` n’a pas pu être lu (illisible, en lecture seule, mal monté) ou ne peut
+  pas être écrit, le compte pourrait être perdu à un redémarrage : seules **2 requêtes en 24 heures** partent
+  (chacune bornée par la longueur maximale), dans la limite quotidienne. Au-delà, rien n’est envoyé et le statut le
+  dit ; cela se lève dès que `/data` est de nouveau écrit. Un `/data` vraiment vide (premier démarrage) garde la
+  limite normale. Une coupure de courant ou un plantage au mauvais moment peut perdre le compte d’une requête.
+- Le même texte dans la même voix, langue, modèle et vitesse est rejoué depuis la mémoire (7 jours, 50 clips,
+  perdus au redémarrage), sans être facturé deux fois ; demandé plusieurs fois à la fois (une scène qui annonce sur
+  plusieurs enceintes), il ne fait qu’une requête dont tous partagent la réponse.
+- Au plus 2 requêtes à la fois (l’offre gratuite en permet 2) et 8 en attente ; au-delà au même moment, refus
+  (« Trop d’annonces à la fois »).
+- Aucun nouvel essai : une requête qui a pu partir n’est pas renvoyée par l’intégration (un nouvel essai pourrait
+  être facturé deux fois).
+
+## Créer la clé d’API
+
+1. Créez un compte sur [play.cartesia.ai](https://play.cartesia.ai), ouvrez **API Keys**
+   ([play.cartesia.ai/keys](https://play.cartesia.ai/keys)) et créez une clé **standard**. Une clé
+   d’administration (`sk_car_admin_…`) est refusée par la synthèse vocale : l’intégration le dit avant tout envoi.
+2. Choisissez des voix dans la bibliothèque ([play.cartesia.ai/voices](https://play.cartesia.ai/voices)) ou clonez
+   la vôtre : l’identifiant d’une voix est un UUID (`0a1b2c3d-…`) affiché sur sa page. Collez l’identifiant ou
+   l’adresse de sa page (`https://play.cartesia.ai/voices/<identifiant>`).
+
+## Configuration
+
+| Champ                                  | Rôle                                                                                                                                 |
+| -------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------ |
+| Clé d’API                              | Gardée par Gladys dans sa base, jamais réaffichée, envoyée seulement à Cartesia (en jeton `Bearer`).                                 |
+| Modèle                                 | `sonic-3.6` (par défaut), `sonic-3.5` ou `sonic-3`. `sonic-latest` n’est pas proposé : il change sans prévenir.                      |
+| Voix française / anglaise / allemande  | L’identifiant (ou l’adresse de la page) d’une voix Cartesia. Obligatoire pour la langue par défaut ; vide pour une autre : celle-ci. |
+| Langue si inconnue                     | La langue et la voix utilisées quand Gladys n’envoie pas de langue, ou une autre.                                                    |
+| Vitesse de parole                      | 0,8× à 1,25× (`generation_config.speed`).                                                                                            |
+| Limite quotidienne (crédits)           | 500 à 10 000 000 sur n’importe quelles 24 heures ; 10 000 par défaut.                                                                |
+| Longueur maximale d’un texte (caract.) | 100 à 2 000 ; 1 000 par défaut.                                                                                                      |
+
+Le bouton **Tester la voix** demande à Cartesia une courte phrase (environ 60 crédits comptés) avec les réglages
+enregistrés et dit combien de temps cela a pris. Rien n’est joué. Il compte dans la limite quotidienne et attend
+la fin d’une pause comme une annonce.
+
+## En cas de problème
+
+Le statut de l’écran Configuration dit pourquoi :
+
+- **Clé d’API d’administration** : créez une clé standard ; rien n’est envoyé avec une clé d’administration.
+- **Cartesia a refusé cette clé d’API** (HTTP 401 : clé erronée, supprimée ou régénérée) : plus rien n’est envoyé
+  avec elle, même après un redémarrage (une fois `/data` lu), tant que vous ne saisissez pas une autre clé ou que le
+  bouton **Tester** ne réussit pas (il envoie quand même). `/data` ne garde que deux empreintes de 8 bits d’un
+  condensé salé de la clé refusée, jamais la clé : une nouvelle clé est essayée aussitôt, après un redémarrage aussi
+  (la clé qu’elle remplace est alors gardée en mémoire comme la clé refusée) ; seule une clé changée pendant l’arrêt
+  de Gladys a 1 chance sur 65 536 de sembler refusée, et le bouton Tester la débloque alors.
+- **Plus de crédit** (`quota_exceeded`, ou HTTP 402) : activez les dépassements ou changez d’offre. Aucune requête
+  pendant 60 s, puis 2, 4… minutes jusqu’à 1 heure tant que cela dure ; le bouton Tester attend aussi. Ce n’est
+  pas un refus de la clé.
+- **Refusé** (HTTP 403) : pas un refus de la clé ; l’annonce suivante réessaie.
+- **Ralentir / Cartesia en échec** (HTTP 429 ou 5xx) : aucune requête pendant 60 s, puis 2, 4… minutes jusqu’à
+  1 heure si cela dure (plus longtemps si la réponse porte un `Retry-After`, 6 heures au plus) ; le bouton Tester
+  attend aussi. La pause est gardée dans `/data` à travers un redémarrage ; un succès y met fin.
+- **Cartesia a refusé la requête** (HTTP 400, 404, 422 ou un autre 4xx) : en général une voix qui n’existe pas,
+  une voix qui ne convient pas au modèle, ou une langue que la voix ne parle pas. Seuls le code de statut et
+  l’`error_code` documenté (comme `voice_not_found`) sont affichés, jamais le message (il pourrait citer votre
+  texte).
+- **Injoignable, ou connexion coupée** : une coupure après le départ de la requête reste comptée.
+- **Pas de réponse à temps** : Gladys attend 30 s ; l’intégration abandonne à 25 s.
+- **Pas un clip MP3** : la réponse est refusée (et reste comptée : elle a pu être facturée).
+
+## Confidentialité
+
+Le texte à dire est envoyé à Cartesia. L’intégration ne l’écrit jamais dans les journaux ni dans `/data`
+(seulement sa longueur en caractères) ; les clips restent en mémoire seulement. Une redirection depuis l’adresse de
+Cartesia n’est jamais suivie : la clé ne part nulle part ailleurs.
+
+## Paramètres de configuration
+
+Voici les paramètres demandés par Cartesia dans son écran de configuration dans Gladys.
+
+| Paramètre | Type | Obligatoire | Description |
+| --- | --- | --- | --- |
+| Votre compte Cartesia | `section` | Non | Cartesia facture la synthèse vocale en crédits, environ 1 crédit par caractère de texte, sur les crédits mensuels de votre offre (offre gratuite comprise) ; au-delà, les requêtes échouent sauf si les dépassements sont activés. Créez une clé d’API standard (pas une clé d’administration) sur play.cartesia.ai. L’intégration compte 1,25 crédit par caractère, une marge au-dessus du compte annoncé par Cartesia. |
+| Clé d’API | `secret` | Oui | Gardée par Gladys dans sa base, jamais réaffichée, envoyée seulement à Cartesia. |
+| Modèle | `select` | Non | Tous facturent environ 1 crédit par caractère. sonic-latest, qui change sans prévenir, n’est pas proposé. |
+| Voix française | `string` | Non | L’identifiant d’une voix Cartesia (un UUID comme 0a1b2c3d-…, visible sur sa page à play.cartesia.ai/voices), ou l’adresse de cette page. Obligatoire pour la langue par défaut ; vide pour une autre langue : la voix de la langue par défaut, qui parle cette langue. |
+| Voix anglaise | `string` | Non | L’identifiant d’une voix Cartesia (un UUID comme 0a1b2c3d-…, visible sur sa page à play.cartesia.ai/voices), ou l’adresse de cette page. Obligatoire pour la langue par défaut ; vide pour une autre langue : la voix de la langue par défaut, qui parle cette langue. |
+| Voix allemande | `string` | Non | L’identifiant d’une voix Cartesia (un UUID comme 0a1b2c3d-…, visible sur sa page à play.cartesia.ai/voices), ou l’adresse de cette page. Obligatoire pour la langue par défaut ; vide pour une autre langue : la voix de la langue par défaut, qui parle cette langue. |
+| Langue si inconnue | `select` | Non | La langue (et la voix) utilisée quand Gladys n’envoie pas de langue, ou une autre. Sa voix est obligatoire. |
+| Vitesse de parole | `select` | Non |  |
+| Limite quotidienne (crédits) | `number` | Non | Plus rien n’est envoyé à Cartesia une fois ce nombre de crédits compté sur les dernières 24 heures (une fenêtre glissante), 1,25 par caractère. La valeur par défaut, 10 000, fait environ 8 000 caractères par jour. Un clip resservi depuis la mémoire (la même phrase à nouveau) n’est pas compté. |
+| Longueur maximale d’un texte (caractères) | `number` | Non | Un texte plus long est coupé (sur une espace si possible) avant l’envoi : 1 000 caractères font environ une minute de parole. |
+
+## Comment installer Cartesia dans Gladys
+
+1. Dans Gladys, ouvrez **Intégrations** : Cartesia apparaît dans le catalogue, aux côtés des intégrations natives, avec un badge communautaire.
+2. Cliquez sur **Installer**. Gladys télécharge l'image Docker (`ghcr.io/lm1lc3n7/gladys-cartesia:0.1.1`), la démarre dans un bac à sable isolé du cœur, et génère l'interface de l'intégration (appareils, découverte et configuration).
+3. Ouvrez l'écran **Configuration** de l'intégration, remplissez les paramètres, puis enregistrez.
+4. Vous pouvez aussi l'installer directement depuis l'URL de son dépôt : [https://github.com/LM1LC3N7/gladys-cartesia](https://github.com/LM1LC3N7/gladys-cartesia).
+
+Cartesia nécessite Gladys `>=5.3.0`. Le catalogue dans Gladys se rafraîchit toutes les heures : une nouvelle version est donc disponible au plus tard une heure après sa sortie.
+
+Vous n'utilisez pas encore Gladys ? C'est gratuit et open source : [suivez le guide d'installation](/fr/docs/) pour démarrer.
+
+## À propos des intégrations externes
+
+Cartesia est une **intégration externe** : une intégration communautaire empaquetée dans un conteneur Docker et publiée sur GitHub, que Gladys installe en un clic et exécute dans un bac à sable isolé de son cœur. Elle est publiée et maintenue par [LM1LC3N7](https://github.com/LM1LC3N7), et non par l'équipe cœur de Gladys.
+
+- [Parcourir toutes les intégrations](/fr/docs/integrations/), natives et communautaires
+- [Créer et publier votre propre intégration externe](/fr/docs/dev/external-integrations/)
+- [Code source sur GitHub](https://github.com/LM1LC3N7/gladys-cartesia) — [source de cette documentation](https://github.com/LM1LC3N7/gladys-cartesia/blob/HEAD/docs/fr.md)

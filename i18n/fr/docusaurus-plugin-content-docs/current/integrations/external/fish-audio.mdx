@@ -1,0 +1,163 @@
+---
+title: "Intégration domotique Fish Audio, gratuite et open source"
+sidebar_label: "Fish Audio"
+description: "Voix Fish Audio (bibliothèque ou clonées) pour les annonces de Gladys, avec votre clé. Gratuite, open source, installable en un clic."
+image: "https://integration-store-storage.gladysassistant.com/covers/LM1LC3N7--gladys-fish-audio.png"
+keywords:
+  - "fish audio"
+  - "domotique fish audio"
+  - "gladys fish audio"
+  - "fish audio gladys assistant"
+  - "intégration externe"
+  - "domotique open source"
+custom_edit_url: null
+---
+
+{/* GENERATED FILE: built by `yarn load-external-integrations` from the
+integration store. Do not edit by hand, edit docs/fr.md in
+https://github.com/LM1LC3N7/gladys-fish-audio instead. */}
+
+import ExternalIntegrationHeader from "@site/src/components/ExternalIntegrationHeader";
+
+<ExternalIntegrationHeader integration={{"name":"Fish Audio","description":"Voix Fish Audio (bibliothèque ou clonées) pour les annonces de Gladys, avec votre clé.","owner":"LM1LC3N7","owner_avatar_url":"https://avatars.githubusercontent.com/u/14235706?v=4","repo_url":"https://github.com/LM1LC3N7/gladys-fish-audio","cover_url":"https://integration-store-storage.gladysassistant.com/covers/LM1LC3N7--gladys-fish-audio.png","type":"tts","version":"0.1.1","gladys_version":">=5.3.0","stars":0,"pushed_at":"2026-12-03T16:23:11Z"}} />
+
+Donne à Gladys les voix de **Fish Audio** (sa bibliothèque de voix, ou une voix que vous y avez clonée) pour ses
+annonces (l’action de scène « Jouer une notification ») et la réponse de l’assistant vocal, avec **la clé d’API de
+votre propre compte Fish Audio**. Non officielle : sans lien avec Fish Audio.
+
+Cette intégration n’a encore jamais été testée avec un vrai compte Fish Audio : elle a été écrite d’après la
+documentation de l’API Fish Audio (docs.fish.audio, « Text to Speech », décembre 2026) et testée contre une
+imitation locale de cette API.
+
+## Ce qu’elle fait
+
+Gladys envoie un texte (2 000 caractères au plus) et la langue de l’utilisateur. L’intégration prend la voix
+choisie pour cette langue (français, anglais ou allemand ; sinon la voix de la « Langue si inconnue »), demande à
+Fish Audio un clip MP3 (128 kbit/s) avec le modèle choisi, et le remet à Gladys, qui le joue sur vos enceintes.
+
+Ensuite, dans Gladys, ouvrez **Intégrations → Intelligence artificielle**, carte **Voix**, et choisissez
+**Fish Audio**.
+
+Limites de Gladys elle-même (pas de cette intégration) : le clip est servi aux enceintes de votre réseau local, et
+la réponse de l’assistant vocal reste en texte dans une page HTTPS (voir la documentation de Gladys).
+
+## Ce que cela coûte
+
+L’API Fish Audio est facturée **à l’octet de texte UTF-8**, sur le crédit d’API de votre compte (tarifs sur
+[docs.fish.audio](https://docs.fish.audio/developer-guide/models-pricing/pricing-and-rate-limits), décembre 2026) : environ 15 USD le million d’octets pour les trois modèles proposés ici (`s3-pro`, `s2.1-pro`, `s2-pro`).
+Une lettre sans accent fait 1 octet, une lettre accentuée 2, un caractère chinois 3. Les abonnements de
+l’application Fish Audio n’incluent pas l’usage de l’API : ajoutez du crédit d’API.
+
+Pour garder la facture sous contrôle :
+
+- **Longueur maximale d’un texte** (1 000 octets par défaut, environ une minute de parole) : un texte plus long est
+  coupé avant l’envoi, sur une espace s’il y en a une dans la seconde moitié.
+- **Limite quotidienne** (20 000 octets par défaut, au plus environ 0,30 USD par jour) : comptée en mémoire avant
+  le départ de chaque requête, et écrite dans `/data` (écriture attendue 1 s au plus) ; une fois atteinte, plus
+  rien n’est envoyé avant le jour suivant (UTC) ou une limite plus haute. Une requête qui a pu être facturée (pas
+  de réponse, connexion coupée, clip inutilisable) reste comptée ; une requête à laquelle Fish Audio a répondu par
+  un code d’erreur ne l’est pas. Une annonce n’est pas retenue par `/data` plus de 3 s (2 s au plus pour la première
+  lecture, 1 s pour une écriture). Tant que `/data` n’a pas pu être lu (illisible, en lecture seule, mal monté) ou
+  ne peut pas être écrit, le compte pourrait être perdu au redémarrage : l’intégration n’a alors qu’un **budget de
+  secours** pour le jour, le plus petit entre votre limite quotidienne et 2 000 octets (environ 0,03 USD), chaque
+  requête étant comptée en mémoire. Au-delà, rien n’est envoyé et le statut le dit ; cela se lève dès que `/data`
+  est relu ou réécrit. Un `/data` réellement vide (premier démarrage) garde la limite normale. Une coupure de
+  courant ou un plantage au mauvais moment peut perdre le compte d’une requête.
+- Le même texte dans la même voix, la même langue, le même modèle et la même vitesse est rejoué depuis la mémoire (7 jours, 50
+  clips, perdus au redémarrage), sans être facturé deux fois ; demandé plusieurs fois à la fois (une scène qui
+  annonce sur plusieurs enceintes), il ne fait qu’une requête dont tous partagent la réponse.
+- Au plus 2 requêtes à la fois (la formule à l’usage en permet 5) et 8 en attente ; au-delà, au même moment, elles
+  sont refusées (« Trop d’annonces à la fois »).
+- Pas de nouvel essai : une requête qui a pu partir n’est pas renvoyée par l’intégration (elle pourrait être
+  facturée deux fois).
+- Fish Audio s’arrête de lui-même quand le crédit est épuisé (HTTP 402) ; gardez un petit crédit, et la recharge
+  automatique de Fish Audio coupée si vous voulez un arrêt net.
+
+## Créer la clé d’API
+
+1. Créez un compte sur [fish.audio](https://fish.audio), ouvrez **API Keys**
+   ([fish.audio/app/api-keys](https://fish.audio/app/api-keys/)) et créez une clé.
+2. Ajoutez du crédit d’API (la facturation **API**, distincte des abonnements).
+3. Choisissez des voix dans la bibliothèque (ou clonez la vôtre) : l’identifiant d’une voix est fait des 32
+   caractères de l’adresse de sa page, `https://fish.audio/m/<identifiant>`. Collez l’identifiant ou l’adresse
+   entière.
+
+## Configuration
+
+| Champ                                 | Rôle                                                                                                                                          |
+| ------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------- |
+| Clé d’API                             | Gardée par Gladys dans sa base, jamais réaffichée, envoyée seulement à Fish Audio (comme jeton `Bearer`).                                     |
+| Modèle                                | `s3-pro` (par défaut), `s2.1-pro` ou `s2-pro`, tous environ 15 USD le million d’octets.                                                       |
+| Voix française / anglaise / allemande | Facultatif. L’identifiant (ou l’adresse de la page) d’une voix Fish Audio. Vide : la voix de la langue par défaut, sinon celle de Fish Audio. |
+| Langue si inconnue                    | La voix utilisée quand Gladys n’envoie pas de langue ou une autre.                                                                            |
+| Vitesse de parole                     | De 0,8× à 1,25× (`prosody.speed`).                                                                                                            |
+| Limite quotidienne (octets de texte)  | De 500 à 10 000 000 ; 20 000 par défaut.                                                                                                      |
+| Longueur maximale d’un texte (octets) | De 100 à 4 000 ; 1 000 par défaut.                                                                                                            |
+
+Le bouton **Tester la voix** demande à Fish Audio une courte phrase (environ 50 octets facturés) avec les réglages
+enregistrés et dit combien de temps cela a pris. Rien n’est joué. Il compte dans la limite quotidienne et attend
+la fin d’une pause comme une annonce.
+
+## En cas de problème
+
+Le statut de l’écran Configuration dit pourquoi :
+
+- **Fish Audio a refusé cette clé d’API** (HTTP 401 : clé erronée, supprimée ou régénérée) : plus rien n’est
+  envoyé avec elle, même après un redémarrage (une fois `/data` lu), tant que vous ne saisissez pas une autre clé
+  ou que le bouton **Tester** ne réussit pas (il envoie quand même). `/data` ne garde que deux empreintes de 8 bits
+  d’un condensé salé de la clé refusée, jamais la clé : une nouvelle clé est essayée aussitôt ; après un
+  redémarrage, une autre clé a 1 chance sur 65 536 de paraître refusée, et le bouton Tester l’efface alors.
+- **Plus de crédit d’API** (HTTP 402) : ajoutez du crédit sur fish.audio. Aucune requête pendant 60 s, puis 2,
+  4… minutes jusqu’à 1 heure tant que cela dure ; le bouton Tester attend aussi. Ce n’est pas un refus de la clé.
+- **Refusé** (HTTP 403) : pas un refus de la clé ; l’annonce suivante réessaie.
+- **Ralentir / Fish Audio en échec** (HTTP 429 ou 5xx) : aucune requête pendant 60 s, puis 2, 4… minutes jusqu’à
+  1 heure si cela dure (plus longtemps quand la réponse porte un `Retry-After`, 6 heures au plus) ; le bouton
+  Tester attend aussi. La pause est gardée dans `/data` au redémarrage ; un succès y met fin.
+- **Fish Audio a refusé la requête** (HTTP 400, 404, 422 ou un autre 4xx) : le plus souvent un identifiant de voix
+  qui n’existe pas ; seul le code est affiché (le corps de la réponse pourrait citer votre texte) ; rien n’est
+  compté.
+- **Injoignable, ou connexion coupée** : une coupure après le départ de la requête reste comptée.
+- **N’a pas répondu à temps** : Gladys attend 30 s ; l’intégration abandonne à 25 s.
+- **Pas un clip MP3** : la réponse est refusée (et reste comptée : elle a pu être facturée).
+
+## Vie privée
+
+Le texte à dire est envoyé à Fish Audio. L’intégration ne l’écrit jamais dans les journaux ni dans `/data`
+(seulement sa longueur en octets) ; les clips restent en mémoire seulement. Une redirection depuis l’adresse de
+Fish Audio n’est jamais suivie : la clé ne part nulle part ailleurs.
+
+## Paramètres de configuration
+
+Voici les paramètres demandés par Fish Audio dans son écran de configuration dans Gladys.
+
+| Paramètre | Type | Obligatoire | Description |
+| --- | --- | --- | --- |
+| Votre compte Fish Audio | `section` | Non | Fish Audio facture son API à l’octet de texte (UTF-8), sur le crédit d’API de votre compte : environ 15 USD le million d’octets pour les modèles proposés ici (1 000 octets font environ 160 mots anglais ; une lettre accentuée compte 2 octets). Créez une clé d’API sur fish.audio (page API Keys) et ajoutez du crédit d’API ; les abonnements n’incluent pas l’usage de l’API. |
+| Clé d’API | `secret` | Oui | Gardée par Gladys dans sa base, jamais réaffichée, envoyée seulement à Fish Audio. |
+| Modèle | `select` | Non | Les trois coûtent le même prix (environ 15 USD le million d’octets). L’ancien s1 (retiré) et drama-3, plus cher, ne sont pas proposés. |
+| Voix française | `string` | Non | Facultatif. L’identifiant d’une voix Fish Audio (32 caractères, visible dans l’adresse de sa page sur fish.audio, par ex. fish.audio/m/\<identifiant>), ou cette adresse. Vide : la voix de la langue par défaut, sinon la voix par défaut de Fish Audio. |
+| Voix anglaise | `string` | Non | Facultatif. L’identifiant d’une voix Fish Audio (32 caractères, visible dans l’adresse de sa page sur fish.audio, par ex. fish.audio/m/\<identifiant>), ou cette adresse. Vide : la voix de la langue par défaut, sinon la voix par défaut de Fish Audio. |
+| Voix allemande | `string` | Non | Facultatif. L’identifiant d’une voix Fish Audio (32 caractères, visible dans l’adresse de sa page sur fish.audio, par ex. fish.audio/m/\<identifiant>), ou cette adresse. Vide : la voix de la langue par défaut, sinon la voix par défaut de Fish Audio. |
+| Langue si inconnue | `select` | Non | La voix utilisée quand Gladys n’envoie pas de langue, ou une autre. |
+| Vitesse de parole | `select` | Non |  |
+| Limite quotidienne (octets de texte) | `number` | Non | Plus rien n’est envoyé à Fish Audio une fois ce nombre d’octets de texte envoyé dans la journée (UTC). La valeur par défaut, 20 000 octets, coûte au plus environ 0,30 USD par jour. Un clip resservi depuis la mémoire (la même phrase à nouveau) n’est pas compté. |
+| Longueur maximale d’un texte (octets) | `number` | Non | Un texte plus long est coupé (sur une espace si possible) avant l’envoi : 1 000 octets font environ une minute de parole. |
+
+## Comment installer Fish Audio dans Gladys
+
+1. Dans Gladys, ouvrez **Intégrations** : Fish Audio apparaît dans le catalogue, aux côtés des intégrations natives, avec un badge communautaire.
+2. Cliquez sur **Installer**. Gladys télécharge l'image Docker (`ghcr.io/lm1lc3n7/gladys-fish-audio:0.1.1`), la démarre dans un bac à sable isolé du cœur, et génère l'interface de l'intégration (appareils, découverte et configuration).
+3. Ouvrez l'écran **Configuration** de l'intégration, remplissez les paramètres, puis enregistrez.
+4. Vous pouvez aussi l'installer directement depuis l'URL de son dépôt : [https://github.com/LM1LC3N7/gladys-fish-audio](https://github.com/LM1LC3N7/gladys-fish-audio).
+
+Fish Audio nécessite Gladys `>=5.3.0`. Le catalogue dans Gladys se rafraîchit toutes les heures : une nouvelle version est donc disponible au plus tard une heure après sa sortie.
+
+Vous n'utilisez pas encore Gladys ? C'est gratuit et open source : [suivez le guide d'installation](/fr/docs/) pour démarrer.
+
+## À propos des intégrations externes
+
+Fish Audio est une **intégration externe** : une intégration communautaire empaquetée dans un conteneur Docker et publiée sur GitHub, que Gladys installe en un clic et exécute dans un bac à sable isolé de son cœur. Elle est publiée et maintenue par [LM1LC3N7](https://github.com/LM1LC3N7), et non par l'équipe cœur de Gladys.
+
+- [Parcourir toutes les intégrations](/fr/docs/integrations/), natives et communautaires
+- [Créer et publier votre propre intégration externe](/fr/docs/dev/external-integrations/)
+- [Code source sur GitHub](https://github.com/LM1LC3N7/gladys-fish-audio) — [source de cette documentation](https://github.com/LM1LC3N7/gladys-fish-audio/blob/HEAD/docs/fr.md)

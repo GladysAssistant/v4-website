@@ -1,0 +1,262 @@
+---
+title: "Intégration domotique NexBlue, gratuite et open source"
+sidebar_label: "NexBlue"
+description: "Borne NexBlue en Modbus TCP local : état, puissance, énergie, arrêt ; démarrage, courant en option. Gratuite, open source, installable en un clic."
+image: "https://integration-store-storage.gladysassistant.com/covers/LM1LC3N7--gladys-nexblue.png"
+keywords:
+  - "nexblue"
+  - "domotique nexblue"
+  - "gladys nexblue"
+  - "nexblue gladys assistant"
+  - "intégration externe"
+  - "domotique open source"
+custom_edit_url: null
+---
+
+{/* GENERATED FILE: built by `yarn load-external-integrations` from the
+integration store. Do not edit by hand, edit docs/fr.md in
+https://github.com/LM1LC3N7/gladys-nexblue instead. */}
+
+import ExternalIntegrationHeader from "@site/src/components/ExternalIntegrationHeader";
+
+<ExternalIntegrationHeader integration={{"name":"NexBlue","description":"Borne NexBlue en Modbus TCP local : état, puissance, énergie, arrêt ; démarrage, courant en option.","owner":"LM1LC3N7","owner_avatar_url":"https://avatars.githubusercontent.com/u/14235706?v=4","repo_url":"https://github.com/LM1LC3N7/gladys-nexblue","cover_url":"https://integration-store-storage.gladysassistant.com/covers/LM1LC3N7--gladys-nexblue.png","type":"device","version":"0.1.1","gladys_version":">=5.1.0","stars":0,"pushed_at":"2026-12-03T09:35:28Z"}} />
+
+Cette intégration affiche une borne de recharge **NexBlue** dans Gladys, lue
+sur votre réseau local en **Modbus TCP** (port 502), sans cloud ni compte. Elle
+peut arrêter la charge et, seulement si vous l’autorisez, la démarrer et
+régler le courant de charge.
+
+> **Jamais testé avec un vrai appareil.** Construit d’après la page que publie
+> NexBlue (« NexBlue Modbus Documentation », nexblue.com) et testé uniquement
+> contre une borne simulée. Non officiel : **sans lien avec NexBlue**.
+
+Modèles et micrologiciel minimal donnés par NexBlue pour cette table Modbus :
+
+| Modèle                    | Micrologiciel |
+| ------------------------- | ------------- |
+| Edge 2, Edge Max, Point 2 | 03.09.88      |
+| Delta, Delta Max          | 03.08.59      |
+
+Un micrologiciel plus ancien est signalé dans le statut : mettez la borne à
+jour dans l’app NexBlue.
+
+## Avant de commencer
+
+1. Dans l’**app NexBlue**, ouvrez les réglages de la borne et activez
+   **Modbus TCP**. Notez l’**identifiant d’unité** (200 sauf changement).
+2. Donnez à la borne une **adresse IP fixe** sur votre box.
+3. Modbus TCP n’a **pas de mot de passe** : n’importe qui sur votre réseau
+   peut lire et piloter la borne. Gardez-la sur un **réseau de confiance**
+   (aucune redirection de port vers internet).
+4. Un **seul moyen de pilotage à la fois** : NexBlue prévient que l’app, son
+   portail, son OpenAPI, OCPP et Modbus peuvent se contredire. Pilotée par
+   **OCPP**, la borne refuse le démarrage et l’arrêt en Modbus : Gladys
+   n’affiche alors que les valeurs (son arrêt et son démarrage sont refusés par
+   la borne, le statut le dit).
+
+## Configuration
+
+| Champ                                | Rôle                                                                          |
+| ------------------------------------ | ----------------------------------------------------------------------------- |
+| Adresse IP de la borne               | Port Modbus 502 sauf si vous en ajoutez un (`192.168.1.60:502`).              |
+| Identifiant d’unité Modbus           | 200 sauf changement dans l’app NexBlue (1 à 247).                             |
+| Autoriser le démarrage et le courant | Désactivé par défaut : voir « Démarrage et courant » plus bas.                |
+| Courant de charge maximal (A)        | 6 à 32 A (16 par défaut) : le plus que Gladys peut régler.                    |
+| Intervalle de rafraîchissement       | Secondes entre deux lectures (30 par défaut, 10 au moins).                    |
+| Langue                               | Noms de l’appareil et des fonctionnalités ajoutés désormais, statut, erreurs. |
+
+Enregistrez, puis ajoutez la borne depuis l’onglet **Découverte**.
+
+L’appareil est identifié par le **numéro de série** que la borne donne en
+Modbus, lu en premier à chaque connexion : un autre numéro de série à cette
+adresse est un autre appareil (l’ancien apparaît injoignable), et ses valeurs
+ne vont jamais sur le premier. Tant qu’aucun numéro de série n’est lu, rien
+n’est publié (le statut dit pourquoi).
+
+Le bouton **Tester la connexion** lit la borne une fois, jamais avant
+l’intervalle de rafraîchissement depuis la dernière lecture (il montre alors
+le dernier résultat).
+
+### Ordre des valeurs 32 bits
+
+La page de NexBlue se contredit sur l’ordre des valeurs de 32 et 64 bits.
+Gladys le trouve sur la borne elle-même, d’après son registre de date (un seul
+ordre donne une vraie date), et le garde avec le numéro de série de cette
+borne. Quand la date de la borne n’est pas réglée, l’ordre gardé pour ce même
+numéro de série sert à afficher les valeurs, mais le courant de charge n’est
+jamais écrit : un courant n’est écrit que dans l’ordre donné par la date dans
+la même connexion Modbus. Une autre borne à l’adresse (autre numéro de série)
+ne le reprend jamais. Tant qu’aucun ordre n’est connu (date non réglée, borne
+jamais vue avant), puissance, courants, tensions et énergie ne sont pas lus,
+le courant de charge ne peut pas être réglé, et le statut le dit ; l’état et
+l’arrêt fonctionnent.
+
+## Ce que vous obtenez
+
+| Fonctionnalité                | Catégorie Gladys               | Remarque                                                      |
+| ----------------------------- | ------------------------------ | ------------------------------------------------------------- |
+| État de la borne              | texte                          | Available, Preparing, Charging, SuspendedEVSE, SuspendedEV…   |
+| Connecteur, état de la charge | borne de recharge              | d’après l’état                                                |
+| Véhicule branché              | charge VE                      | Preparing à Finishing : oui ; Available : non ; sinon inconnu |
+| Erreur                        | capteur binaire                | 1 quand un bit du registre d’erreurs est levé                 |
+| Arrêtée par Modbus            | capteur binaire                | IF_START vaut 0                                               |
+| Limite de repli appliquée     | capteur binaire                | la borne applique sa limite de repli (voir plus bas)          |
+| Puissance de charge           | capteur d’énergie, W           |                                                               |
+| Courant et tension L1, L2, L3 | capteur d’énergie, A et V      | une phase à 0 V (non raccordée) reste inconnue                |
+| Compteur d’énergie            | capteur d’énergie, index (kWh) | l’énergie totale de la borne, gardée (plus bas)               |
+| Énergie de la session         | charge VE, kWh                 |                                                               |
+| Limite de courant réglée      | charge VE, A                   | registre 1000                                                 |
+| Arrêter / Démarrer la charge  | boutons                        | voir plus bas                                                 |
+| Courant de charge             | sélection, 6 A au plafond      | voir plus bas                                                 |
+
+Une valeur invraisemblable ou non lue reste inconnue, jamais publiée à 0 ni
+comme une ancienne valeur. Si le bloc des alarmes ne répond pas, les autres
+valeurs sont publiées quand même (le statut liste ce qui n’a pas été lu). Une
+borne à deux connecteurs (Delta) est un seul appareil : la table de NexBlue
+donne des valeurs pour la borne, pas par connecteur.
+
+### Compteur d’énergie
+
+Gladys compte toute hausse d’un index comme une consommation. Le compteur
+n’est donc **jamais publié à 0**, et une **baisse** (remise à zéro, borne
+remplacée) ou un **saut** plus grand que ce que la borne peut tirer (25 kW) est
+**retenu** : rien n’est publié pour lui, le statut le dit avec ses valeurs,
+quel que soit le temps passé. S’il est réel, appuyez sur **Accepter l’index
+retenu** : le premier appui l’affiche, un second, de 3 s à 5 minutes après,
+accepte exactement cette valeur.
+
+## Arrêter la charge
+
+**Arrêter la charge** écrit IF_START (registre 1006) à 0. Il **ne dépend pas de
+l’option**, ni de la valeur envoyée par le bouton, d’une lecture en cours (il
+l’interrompt), d’une commande en attente (il passe avant ; les commandes
+cliquées avant lui et pas encore parties sont abandonnées), d’une lecture en
+échec, d’un délai d’attente, d’un ordre des valeurs 32 bits inconnu, ni d’une
+configuration que Gladys ne peut pas encore lire (il part alors vers la borne
+de la dernière lecture).
+
+L’arrêt ne répond une erreur que dans ces cas :
+
+- aucune adresse n’est connue (aucune dans la configuration, ou la
+  configuration est illisible et aucune borne n’a jamais été lue) ;
+- la borne est injoignable pendant 3 s (connexion réessayée toutes les
+  250 ms) : « n’a pas encore pu partir », l’arrêt est **gardé** et réessayé
+  toutes les 15 s ;
+- la borne refuse l’écriture (pilotée par OCPP, par exemple) : gardé et
+  réécrit toutes les 15 s, le statut le dit ;
+- il est parti mais la relecture ne le montre pas encore : « envoyée, sans
+  confirmation ».
+
+Un arrêt pas encore vu appliqué est **gardé** dans `/data`, un par borne
+(aussi après un redémarrage : il est réécrit au démarrage, avant toute autre
+chose, même si `/data` est lent à lire) et vérifié toutes les 15 s : réécrit
+tant que la borne montre IF_START 1, une valeur inconnue ou rien (IF_START ne
+vaut que 0 ou 1 : toute autre valeur lue compte comme inconnue). Il n’est
+abandonné que lorsque la borne à laquelle il a été envoyé montre IF_START 0, ou
+lorsqu’un **Démarrer** plus récent cliqué dans Gladys est parti vers cette même
+borne. Il n’est jamais abandonné avec le temps, ni parce qu’il n’a pas pu
+partir (borne injoignable, `/data` bloqué).
+
+NexBlue indique que les valeurs de ces registres sont perdues quand la borne
+perd son alimentation : après une coupure de courant, un arrêt déjà vu
+appliqué n’est pas réécrit par Gladys.
+
+## Démarrage et courant
+
+Désactivé par défaut. Avec **Autoriser le démarrage et le courant** activé,
+Gladys peut :
+
+- **Démarrer la charge** : écrit IF_START à 1 (rien n’est envoyé s’il vaut
+  déjà 1 et qu’aucun arrêt n’est gardé) ;
+- régler le **courant de charge** : de 6 A jusqu’au plafond configuré, jamais
+  au-dessus de 32 A ni du courant de charge maximal que donne la borne
+  (registre 136), lu dans la même connexion que l’écriture. Si 136 est
+  illisible ou vaut moins de 6 A (0 compris), rien n’est écrit (jamais 32 A
+  par défaut). Gladys n’écrit jamais de courant sous 6 A : utilisez
+  **Arrêter la charge**.
+
+Avant chaque commande, Gladys lit, dans la même connexion Modbus, le numéro de
+série (une autre borne, ou un numéro illisible, refuse la commande), IF_START
+et la limite de courant. Elle refuse pendant l’envoi d’un arrêt, revérifie
+l’option et la configuration juste avant l’écriture, et **ne confirme que par
+une relecture** montrant la valeur demandée. Sinon elle répond « envoyée, sans
+confirmation » (vérifiez dans quelques secondes) ou « rien envoyé ». Les
+commandes partent une par une, dans leur ordre d’arrivée ; une commande qui
+attend son tour part dans les 15 s ou pas du tout.
+
+### Le courant est réécrit : limite de repli
+
+La borne NexBlue ne garde un courant réglé en Modbus que tant qu’elle le
+reçoit : quand aucune limite de courant n’est écrite pendant son **délai de
+repli** (registre 1004, de 30 s à 30 minutes, 5 minutes par défaut), elle
+applique sa **limite de repli** (registre 1002, réglée dans l’app NexBlue)
+jusqu’à la prochaine écriture. Dès que vous réglez un courant depuis Gladys,
+Gladys le réécrit donc à chaque lecture, et lit la borne tous les tiers de ce
+délai, comptés depuis le début de chaque lecture (toutes les 10 s au plus
+souvent ; 10 s tant que le délai est inconnu ou hors de 30 s - 30 min) ; une
+lecture en échec est réessayée dans les 5 s. Chaque réécriture est vérifiée
+contre le courant maximal (136) et la date lus dans la même connexion : 136
+non lu cette fois-là, ou une date qui ne confirme pas l’ordre, et cette
+écriture est sautée. Tant qu’un arrêt est gardé pour la borne, le courant
+n’est pas réécrit. Le statut l’indique.
+
+Gladys cesse de le réécrire, et la borne applique alors sa limite de repli à
+la fin de son délai, quand :
+
+- « Autoriser le démarrage et le courant » est désactivé, ou le plafond est
+  abaissé sous ce courant ;
+- le courant maximal lu (136) est sous ce courant, ou sous 6 A ;
+- l’adresse ou l’identifiant d’unité change ;
+- la borne montre une autre limite réglée ailleurs (l’app NexBlue) alors que
+  son repli n’est pas actif ;
+- l’intégration ou Gladys redémarre (le courant réglé n’est pas gardé :
+  réglez-le à nouveau).
+
+Tant que la borne est injoignable, rien ne lui parvient non plus : elle
+applique sa limite de repli à la fin de son délai, et Gladys réécrit le
+courant à sa première lecture réussie.
+
+Réglez dans l’app NexBlue la limite de repli au courant voulu quand Gladys
+n’est pas là. Gladys n’écrit jamais la limite de repli ni le délai. La bascule
+de phases n’est pas gérée.
+
+## Données gardées
+
+`/data/nexblue-state.json` (lisible par l’intégration seule) : l’heure de la
+dernière lecture, la borne de la dernière lecture, son numéro de série et son
+modèle, l’ordre de ses valeurs 32 bits (avec le numéro de série où il a été
+trouvé), les arrêts pas encore vus appliqués et
+la garde du compteur d’énergie. Aucun mot de passe, aucune donnée personnelle.
+
+## Paramètres de configuration
+
+Voici les paramètres demandés par NexBlue dans son écran de configuration dans Gladys.
+
+| Paramètre | Type | Obligatoire | Description |
+| --- | --- | --- | --- |
+| Votre borne NexBlue | `section` | Non | Affiche votre borne NexBlue (Edge 2, Edge Max, Point 2 à partir du micrologiciel 03.09.88 ; Delta, Delta Max à partir du 03.08.59) dans Gladys en Modbus TCP sur votre réseau local, sans cloud : état, véhicule branché, puissance, courant et tension par phase, compteur d’énergie, énergie de la session. Dans l’app NexBlue, activez « Modbus TCP » dans les réglages de la borne ; donnez à la borne une adresse fixe, saisissez-la ci-dessous, enregistrez, puis ajoutez-la depuis l’onglet Découverte. Arrêter la charge est toujours possible ; la démarrer et régler le courant seulement si vous les autorisez ci-dessous. Un courant réglé depuis Gladys est réécrit régulièrement : si Gladys s’arrête, la borne applique sa limite de repli. Modbus TCP n’a pas de mot de passe : gardez la borne sur un réseau de confiance. Pilotée par OCPP, la borne refuse le démarrage et l’arrêt en Modbus. Jamais testé avec un vrai appareil. Sans lien avec NexBlue. |
+| Adresse IP de la borne | `string` | Oui | Une adresse IPv4 ou un nom d’hôte (port Modbus 502 sauf si vous en ajoutez un, par exemple 192.168.1.60:502). |
+| Identifiant d’unité Modbus | `number` | Non | L’identifiant d’unité de la borne, 200 sauf changement dans l’app NexBlue (1 à 247). |
+| Autoriser le démarrage et le courant | `boolean` | Non | Désactivé par défaut. Activé : Gladys peut démarrer la charge et régler le courant de charge (de 6 A jusqu’au plafond ci-dessous), puis réécrit ce courant régulièrement. Désactivé : ces commandes sont refusées et rien n’est réécrit (la borne applique alors sa propre limite de repli à la fin de son délai de repli). Arrêter la charge ne dépend jamais de cette option. |
+| Courant de charge maximal (A) | `number` | Non | Le courant le plus élevé que Gladys peut régler, de 6 à 32 A (16 par défaut). La borne applique aussi son propre maximum (lu en Modbus) et la limite de son installation. |
+| Intervalle de rafraîchissement (s) | `number` | Non | Fréquence de lecture de la borne, en secondes. Tant qu’un courant réglé depuis Gladys est gardé, la borne est lue et ce courant réécrit au moins tous les tiers de son délai de repli (10 s au moins). |
+| Langue des noms des fonctionnalités | `select` | Non | Sert aux noms de l’appareil et des fonctionnalités ajoutés désormais, au statut et aux erreurs des commandes. |
+
+## Comment installer NexBlue dans Gladys
+
+1. Dans Gladys, ouvrez **Intégrations** : NexBlue apparaît dans le catalogue, aux côtés des intégrations natives, avec un badge communautaire.
+2. Cliquez sur **Installer**. Gladys télécharge l'image Docker (`ghcr.io/lm1lc3n7/gladys-nexblue:0.1.1`), la démarre dans un bac à sable isolé du cœur, et génère l'interface de l'intégration (appareils, découverte et configuration).
+3. Ouvrez l'écran **Configuration** de l'intégration, remplissez les paramètres, puis enregistrez.
+4. Vous pouvez aussi l'installer directement depuis l'URL de son dépôt : [https://github.com/LM1LC3N7/gladys-nexblue](https://github.com/LM1LC3N7/gladys-nexblue).
+
+NexBlue nécessite Gladys `>=5.1.0`. Le catalogue dans Gladys se rafraîchit toutes les heures : une nouvelle version est donc disponible au plus tard une heure après sa sortie.
+
+Vous n'utilisez pas encore Gladys ? C'est gratuit et open source : [suivez le guide d'installation](/fr/docs/) pour démarrer.
+
+## À propos des intégrations externes
+
+NexBlue est une **intégration externe** : une intégration communautaire empaquetée dans un conteneur Docker et publiée sur GitHub, que Gladys installe en un clic et exécute dans un bac à sable isolé de son cœur. Elle est publiée et maintenue par [LM1LC3N7](https://github.com/LM1LC3N7), et non par l'équipe cœur de Gladys.
+
+- [Parcourir toutes les intégrations](/fr/docs/integrations/), natives et communautaires
+- [Créer et publier votre propre intégration externe](/fr/docs/dev/external-integrations/)
+- [Code source sur GitHub](https://github.com/LM1LC3N7/gladys-nexblue) — [source de cette documentation](https://github.com/LM1LC3N7/gladys-nexblue/blob/HEAD/docs/fr.md)

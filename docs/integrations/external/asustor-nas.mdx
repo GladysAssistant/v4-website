@@ -19,7 +19,7 @@ https://github.com/prohand/gladys-asustor-nas instead. */}
 
 import ExternalIntegrationHeader from "@site/src/components/ExternalIntegrationHeader";
 
-<ExternalIntegrationHeader integration={{"name":"Asustor NAS","description":"Monitor your Asustor NAS locally over SNMP: CPU, memory, temperatures, fans and volumes.","owner":"prohand","owner_avatar_url":"https://avatars.githubusercontent.com/u/20227162?v=4","repo_url":"https://github.com/prohand/gladys-asustor-nas","cover_url":"https://integration-store-storage.gladysassistant.com/covers/prohand--gladys-asustor-nas.png","type":"device","version":"1.2.0","gladys_version":">=5.1.0","stars":0,"pushed_at":"2026-11-29T08:28:54Z"}} />
+<ExternalIntegrationHeader integration={{"name":"Asustor NAS","description":"Monitor your Asustor NAS locally over SNMP: CPU, memory, temperatures, fans and volumes.","owner":"prohand","owner_avatar_url":"https://avatars.githubusercontent.com/u/20227162?v=4","repo_url":"https://github.com/prohand/gladys-asustor-nas","cover_url":"https://integration-store-storage.gladysassistant.com/covers/prohand--gladys-asustor-nas.png","type":"device","version":"1.3.0","gladys_version":">=5.1.0","stars":0,"pushed_at":"2026-11-30T15:38:57Z"}} />
 
 Monitor your Asustor NAS from Gladys: CPU and memory usage, load average, uptime, temperatures, fans and the usage of each data volume. The integration reads the NAS **on your local network** over SNMP v2c: no cloud, no account.
 
@@ -43,6 +43,7 @@ Open the **Configuration** tab of the integration:
 - **SNMP port**: `161` unless you changed it in ADM.
 - **SNMP community**: the community set in ADM.
 - **Refresh interval**: how often the NAS is read, one minute minimum.
+- **Volume alert threshold** (90 % by default) and **Temperature alert threshold** (70 °C by default): the levels of the "Volume almost full" and "High temperature" scene triggers.
 
 Save, then click **Test the connection**: the message shows the name of the NAS, its CPU and memory usage and its number of volumes.
 
@@ -58,9 +59,37 @@ Use them in your dashboards and scenes, e.g. a notification when a volume goes o
 
 A volume, sensor or fan added later shows up after a new scan from the **Discovery** tab.
 
+## Scenes and dashboards
+
+### Scene triggers
+
+In a scene, choose **Asustor NAS** as the trigger, then one of these events. Every trigger can be limited to one NAS (**NAS** field, empty = any NAS), and gives the scene the name of the NAS (`name`) plus the variables listed here.
+
+| Trigger                | When                                                                                             | Variables                                      |
+| ---------------------- | ------------------------------------------------------------------------------------------------ | ---------------------------------------------- |
+| **NAS offline**        | The NAS stops answering over SNMP (once, until it answers again).                                | `error`                                        |
+| **NAS back online**    | The NAS answers again after being offline.                                                       | `offline_minutes`                              |
+| **NAS restarted**      | The uptime of the NAS went back to zero.                                                         | `uptime_minutes`                               |
+| **Volume almost full** | A volume reaches the alert threshold of the configuration. **Volumes** field: only some volumes. | `volume_name`, `usage`, `free_gb`, `threshold` |
+| **High temperature**   | A temperature sensor reaches the alert threshold of the configuration.                           | `sensor`, `temperature`, `threshold`           |
+| **Fan stopped**        | A fan that was spinning drops to 0 RPM.                                                          | `fan`                                          |
+
+The triggers fire on a **change**, seen by the periodic reading of the NAS (the device must be added in Gladys): the first reading after a start of the integration only records the current state. An alert fires again once the value went back below its threshold (2 points for a volume, 3 °C for a temperature), so a volume hovering around 90 % does not fire on every reading.
+
+### Scene actions
+
+- **Refresh the NAS**: reads the NAS now, updates its sensors and gives the scene `online`, `name`, `cpu_usage`, `memory_usage`, `uptime_days`, `temperature_max` and `volume_usage_max`. An unreachable NAS does not fail the scene: `online` is then `false`, test it in a condition.
+- **Read a volume**: choose a volume (`volume1`, `volume2`...); the action gives `online`, `found` (the volume exists), `usage` (%), `free_gb` and `total_gb`.
+
+Example: every Sunday, **Read a volume** `volume1`, then send a message "\{\{usage\}\} % used, \{\{free_gb\}\} GB free".
+
+### Dashboard widget
+
+Add the **NAS status** widget to a dashboard: the name of the NAS, gauges for the CPU and the memory, the hottest temperature, the fullest volumes, a list with the state (online or offline), the uptime, the load and every volume with its free space, and a **Refresh** button that reads the NAS at once. The colors turn orange then red as the values near the alert thresholds. The widget works even before the NAS is added as a device.
+
 ## Limits
 
-The disks (SMART health, temperature) and the actions (reboot, shutdown) are not available over SNMP: they are not part of this first version.
+The disks (SMART health, temperature) and the commands (reboot, shutdown) are not available over SNMP: there is no scene action for them. The integration reads one NAS.
 
 ## Help
 
@@ -77,11 +106,14 @@ These are the settings Asustor NAS asks for in its configuration screen in Glady
 | SNMP port | `number` | No |  |
 | SNMP community | `secret` | No | The SNMP v2c community set in ADM ("public" by default). |
 | Refresh interval (s) | `number` | No | How often the NAS is read, in seconds (one minute minimum). |
+| Scene alerts | `section` | No | Thresholds of the "Volume almost full" and "High temperature" scene triggers. |
+| Volume alert threshold (%) | `number` | No | A volume fires "Volume almost full" when its usage reaches this value. |
+| Temperature alert threshold (°C) | `number` | No | A sensor fires "High temperature" when it reaches this value. |
 
 ## How to install Asustor NAS in Gladys
 
 1. In Gladys, open **Integrations**: Asustor NAS appears in the catalog, next to the native integrations, with a community badge.
-2. Click **Install**. Gladys pulls the Docker image (`ghcr.io/prohand/gladys-asustor-nas:1.2.0`), starts it in a sandbox isolated from the core, and generates the integration's interface (devices, discovery and configuration).
+2. Click **Install**. Gladys pulls the Docker image (`ghcr.io/prohand/gladys-asustor-nas:1.3.0`), starts it in a sandbox isolated from the core, and generates the integration's interface (devices, discovery and configuration).
 3. Open the **Configuration** screen of the integration, fill in the settings, and save.
 4. You can also install it directly from its repository URL: [https://github.com/prohand/gladys-asustor-nas](https://github.com/prohand/gladys-asustor-nas).
 

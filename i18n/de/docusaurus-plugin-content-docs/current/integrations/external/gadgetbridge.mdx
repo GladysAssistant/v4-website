@@ -1,0 +1,228 @@
+---
+title: "Gadgetbridge Smart-Home-Integration, kostenlos und Open Source"
+sidebar_label: "Gadgetbridge"
+description: "Schritte, Puls, Schlaf und Akku deiner Uhr aus dem Gadgetbridge-Export. Ohne Cloud. Kostenlos, Open Source, mit einem Klick installiert."
+image: "https://integration-store-storage.gladysassistant.com/covers/guim31--gladys-gadgetbridge.png"
+keywords:
+  - "gadgetbridge"
+  - "gadgetbridge smart home"
+  - "gladys gadgetbridge"
+  - "gadgetbridge gladys assistant"
+  - "externe Integration"
+  - "Open-Source-Hausautomation"
+custom_edit_url: null
+---
+
+{/* GENERATED FILE: built by `yarn load-external-integrations` from the
+integration store. Do not edit by hand, edit docs/de.md in
+https://github.com/guim31/gladys-gadgetbridge instead. */}
+
+import ExternalIntegrationHeader from "@site/src/components/ExternalIntegrationHeader";
+
+<ExternalIntegrationHeader integration={{"name":"Gadgetbridge","description":"Schritte, Puls, Schlaf und Akku deiner Uhr aus dem Gadgetbridge-Export. Ohne Cloud.","owner":"guim31","owner_avatar_url":"https://avatars.githubusercontent.com/u/33096540?v=4","repo_url":"https://github.com/guim31/gladys-gadgetbridge","cover_url":"https://integration-store-storage.gladysassistant.com/covers/guim31--gladys-gadgetbridge.png","type":"device","version":"1.0.0","gladys_version":">=5.1.0","stars":0,"pushed_at":"2026-12-03T00:47:28Z"}} />
+
+Bringt die Daten deiner Uhr oder deines Armbands über
+[Gadgetbridge](https://gadgetbridge.org) in Gladys, die freie Android-App, die
+ohne die Cloud des Herstellers mit Uhren spricht: Schritte des Tages,
+Herzfrequenz, Ruhepuls, Schlaf der Nacht, Akku und Datum der letzten Daten,
+für jede Uhr.
+
+Gadgetbridge hat keine Netzwerkschnittstelle: Die Integration liest den
+**Datenbank-Export**, den Gadgetbridge regelmäßig schreibt und den Syncthing,
+Nextcloud oder ein anderes Werkzeug auf den Gladys-Rechner synchronisiert.
+Alles bleibt zu Hause.
+
+> Ohne die Hardware entwickelt: Rückmeldungen willkommen. Der Leser wurde mit
+> Datenbanken getestet, die nach dem Schema von Gadgetbridge gebaut sind (Mi
+> Band und Amazfit, Xiaomi, Bangle.js, Pebble), nicht mit deiner Uhr.
+
+## Voraussetzungen
+
+- Gladys Assistant 5.1 oder neuer.
+- Gadgetbridge auf einem Android-Handy, mit deiner Uhr oder deinem Armband
+  gekoppelt.
+- Ein Weg, regelmäßig eine Datei vom Handy auf den Gladys-Rechner zu kopieren:
+  [Syncthing](https://syncthing.net) (empfohlen), Nextcloud, eine
+  Samba-Freigabe…
+- Zugriff auf den Gladys-Rechner, um den synchronisierten Ordner
+  einzurichten.
+
+## Konfiguration
+
+### 1. Den automatischen Export in Gadgetbridge aktivieren
+
+Öffne in Gadgetbridge das Seitenmenü, dann **Einstellungen →
+Automatisierungen**, und aktiviere den **Datenbank-Export** (nicht den
+ZIP-Export: Die Integration liest die SQLite-Datenbank). Wähle einen Ordner
+des Handys, den dein Sync-Werkzeug teilt, und ein Intervall: stündlich ist
+ein guter Kompromiss. Der Button **Run AutoExport now** (je nach Übersetzung
+der App) schreibt sofort einen ersten Export. Die Datei heißt `Gadgetbridge`,
+ohne Endung. Siehe die
+[Dokumentation von Gadgetbridge](https://gadgetbridge.org/internals/automations/auto-export/).
+
+### 2. Den Export in den Ordner der Integration bringen
+
+Gladys gibt jeder Integration **einen einzigen Ordner seines Rechners**, und
+die Integration kann keinen anderen öffnen. Bei einer Standardinstallation
+gehört der Export nach:
+
+```
+/var/lib/gladysassistant/external-integrations/ext-guim31-gladys-gadgetbridge/gadgetbridge
+```
+
+Er wird beim ersten Start der Integration angelegt. Lass die Synchronisierung
+dort ankommen (ein Syncthing-Ordner mit genau diesem Pfad), oder hänge den
+Ordner, in den dein Werkzeug die Datei legt, schreibgeschützt dort ein:
+`mount --bind -o ro /srv/sync/phone /var/lib/gladysassistant/external-integrations/ext-guim31-gladys-gadgetbridge/gadgetbridge`,
+und starte die Integration dann neu. Ein symbolischer Link auf einen Ordner
+außerhalb funktioniert nicht. Die Integration läuft als Benutzer 1000: Die
+Datei muss für ihn lesbar sein.
+
+### 3. Die Integration konfigurieren
+
+- **Exportdatei**: leer, die neueste SQLite-Datei des Ordners (und seiner
+  Unterordner, eine Ebene tiefer) wird gelesen. Nenne eine Datei
+  (`Gadgetbridge`, `handy/Gadgetbridge`), wenn mehrere Handys dorthin
+  exportieren.
+- **Tägliches Schrittziel**: wird vom Szenen-Auslöser und vom Widget
+  verwendet.
+- **Export verspätet nach**: Ohne neuen Export seit dieser Zeit warnt das
+  Widget und der Auslöser „Export verspätet“ startet.
+- **Sprache der Funktionsnamen**: die Namen der Funktionen, wenn eine Uhr
+  hinzugefügt wird, und die Sprache der Daten.
+
+Klicke dann auf **Export prüfen**: Die Antwort nennt die gelesene Datei, die
+Zahl der Uhren darin und das Datum der neuesten Daten.
+
+## Die Geräte
+
+Jede Uhr und jedes Armband des Exports erscheint unter **Entdecken**, mit dem
+Namen aus Gadgetbridge. Füge die gewünschten hinzu. Geräte ohne
+Gesundheitsdaten (Kopfhörer, Lampen…) werden ausgelassen. Jede Uhr hat:
+
+| Funktion                | Wert                                                 |
+| ----------------------- | ---------------------------------------------------- |
+| Schritte heute          | seit Mitternacht, in der Zeitzone von Gladys         |
+| Herzfrequenz (bpm)      | die letzte gültige Messung, unter 24 h alt           |
+| Ruhepuls (bpm)          | von der Uhr berechnet, letzte drei Tage              |
+| Schlaf letzte Nacht     | geschlafene Stunden, von 18 Uhr am Vortag bis Mittag |
+| Akku                    | Prozent                                              |
+| Letzte empfangene Daten | Datum der neuesten Daten der Uhr                     |
+
+Ein Wert, den der Export nicht enthält (kein Herzsensor, Schlaf für diese
+Familie nicht lesbar), bleibt leer: nie eine falsche Null. Der Export wird
+jede Minute angesehen und nur neu gelesen, wenn er sich geändert hat, und um
+Mitternacht.
+
+## Widget
+
+**Uhr-Übersicht**: Schritte (grün, sobald das Ziel erreicht ist), Schlaf der
+Nacht und Herzfrequenz als Kacheln, dann die Uhr mit ihrem Akku, der
+Fortschritt zum Ziel, der Ruhepuls und das Datum der letzten Daten.
+Einstellungen: die anzuzeigende Uhr (leer: die erste) und ein Schalter, um
+die Detailzeilen auszublenden. Eine Warnzeile meldet einen verspäteten oder
+unlesbaren Export.
+
+## Szenen-Auslöser
+
+- **Gadgetbridge: Schrittziel erreicht**: Die Schritte des Tages einer Uhr
+  haben das Ziel erreicht. Einmal am Tag pro Uhr, beim nächsten Export
+  bekannt. Filter: die Uhr. Variablen: Uhr, Schritte heute, Schrittziel.
+- **Gadgetbridge: Export verspätet**: Kein neuer Export seit der Frist der
+  Konfiguration (das Handy synchronisiert vielleicht nicht mehr). Einmal pro
+  Export. Variablen: Stunden seit dem Export, Datum des letzten Exports.
+
+## Konfigurationsaktion
+
+**Export prüfen** liest den Export sofort und antwortet mit der Datei, der
+Zahl der Uhren und dem Datum der neuesten Daten, oder in Rot mit dem Grund
+(keine Datei, keine SQLite-Datenbank, nicht die von Gadgetbridge, nicht
+lesbar).
+
+## Szenen-Beispiele
+
+- „Schrittziel erreicht“ → „Gut gemacht \{\{watch\}\}: \{\{steps\}\} Schritte heute“
+  über Telegram senden.
+- „Export verspätet“ → eine Nachricht senden: „Seit \{\{hours\}\} h kein
+  Gadgetbridge-Export, prüfe das Handy“.
+- Jeden Morgen um 9 Uhr, wenn „Schlaf letzte Nacht“ der Uhr unter 6 h liegt →
+  abends das Licht dimmen.
+
+## Fehlerbehebung
+
+- **„Noch kein Gadgetbridge-Export im Exportordner“**: Der Ordner ist leer,
+  oder die Datei trägt noch den versteckten temporären Namen des
+  Sync-Werkzeugs. Prüfe den Pfad oben und starte in Gadgetbridge sofort einen
+  Export.
+- **„Keine SQLite-Datenbank“**: Der ZIP-Export wurde gewählt, oder eine andere
+  Datei. Aktiviere den Datenbank-Export.
+- **„Die Integration kann die Exportdatei nicht lesen“**: Gib Benutzer 1000
+  Leserechte.
+- **Eine Uhr fehlt**: Im Export hat sie noch keine Schritte, keinen Puls und
+  keinen Schlaf; synchronisiere sie zuerst in Gadgetbridge.
+- **Keine Schlafdauer**: Die Integration liest den Schlaf von Xiaomi (neues
+  Protokoll), Mi Band 2 und neuer, Amazfit, Bangle.js und PineTime. Andere
+  Familien lassen die Funktion leer.
+- **Die Schritte hängen der Uhr hinterher**: Es sind die des letzten Exports,
+  der nur enthält, was die Uhr mit dem Handy synchronisiert hat.
+
+## Grenzen
+
+- Die Daten sind so aktuell wie der Export: Ein Export pro Stunde heißt Werte
+  bis zu einer Stunde alt, plus die Zeit, bis die Uhr mit dem Handy
+  synchronisiert.
+- Schritte und Herzfrequenz werden für alle Familien gelesen, die
+  Aktivitätsdaten speichern (Mi Band, Amazfit, Xiaomi, Huawei, Garmin,
+  Pebble, Bangle.js, PineTime, Fossil…). Der Schlaf nur für Xiaomi (neues
+  Protokoll), Mi Band 2 und neuer, Amazfit, Bangle.js und PineTime:
+  Gadgetbridge berechnet den Schlaf der anderen mit einer eigenen Analyse,
+  die die Integration nicht nachbildet. Der Wert kann etwas von dem der App
+  abweichen, die Schlafphasen verfeinern kann.
+- Der Schlaf der Nacht zählt die geschlafene Zeit von 18 Uhr am Vortag bis
+  Mittag: Ein Mittagsschlaf am Nachmittag zählt nicht. Vor Mittag zählt die Nacht, sobald ihr letzter Schlaf nach 4 Uhr endet; bis dahin bleibt die Nacht davor.
+- Große Datenbanken (Hunderte MB) werden bei jedem neuen Export kopiert:
+  Behalte den Speicherplatz von Gladys im Blick.
+
+## Datenschutz und Daten
+
+- Die Gesundheitsdaten bleiben zu Hause: Handy, Sync-Werkzeug, Gladys. Keine
+  Cloud, kein Konto.
+- Der Export wird nur gelesen, nie verändert. Die Integration liest eine
+  private Kopie davon, in ihrem eigenen Ordner (`cache/export-copy.db`), die
+  bei jedem neuen Export ersetzt wird; das Deinstallieren der Integration
+  entfernt sie.
+- Die Protokolle enthalten nie einen Gesundheitswert oder die Adresse einer
+  Uhr.
+- Gadgetbridge, Syncthing und Nextcloud sind Marken ihrer Inhaber; diese
+  Integration ist nicht mit dem Gadgetbridge-Projekt verbunden.
+
+## Konfigurationseinstellungen
+
+Diese Einstellungen fragt Gadgetbridge in seinem Konfigurationsbildschirm in Gladys ab.
+
+| Einstellung | Typ | Pflichtfeld | Beschreibung |
+| --- | --- | --- | --- |
+| Bevor du loslegst | `section` | Nein | Aktiviere in Gadgetbridge (Einstellungen → Automatisierungen) den Datenbank-Export, stündlich, in einen Ordner, der mit dem Gladys-Rechner synchronisiert wird (Syncthing, Nextcloud…). Gladys gibt dieser Integration einen Ordner seines Rechners: Lege den Export in dessen Unterordner „gadgetbridge“, /var/lib/gladysassistant/external-integrations/ext-guim31-gladys-gadgetbridge/gadgetbridge. Die Datei wird nur gelesen, nie verändert. Die Dokumentation beschreibt jeden Schritt. |
+| Exportdatei | `string` | Nein | Name der Datei im Ordner gadgetbridge. Leer: die neueste SQLite-Datei des Ordners. |
+| Tägliches Schrittziel | `number` | Nein | Wird vom Szenen-Auslöser „Schrittziel erreicht“ und vom Widget verwendet. |
+| Export verspätet nach | `select` | Nein | Ohne neuen Export seit dieser Zeit warnt das Widget und der Auslöser „Export verspätet“ startet. |
+| Sprache der Funktionsnamen | `select` | Nein | Namen der Funktionen, wenn eine Uhr zu Gladys hinzugefügt wird, und Sprache der Daten. |
+
+## So installierst du Gadgetbridge in Gladys
+
+1. Öffne in Gladys **Integrationen**: Gadgetbridge erscheint im Katalog neben den nativen Integrationen, mit einem Community-Badge.
+2. Klicke auf **Installieren**. Gladys lädt das Docker-Image (`ghcr.io/guim31/gladys-gadgetbridge:1.0.0`) herunter, startet es in einer vom Kern isolierten Sandbox und erzeugt die Oberfläche der Integration (Geräte, Erkennung und Konfiguration).
+3. Öffne den Bildschirm **Konfiguration** der Integration, fülle die Einstellungen aus und speichere.
+4. Du kannst sie auch direkt über die URL ihres Repositorys installieren: [https://github.com/guim31/gladys-gadgetbridge](https://github.com/guim31/gladys-gadgetbridge).
+
+Gadgetbridge benötigt Gladys `>=5.1.0`. Der Katalog in Gladys wird stündlich aktualisiert, eine neue Version ist also spätestens eine Stunde nach ihrer Veröffentlichung verfügbar.
+
+Du nutzt Gladys noch nicht? Es ist kostenlos und Open Source: [folge der Installationsanleitung](/de/docs/), um loszulegen.
+
+## Über externe Integrationen
+
+Gadgetbridge ist eine **externe Integration**: eine Community-Integration, die als Docker-Container verpackt und auf GitHub veröffentlicht wird. Gladys installiert sie mit einem Klick und führt sie in einer vom Kern isolierten Sandbox aus. Sie wird von [guim31](https://github.com/guim31) veröffentlicht und gepflegt, nicht vom Gladys-Kernteam.
+
+- [Alle Integrationen durchsuchen](/de/docs/integrations/), native und aus der Community
+- [Deine eigene externe Integration bauen und veröffentlichen](/de/docs/dev/external-integrations/)
+- [Quellcode auf GitHub](https://github.com/guim31/gladys-gadgetbridge) — [Quelle dieser Dokumentation](https://github.com/guim31/gladys-gadgetbridge/blob/HEAD/docs/de.md)

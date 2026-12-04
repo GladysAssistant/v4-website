@@ -1,0 +1,152 @@
+---
+title: "Intégration domotique Aruba Instant, gratuite et open source"
+sidebar_label: "Aruba Instant"
+description: "Points d'accès Aruba Instant (HPE) : AP en ligne, clients Wi-Fi, présence par MAC. Lecture seule. Gratuite, open source, installable en un clic."
+image: "https://integration-store-storage.gladysassistant.com/covers/LM1LC3N7--gladys-aruba-instant.png"
+keywords:
+  - "aruba instant"
+  - "domotique aruba instant"
+  - "gladys aruba instant"
+  - "aruba instant gladys assistant"
+  - "intégration externe"
+  - "domotique open source"
+custom_edit_url: null
+---
+
+{/* GENERATED FILE: built by `yarn load-external-integrations` from the
+integration store. Do not edit by hand, edit docs/fr.md in
+https://github.com/LM1LC3N7/gladys-aruba-instant instead. */}
+
+import ExternalIntegrationHeader from "@site/src/components/ExternalIntegrationHeader";
+
+<ExternalIntegrationHeader integration={{"name":"Aruba Instant","description":"Points d'accès Aruba Instant (HPE) : AP en ligne, clients Wi-Fi, présence par MAC. Lecture seule.","owner":"LM1LC3N7","owner_avatar_url":"https://avatars.githubusercontent.com/u/14235706?v=4","repo_url":"https://github.com/LM1LC3N7/gladys-aruba-instant","cover_url":"https://integration-store-storage.gladysassistant.com/covers/LM1LC3N7--gladys-aruba-instant.png","type":"device","version":"0.1.1","gladys_version":">=5.1.0","stars":0,"pushed_at":"2026-12-03T04:44:15Z"}} />
+
+Gladys lit votre cluster Wi-Fi **Aruba Instant** (HPE) par l'API REST de son point d'accès maître : les
+points d'accès en ligne, le nombre de clients Wi-Fi, et la présence des téléphones ou appareils dont vous
+listez l'adresse MAC.
+
+Intégration non officielle, sans lien avec HPE ni Aruba. **Jamais testé avec un vrai appareil** : écrite
+d'après le « Aruba Instant 8.x REST API Guide » de HPE et testée contre un AP simulé. Vos retours sont les
+bienvenus.
+
+## Lecture seule
+
+L'intégration n'envoie que deux commandes **show** à l'AP maître : `show aps` et `show clients`. Elle
+n'envoie jamais de commande de configuration, d'action ni de redémarrage : le client refuse toute autre
+commande avant qu'un octet parte, et aucune fonction de Gladys ne peut écrire vers les AP (une valeur envoyée
+par une scène est refusée).
+
+## Avant de commencer
+
+1. Sur l'AP Instant maître (ou le contrôleur virtuel), activez l'API REST, en CLI :
+   `configure terminal`, `allow-rest-api`, `exit`, `commit apply`.
+2. Un **compte administrateur** de l'AP (l'API REST n'en prend pas d'autre). Un compte dédié est préférable.
+3. L'**adresse IPv4** de l'AP maître ou du contrôleur virtuel (l'API demande une adresse IP dans chaque
+   commande show, pas un nom). L'API répond en HTTPS sur le port 4343.
+
+## Configuration
+
+- **Adresse IP de l'AP maître** : ex. `192.168.1.2` (ajoutez `:port` si ce n'est pas 4343).
+- **Empreinte du certificat** (facultatif) : un AP Instant présente un certificat auto-signé. Laissez vide,
+  enregistrez, puis cliquez deux fois sur **Faire confiance au certificat** : le premier clic montre
+  l'empreinte SHA-256 vue (rien d'autre n'est envoyé), comparez-la avec celle que votre navigateur affiche
+  sur `https://<ip>:4343`, puis cliquez de nouveau dans les 2 minutes. Ou saisissez l'empreinte vous-même.
+  Rien, ni le mot de passe, n'est envoyé à un autre certificat ; si l'AP en présente un autre plus tard,
+  tout s'arrête et le statut montre la nouvelle empreinte.
+- **Identifiant** et **mot de passe** de l'AP : le mot de passe est gardé par Gladys dans sa base, jamais
+  réaffiché, envoyé seulement à l'AP maître à la connexion, une fois son certificat vérifié.
+- **Adresses MAC à suivre** : séparées par des virgules, 32 au plus, ex. `aa:bb:cc:dd:ee:ff`. Un téléphone
+  utilise souvent une adresse privée (aléatoire) par réseau Wi-Fi : copiez celle que ses réglages Wi-Fi
+  affichent pour ce réseau.
+- **Absent après** (minutes, 5 par défaut) : une adresse suivie absente de la liste des clients n'est dite
+  absente qu'après ce délai (un téléphone en veille quitte le Wi-Fi un moment).
+- **Rafraîchissement** (secondes, 60 par défaut, de 30 à 3600).
+
+## Appareils (Découverte)
+
+| Appareil              | Id                                       | Fonctions                                       |
+| --------------------- | ---------------------------------------- | ----------------------------------------------- |
+| Cluster Aruba Instant | `aruba-cluster:main`                     | points d'accès en ligne, clients Wi-Fi          |
+| Point d'accès         | `aruba-ap:<numéro de série>`             | en ligne (1/0), ses clients Wi-Fi               |
+| Client Wi-Fi          | `aruba-client:<MAC, 12 caractères hexa>` | présent sur le Wi-Fi (capteur de présence, 1/0) |
+
+Les ids sont fixes : le numéro de série de l'AP (`Serial #` de `show aps`, en minuscules) et l'adresse MAC.
+Un AP dont le numéro de série est illisible est compté, sans appareil. Seules les adresses suivies
+deviennent des appareils ; les autres clients sont seulement comptés, et rien n'est gardé à leur sujet.
+
+## Lecture
+
+Chaque lecture est une session : une connexion (`POST /rest/login`), `show aps`, `show clients`, puis une
+déconnexion (`POST /rest/logout` avec l'identifiant de session dans le corps, puis, seulement si l'AP ne
+la prend pas, un `GET /rest/logout?sid=…`), envoyée après chaque connexion à laquelle l'AP a répondu, même si une
+commande show a échoué ou si l'intégration s'arrête entre-temps (une connexion coupée avant sa réponse
+laisse une session que l'AP ferme à sa propre expiration d'inactivité).
+
+- Un AP absent d'une liste `show aps` complète est **hors ligne** (0) ; son nombre de clients est alors
+  inconnu.
+- Une adresse suivie présente dans la liste des clients est **présente** (1). Absente de listes complètes
+  plus longtemps que le délai d'absence : **absente** (0). Après un démarrage, une adresse jamais vue reste
+  inconnue jusqu'à ce qu'un délai complet soit passé depuis la première liste complète.
+- Une liste des clients non lue, ou incomplète (une ligne illisible, plus de 4096 clients, un total qui
+  diffère des lignes ou qui manque) : la présence reste **inconnue**, rien n'est publié ; le nombre d'AP en
+  ligne d'une liste `show aps` incomplète n'est pas publié non plus.
+- Une valeur inconnue n'est jamais publiée comme 0.
+
+## Erreurs
+
+- **Identifiant ou mot de passe refusé** (l'AP le dit à la connexion) : l'intégration arrête d'essayer,
+  pour ne pas verrouiller le compte, jusqu'à ce que vous enregistriez d'autres identifiants ou cliquiez sur
+  **Tester la connexion**. Un compte refusé n'est gardé dans `/data` que sous forme d'empreinte salée de
+  8 bits (elle ne peut jamais redonner le mot de passe), effacée au succès suivant. Un 401/403 sur une
+  commande show, une session expirée ou une connexion refusée pour trop de sessions n'est pas un refus.
+- **429 ou 5xx** : les lectures sont en pause (de 1 min à 6 h, le `Retry-After` de l'AP s'il est donné),
+  y compris après un redémarrage.
+- Autres échecs : réessayé, espacé (dès 30 s, doublé jusqu'à 30 min, jamais plus tôt que le
+  rafraîchissement).
+- **API REST introuvable** : vérifiez `allow-rest-api` sur l'AP maître.
+
+## Limites
+
+- Un cluster par intégration ; l'AP maître est lu (il répond pour tout le cluster).
+- La liste de `show clients` est le texte de la CLI dans la réponse JSON : l'intégration lit ses colonnes
+  par leur nom (`MAC Address`, `Name`, `Access Point`), à partir de la ligne de tirets sous elles.
+- Jamais testé avec un vrai AP Instant : la forme des réponses suit le guide tel que cité par d'autres
+  clients et la référence CLI. La forme de la déconnexion n'est pas confirmée : le POST vient du guide tel
+  que cité, le GET du module PowerArubaIAP ; les deux sont essayés, le GET seulement quand le POST n'est pas
+  pris. Si aucun ne ferme la session, l'AP la ferme à sa propre expiration d'inactivité, et une connexion
+  peut être refusée pour trop de sessions d'ici là.
+
+## Paramètres de configuration
+
+Voici les paramètres demandés par Aruba Instant dans son écran de configuration dans Gladys.
+
+| Paramètre | Type | Obligatoire | Description |
+| --- | --- | --- | --- |
+| Fonctionnement | `section` | Non | Gladys lit votre cluster Aruba Instant par l'API REST de son AP maître, en HTTPS (port 4343) sur votre réseau : les points d'accès en ligne, le nombre de clients Wi-Fi, et si les adresses MAC que vous listez plus bas sont connectées (présence). Lecture seule : l'intégration n'envoie que les commandes show « show aps » et « show clients », jamais une commande de configuration ni un redémarrage. L'API REST doit être activée sur l'AP maître (commande CLI allow-rest-api). Jamais testé avec un vrai appareil. Intégration non officielle, sans lien avec HPE ni Aruba. |
+| Adresse IP de l'AP maître | `string` | Oui | L'adresse IPv4 de l'AP Instant maître, ou du contrôleur virtuel (l'API demande une adresse IP, pas un nom). HTTPS uniquement ; ajoutez :port si ce n'est pas 4343. |
+| Empreinte du certificat (SHA-256, facultatif) | `string` | Non | Un AP Instant présente un certificat auto-signé. Vide : cliquez deux fois sur Faire confiance au certificat après l'enregistrement (le premier clic montre l'empreinte vue, rien d'autre n'est envoyé). Rempli : seul ce certificat est accepté (l'empreinte SHA-256 affichée par votre navigateur). Rien, ni le mot de passe, n'est envoyé à un autre certificat. |
+| Identifiant de l'AP | `string` | Oui | Un compte administrateur de l'AP Instant (l'API REST n'en prend pas d'autre). Préférez un compte dédié, modifiable à part. |
+| Mot de passe de l'AP | `secret` | Oui | Gardé par Gladys dans sa base, jamais réaffiché, envoyé seulement à l'AP maître, à la connexion seulement, et seulement une fois son certificat vérifié. Si l'AP le refuse, Gladys arrête d'essayer jusqu'à l'enregistrement d'autres identifiants ou un clic sur Tester. |
+| Adresses MAC à suivre (présence) | `string` | Non | Les adresses Wi-Fi des téléphones ou appareils dont vous voulez la présence dans Gladys, séparées par des virgules (32 au plus), ex. aa:bb:cc:dd:ee:ff. Chacune devient un appareil à ajouter depuis la Découverte. Seules celles-ci sont gardées ; les autres clients sont seulement comptés. Un téléphone utilise souvent une adresse privée par réseau Wi-Fi : copiez celle affichée dans ses réglages Wi-Fi pour ce réseau. |
+| Absent après (minutes) | `number` | Non | Une adresse suivie absente de la liste des clients n'est dite absente qu'après ce délai (un téléphone en veille quitte le Wi-Fi un moment). De 0 à 60 minutes. |
+| Rafraîchissement (secondes) | `number` | Non | Fréquence de lecture de l'AP maître (une connexion, deux commandes show, une déconnexion). De 30 à 3600 secondes. |
+| Langue des noms et messages | `select` | Non | Les noms des appareils et fonctions à leur création, et les messages. |
+
+## Comment installer Aruba Instant dans Gladys
+
+1. Dans Gladys, ouvrez **Intégrations** : Aruba Instant apparaît dans le catalogue, aux côtés des intégrations natives, avec un badge communautaire.
+2. Cliquez sur **Installer**. Gladys télécharge l'image Docker (`ghcr.io/lm1lc3n7/gladys-aruba-instant:0.1.1`), la démarre dans un bac à sable isolé du cœur, et génère l'interface de l'intégration (appareils, découverte et configuration).
+3. Ouvrez l'écran **Configuration** de l'intégration, remplissez les paramètres, puis enregistrez.
+4. Vous pouvez aussi l'installer directement depuis l'URL de son dépôt : [https://github.com/LM1LC3N7/gladys-aruba-instant](https://github.com/LM1LC3N7/gladys-aruba-instant).
+
+Aruba Instant nécessite Gladys `>=5.1.0`. Le catalogue dans Gladys se rafraîchit toutes les heures : une nouvelle version est donc disponible au plus tard une heure après sa sortie.
+
+Vous n'utilisez pas encore Gladys ? C'est gratuit et open source : [suivez le guide d'installation](/fr/docs/) pour démarrer.
+
+## À propos des intégrations externes
+
+Aruba Instant est une **intégration externe** : une intégration communautaire empaquetée dans un conteneur Docker et publiée sur GitHub, que Gladys installe en un clic et exécute dans un bac à sable isolé de son cœur. Elle est publiée et maintenue par [LM1LC3N7](https://github.com/LM1LC3N7), et non par l'équipe cœur de Gladys.
+
+- [Parcourir toutes les intégrations](/fr/docs/integrations/), natives et communautaires
+- [Créer et publier votre propre intégration externe](/fr/docs/dev/external-integrations/)
+- [Code source sur GitHub](https://github.com/LM1LC3N7/gladys-aruba-instant) — [source de cette documentation](https://github.com/LM1LC3N7/gladys-aruba-instant/blob/HEAD/docs/fr.md)

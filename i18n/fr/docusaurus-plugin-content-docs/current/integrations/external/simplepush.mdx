@@ -1,0 +1,132 @@
+---
+title: "Intégration domotique Simplepush, gratuite et open source"
+sidebar_label: "Simplepush"
+description: "Non officiel : notifications push Simplepush envoyées depuis vos scènes. Gratuite, open source, installable en un clic."
+image: "https://integration-store-storage.gladysassistant.com/covers/LM1LC3N7--gladys-simplepush.png"
+keywords:
+  - "simplepush"
+  - "domotique simplepush"
+  - "gladys simplepush"
+  - "simplepush gladys assistant"
+  - "intégration externe"
+  - "domotique open source"
+custom_edit_url: null
+---
+
+{/* GENERATED FILE: built by `yarn load-external-integrations` from the
+integration store. Do not edit by hand, edit docs/fr.md in
+https://github.com/LM1LC3N7/gladys-simplepush instead. */}
+
+import ExternalIntegrationHeader from "@site/src/components/ExternalIntegrationHeader";
+
+<ExternalIntegrationHeader integration={{"name":"Simplepush","description":"Non officiel : notifications push Simplepush envoyées depuis vos scènes.","owner":"LM1LC3N7","owner_avatar_url":"https://avatars.githubusercontent.com/u/14235706?v=4","repo_url":"https://github.com/LM1LC3N7/gladys-simplepush","cover_url":"https://integration-store-storage.gladysassistant.com/covers/LM1LC3N7--gladys-simplepush.png","type":"provider","version":"0.1.1","gladys_version":">=5.1.0","stars":0,"pushed_at":"2026-12-03T04:49:51Z"}} />
+
+Intégration non officielle, sans lien avec Simplepush. Elle envoie des notifications push Simplepush depuis
+vos scènes Gladys, avec en option la protection de bout en bout de Simplepush. Elle a été testée seulement
+contre de faux serveurs construits d'après la documentation officielle : elle n'a jamais été testée avec un
+vrai compte Simplepush pour l'instant. Vos retours sont les bienvenus.
+
+## Mise en place
+
+1. Installez l'application Simplepush sur votre téléphone et créez votre compte.
+2. Dans les réglages de l'application, sous **API Token**, copiez votre jeton.
+3. Dans Gladys, ouvrez l'intégration, collez le jeton dans **Jeton d'API**, enregistrez.
+4. Facultatif : saisissez un **topic** de votre compte (vide : les notifications vont vers vos propres
+   appareils).
+5. Facultatif : saisissez le **mot de passe de la protection de bout en bout** (voir plus bas).
+6. Cliquez sur **Envoyer une notification de test** : la réponse dit si Simplepush l'a acceptée.
+
+Le jeton est gardé par Gladys dans sa base, jamais réaffiché, et envoyé seulement à `api.simplepu.sh` (HTTPS,
+certificat vérifié par les autorités du système). Il permet à quiconque d'envoyer des notifications à vos
+appareils : gardez-le pour vous.
+
+## Dans une scène
+
+Action **Envoyer une notification Simplepush** :
+
+- **Titre** (facultatif, 200 caractères au plus, sur une ligne) ;
+- **Message** (obligatoire, 2000 caractères au plus ; un texte plus long est coupé et finit par « … ») ;
+- **Priorité** : 1 et 2 silencieuses, 3 normale avec son (par défaut), 4 urgente (passe Concentration / Ne pas
+  déranger), 5 alerte critique (sonne même téléphone en silencieux). Les réglages du téléphone peuvent la
+  modifier.
+
+Les variables de scène (`{{...}}`) sont résolues d'abord par Gladys. Une notification part à la fois, à une
+seconde d'écart au moins ; 10 au plus attendent, et une notification qui a attendu plus de 15 secondes est
+abandonnée (« rien envoyé »). L'action échoue, avec la raison dans le journal de la scène, quand la
+notification n'a pas été acceptée ; la scène continue.
+
+## Protection de bout en bout (facultative)
+
+Avec un mot de passe, l'intégration scelle le titre et le message sur la machine de Gladys avant leur départ,
+avec le schéma de Simplepush (dérivation de clé Argon2id, XChaCha20-Poly1305) : les serveurs de Simplepush les
+transportent sans pouvoir les lire, seuls vos appareils qui connaissent le même mot de passe le peuvent. Le
+topic et la priorité restent lisibles (ils acheminent la notification).
+
+- Sans topic, saisissez votre **mot de passe personnel** (application : Settings > Encryption > Personal
+  Password). L'intégration lit alors une fois un sel de votre compte (`GET /v1/user`), gardé en mémoire
+  seulement.
+- Avec un topic, saisissez le **mot de passe de ce topic** (application : Settings > Topics > votre topic >
+  Set Password).
+
+Le mot de passe est gardé par Gladys dans sa base, jamais réaffiché, et jamais envoyé nulle part :
+l'intégration en dérive seulement la clé (une fois par mot de passe, en mémoire, dès l'enregistrement quand un topic est saisi ; environ un quart de seconde
+sur un PC, quelques secondes sur une petite carte, et environ 64 Mo de mémoire, gardés tant que l'intégration tourne). Ni le mot de passe,
+ni le sel, ni la clé ne sont écrits dans un journal, un statut ou `/data`. Si la clé ne peut pas être préparée
+(sel illisible, erreur), **rien n'est envoyé** : une notification ne part jamais lisible quand un mot de passe
+est saisi.
+
+## Ce que disent le statut et les erreurs
+
+- **Rien envoyé : …** : la notification n'est pas partie (configuration, file, pause, jeton refusé…).
+- **Notification envoyée, sans confirmation : …** : elle a pu partir mais la réponse est perdue ou illisible.
+  L'intégration ne la renvoie jamais : regardez votre téléphone avant de la renvoyer.
+- **Simplepush a refusé le jeton d'API (HTTP 401)** : les scènes n'envoient plus rien avec ce jeton (il n'est
+  jamais renvoyé de lui-même, même après un redémarrage). Saisissez un nouveau jeton, ou cliquez sur
+  **Envoyer une notification de test** (il envoie même avec un jeton refusé) : sa réussite lève le refus. Un 401 ou un 403 sur
+  la lecture du compte (`/v1/user`) n'est jamais pris pour un jeton refusé : la lecture est refaite une minute
+  plus tard, puis espacée (doublée jusqu'à une heure).
+- **Simplepush a demandé de ralentir (HTTP 429 ou 5xx)** : toutes les notifications attendent (1 minute,
+  doublée jusqu'à 1 heure, ou le `Retry-After` de Simplepush jusqu'à 6 heures), bouton de test compris ; la
+  pause survit à un redémarrage.
+- Un topic protégé en écriture n'est pas géré (la notification est refusée avec cette raison).
+
+## Ce qui est gardé dans `/data`
+
+Seulement la fin d'une pause et son niveau, et, après un jeton refusé, deux marques de 8 bits de celui-ci
+(jamais le jeton lui-même). Un nouveau jeton est toujours essayé tant que Gladys tourne ; après un redémarrage,
+un nouveau jeton est pris pour le jeton refusé une fois sur 65 536 (le bouton de test lève alors le refus).
+
+## Non géré (v1)
+
+Images, sons, liens, réponses et tâches de Simplepush, topics protégés en écriture, comptes d'organisation.
+
+## Paramètres de configuration
+
+Voici les paramètres demandés par Simplepush dans son écran de configuration dans Gladys.
+
+| Paramètre | Type | Obligatoire | Description |
+| --- | --- | --- | --- |
+| Envoyer des notifications | `section` | Non | Connecteur non officiel, sans lien avec Simplepush. Installez l'application Simplepush sur votre téléphone, copiez le jeton affiché dans ses réglages sous API Token, et collez-le ci-dessous. Vos scènes utilisent ensuite l'action « Envoyer une notification Simplepush ». Vérifiez avec « Envoyer une notification de test ». |
+| Jeton d'API | `secret` | Oui | Le jeton affiché dans les réglages de l'application Simplepush, sous API Token. Il permet à quiconque d'envoyer des notifications à vos appareils : gardé par Gladys dans sa base, jamais réaffiché, envoyé seulement à api.simplepu.sh. |
+| Topic (facultatif) | `string` | Non | Vide : les notifications vont vers vos propres appareils. Saisi : vers les abonnés de ce topic de votre compte (Réglages > Topics dans l'application). |
+| Protection de bout en bout (facultative) | `section` | Non | Avec un mot de passe, le titre et le texte de chaque notification sont scellés par l'intégration avec le schéma de bout en bout de Simplepush avant de quitter Gladys : les serveurs de Simplepush ne peuvent pas les lire, seuls vos appareils qui connaissent le même mot de passe. Sans topic, saisissez votre mot de passe personnel (Réglages > Encryption > Personal Password dans l'application) ; avec un topic, le mot de passe de ce topic. Si la protection ne peut pas être préparée, rien n'est envoyé : jamais le texte lisible. |
+| Mot de passe de la protection de bout en bout | `secret` | Non | Vide : notifications lisibles par Simplepush. Gardé par Gladys dans sa base, jamais réaffiché, jamais envoyé nulle part : l'intégration en dérive seulement la clé. |
+
+## Comment installer Simplepush dans Gladys
+
+1. Dans Gladys, ouvrez **Intégrations** : Simplepush apparaît dans le catalogue, aux côtés des intégrations natives, avec un badge communautaire.
+2. Cliquez sur **Installer**. Gladys télécharge l'image Docker (`ghcr.io/lm1lc3n7/gladys-simplepush:0.1.1`), la démarre dans un bac à sable isolé du cœur, et génère l'interface de l'intégration (appareils, découverte et configuration).
+3. Ouvrez l'écran **Configuration** de l'intégration, remplissez les paramètres, puis enregistrez.
+4. Vous pouvez aussi l'installer directement depuis l'URL de son dépôt : [https://github.com/LM1LC3N7/gladys-simplepush](https://github.com/LM1LC3N7/gladys-simplepush).
+
+Simplepush nécessite Gladys `>=5.1.0`. Le catalogue dans Gladys se rafraîchit toutes les heures : une nouvelle version est donc disponible au plus tard une heure après sa sortie.
+
+Vous n'utilisez pas encore Gladys ? C'est gratuit et open source : [suivez le guide d'installation](/fr/docs/) pour démarrer.
+
+## À propos des intégrations externes
+
+Simplepush est une **intégration externe** : une intégration communautaire empaquetée dans un conteneur Docker et publiée sur GitHub, que Gladys installe en un clic et exécute dans un bac à sable isolé de son cœur. Elle est publiée et maintenue par [LM1LC3N7](https://github.com/LM1LC3N7), et non par l'équipe cœur de Gladys.
+
+- [Parcourir toutes les intégrations](/fr/docs/integrations/), natives et communautaires
+- [Créer et publier votre propre intégration externe](/fr/docs/dev/external-integrations/)
+- [Code source sur GitHub](https://github.com/LM1LC3N7/gladys-simplepush) — [source de cette documentation](https://github.com/LM1LC3N7/gladys-simplepush/blob/HEAD/docs/fr.md)

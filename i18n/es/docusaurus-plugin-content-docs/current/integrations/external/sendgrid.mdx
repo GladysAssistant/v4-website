@@ -1,0 +1,157 @@
+---
+title: "Integración domótica SendGrid, gratuita y de código abierto"
+sidebar_label: "SendGrid"
+description: "Unofficial: e-mails from your scenes sent through your SendGrid account. Free, open source, installable in one click."
+image: "https://integration-store-storage.gladysassistant.com/covers/LM1LC3N7--gladys-sendgrid.png"
+keywords:
+  - "sendgrid"
+  - "domótica sendgrid"
+  - "gladys sendgrid"
+  - "sendgrid gladys assistant"
+  - "integración externa"
+  - "domótica de código abierto"
+custom_edit_url: null
+---
+
+{/* GENERATED FILE: built by `yarn load-external-integrations` from the
+integration store. Do not edit by hand, edit docs/en.md in
+https://github.com/LM1LC3N7/gladys-sendgrid instead. */}
+
+import ExternalIntegrationHeader from "@site/src/components/ExternalIntegrationHeader";
+
+<ExternalIntegrationHeader integration={{"name":"SendGrid","description":"Unofficial: e-mails from your scenes sent through your SendGrid account.","owner":"LM1LC3N7","owner_avatar_url":"https://avatars.githubusercontent.com/u/14235706?v=4","repo_url":"https://github.com/LM1LC3N7/gladys-sendgrid","cover_url":"https://integration-store-storage.gladysassistant.com/covers/LM1LC3N7--gladys-sendgrid.png","type":"provider","version":"0.1.1","gladys_version":">=5.1.0","stars":0,"pushed_at":"2026-12-03T05:44:10Z"}} />
+
+:::info
+
+La documentación de esta integración la escribe su autor y, por ahora, solo está disponible en inglés.
+
+:::
+
+Unofficial integration, not affiliated with Twilio SendGrid. It **sends** e-mails from your scenes through
+your SendGrid account with the Mail Send API v3; it never reads any. This integration has never been tested
+with a real SendGrid account: it was built from the official SendGrid documentation and tested against local
+fake servers. Reports are welcome.
+
+## What leaves, and when
+
+An e-mail leaves only on one of these two paths:
+
+1. **The “Send an e-mail with SendGrid” scene action**: one plain-text e-mail, with an optional subject (the
+   default subject otherwise), to the **recipients of the configuration**: all of them when the
+   “Recipient” field is empty, or the one it names. An address that is not in the list is refused and
+   nothing leaves: a scene cannot write to anyone else. Each recipient receives the e-mail alone (nobody
+   sees the others). Its output `message_id` is the SendGrid id of the e-mail (`X-Message-Id`).
+2. **The Test button**, in SendGrid **sandbox mode**, to the first recipient: SendGrid checks the key and the
+   test message and delivers nothing. Whether SendGrid also checks the sender in sandbox mode is not
+   confirmed: the first real e-mail tells. The button calls SendGrid at each click, outside the daily limit
+   (bounded by the 2 requests at once and the pause). If SendGrid ignored the sandbox flag, the test e-mail
+   would really be delivered (not checked on a real account yet).
+
+Nothing is sent at start-up, on a schedule, on a reconnection or when the configuration is saved. The Gladys
+messages (“Send a message” action, system messages) are not relayed: this integration only serves scenes.
+
+## Setting up
+
+1. In SendGrid, **Settings → API Keys → Create API Key**, choose **Restricted Access** and give **Mail Send**
+   only (full access works too, but is not needed). Copy the key (it starts with `SG.`; SendGrid shows it
+   once).
+2. **Settings → Sender Authentication**: verify the sender address (Single Sender Verification) or
+   authenticate its domain. Without it, SendGrid refuses every e-mail (“not the sender address”).
+3. In Gladys, fill in the key, the data region (EU only for an account or subuser created in the SendGrid EU
+   region), the sender address, optionally the sender name, the recipients (1 to 10 addresses separated by
+   commas), the default subject and the daily limit; save, then click **Test**.
+
+The API key is kept by Gladys in its database, never shown again, and sent only to SendGrid.
+
+## What protects your account and your plan
+
+- **Fixed recipients and sender**: only the administrator chooses them, in the configuration.
+- **Daily limit** (20 by default, 1 to 500): at most this many e-mails over any 24 hours, **one per
+  recipient** (an e-mail to 3 recipients counts 3). Beyond it nothing is sent (an e-mail that does not fit
+  for all its recipients is refused whole) and the action fails with the time of the next possible e-mail.
+  The count is kept in `/data` across restarts. An e-mail is counted before it leaves. It is given back only
+  when nothing left: SendGrid answered 400, 401, 403, 413 or 429, or the connection never opened
+  (connection refused, unknown name, network unreachable). No answer, a cut connection, a 5xx or any other
+  4xx (408, 418, a company relay's 499...) keep it counted: it may have left.
+- **/data not safe**: while `/data` is not read yet, unreadable, too slow (more than 1 second) or a write
+  fails, the count could not survive a restart. Then only **2 e-mails per rolling 24 hours** leave (counted
+  in memory, one per recipient); the next is refused (“/data is unread, unreadable or cannot be written…”)
+  and the status says so. A `/data` that does not exist yet (first start) is normal: the daily limit applies.
+  Once `/data` works again, the normal limit applies again.
+- **Never sent twice**: SendGrid accepts an e-mail with a `202 Accepted`; the integration never sends an
+  e-mail again, whatever happened (no answer, a cut connection, a server error). When SendGrid did not
+  confirm, the action fails with “it may have been sent, so it is not sent again”.
+- **Texts bounded**: subject on one line (line breaks removed), 200 characters at most; text 10,000
+  characters at most; plain text only, click and open tracking turned off.
+- **At most 2 e-mails at once**, 10 waiting; beyond, or when the wait would leave too little time, “too many
+  e-mails at once” and nothing is sent. An e-mail waiting while the key, the region or the sender changes,
+  or whose recipient is removed from the list, is not sent.
+- **Slow down**: after a 429 (too many requests) or a SendGrid server error (5xx, even with an unreadable
+  body), nothing is sent for 60 seconds, doubled at each new failure up to 1 hour (a `Retry-After` or
+  `X-RateLimit-Reset` of SendGrid is followed up to 6 hours), Test included. The pause is kept in `/data`;
+  an e-mail accepted while it began does not lift it.
+- **Refused key**: only a 401 carrying SendGrid's own error body. Then nothing more is sent with this key
+  until the key or the region changes or the Test button succeeds (the Test button tries a refused key too,
+  outside a pause). Only two 8-bit prints of a salted HMAC are kept in `/data`, never the key; a new key entered while the integration runs is tried even if its prints happen to match (a key entered while it was stopped is blocked by such a match, 1 chance in 65,536: the Test button then lifts it). Not a refusal of the key: a 401 without SendGrid's body
+  (empty, a proxy page, a cut answer), a 403 (sender not verified, key without the “Mail Send” access), a
+  refused e-mail (400, 413). A 401 without SendGrid's body and a 403 are not tried again at each e-mail
+  either: they set the same pause as a 429 (60 seconds doubled up to 1 hour, kept in `/data`, Test
+  included); nothing is kept about the key. Saving another key, region or sender address lifts such a pause
+  at once (a 429 or 5xx pause stays).
+
+## Status
+
+| Status                                                           | Meaning                                                                                 |
+| ---------------------------------------------------------------- | --------------------------------------------------------------------------------------- |
+| Ready                                                            | Settings filled in; the key is checked at the first e-mail or the Test button.          |
+| SendGrid accepted the last e-mail                                | With the count of the last 24 hours and the limit.                                      |
+| SendGrid accepted the key and the test message                   | The last Test succeeded (nothing delivered).                                            |
+| Refused key / sender not verified / paused / daily limit reached | Nothing is sent; the text says until when or what to change.                            |
+| Daily counter not saved                                          | `/data` is unread, read-only or slow: only 2 e-mails per 24 hours leave until it works. |
+
+## Privacy
+
+The logs show addresses masked (`j***@e***.com`); the key, subjects and texts are never logged, put in the
+status or written to `/data`, nor the texts of SendGrid's error answers (they may quote an address).
+`/data/sendgrid.json` holds the times of the e-mails of the last 24 hours, the pause and the prints of a
+refused key.
+
+## Limits
+
+- Plain text only; no attachment, no template, no HTML.
+- E-mails are not received.
+- The sending quotas of your SendGrid plan apply on top of the daily limit; every e-mail counts in your plan.
+
+## Parámetros de configuración
+
+Estos son los parámetros que SendGrid te pide en su pantalla de configuración en Gladys.
+
+| Parámetro | Tipo | Obligatorio | Descripción |
+| --- | --- | --- | --- |
+| SendGrid in Gladys | `section` | No | Unofficial integration, not affiliated with Twilio SendGrid. It only sends e-mails, never reads any, through the “Send an e-mail with SendGrid” scene action, and only to the recipients listed below. In SendGrid, create an API key with the “Mail Send” access only (Settings, API Keys, Restricted Access), verify the sender address (Single Sender Verification) or its domain, then click “Test”: SendGrid checks the key and a test message in sandbox mode and delivers nothing. Every e-mail counts in your SendGrid plan; the daily limit below stops a runaway scene. |
+| API key | `secret` | Sí | Starts with “SG.”; give it the “Mail Send” access only. Kept by Gladys in its database, never shown again, sent only to SendGrid. |
+| Data region | `select` | No | EU only for an account or subuser created in the SendGrid EU region (its key only works on the EU host). |
+| Sender address | `string` | Sí | Must be verified in SendGrid (Single Sender Verification, or an authenticated domain), otherwise SendGrid refuses every e-mail. |
+| Sender name | `string` | No |  |
+| Recipients | `string` | Sí | 1 to 10 addresses separated by commas. The scenes write only to these: to all of them, or to the one the action names. Each recipient receives the e-mail alone (no one sees the others) and counts as one e-mail. |
+| Default subject | `string` | No | Used by the scene action when it gives no subject. |
+| Daily limit of e-mails | `number` | No | At most this many e-mails in any 24 hours, one per recipient (Test excluded); beyond, nothing is sent and the action fails. Kept across restarts. |
+
+## Cómo instalar SendGrid en Gladys
+
+1. En Gladys, abre **Integraciones**: SendGrid aparece en el catálogo junto a las integraciones nativas, con una insignia de comunidad.
+2. Haz clic en **Instalar**. Gladys descarga la imagen Docker (`ghcr.io/lm1lc3n7/gladys-sendgrid:0.1.1`), la ejecuta en un entorno aislado del núcleo y genera la interfaz de la integración (dispositivos, descubrimiento y configuración).
+3. Abre la pantalla de **Configuración** de la integración, rellena los parámetros y guarda.
+4. También puedes instalarla directamente desde la URL de su repositorio: [https://github.com/LM1LC3N7/gladys-sendgrid](https://github.com/LM1LC3N7/gladys-sendgrid).
+
+SendGrid requiere Gladys `>=5.1.0`. El catálogo de Gladys se actualiza cada hora, así que una nueva versión está disponible como máximo una hora después de publicarse.
+
+¿Todavía no usas Gladys? Es gratuito y de código abierto: [sigue la guía de instalación](/es/docs/) para empezar.
+
+## Sobre las integraciones externas
+
+SendGrid es una **integración externa**: una integración comunitaria empaquetada como contenedor Docker y publicada en GitHub. Gladys la instala con un clic y la ejecuta en un entorno aislado del núcleo. La publica y mantiene [LM1LC3N7](https://github.com/LM1LC3N7), no el equipo principal de Gladys.
+
+- [Explorar todas las integraciones](/es/docs/integrations/), nativas y de la comunidad
+- [Crear y publicar tu propia integración externa](/es/docs/dev/external-integrations/)
+- [Código fuente en GitHub](https://github.com/LM1LC3N7/gladys-sendgrid) — [fuente de esta documentación](https://github.com/LM1LC3N7/gladys-sendgrid/blob/HEAD/docs/en.md)

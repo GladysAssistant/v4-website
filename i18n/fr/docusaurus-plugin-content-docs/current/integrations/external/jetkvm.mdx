@@ -1,0 +1,135 @@
+---
+title: "Intégration domotique JetKVM, gratuite et open source"
+sidebar_label: "JetKVM"
+description: "Surveillez votre KVM IP JetKVM en local : température, uptime, firmware, alertes. Gratuite, open source, installable en un clic."
+image: "https://integration-store-storage.gladysassistant.com/covers/prohand--gladys-jetkvm.png"
+keywords:
+  - "jetkvm"
+  - "domotique jetkvm"
+  - "gladys jetkvm"
+  - "jetkvm gladys assistant"
+  - "intégration externe"
+  - "domotique open source"
+custom_edit_url: null
+---
+
+{/* GENERATED FILE: built by `yarn load-external-integrations` from the
+integration store. Do not edit by hand, edit docs/fr.md in
+https://github.com/prohand/gladys-jetkvm instead. */}
+
+import ExternalIntegrationHeader from "@site/src/components/ExternalIntegrationHeader";
+
+<ExternalIntegrationHeader integration={{"name":"JetKVM","description":"Surveillez votre KVM IP JetKVM en local : température, uptime, firmware, alertes.","owner":"prohand","owner_avatar_url":"https://avatars.githubusercontent.com/u/20227162?v=4","repo_url":"https://github.com/prohand/gladys-jetkvm","cover_url":"https://integration-store-storage.gladysassistant.com/covers/prohand--gladys-jetkvm.png","type":"device","version":"1.1.0","gladys_version":">=5.1.0","stars":0,"pushed_at":"2026-11-30T10:16:25Z"}} />
+
+Surveillez vos KVM IP [JetKVM](https://jetkvm.com) depuis Gladys, sur votre réseau local : température du SoC, durée de fonctionnement, mémoire et stockage libres, versions du firmware et — avec le mot de passe — la connexion à JetKVM Cloud et la synchronisation de l'heure. Gladys prévient vos scènes quand un JetKVM passe hors ligne, redémarre ou reçoit une mise à jour.
+
+Tout reste sur votre réseau : pas de compte, pas de cloud. L'intégration reproduit l'intégration Home Assistant communautaire [HomeAssistant-JetKVM](https://github.com/Poshy163/HomeAssistant-JetKVM) et lit les mêmes sources.
+
+## Prérequis
+
+Le firmware JetKVM n'a pas d'API publique. Comme l'intégration Home Assistant, Gladys lit une petite API locale (port 8800) installée par le script `api-setup.sh`. Installez-le une fois sur chaque JetKVM :
+
+1. Dans l'interface web du JetKVM, ouvrez **Settings → Advanced**, activez le **Developer mode** et collez votre clé SSH publique.
+2. Depuis un ordinateur de votre réseau, connectez-vous au JetKVM et lancez le script :
+
+   ```bash
+   ssh root@<ip-du-jetkvm>
+   wget --no-check-certificate -qO- https://raw.githubusercontent.com/Poshy163/HomeAssistant-JetKVM/main/api-setup.sh | sh
+   ```
+
+3. Vérifiez que `http://<ip-du-jetkvm>:8800/device_info` répond dans votre navigateur.
+
+Le script survit aux redémarrages. Pour le retirer plus tard, lancez la même commande en remplaçant `sh` par `sh -s -- --uninstall`. Lisez le script avant de le lancer : il vient d'un projet tiers, ni de JetKVM ni de Gladys.
+
+## Installation
+
+1. Dans Gladys, ouvrez **Intégrations**, puis le store des intégrations externes.
+2. Cherchez **JetKVM** et cliquez sur **Installer**.
+3. Attendez que le conteneur démarre : l'intégration apparaît dans la liste.
+
+## Configuration
+
+Ouvrez l'onglet **Configuration** de l'intégration :
+
+- **Adresses des JetKVM** : l'adresse IP ou le nom d'hôte de chaque JetKVM, séparés par des virgules (`192.168.1.50, jetkvm-bureau.local`). Donnez si possible une adresse fixe à vos JetKVM dans votre box.
+- **Port de l'API** : le port de l'API `api-setup.sh`, 8800 sauf si vous l'avez changé.
+- **Mot de passe du JetKVM** (facultatif) : le mot de passe de l'interface web du JetKVM. Il donne l'état de la connexion à JetKVM Cloud et de la synchronisation de l'heure (métriques Prometheus du JetKVM). Sans lui, tout le reste fonctionne. Il ne quitte jamais votre réseau et n'apparaît jamais dans les logs.
+- **Intervalle de rafraîchissement** : fréquence de lecture de chaque JetKVM, en secondes (une minute minimum).
+
+Enregistrez, puis cliquez sur **Tester la connexion** : pour chaque adresse, l'intégration indique si le JetKVM répond, avec son nom, sa version et sa température. Les JetKVM apparaissent ensuite dans l'onglet **Découverte** : ajoutez-les.
+
+## Appareils
+
+Chaque JetKVM devient un appareil Gladys avec ces fonctionnalités :
+
+| Fonctionnalité           | Unité | Détail                                       |
+| ------------------------ | ----- | -------------------------------------------- |
+| Température              | °C    | Température du SoC                           |
+| Durée de fonctionnement  | s     | Temps depuis le dernier redémarrage          |
+| Mémoire libre            | Mo    | Mémoire vive disponible                      |
+| Stockage libre           | Mo    | Espace disponible sur le système de fichiers |
+| Version de l'application | texte | Version de l'application JetKVM              |
+| Version du système       | texte | Version du système JetKVM                    |
+
+La carte de l'appareil porte un badge : **local** quand le JetKVM répond, **injoignable** sinon, avec un point orange quand le JetKVM refuse le mot de passe.
+
+Le flux vidéo du JetKVM (WebRTC) n'est pas disponible dans Gladys : utilisez pour cela l'interface web du JetKVM.
+
+## Scènes et tableaux de bord
+
+**Déclencheurs de scène**
+
+- **JetKVM en ligne ou hors ligne** : un JetKVM ne répond plus, ou répond de nouveau. Filtrez sur le JetKVM et sur le nouvel état ; la scène reçoit `status` (`online` ou `offline`) et `host`.
+- **JetKVM redémarré** : la durée de fonctionnement d'un JetKVM est revenue à zéro. La scène reçoit `uptime_seconds`.
+- **Firmware JetKVM mis à jour** : la version de l'application ou du système a changé. La scène reçoit `app_version`, `previous_app_version`, `system_version` et `previous_system_version`.
+
+Les déclencheurs sont évalués à chaque lecture du JetKVM (intervalle de rafraîchissement de la configuration).
+
+**Action de scène**
+
+- **Lire un JetKVM** : lit maintenant le JetKVM choisi et donne aux actions suivantes `online`, `temperature`, `uptime_seconds` et `app_version`. Un JetKVM injoignable n'est pas une erreur : `online` vaut alors faux, testez-le dans une condition.
+
+**Widget de tableau de bord**
+
+- **État du JetKVM** : la connexion, la température en direct, la mémoire et le stockage utilisés, la durée de fonctionnement, les versions du firmware, le lien Ethernet et — avec le mot de passe — l'état de JetKVM Cloud et de l'heure d'un JetKVM, avec un bouton **Actualiser**. Choisissez le JetKVM dans les réglages du widget (le premier par défaut).
+
+## Dépannage
+
+- **« Aucun JetKVM ne répond »** : vérifiez l'adresse, que `api-setup.sh` est installé (`http://<ip-du-jetkvm>:8800/device_info` doit répondre) et que Gladys peut joindre le réseau du JetKVM.
+- **« Mot de passe refusé »** : ressaisissez le mot de passe de l'interface web du JetKVM, ou laissez le champ vide.
+- **Un JetKVM a changé d'adresse** : mettez à jour la liste des adresses ; l'appareil garde son historique (il est identifié par son numéro de série, pas par son adresse).
+
+## Aide
+
+Une question ou un problème ? Posez-la sur le [forum de la communauté Gladys](https://community.gladysassistant.com) ou ouvrez une issue sur le [dépôt GitHub](https://github.com/prohand/gladys-jetkvm/issues).
+
+## Paramètres de configuration
+
+Voici les paramètres demandés par JetKVM dans son écran de configuration dans Gladys.
+
+| Paramètre | Type | Obligatoire | Description |
+| --- | --- | --- | --- |
+| Pour commencer | `section` | Non | Le firmware JetKVM n'a pas d'API publique : comme l'intégration Home Assistant, Gladys lit la petite API locale que le script api-setup.sh installe sur le JetKVM (port 8800). Activez SSH dans les réglages du JetKVM, lancez le script une fois en SSH (voir la documentation), puis saisissez l'adresse de votre JetKVM ci-dessous. |
+| Adresses des JetKVM | `string` | Oui | Adresse IP ou nom d'hôte de chaque JetKVM, séparés par des virgules. |
+| Port de l'API | `number` | Non | Port de l'API installée par api-setup.sh (8800 sauf si vous l'avez changé). |
+| Mot de passe du JetKVM (facultatif) | `secret` | Non | Mot de passe de l'interface web du JetKVM. Facultatif : il donne l'état de JetKVM Cloud et de l'heure. |
+| Intervalle de rafraîchissement (s) | `number` | Non | Fréquence de lecture de chaque JetKVM, en secondes (une minute minimum). |
+
+## Comment installer JetKVM dans Gladys
+
+1. Dans Gladys, ouvrez **Intégrations** : JetKVM apparaît dans le catalogue, aux côtés des intégrations natives, avec un badge communautaire.
+2. Cliquez sur **Installer**. Gladys télécharge l'image Docker (`ghcr.io/prohand/gladys-jetkvm:1.1.0`), la démarre dans un bac à sable isolé du cœur, et génère l'interface de l'intégration (appareils, découverte et configuration).
+3. Ouvrez l'écran **Configuration** de l'intégration, remplissez les paramètres, puis enregistrez.
+4. Vous pouvez aussi l'installer directement depuis l'URL de son dépôt : [https://github.com/prohand/gladys-jetkvm](https://github.com/prohand/gladys-jetkvm).
+
+JetKVM nécessite Gladys `>=5.1.0`. Le catalogue dans Gladys se rafraîchit toutes les heures : une nouvelle version est donc disponible au plus tard une heure après sa sortie.
+
+Vous n'utilisez pas encore Gladys ? C'est gratuit et open source : [suivez le guide d'installation](/fr/docs/) pour démarrer.
+
+## À propos des intégrations externes
+
+JetKVM est une **intégration externe** : une intégration communautaire empaquetée dans un conteneur Docker et publiée sur GitHub, que Gladys installe en un clic et exécute dans un bac à sable isolé de son cœur. Elle est publiée et maintenue par [prohand](https://github.com/prohand), et non par l'équipe cœur de Gladys.
+
+- [Parcourir toutes les intégrations](/fr/docs/integrations/), natives et communautaires
+- [Créer et publier votre propre intégration externe](/fr/docs/dev/external-integrations/)
+- [Code source sur GitHub](https://github.com/prohand/gladys-jetkvm) — [source de cette documentation](https://github.com/prohand/gladys-jetkvm/blob/HEAD/docs/fr.md)

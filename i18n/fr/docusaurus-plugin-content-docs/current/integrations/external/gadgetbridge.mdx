@@ -1,0 +1,228 @@
+---
+title: "Intégration domotique Gadgetbridge, gratuite et open source"
+sidebar_label: "Gadgetbridge"
+description: "Pas, cœur, sommeil et batterie de votre montre, depuis l’export de Gadgetbridge. Sans cloud. Gratuite, open source, installable en un clic."
+image: "https://integration-store-storage.gladysassistant.com/covers/guim31--gladys-gadgetbridge.png"
+keywords:
+  - "gadgetbridge"
+  - "domotique gadgetbridge"
+  - "gladys gadgetbridge"
+  - "gadgetbridge gladys assistant"
+  - "intégration externe"
+  - "domotique open source"
+custom_edit_url: null
+---
+
+{/* GENERATED FILE: built by `yarn load-external-integrations` from the
+integration store. Do not edit by hand, edit docs/fr.md in
+https://github.com/guim31/gladys-gadgetbridge instead. */}
+
+import ExternalIntegrationHeader from "@site/src/components/ExternalIntegrationHeader";
+
+<ExternalIntegrationHeader integration={{"name":"Gadgetbridge","description":"Pas, cœur, sommeil et batterie de votre montre, depuis l’export de Gadgetbridge. Sans cloud.","owner":"guim31","owner_avatar_url":"https://avatars.githubusercontent.com/u/33096540?v=4","repo_url":"https://github.com/guim31/gladys-gadgetbridge","cover_url":"https://integration-store-storage.gladysassistant.com/covers/guim31--gladys-gadgetbridge.png","type":"device","version":"1.0.0","gladys_version":">=5.1.0","stars":0,"pushed_at":"2026-12-03T00:47:28Z"}} />
+
+Amène dans Gladys les données de votre montre ou bracelet via
+[Gadgetbridge](https://gadgetbridge.org), l'application Android libre qui
+parle aux montres sans le cloud de leur fabricant : pas du jour, fréquence
+cardiaque, fréquence cardiaque au repos, sommeil de la nuit, batterie et date
+des dernières données, pour chaque montre.
+
+Gadgetbridge n'a pas d'interface réseau : l'intégration lit l'**export de la
+base** que Gadgetbridge écrit à intervalle régulier, synchronisé vers la
+machine de Gladys par Syncthing, Nextcloud ou tout autre outil. Tout reste à
+la maison.
+
+> Développée sans le matériel : vos retours sont les bienvenus. Le lecteur a
+> été testé sur des bases construites d'après le schéma de Gadgetbridge (Mi
+> Band et Amazfit, Xiaomi, Bangle.js, Pebble), pas sur votre montre.
+
+## Prérequis
+
+- Gladys Assistant 5.1 ou plus récent.
+- Gadgetbridge sur un téléphone Android, appairé à votre montre ou bracelet.
+- Un moyen de copier régulièrement un fichier du téléphone vers la machine de
+  Gladys : [Syncthing](https://syncthing.net) (recommandé), Nextcloud, un
+  partage Samba…
+- Un accès à la machine de Gladys, pour mettre en place le dossier
+  synchronisé.
+
+## Configuration
+
+### 1. Activer l'export automatique dans Gadgetbridge
+
+Dans Gadgetbridge, ouvrez le menu latéral, puis **Paramètres →
+Automatisations**, et activez l'**export de la base de données** (pas
+l'export ZIP : l'intégration lit la base SQLite). Choisissez un dossier du
+téléphone partagé par votre outil de synchronisation, et un intervalle :
+toutes les heures est un bon compromis. Le bouton **Run AutoExport now**
+(selon la traduction de l'application) écrit un premier export tout de suite. Le fichier
+s'appelle `Gadgetbridge`, sans extension. Voir la
+[documentation de Gadgetbridge](https://gadgetbridge.org/internals/automations/auto-export/).
+
+### 2. Amener l'export dans le dossier de l'intégration
+
+Gladys donne à chaque intégration **un seul dossier de sa machine**, et
+l'intégration ne peut en ouvrir aucun autre. Avec une installation standard,
+l'export va dans :
+
+```
+/var/lib/gladysassistant/external-integrations/ext-guim31-gladys-gadgetbridge/gadgetbridge
+```
+
+Il est créé au premier démarrage de l'intégration. Faites-y pointer la
+réception de la synchronisation (un dossier Syncthing dont le chemin est
+celui-ci), ou montez-y en lecture seule le dossier où votre outil dépose le
+fichier :
+`mount --bind -o ro /srv/sync/phone /var/lib/gladysassistant/external-integrations/ext-guim31-gladys-gadgetbridge/gadgetbridge`,
+puis redémarrez l'intégration. Un lien symbolique vers un dossier extérieur ne
+fonctionne pas. L'intégration tourne sous l'utilisateur 1000 : le fichier
+doit lui être lisible.
+
+### 3. Configurer l'intégration
+
+- **Fichier d'export** : vide, le fichier SQLite le plus récent du dossier
+  (et de ses sous-dossiers, un niveau plus bas) est lu. Nommez un fichier
+  (`Gadgetbridge`, `telephone/Gadgetbridge`) quand plusieurs téléphones y
+  exportent.
+- **Objectif de pas quotidien** : utilisé par le déclencheur de scène et le
+  widget.
+- **Export en retard après** : sans nouvel export depuis ce délai, le widget
+  prévient et le déclencheur « Export en retard » se lance.
+- **Langue des noms de fonctionnalités** : les noms donnés aux
+  fonctionnalités quand une montre est ajoutée, et la langue des dates.
+
+Cliquez ensuite sur **Vérifier l'export** : la réponse indique le fichier lu,
+le nombre de montres qu'il contient et la date des données les plus récentes.
+
+## Les appareils
+
+Chaque montre ou bracelet de l'export apparaît dans **Découverte**, sous le
+nom donné dans Gadgetbridge. Ajoutez ceux que vous voulez. Les appareils sans
+données de santé (casques, lampes…) sont écartés. Chaque montre a :
+
+| Fonctionnalité                     | Valeur                                          |
+| ---------------------------------- | ----------------------------------------------- |
+| Pas du jour                        | depuis minuit, dans le fuseau horaire de Gladys |
+| Fréquence cardiaque (bpm)          | la dernière mesure valide, de moins de 24 h     |
+| Fréquence cardiaque au repos (bpm) | calculée par la montre, trois derniers jours    |
+| Sommeil de la nuit                 | heures dormies, de 18 h la veille à midi        |
+| Batterie                           | pourcentage                                     |
+| Dernières données reçues           | date des données les plus récentes de la montre |
+
+Une valeur absente de l'export (pas de capteur cardiaque, sommeil illisible
+pour cette famille) reste vide : jamais un faux zéro. L'export est regardé
+chaque minute et relu seulement quand il a changé, et à minuit.
+
+## Widget
+
+**Résumé de la montre** : pas (en vert une fois l'objectif atteint), sommeil
+de la nuit et fréquence cardiaque en tuiles, puis la montre et sa batterie,
+la progression vers l'objectif, la fréquence au repos et la date des
+dernières données. Réglages : la montre à afficher (vide : la première), et
+un interrupteur pour masquer les lignes de détail. Une ligne d'alerte
+signale un export en retard ou illisible.
+
+## Déclencheurs de scène
+
+- **Gadgetbridge : objectif de pas atteint** : les pas du jour d'une montre
+  ont atteint l'objectif. Une fois par jour et par montre, connu au prochain
+  export. Filtre : la montre. Variables : montre, pas du jour, objectif de
+  pas.
+- **Gadgetbridge : export en retard** : aucun nouvel export depuis le délai
+  de la configuration (le téléphone ne synchronise peut-être plus). Une fois
+  par export. Variables : heures depuis l'export, date du dernier export.
+
+## Action de configuration
+
+**Vérifier l'export** lit l'export tout de suite et répond avec le fichier,
+le nombre de montres et la date des données les plus récentes, ou en rouge
+avec la raison (aucun fichier, pas une base SQLite, pas celle de
+Gadgetbridge, illisible).
+
+## Exemples de scènes
+
+- « Objectif de pas atteint » → envoyer « Bravo \{\{watch\}\} : \{\{steps\}\} pas
+  aujourd'hui » sur Telegram.
+- « Export en retard » → envoyer un message : « Aucun export Gadgetbridge
+  depuis \{\{hours\}\} h, vérifiez le téléphone ».
+- Chaque matin à 9 h, si « Sommeil de la nuit » de la montre est sous 6 h →
+  tamiser les lumières le soir.
+
+## Dépannage
+
+- **« Aucun export Gadgetbridge dans le dossier d'export »** : le dossier est
+  vide, ou le fichier porte encore le nom temporaire caché de l'outil de
+  synchronisation. Vérifiez le chemin ci-dessus et lancez un export
+  tout de suite depuis Gadgetbridge.
+- **« Pas une base SQLite »** : l'export ZIP a été choisi, ou un autre
+  fichier. Activez l'export de la base de données.
+- **« L'intégration ne peut pas lire le fichier d'export »** : donnez les
+  droits de lecture à l'utilisateur 1000.
+- **Une montre manque** : elle n'a encore ni pas, ni fréquence cardiaque, ni
+  sommeil dans l'export ; synchronisez-la d'abord dans Gadgetbridge.
+- **Pas de durée de sommeil** : l'intégration lit le sommeil des Xiaomi
+  (nouveau protocole), Mi Band 2 et suivants, Amazfit, Bangle.js et PineTime.
+  Les autres familles gardent la fonctionnalité vide.
+- **Les pas sont en retard sur la montre** : ce sont ceux du dernier export,
+  qui ne contient que ce que la montre a synchronisé avec le téléphone.
+
+## Limites
+
+- Les données sont aussi fraîches que l'export : un export par heure donne
+  des chiffres jusqu'à une heure de retard, plus le temps de synchronisation
+  de la montre avec le téléphone.
+- Les pas et la fréquence cardiaque sont lus pour toutes les familles qui
+  enregistrent des échantillons d'activité (Mi Band, Amazfit, Xiaomi, Huawei,
+  Garmin, Pebble, Bangle.js, PineTime, Fossil…). Le sommeil n'est lu que pour
+  les Xiaomi (nouveau protocole), Mi Band 2 et suivants, Amazfit, Bangle.js
+  et PineTime : Gadgetbridge calcule celui des autres avec sa propre analyse,
+  que l'intégration ne reproduit pas. Le chiffre peut différer un peu de
+  celui de l'application, qui affine les phases de sommeil.
+- Le sommeil de la nuit compte le temps endormi de 18 h la veille à midi :
+  une sieste l'après-midi n'est pas comptée. Avant midi, la nuit compte une fois son dernier sommeil fini après 4 h ; jusque-là, la nuit précédente reste.
+- Les grosses bases (des centaines de Mo) sont copiées à chaque nouvel
+  export : surveillez le disque de Gladys.
+
+## Vie privée et données
+
+- Les données de santé restent à la maison : téléphone, outil de
+  synchronisation, Gladys. Ni cloud, ni compte.
+- L'export est seulement lu, jamais modifié. L'intégration en lit une copie
+  privée, gardée dans son propre dossier (`cache/export-copy.db`) et
+  remplacée à chaque nouvel export ; désinstaller l'intégration la supprime.
+- Les journaux ne contiennent jamais de chiffre de santé ni l'adresse d'une
+  montre.
+- Gadgetbridge, Syncthing et Nextcloud sont des marques de leurs
+  propriétaires ; cette intégration n'est pas affiliée au projet
+  Gadgetbridge.
+
+## Paramètres de configuration
+
+Voici les paramètres demandés par Gadgetbridge dans son écran de configuration dans Gladys.
+
+| Paramètre | Type | Obligatoire | Description |
+| --- | --- | --- | --- |
+| Avant de commencer | `section` | Non | Dans Gadgetbridge (Paramètres → Automatisations), activez l’export de la base, toutes les heures, vers un dossier synchronisé avec la machine de Gladys (Syncthing, Nextcloud…). Gladys donne à cette intégration un dossier de sa machine : placez l’export dans son sous-dossier « gadgetbridge », /var/lib/gladysassistant/external-integrations/ext-guim31-gladys-gadgetbridge/gadgetbridge. Le fichier est seulement lu, jamais modifié. La documentation détaille chaque étape. |
+| Fichier d’export | `string` | Non | Nom du fichier dans le dossier gadgetbridge. Vide : le fichier SQLite le plus récent du dossier. |
+| Objectif de pas quotidien | `number` | Non | Utilisé par le déclencheur de scène « Objectif de pas atteint » et par le widget. |
+| Export en retard après | `select` | Non | Sans nouvel export depuis ce délai, le widget prévient et le déclencheur « Export en retard » se lance. |
+| Langue des noms de fonctionnalités | `select` | Non | Noms donnés aux fonctionnalités quand une montre est ajoutée à Gladys, et langue des dates. |
+
+## Comment installer Gadgetbridge dans Gladys
+
+1. Dans Gladys, ouvrez **Intégrations** : Gadgetbridge apparaît dans le catalogue, aux côtés des intégrations natives, avec un badge communautaire.
+2. Cliquez sur **Installer**. Gladys télécharge l'image Docker (`ghcr.io/guim31/gladys-gadgetbridge:1.0.0`), la démarre dans un bac à sable isolé du cœur, et génère l'interface de l'intégration (appareils, découverte et configuration).
+3. Ouvrez l'écran **Configuration** de l'intégration, remplissez les paramètres, puis enregistrez.
+4. Vous pouvez aussi l'installer directement depuis l'URL de son dépôt : [https://github.com/guim31/gladys-gadgetbridge](https://github.com/guim31/gladys-gadgetbridge).
+
+Gadgetbridge nécessite Gladys `>=5.1.0`. Le catalogue dans Gladys se rafraîchit toutes les heures : une nouvelle version est donc disponible au plus tard une heure après sa sortie.
+
+Vous n'utilisez pas encore Gladys ? C'est gratuit et open source : [suivez le guide d'installation](/fr/docs/) pour démarrer.
+
+## À propos des intégrations externes
+
+Gadgetbridge est une **intégration externe** : une intégration communautaire empaquetée dans un conteneur Docker et publiée sur GitHub, que Gladys installe en un clic et exécute dans un bac à sable isolé de son cœur. Elle est publiée et maintenue par [guim31](https://github.com/guim31), et non par l'équipe cœur de Gladys.
+
+- [Parcourir toutes les intégrations](/fr/docs/integrations/), natives et communautaires
+- [Créer et publier votre propre intégration externe](/fr/docs/dev/external-integrations/)
+- [Code source sur GitHub](https://github.com/guim31/gladys-gadgetbridge) — [source de cette documentation](https://github.com/guim31/gladys-gadgetbridge/blob/HEAD/docs/fr.md)

@@ -1,0 +1,157 @@
+---
+title: "Intégration domotique SendGrid, gratuite et open source"
+sidebar_label: "SendGrid"
+description: "Non officiel : e-mails de vos scènes envoyés via votre compte SendGrid. Gratuite, open source, installable en un clic."
+image: "https://integration-store-storage.gladysassistant.com/covers/LM1LC3N7--gladys-sendgrid.png"
+keywords:
+  - "sendgrid"
+  - "domotique sendgrid"
+  - "gladys sendgrid"
+  - "sendgrid gladys assistant"
+  - "intégration externe"
+  - "domotique open source"
+custom_edit_url: null
+---
+
+{/* GENERATED FILE: built by `yarn load-external-integrations` from the
+integration store. Do not edit by hand, edit docs/fr.md in
+https://github.com/LM1LC3N7/gladys-sendgrid instead. */}
+
+import ExternalIntegrationHeader from "@site/src/components/ExternalIntegrationHeader";
+
+<ExternalIntegrationHeader integration={{"name":"SendGrid","description":"Non officiel : e-mails de vos scènes envoyés via votre compte SendGrid.","owner":"LM1LC3N7","owner_avatar_url":"https://avatars.githubusercontent.com/u/14235706?v=4","repo_url":"https://github.com/LM1LC3N7/gladys-sendgrid","cover_url":"https://integration-store-storage.gladysassistant.com/covers/LM1LC3N7--gladys-sendgrid.png","type":"provider","version":"0.1.1","gladys_version":">=5.1.0","stars":0,"pushed_at":"2026-12-03T05:44:10Z"}} />
+
+Intégration non officielle, sans lien avec Twilio SendGrid. Elle **envoie** des e-mails depuis vos scènes via
+votre compte SendGrid avec l’API Mail Send v3 ; elle n’en lit jamais. Cette intégration n’a jamais été testée
+avec un vrai compte SendGrid : elle a été écrite d’après la documentation officielle de SendGrid et testée
+contre de faux serveurs locaux. Les retours sont les bienvenus.
+
+## Ce qui part, et quand
+
+Un e-mail ne part que par l’un de ces deux chemins :
+
+1. **L’action de scène « Envoyer un e-mail avec SendGrid »** : un e-mail en texte brut, avec un objet
+   facultatif (l’objet par défaut sinon), aux **destinataires de la configuration** : à tous quand le champ
+   « Destinataire » est vide, ou à celui qu’il nomme. Une adresse absente de la liste est refusée et rien ne
+   part : une scène ne peut écrire à personne d’autre. Chaque destinataire reçoit l’e-mail seul (personne ne
+   voit les autres). Sa sortie `message_id` est l’identifiant SendGrid de l’e-mail (`X-Message-Id`).
+2. **Le bouton Tester**, en **mode bac à sable** de SendGrid, au premier destinataire : SendGrid vérifie la
+   clé et le message de test et ne distribue rien. Il n’est pas confirmé que SendGrid vérifie aussi
+   l’expéditeur en bac à sable : le premier vrai e-mail le dira. Le bouton appelle SendGrid à chaque clic,
+   hors plafond journalier (borné par les 2 requêtes à la fois et la pause). Si SendGrid ignorait le mode bac
+   à sable, l’e-mail de test serait vraiment distribué (pas encore vérifié sur un vrai compte).
+
+Rien n’est envoyé au démarrage, selon un horaire, à une reconnexion ni à l’enregistrement de la
+configuration. Les messages de Gladys (action « Envoyer un message », messages système) ne sont pas relayés :
+cette intégration ne sert que les scènes.
+
+## Mise en place
+
+1. Dans SendGrid, **Settings → API Keys → Create API Key**, choisissez **Restricted Access** et donnez le
+   seul accès **Mail Send** (l’accès complet fonctionne aussi, mais n’est pas utile). Copiez la clé (elle
+   commence par `SG.` ; SendGrid ne l’affiche qu’une fois).
+2. **Settings → Sender Authentication** : vérifiez l’adresse de l’expéditeur (Single Sender Verification) ou
+   authentifiez son domaine. Sans cela, SendGrid refuse chaque e-mail (« pas l’adresse de l’expéditeur »).
+3. Dans Gladys, saisissez la clé, la région des données (UE seulement pour un compte ou sous-utilisateur créé
+   dans la région UE de SendGrid), l’adresse de l’expéditeur, éventuellement son nom, les destinataires (1 à
+   10 adresses séparées par des virgules), l’objet par défaut et le plafond journalier ; enregistrez, puis
+   cliquez sur **Tester**.
+
+La clé d’API est gardée par Gladys dans sa base, jamais réaffichée, et envoyée seulement à SendGrid.
+
+## Ce qui protège votre compte et votre forfait
+
+- **Destinataires et expéditeur fixés** : seul l’administrateur les choisit, dans la configuration.
+- **Plafond journalier** (20 par défaut, 1 à 500) : au plus ce nombre d’e-mails sur 24 heures glissantes,
+  **un par destinataire** (un e-mail à 3 destinataires compte 3). Au-delà, rien n’est envoyé (un e-mail qui
+  ne tient pas pour tous ses destinataires est refusé en entier) et l’action échoue avec l’heure du prochain
+  e-mail possible. Le compte est conservé dans `/data` aux redémarrages. Un e-mail est compté avant de
+  partir. Il n’est rendu que si rien n’est parti : SendGrid a répondu 400, 401, 403, 413 ou 429, ou la
+  connexion ne s’est jamais ouverte (connexion refusée, nom inconnu, réseau injoignable). Pas de réponse, une
+  connexion coupée, un 5xx ou tout autre 4xx (408, 418, un 499 de relais d’entreprise…) le laissent compté : il
+  a pu partir.
+- **`/data` non sûr** : tant que `/data` n’est pas encore lu, est illisible, trop lent (plus d’une seconde) ou
+  qu’une écriture échoue, le compte ne passerait pas un redémarrage. Seuls **2 e-mails par 24 heures
+  glissantes** partent alors (comptés en mémoire, un par destinataire) ; le suivant est refusé
+  (« /data n’est pas lu, est illisible ou ne peut pas être écrit… ») et le statut le dit. Un `/data` qui
+  n’existe pas encore (premier démarrage) est normal : le plafond journalier s’applique. Dès que `/data`
+  fonctionne, le plafond normal s’applique de nouveau.
+- **Jamais envoyé deux fois** : SendGrid accepte un e-mail par un `202 Accepted` ; l’intégration ne renvoie
+  jamais un e-mail, quoi qu’il arrive (pas de réponse, connexion coupée, erreur du serveur). Si SendGrid n’a
+  pas confirmé, l’action échoue avec « il a pu être envoyé, il n’est donc pas renvoyé ».
+- **Textes bornés** : objet sur une ligne (sauts de ligne retirés), 200 caractères au plus ; texte de
+  10 000 caractères au plus ; texte brut seulement, suivi des clics et des ouvertures désactivé.
+- **Au plus 2 e-mails à la fois**, 10 en attente ; au-delà, ou quand l’attente laisserait trop peu de temps,
+  « trop d’e-mails à la fois » et rien n’est envoyé. Un e-mail en attente pendant que la clé, la région ou
+  l’expéditeur change, ou dont le destinataire est retiré de la liste, n’est pas envoyé.
+- **Ralentir** : après un 429 (trop de requêtes) ou une erreur du serveur SendGrid (5xx, même avec un corps
+  illisible), rien n’est envoyé pendant 60 secondes, doublées à chaque nouvel échec jusqu’à 1 heure (un
+  `Retry-After` ou `X-RateLimit-Reset` de SendGrid est suivi jusqu’à 6 heures), Tester compris. La pause est
+  conservée dans `/data` ; un e-mail accepté alors qu’elle commençait ne la lève pas.
+- **Clé refusée** : seulement un 401 portant le corps d’erreur propre à SendGrid. Plus rien n’est alors
+  envoyé avec cette clé tant que la clé ou la région ne change pas ou que le bouton Tester ne réussit pas
+  (Tester essaie aussi une clé refusée, hors pause). Seules deux empreintes de 8 bits d’un HMAC salé sont
+  gardées dans `/data`, jamais la clé ; une nouvelle clé saisie pendant que l’intégration tourne est essayée même si ses empreintes coïncident (une clé saisie pendant qu’elle était arrêtée est bloquée par une telle coïncidence, 1 chance sur 65 536 : le bouton Tester la lève alors). Pas un refus de la clé : un 401 sans le corps de SendGrid (vide, page d’un proxy, réponse
+  coupée), un 403 (expéditeur non vérifié, clé sans l’accès « Mail Send »), un e-mail refusé (400, 413). Un
+  401 sans le corps de SendGrid et un 403 ne sont pas non plus réessayés à chaque e-mail : ils posent la même
+  pause qu’un 429 (60 secondes doublées jusqu’à 1 heure, conservée dans `/data`, Tester compris) ; rien
+  n’est retenu sur la clé. Enregistrer une autre clé, une autre région ou une autre adresse d’expéditeur lève
+  aussitôt une telle pause (une pause de 429 ou de 5xx reste).
+
+## Statut
+
+| Statut                                                                    | Sens                                                                                                           |
+| ------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------- |
+| Prêt                                                                      | Réglages saisis ; la clé est vérifiée au premier e-mail ou avec le bouton Tester.                              |
+| SendGrid a accepté le dernier e-mail                                      | Avec le compte des dernières 24 heures et le plafond.                                                          |
+| SendGrid a accepté la clé et le message de test                           | Le dernier test a réussi (rien distribué).                                                                     |
+| Clé refusée / expéditeur non vérifié / pause / plafond journalier atteint | Rien n’est envoyé ; le texte dit jusqu’à quand ou quoi changer.                                                |
+| Compteur journalier non enregistré                                        | `/data` non lu, en lecture seule ou lent : seuls 2 e-mails par 24 heures partent tant qu’il ne fonctionne pas. |
+
+## Vie privée
+
+Les journaux montrent les adresses masquées (`j***@e***.com`) ; la clé, les objets et les textes ne sont
+jamais journalisés, mis dans le statut ni écrits dans `/data`, pas plus que les textes des réponses d’erreur
+de SendGrid (ils peuvent citer une adresse). `/data/sendgrid.json` contient les heures des e-mails des
+dernières 24 heures, la pause et les empreintes d’une clé refusée.
+
+## Limites
+
+- Texte brut seulement ; ni pièce jointe, ni modèle, ni HTML.
+- Les e-mails ne sont pas reçus.
+- Les quotas d’envoi de votre forfait SendGrid s’ajoutent au plafond journalier ; chaque e-mail compte dans
+  votre forfait.
+
+## Paramètres de configuration
+
+Voici les paramètres demandés par SendGrid dans son écran de configuration dans Gladys.
+
+| Paramètre | Type | Obligatoire | Description |
+| --- | --- | --- | --- |
+| SendGrid dans Gladys | `section` | Non | Intégration non officielle, sans lien avec Twilio SendGrid. Elle envoie des e-mails, n’en lit jamais, par l’action de scène « Envoyer un e-mail avec SendGrid », et seulement aux destinataires listés ci-dessous. Dans SendGrid, créez une clé d’API avec le seul accès « Mail Send » (Settings, API Keys, Restricted Access), vérifiez l’adresse de l’expéditeur (Single Sender Verification) ou son domaine, puis cliquez sur « Tester » : SendGrid vérifie la clé et un message de test en mode bac à sable et ne distribue rien. Chaque e-mail compte dans votre forfait SendGrid ; le plafond journalier ci-dessous arrête une scène qui s’emballe. |
+| Clé d’API | `secret` | Oui | Commence par « SG. » ; donnez-lui le seul accès « Mail Send ». Gardée par Gladys dans sa base, jamais réaffichée, envoyée seulement à SendGrid. |
+| Région des données | `select` | Non | UE seulement pour un compte ou sous-utilisateur créé dans la région UE de SendGrid (sa clé ne fonctionne que sur l’hôte UE). |
+| Adresse de l’expéditeur | `string` | Oui | Doit être vérifiée chez SendGrid (Single Sender Verification, ou un domaine authentifié), sinon SendGrid refuse chaque e-mail. |
+| Nom de l’expéditeur | `string` | Non |  |
+| Destinataires | `string` | Oui | 1 à 10 adresses séparées par des virgules. Les scènes n’écrivent qu’à elles : à toutes, ou à celle que l’action nomme. Chaque destinataire reçoit l’e-mail seul (personne ne voit les autres) et compte pour un e-mail. |
+| Objet par défaut | `string` | Non | Utilisé par l’action de scène quand elle ne donne pas d’objet. |
+| Plafond journalier d’e-mails | `number` | Non | Au plus ce nombre d’e-mails sur 24 heures glissantes, un par destinataire (Tester exclu) ; au-delà, rien n’est envoyé et l’action échoue. Conservé aux redémarrages. |
+
+## Comment installer SendGrid dans Gladys
+
+1. Dans Gladys, ouvrez **Intégrations** : SendGrid apparaît dans le catalogue, aux côtés des intégrations natives, avec un badge communautaire.
+2. Cliquez sur **Installer**. Gladys télécharge l'image Docker (`ghcr.io/lm1lc3n7/gladys-sendgrid:0.1.1`), la démarre dans un bac à sable isolé du cœur, et génère l'interface de l'intégration (appareils, découverte et configuration).
+3. Ouvrez l'écran **Configuration** de l'intégration, remplissez les paramètres, puis enregistrez.
+4. Vous pouvez aussi l'installer directement depuis l'URL de son dépôt : [https://github.com/LM1LC3N7/gladys-sendgrid](https://github.com/LM1LC3N7/gladys-sendgrid).
+
+SendGrid nécessite Gladys `>=5.1.0`. Le catalogue dans Gladys se rafraîchit toutes les heures : une nouvelle version est donc disponible au plus tard une heure après sa sortie.
+
+Vous n'utilisez pas encore Gladys ? C'est gratuit et open source : [suivez le guide d'installation](/fr/docs/) pour démarrer.
+
+## À propos des intégrations externes
+
+SendGrid est une **intégration externe** : une intégration communautaire empaquetée dans un conteneur Docker et publiée sur GitHub, que Gladys installe en un clic et exécute dans un bac à sable isolé de son cœur. Elle est publiée et maintenue par [LM1LC3N7](https://github.com/LM1LC3N7), et non par l'équipe cœur de Gladys.
+
+- [Parcourir toutes les intégrations](/fr/docs/integrations/), natives et communautaires
+- [Créer et publier votre propre intégration externe](/fr/docs/dev/external-integrations/)
+- [Code source sur GitHub](https://github.com/LM1LC3N7/gladys-sendgrid) — [source de cette documentation](https://github.com/LM1LC3N7/gladys-sendgrid/blob/HEAD/docs/fr.md)

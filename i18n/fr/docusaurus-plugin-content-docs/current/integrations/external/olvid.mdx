@@ -19,7 +19,7 @@ https://github.com/prohand/gladys-olvid instead. */}
 
 import ExternalIntegrationHeader from "@site/src/components/ExternalIntegrationHeader";
 
-<ExternalIntegrationHeader integration={{"name":"Olvid","description":"Discutez avec votre maison depuis Olvid, la messagerie chiffrée de bout en bout.","owner":"prohand","owner_avatar_url":"https://avatars.githubusercontent.com/u/20227162?v=4","repo_url":"https://github.com/prohand/gladys-olvid","cover_url":"https://integration-store-storage.gladysassistant.com/covers/prohand--gladys-olvid.png","type":"communication","version":"1.4.3","gladys_version":">=5.3.0","stars":0,"pushed_at":"2026-11-29T11:25:15Z"}} />
+<ExternalIntegrationHeader integration={{"name":"Olvid","description":"Discutez avec votre maison depuis Olvid, la messagerie chiffrée de bout en bout.","owner":"prohand","owner_avatar_url":"https://avatars.githubusercontent.com/u/20227162?v=4","repo_url":"https://github.com/prohand/gladys-olvid","cover_url":"https://integration-store-storage.gladysassistant.com/covers/prohand--gladys-olvid.png","type":"communication","version":"1.5.0","gladys_version":">=5.3.0","stars":0,"pushed_at":"2026-12-03T12:15:52Z"}} />
 
 Cette intégration ajoute [Olvid](https://olvid.io) comme canal de discussion
 dans Gladys, exactement comme l'intégration Telegram : vous posez une question
@@ -75,10 +75,20 @@ du profil.
 
 Vous pouvez ensuite ajuster, si vous le souhaitez :
 
-| Champ            | Valeur                                               |
-| ---------------- | ---------------------------------------------------- |
-| Prénom / nom     | le nom affiché à vos contacts (« Gladys Assistant ») |
-| Numéro du profil | `0` (Gladys prend le premier profil, ou en crée un)  |
+| Champ        | Valeur                                               |
+| ------------ | ---------------------------------------------------- |
+| Prénom / nom | le nom affiché à vos contacts (« Gladys Assistant ») |
+
+Un changement de nom est appliqué tout de suite au profil Olvid : vos contacts
+voient le nouveau.
+
+Pour donner une **photo de profil** à Gladys, utilisez le bouton **Changer la
+photo du profil** : collez l'adresse (`https://…`) d'une image JPEG ou PNG de
+5 Mo au plus. Gladys la télécharge et la pose sur son profil Olvid. Laissez
+l'adresse vide pour retirer la photo.
+
+La dernière section de la page, **Uniquement pour mon propre démon**, reste vide
+quand Gladys gère le démon.
 
 > Votre **identité Olvid** (profil, contacts, messages) vit dans le volume du
 > conteneur du démon, géré par Gladys avec les données de l'intégration.
@@ -143,12 +153,17 @@ parle avec les droits de l'utilisateur lié, ce qui n'a de sens qu'en tête-à-t
 
 Si vous faites **déjà** tourner un démon Olvid — parce que vous l'utilisez pour
 d'autres bots, ou que vous voulez maîtriser sa version et ses sauvegardes —
-passez le champ **Démon Olvid** sur « Mon propre démon », puis renseignez :
+passez le champ **Démon Olvid** sur « Mon propre démon », puis remplissez la
+dernière section de la page, **Uniquement pour mon propre démon** :
 
-| Champ              | Valeur                                       |
-| ------------------ | -------------------------------------------- |
-| URL du démon Olvid | `http://olvid-daemon:50051`                  |
-| Clé client admin   | la valeur de `OLVID_ADMIN_CLIENT_KEY_GLADYS` |
+| Champ              | Valeur                                                                  |
+| ------------------ | ----------------------------------------------------------------------- |
+| URL du démon Olvid | `http://olvid-daemon:50051`                                             |
+| Clé client admin   | la valeur de `OLVID_ADMIN_CLIENT_KEY_GLADYS`                            |
+| Numéro du profil   | `0` (Gladys prend le premier profil, ou en crée un) ou celui à utiliser |
+
+Sur votre propre démon, le nom d'un profil existant est gardé : Gladys ne le
+renomme que si vous changez le prénom ou le nom dans le formulaire.
 
 Gladys arrête alors le démon qu'elle gérait, pour ne pas faire tourner deux
 clients Olvid en parallèle. Le démon doit être joignable depuis le conteneur de
@@ -176,17 +191,18 @@ services:
 
 ## Dépannage
 
-| Symptôme                                              | Cause probable                                                                                                                                                                                                                                                                                                        |
-| ----------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| « Démarrage du démon Olvid… » qui persiste            | Le téléchargement de l'image est encore en cours, ou il a échoué : regardez les logs de l'intégration.                                                                                                                                                                                                                |
-| « Le conteneur du démon Olvid s'est arrêté »          | Le démon a quitté au démarrage : ses propres logs, dans Gladys, en donnent la raison.                                                                                                                                                                                                                                 |
-| « Démon Olvid injoignable »                           | Le démon n'a pas fini de démarrer (l'intégration réessaie toute seule). En mode « mon propre démon » : URL ou réseau Docker.                                                                                                                                                                                          |
-| `unauthenticated` au test de connexion                | Mode « mon propre démon » : la clé client admin ne correspond pas à celle du conteneur du démon.                                                                                                                                                                                                                      |
-| L'invitation reste bloquée                            | Le code à 4 chiffres n'a pas été échangé des deux côtés (actions « Invitations » et « Valider »).                                                                                                                                                                                                                     |
-| « Votre compte Olvid n'est pas encore lié »           | Le code de liaison n'a pas été envoyé, ou il a expiré (15 minutes).                                                                                                                                                                                                                                                   |
-| Rien n'arrive après un redémarrage                    | Les messages reçus hors ligne sont rejoués au démarrage ; vérifiez les logs de l'intégration.                                                                                                                                                                                                                         |
-| Une notification de scène n'est jamais arrivée        | Elle a été envoyée pendant une coupure du démon et a attendu plus de 5 minutes, ou plus de 20 messages se sont accumulés : les logs de l'intégration le disent.                                                                                                                                                       |
-| « Connexion au démon Olvid perdue » de temps en temps | Le conteneur du démon s'est arrêté — souvent parce que Gladys lui-même a redémarré. L'intégration s'en aperçoit tout de suite, le relance si besoin et se reconnecte en quelques secondes ; un démon déjà en marche n'est jamais redémarré. La raison d'un arrêt isolé est dans les logs du conteneur `olvid-daemon`. |
+| Symptôme                                                                 | Cause probable                                                                                                                                                                                                                                                                                                        |
+| ------------------------------------------------------------------------ | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Logs : `Gladys does not answer on 172.30.0.1:…` (or `connect ETIMEDOUT`) | Un pare-feu sur la machine Gladys bloque le trafic du réseau Docker des intégrations (`172.30.0.0/24`) vers Gladys. Autorisez-le vers le port indiqué dans le log, par exemple `sudo ufw allow from 172.30.0.0/24 to any port 8080 proto tcp`.                                                                        |
+| « Démarrage du démon Olvid… » qui persiste                               | Le téléchargement de l'image est encore en cours, ou il a échoué : regardez les logs de l'intégration.                                                                                                                                                                                                                |
+| « Le conteneur du démon Olvid s'est arrêté »                             | Le démon a quitté au démarrage : ses propres logs, dans Gladys, en donnent la raison.                                                                                                                                                                                                                                 |
+| « Démon Olvid injoignable »                                              | Le démon n'a pas fini de démarrer (l'intégration réessaie toute seule). En mode « mon propre démon » : URL ou réseau Docker.                                                                                                                                                                                          |
+| `unauthenticated` au test de connexion                                   | Mode « mon propre démon » : la clé client admin ne correspond pas à celle du conteneur du démon.                                                                                                                                                                                                                      |
+| L'invitation reste bloquée                                               | Le code à 4 chiffres n'a pas été échangé des deux côtés (actions « Invitations » et « Valider »).                                                                                                                                                                                                                     |
+| « Votre compte Olvid n'est pas encore lié »                              | Le code de liaison n'a pas été envoyé, ou il a expiré (15 minutes).                                                                                                                                                                                                                                                   |
+| Rien n'arrive après un redémarrage                                       | Les messages reçus hors ligne sont rejoués au démarrage ; vérifiez les logs de l'intégration.                                                                                                                                                                                                                         |
+| Une notification de scène n'est jamais arrivée                           | Elle a été envoyée pendant une coupure du démon et a attendu plus de 5 minutes, ou plus de 20 messages se sont accumulés : les logs de l'intégration le disent.                                                                                                                                                       |
+| « Connexion au démon Olvid perdue » de temps en temps                    | Le conteneur du démon s'est arrêté — souvent parce que Gladys lui-même a redémarré. L'intégration s'en aperçoit tout de suite, le relance si besoin et se reconnecte en quelques secondes ; un démon déjà en marche n'est jamais redémarré. La raison d'un arrêt isolé est dans les logs du conteneur `olvid-daemon`. |
 
 Les logs de l'intégration (`LOG_LEVEL=debug` pour le détail) indiquent chaque
 étape : provisionnement du profil, invitations, messages reçus.
@@ -198,19 +214,20 @@ Voici les paramètres demandés par Olvid dans son écran de configuration dans 
 | Paramètre | Type | Obligatoire | Description |
 | --- | --- | --- | --- |
 | Comment ça marche | `section` | Non | Olvid n'a pas d'API bot dans le cloud : les messages passent par un démon Olvid qui héberge votre profil Olvid particulier. Gladys fait tourner ce démon pour vous, dans son propre conteneur, avec une clé qu'elle génère — rien à installer à la main. Utilisez les boutons ci-dessous pour présenter Gladys à votre application Olvid, puis liez votre compte. |
-| Démon Olvid | `select` | Non | Géré par Gladys : le démon tourne dans un conteneur que Gladys démarre, maintient et sécurise avec une clé générée — laissez les deux champs ci-dessous vides. Ne choisissez votre propre démon que si vous en faites déjà tourner un, puis renseignez-les. |
-| URL du démon Olvid | `string` | Non | Uniquement pour votre propre démon : point d'accès gRPC, joignable depuis ce conteneur. http:\/\/ en clair, https:\/\/ si le démon expose du TLS. |
-| Clé client admin | `secret` | Non | Uniquement pour votre propre démon : sa valeur OLVID_ADMIN_CLIENT_KEY_*. Gladys s'en sert pour choisir son profil et créer sa propre clé. |
-| Numéro du profil Olvid | `number` | Non | Profil du démon à utiliser. Laissez 0 pour prendre le premier, et en créer un si le démon est vide. |
-| Prénom du profil | `string` | Non | Nom affiché à vos contacts, utilisé quand Gladys crée le profil Olvid. |
+| Démon Olvid | `select` | Non | Géré par Gladys : le démon tourne dans un conteneur que Gladys démarre, maintient et sécurise avec une clé générée — rien d'autre à renseigner. Ne choisissez votre propre démon que si vous en faites déjà tourner un, puis remplissez la dernière section de cette page. |
+| Prénom du profil | `string` | Non | Nom sous lequel vos contacts Olvid voient Gladys. Une modification est appliquée tout de suite au profil Olvid. |
 | Nom du profil | `string` | Non |  |
 | Accepter automatiquement les invitations | `boolean` | Non | Gladys accepte les invitations reçues, il ne vous reste que le code à 4 chiffres à échanger. Les invitations de groupe ne sont jamais acceptées. |
 | Conservation des messages (jours) | `number` | Non | Le démon Olvid supprime les messages plus anciens. 0 garde tout. |
+| Uniquement pour mon propre démon | `section` | Non | Laissez ces champs vides quand Gladys gère le démon : ils ne servent qu'en mode « Mon propre démon ». |
+| URL du démon Olvid | `string` | Non | Uniquement pour votre propre démon : point d'accès gRPC, joignable depuis ce conteneur. http:\/\/ en clair, https:\/\/ si le démon expose du TLS. |
+| Clé client admin | `secret` | Non | Uniquement pour votre propre démon : sa valeur OLVID_ADMIN_CLIENT_KEY_*. Gladys s'en sert pour choisir son profil et créer sa propre clé. |
+| Numéro du profil Olvid | `number` | Non | Uniquement pour votre propre démon : le profil à utiliser. Laissez 0 pour prendre le premier, et en créer un si le démon est vide. |
 
 ## Comment installer Olvid dans Gladys
 
 1. Dans Gladys, ouvrez **Intégrations** : Olvid apparaît dans le catalogue, aux côtés des intégrations natives, avec un badge communautaire.
-2. Cliquez sur **Installer**. Gladys télécharge l'image Docker (`ghcr.io/prohand/gladys-olvid:1.4.3`), la démarre dans un bac à sable isolé du cœur, et génère l'interface de l'intégration (appareils, découverte et configuration).
+2. Cliquez sur **Installer**. Gladys télécharge l'image Docker (`ghcr.io/prohand/gladys-olvid:1.5.0`), la démarre dans un bac à sable isolé du cœur, et génère l'interface de l'intégration (appareils, découverte et configuration).
 3. Ouvrez l'écran **Configuration** de l'intégration, remplissez les paramètres, puis enregistrez.
 4. Vous pouvez aussi l'installer directement depuis l'URL de son dépôt : [https://github.com/prohand/gladys-olvid](https://github.com/prohand/gladys-olvid).
 

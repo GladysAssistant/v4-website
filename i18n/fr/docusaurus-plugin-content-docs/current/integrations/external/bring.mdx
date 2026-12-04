@@ -19,7 +19,7 @@ https://github.com/LM1LC3N7/gladys-bring instead. */}
 
 import ExternalIntegrationHeader from "@site/src/components/ExternalIntegrationHeader";
 
-<ExternalIntegrationHeader integration={{"name":"Bring!","description":"Connecteur non officiel : vos listes de courses Bring! sur le tableau de bord et les scènes.","owner":"LM1LC3N7","owner_avatar_url":"https://avatars.githubusercontent.com/u/14235706?v=4","repo_url":"https://github.com/LM1LC3N7/gladys-bring","cover_url":"https://integration-store-storage.gladysassistant.com/covers/LM1LC3N7--gladys-bring.png","type":"provider","version":"0.1.1","gladys_version":">=5.1.0","stars":0,"pushed_at":"2026-11-30T00:10:24Z"}} />
+<ExternalIntegrationHeader integration={{"name":"Bring!","description":"Connecteur non officiel : vos listes de courses Bring! sur le tableau de bord et les scènes.","owner":"LM1LC3N7","owner_avatar_url":"https://avatars.githubusercontent.com/u/14235706?v=4","repo_url":"https://github.com/LM1LC3N7/gladys-bring","cover_url":"https://integration-store-storage.gladysassistant.com/covers/LM1LC3N7--gladys-bring.png","type":"provider","version":"0.2.0","gladys_version":">=5.1.0","stars":0,"pushed_at":"2026-12-03T02:33:21Z"}} />
 
 **Connecteur non officiel, sans lien avec Bring! Labs.** Il amène vos listes
 de courses [Bring!](https://www.getbring.com/) dans Gladys : un widget pour
@@ -97,14 +97,50 @@ Option désactivée, rien ne tourne en arrière-plan : le widget et les actions
 lisent une liste quand ils en ont besoin, et les déclencheurs ne se
 déclenchent jamais.
 
+## La clé de l'application Bring!
+
+Bring! n'a pas de programme pour les développeurs. Comme la bibliothèque
+`bring-api` utilisée par Home Assistant, l'intégration envoie à chaque appel
+les en-têtes de l'application Bring! : sa clé publique
+(`X-BRING-API-KEY`, la même pour tous les utilisateurs, intégrée au code),
+`X-BRING-CLIENT: android` et `X-BRING-APPLICATION: bring`. C'est le seul
+moyen de joindre Bring!, et le mainteneur l'a accepté pour ce module
+(décision du 2026-12-02). Le `User-Agent`, lui, reste celui de l'intégration.
+
+Si Bring! change sa clé, le statut le dit (« la clé de l'application Bring!
+a peut-être changé : voir la doc »). Pour ne pas attendre une nouvelle
+version :
+
+1. Ouvrez [web.getbring.com](https://web.getbring.com/) dans un navigateur
+   et connectez-vous.
+2. Ouvrez les outils de développement (F12), onglet **Réseau**, et
+   rechargez la page.
+3. Cliquez sur une requête vers `api.getbring.com` et copiez la valeur de
+   l'en-tête `X-BRING-API-KEY` (lettres et chiffres).
+4. Dans Gladys, collez-la dans **Avancé → Clé d'API Bring!** et
+   enregistrez : l'intégration la prend aussitôt, sans redémarrage, et
+   réessaie de se connecter.
+
+Videz ce champ pour revenir à la clé intégrée (par exemple après une mise à
+jour de l'intégration qui l'a remplacée). Une valeur qui n'est pas une clé
+(autre chose que des lettres et des chiffres, moins de 16 ou plus de 128
+caractères ; les espaces sont retirés) est refusée sans aucun appel à
+Bring!. La clé n'est envoyée qu'à Bring! et n'apparaît dans aucun journal ni
+statut.
+
 ## Dépannage
 
 - **« Bring! a refusé l'e-mail ou le mot de passe »** : corrigez-les dans la
   configuration et enregistrez ; l'intégration ne réessaie pas d'elle-même,
-  un mauvais mot de passe ne peut donc pas bloquer votre compte.
+  un mauvais mot de passe ne peut donc pas bloquer votre compte. Si
+  l'e-mail et le mot de passe sont justes, la clé de l'application Bring! a
+  peut-être changé : voir « La clé de l'application Bring! ».
+- **« La clé d'API Bring! des réglages avancés n'est pas valide »** :
+  corrigez-la ou videz le champ.
 - **« Bring! est injoignable »** : l'intégration réessaie au rafraîchissement
   suivant. Si cela dure, Bring! a peut-être changé son API web : ouvrez un
-  ticket.
+  ticket. Avec « refused the session » ou « 403 », c'est peut-être la clé :
+  voir « La clé de l'application Bring! ».
 - **Un déclencheur ne se déclenche pas** : vérifiez que les listes sont
   surveillées et que le filtre est écrit exactement comme dans Bring!
   (majuscules comprises).
@@ -128,16 +164,18 @@ Voici les paramètres demandés par Bring! dans son écran de configuration dans
 
 | Paramètre | Type | Obligatoire | Description |
 | --- | --- | --- | --- |
-| Listes de courses Bring! | `section` | Non | Connecteur non officiel, sans lien avec Bring! Labs. Il se connecte à votre compte Bring! comme l'application web Bring!, avec votre e-mail et votre mot de passe : le mot de passe n'est envoyé qu'à Bring! (api.getbring.com), stocké chiffré par Gladys et jamais journalisé. Vous obtenez un widget par liste (articles à acheter, ajout, cocher), des actions de scène (ajouter, cocher ou retirer un article, lire une liste) et des déclencheurs de scène (article ajouté, article coché, liste vidée). Bring! n'a pas d'API publique : ce connecteur utilise celle de son application web, que Bring! peut changer à tout moment. |
+| Listes de courses Bring! | `section` | Non | Connecteur non officiel, sans lien avec Bring! Labs. Il se connecte à votre compte Bring! comme l'application web Bring!, avec votre e-mail et votre mot de passe : le mot de passe n'est envoyé qu'à Bring! (api.getbring.com), stocké chiffré par Gladys et jamais journalisé. Vous obtenez un widget par liste (articles à acheter, ajout, cocher), des actions de scène (ajouter, cocher ou retirer un article, lire une liste) et des déclencheurs de scène (article ajouté, article coché, liste vidée). Bring! n'a pas d'API publique : ce connecteur utilise celle de son application web, que Bring! peut changer à tout moment, comme la clé publique de son application envoyée à chaque appel (une nouvelle clé peut être saisie dans les réglages avancés). |
 | E-mail du compte Bring! | `string` | Oui |  |
 | Mot de passe du compte Bring! | `secret` | Oui | Envoyé uniquement à Bring!. Un compte ouvert avec Google ou Apple peut ne pas avoir de mot de passe : voir le guide. |
 | Surveiller les listes (nécessaire aux déclencheurs de scène) | `boolean` | Non | Lit les listes en arrière-plan pour que « article ajouté », « article coché » et « liste vidée » fonctionnent. Désactivé : aucun appel en arrière-plan, le widget et les actions de scène lisent une liste quand ils en ont besoin. |
 | Intervalle de rafraîchissement (minutes) | `number` | Non | Fréquence de lecture de chaque liste surveillée. Une modification faite depuis Gladys est relue aussitôt. |
+| Avancé | `section` | Non | À laisser vide sauf si le statut dit que la clé de l'application Bring! a peut-être changé. |
+| Clé d'API Bring! | `secret` | Non | Facultatif. Vide : la clé intégrée à l'intégration (la clé publique de l'application web Bring!). Remplie : elle la remplace, pour le cas où Bring! change sa clé avant une mise à jour de l'intégration. Lettres et chiffres uniquement ; voir le guide pour la trouver. Envoyée uniquement à Bring!, jamais journalisée. |
 
 ## Comment installer Bring! dans Gladys
 
 1. Dans Gladys, ouvrez **Intégrations** : Bring! apparaît dans le catalogue, aux côtés des intégrations natives, avec un badge communautaire.
-2. Cliquez sur **Installer**. Gladys télécharge l'image Docker (`ghcr.io/lm1lc3n7/gladys-bring:0.1.1`), la démarre dans un bac à sable isolé du cœur, et génère l'interface de l'intégration (appareils, découverte et configuration).
+2. Cliquez sur **Installer**. Gladys télécharge l'image Docker (`ghcr.io/lm1lc3n7/gladys-bring:0.2.0`), la démarre dans un bac à sable isolé du cœur, et génère l'interface de l'intégration (appareils, découverte et configuration).
 3. Ouvrez l'écran **Configuration** de l'intégration, remplissez les paramètres, puis enregistrez.
 4. Vous pouvez aussi l'installer directement depuis l'URL de son dépôt : [https://github.com/LM1LC3N7/gladys-bring](https://github.com/LM1LC3N7/gladys-bring).
 

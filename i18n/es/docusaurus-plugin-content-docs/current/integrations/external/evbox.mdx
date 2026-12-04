@@ -19,7 +19,7 @@ https://github.com/prohand/gladys-evbox instead. */}
 
 import ExternalIntegrationHeader from "@site/src/components/ExternalIntegrationHeader";
 
-<ExternalIntegrationHeader integration={{"name":"EVBox","description":"Puntos de carga EVBox por OCPP 1.6J local: estado, potencia, energía, inicio/parada y corriente.","owner":"prohand","owner_avatar_url":"https://avatars.githubusercontent.com/u/20227162?v=4","repo_url":"https://github.com/prohand/gladys-evbox","cover_url":"https://integration-store-storage.gladysassistant.com/covers/prohand--gladys-evbox.png","type":"device","version":"1.4.0","gladys_version":">=5.1.0","stars":0,"pushed_at":"2026-11-29T08:28:23Z"}} />
+<ExternalIntegrationHeader integration={{"name":"EVBox","description":"Puntos de carga EVBox por OCPP 1.6J local: estado, potencia, energía, inicio/parada y corriente.","owner":"prohand","owner_avatar_url":"https://avatars.githubusercontent.com/u/20227162?v=4","repo_url":"https://github.com/prohand/gladys-evbox","cover_url":"https://integration-store-storage.gladysassistant.com/covers/prohand--gladys-evbox.png","type":"device","version":"1.6.0","gladys_version":">=5.1.0","stars":0,"pushed_at":"2026-11-30T15:42:48Z"}} />
 
 Controle sus puntos de carga EVBox (Elvi, Livo, BusinessLine…) desde Gladys, **en local**, mediante el protocolo abierto OCPP 1.6J: estado del conector, potencia de carga, corriente, tensión, energía, inicio y parada de una carga y límite de la corriente de carga.
 
@@ -89,6 +89,43 @@ En la pestaña **Configuración**:
 - **Desbloquear el cable**: libera el cable bloqueado en el conector (si el punto de carga lo permite).
 - **Reiniciar un punto de carga**: reinicio suave (termina la carga limpiamente) o completo.
 
+## Escenas y paneles
+
+### Disparadores de escena
+
+En el editor de escenas, los disparadores **EVBox** reaccionan a lo que pasa en un conector. El campo **Conector** limita un disparador a un conector; déjelo vacío para todos. Cada disparador se lanza una vez por cambio, nunca cuando el punto de carga repite un dato.
+
+| Disparador                   | Cuándo                                                                  | Filtros          | Variables de la escena                                                                          |
+| ---------------------------- | ----------------------------------------------------------------------- | ---------------- | ----------------------------------------------------------------------------------------------- |
+| Carga iniciada               | Empieza una carga (tarjeta, aplicación o Gladys).                       | Conector         | punto de carga, conector, tarjeta (idTag), contador de energía (kWh)                            |
+| Carga terminada              | Termina una carga.                                                      | Conector, motivo | punto de carga, conector, energía de la sesión (kWh), duración (min), motivo, tarjeta, contador |
+| Estado del conector cambiado | El conector cambia de estado (disponible, cargando, en pausa, avería…). | Conector, estado | punto de carga, conector, estado, estado anterior, código de error                              |
+| Vehículo conectado           | Se conecta un vehículo.                                                 | Conector         | punto de carga, conector, estado                                                                |
+| Vehículo desconectado        | Se desconecta el vehículo.                                              | Conector         | punto de carga, conector, energía de la última sesión (kWh)                                     |
+| Avería del punto de carga    | El conector indica un código de error o el estado «avería».             | Conector         | punto de carga, conector, código de error, estado, detalles, código del fabricante              |
+| Punto de carga desconectado  | El punto de carga pierde su conexión con Gladys (una vez por conector). | Conector         | punto de carga, conector                                                                        |
+| Punto de carga conectado     | El punto de carga se vuelve a conectar a Gladys (una vez por conector). | Conector         | punto de carga, conector                                                                        |
+
+Los estados y los motivos son los de OCPP 1.6 (`Available`, `Preparing`, `Charging`, `SuspendedEV`, `SuspendedEVSE`, `Finishing`, `Reserved`, `Unavailable`, `Faulted`; motivos `Local`, `Remote`, `EVDisconnected`, `EnergyLimitReached`…).
+
+### Acciones de escena
+
+| Acción                            | Campos                                   | Salidas para el resto de la escena                                                                                      |
+| --------------------------------- | ---------------------------------------- | ----------------------------------------------------------------------------------------------------------------------- |
+| Iniciar la carga                  | Conector, límite de corriente (opcional) | ya estaba cargando, límite de corriente                                                                                 |
+| Detener la carga                  | Conector                                 | estaba cargando, energía de la sesión (kWh)                                                                             |
+| Ajustar el límite de corriente    | Conector, límite de corriente (A)        | límite aplicado (entre 6 A y la corriente máxima de la configuración)                                                   |
+| Leer el estado del punto de carga | Conector                                 | conectado, estado, cargando, vehículo conectado, potencia (kW), energía de la sesión, contador, límite, código de error |
+| Actualizar un punto de carga      | Conector                                 | conectado (un punto de carga desconectado no hace fallar la escena)                                                     |
+| Desbloquear el cable              | Conector                                 | cable liberado, respuesta OCPP                                                                                          |
+| Reiniciar un punto de carga       | Conector, reinicio (suave o completo)    | tipo de reinicio                                                                                                        |
+
+«Leer el estado del punto de carga» da los últimos valores enviados por el punto de carga: añada después una condición sobre sus salidas, por ejemplo iniciar la carga solo si el vehículo está conectado.
+
+### Widget del panel
+
+El widget **Punto de carga EVBox** muestra un conector (elegido en sus ajustes): potencia de carga, energía de la sesión y límite de corriente en directo, la curva de potencia de las últimas 24 horas, la conexión, el estado del conector, el vehículo y el código de error si lo hay. Mientras el punto de carga está conectado, unos botones inician o detienen la carga, desbloquean el cable (tras una confirmación) y actualizan los valores.
+
 ## Limitaciones
 
 - Solo OCPP 1.6J (no OCPP 2.0.1), sin TLS ni contraseña: mantenga el punto de carga en su red local y use la lista «Puntos de carga permitidos».
@@ -114,7 +151,7 @@ Estos son los parámetros que EVBox te pide en su pantalla de configuración en 
 ## Cómo instalar EVBox en Gladys
 
 1. En Gladys, abre **Integraciones**: EVBox aparece en el catálogo junto a las integraciones nativas, con una insignia de comunidad.
-2. Haz clic en **Instalar**. Gladys descarga la imagen Docker (`ghcr.io/prohand/gladys-evbox:1.4.0`), la ejecuta en un entorno aislado del núcleo y genera la interfaz de la integración (dispositivos, descubrimiento y configuración).
+2. Haz clic en **Instalar**. Gladys descarga la imagen Docker (`ghcr.io/prohand/gladys-evbox:1.6.0`), la ejecuta en un entorno aislado del núcleo y genera la interfaz de la integración (dispositivos, descubrimiento y configuración).
 3. Abre la pantalla de **Configuración** de la integración, rellena los parámetros y guarda.
 4. También puedes instalarla directamente desde la URL de su repositorio: [https://github.com/prohand/gladys-evbox](https://github.com/prohand/gladys-evbox).
 

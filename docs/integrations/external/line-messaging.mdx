@@ -1,0 +1,146 @@
+---
+title: "line-messaging smart home integration, free and open source"
+sidebar_label: "line-messaging"
+description: "Unofficial: send LINE messages from your scenes through your LINE Official Account. Free, open source, installable in one click."
+image: "https://integration-store-storage.gladysassistant.com/covers/LM1LC3N7--gladys-line-messaging.png"
+keywords:
+  - "line-messaging"
+  - "line-messaging smart home"
+  - "gladys line-messaging"
+  - "line-messaging gladys assistant"
+  - "external integration"
+  - "open source home automation"
+custom_edit_url: null
+---
+
+{/* GENERATED FILE: built by `yarn load-external-integrations` from the
+integration store. Do not edit by hand, edit docs/en.md in
+https://github.com/LM1LC3N7/gladys-line-messaging instead. */}
+
+import ExternalIntegrationHeader from "@site/src/components/ExternalIntegrationHeader";
+
+<ExternalIntegrationHeader integration={{"name":"line-messaging","description":"Unofficial: send LINE messages from your scenes through your LINE Official Account.","owner":"LM1LC3N7","owner_avatar_url":"https://avatars.githubusercontent.com/u/14235706?v=4","repo_url":"https://github.com/LM1LC3N7/gladys-line-messaging","cover_url":"https://integration-store-storage.gladysassistant.com/covers/LM1LC3N7--gladys-line-messaging.png","type":"provider","version":"0.1.1","gladys_version":">=5.1.0","stars":0,"pushed_at":"2026-12-03T13:05:33Z"}} />
+
+Unofficial integration, not affiliated with LY Corporation (LINE). Your Gladys
+scenes send LINE text messages from **your own LINE Official Account**,
+through the official LINE Messaging API (`https://api.line.me`). Messages go
+only to the recipients you list in the configuration.
+
+> Never tested with a real LINE account yet: the module was built from the
+> official documentation and tested against a fake server that answers as the
+> documentation says.
+
+## What you need
+
+1. A LINE Official Account with the Messaging API turned on: create a
+   Messaging API channel in the [LINE Developers Console](https://developers.line.biz/console/).
+2. A **long-lived channel access token**: Messaging API tab of the channel,
+   "Channel access token", Issue.
+3. The **ids** of the recipients:
+   - your own user id is shown as "Your user ID" in the Basic settings tab of
+     the channel (`U` followed by 32 characters);
+   - another person's user id, a group id (`C…`) or a room id (`R…`) are only
+     given by LINE to a webhook (this module does not receive one): read them
+     with a tool of your own, for example the webhook log of the console.
+     A person must have added the account as a friend; the account must be a
+     member of a group.
+
+## Configuration
+
+| Field                         | Meaning                                                                                               |
+| ----------------------------- | ----------------------------------------------------------------------------------------------------- |
+| Channel access token          | Kept by Gladys in its database, never shown again, sent only to LINE (Authorization header).          |
+| Allowed recipients            | Up to 10 ids, separated by commas. No message ever goes to another id.                                |
+| Maximum messages per 24 hours | 1 to 200, 6 by default. One per recipient, over a rolling 24 hours, kept in `/data` across a restart. |
+| Maximum text length           | 20 to 5000 characters (LINE's maximum; an emoji counts two). A longer text is cut and ends with "…".  |
+| Silent messages               | Off by default. When on, the recipients get no push notification.                                     |
+
+## The monthly quota
+
+Every message counts in the monthly message quota of your LINE plan. The
+free quota depends on the country of the account (for example 200 messages a
+month on the free Communication plan in Japan; see the plans of your country
+on LINE's business site). A message to a group or a room counts **once per
+member** in LINE's quota, but once in this module's cap. When the quota is
+used up, LINE refuses the messages (429 "monthly limit"): the module then
+sends nothing for 6 hours and says so in the status; "Check the channel"
+lifts this pause as soon as LINE reports messages left.
+
+The default cap (6 per 24 hours, about 180 a month) stays under the smallest
+free quota known; raise it if your plan allows more.
+
+## Scene action "Send a LINE message"
+
+- **Text**: the message (variables of the scene allowed).
+- **Recipients**: empty sends to every allowed recipient; otherwise ids of the
+  allowed list only, separated by commas. An id outside the list refuses the
+  whole action, nothing sent.
+
+Outputs for the next actions: `sent` (messages accepted by LINE), `not_sent`
+(recipients not reached), `message_ids` (LINE ids, separated by commas),
+`truncated` (the text was cut).
+
+## Buttons
+
+- **Check the channel**: asks LINE whether the token is accepted, the bot name
+  and the messages used this month. Sends no message.
+- **Send a test message**: one message (counted in the cap and in the LINE
+  quota) to the recipient typed, or to the first allowed one.
+
+## Safety
+
+- A message leaves only from the scene action or the test button: nothing at
+  start, on a reconnection, nor when the configuration is saved.
+- One request at a time; at most 20 waiting.
+- A message that may have left (no answer in time, connection cut, 5xx, 409,
+  an undocumented 4xx) is **never sent again**: a second try could be a
+  second message counted in the quota. The scene log says "sent without
+  confirmation".
+- A message LINE surely refused (400, 401, 403, 404, 413, 429) gives its place
+  in the cap back.
+- A refused token (401) is no longer used by scenes until you type another
+  one, or until a button succeeds with it. Only two 8-bit fingerprints of it
+  are kept in `/data`.
+- After a 429 rate limit: a pause (Retry-After when given, 60 s to 6 hours);
+  after a 5xx: 60 s, doubled on repeat, 6 hours at most. Kept in `/data`.
+- While `/data` cannot be read or written, at most 2 messages per 24 hours
+  leave, since their count could not survive a restart.
+- The token, whole recipient ids and the texts are never written to the
+  logs, the status nor `/data` (ids are shown as `U1a2b…`).
+
+## Not included
+
+Receiving messages (webhook), images and other message types, broadcast to
+every friend, the LINE Notify service (closed by LINE in 2025).
+
+## Configuration settings
+
+These are the settings line-messaging asks for in its configuration screen in Gladys.
+
+| Setting | Type | Required | Description |
+| --- | --- | --- | --- |
+| LINE messages through the Messaging API | `section` | No | Unofficial connector, not affiliated with LY Corporation. Your scenes send text messages with the "Send a LINE message" action, from your own LINE Official Account (Messaging API channel) to the allowed recipients below. Every message counts in the monthly message quota of your LINE plan (free quota by country: for example 200 per month on the Japanese free plan); past it, LINE refuses the messages. Messages leave only within the cap per 24 hours below; nothing is ever sent at another time (nothing at start, nor when you save this page), and nothing is received. Create a Messaging API channel in the LINE Developers Console, then issue a long-lived channel access token (Messaging API tab). |
+| Channel access token | `secret` | Yes | The long-lived channel access token of the Messaging API channel. Kept by Gladys in its database, never shown again, sent only to LINE (Authorization header). |
+| Allowed recipients | `string` | Yes | The only LINE ids messages may go to, separated by commas, 10 at most: a user id (U followed by 32 characters; yours is shown as "Your user ID" in the Basic settings of the channel), a group id (C…) or a room id (R…). The person must have added the account as a friend, the account must be in the group. A scene action without recipients sends to all of them. |
+| Maximum messages per 24 hours | `number` | No | Safety cap against a runaway scene and the monthly quota: the messages sent over the last 24 hours, one per recipient, 1 to 200 (6 by default, about 200 per month). A message to a group counts here once, but once per member in the LINE quota. Beyond it, nothing is sent and the scene action fails. |
+| Maximum text length | `number` | No | In characters (an emoji counts two), 20 to 5000 (LINE's maximum). A longer text is cut and ends with "…". |
+| Silent messages | `boolean` | No | When on, the recipients get no push notification for these messages. |
+
+## How to install line-messaging in Gladys
+
+1. In Gladys, open **Integrations**: line-messaging appears in the catalog, next to the native integrations, with a community badge.
+2. Click **Install**. Gladys pulls the Docker image (`ghcr.io/lm1lc3n7/gladys-line-messaging:0.1.1`), starts it in a sandbox isolated from the core, and generates the integration's interface (devices, discovery and configuration).
+3. Open the **Configuration** screen of the integration, fill in the settings, and save.
+4. You can also install it directly from its repository URL: [https://github.com/LM1LC3N7/gladys-line-messaging](https://github.com/LM1LC3N7/gladys-line-messaging).
+
+line-messaging requires Gladys `>=5.1.0`. The catalog inside Gladys refreshes every hour, so a new version becomes available at most one hour after its release.
+
+Not running Gladys yet? It is free and open source: [follow the installation guide](/docs/) to get started.
+
+## About external integrations
+
+line-messaging is an **external integration**: a community integration packaged as a Docker container and published on GitHub, that Gladys installs in one click and runs in a sandbox isolated from its core. It is published and maintained by [LM1LC3N7](https://github.com/LM1LC3N7), not by the Gladys core team.
+
+- [Browse all integrations](/docs/integrations/), native and community
+- [Build and publish your own external integration](/docs/dev/external-integrations/)
+- [Source code on GitHub](https://github.com/LM1LC3N7/gladys-line-messaging) — [source of this documentation](https://github.com/LM1LC3N7/gladys-line-messaging/blob/HEAD/docs/en.md)

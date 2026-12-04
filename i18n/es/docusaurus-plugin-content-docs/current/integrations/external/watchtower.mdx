@@ -1,0 +1,133 @@
+---
+title: "Integración domótica Watchtower, gratuita y de código abierto"
+sidebar_label: "Watchtower"
+description: "Siga las actualizaciones de contenedores de Watchtower y lánzelas desde Gladys. Gratuita, de código abierto, se instala con un clic."
+image: "https://integration-store-storage.gladysassistant.com/covers/prohand--gladys-watchtower.png"
+keywords:
+  - "watchtower"
+  - "domótica watchtower"
+  - "gladys watchtower"
+  - "watchtower gladys assistant"
+  - "integración externa"
+  - "domótica de código abierto"
+custom_edit_url: null
+---
+
+{/* GENERATED FILE: built by `yarn load-external-integrations` from the
+integration store. Do not edit by hand, edit docs/es.md in
+https://github.com/prohand/gladys-watchtower instead. */}
+
+import ExternalIntegrationHeader from "@site/src/components/ExternalIntegrationHeader";
+
+<ExternalIntegrationHeader integration={{"name":"Watchtower","description":"Siga las actualizaciones de contenedores de Watchtower y lánzelas desde Gladys.","owner":"prohand","owner_avatar_url":"https://avatars.githubusercontent.com/u/20227162?v=4","repo_url":"https://github.com/prohand/gladys-watchtower","cover_url":"https://integration-store-storage.gladysassistant.com/covers/prohand--gladys-watchtower.png","type":"device","version":"1.1.0","gladys_version":">=5.1.0","stars":0,"pushed_at":"2026-11-30T20:38:24Z"}} />
+
+Siga las actualizaciones de contenedores hechas por [Watchtower](https://containrrr.dev/watchtower/) y lánzelas desde Gladys: cuántos contenedores se revisaron, actualizaron o fallaron en la última pasada, escenas cuando termina una pasada o cuando Watchtower deja de responder, y un botón «Actualizar ahora» en el panel.
+
+La integración habla con Watchtower únicamente en su red local, mediante su API HTTP. Nada pasa por Internet.
+
+## Preparar Watchtower
+
+Watchtower debe exponer su API HTTP. Añada estas variables al contenedor de Watchtower y publique su puerto 8080:
+
+| Variable                             | Valor                    | Por qué                                                                                  |
+| ------------------------------------ | ------------------------ | ---------------------------------------------------------------------------------------- |
+| `WATCHTOWER_HTTP_API_METRICS`        | `true`                   | las cifras que lee Gladys (`/v1/metrics`)                                                |
+| `WATCHTOWER_HTTP_API_UPDATE`         | `true`                   | las actualizaciones lanzadas desde Gladys (`/v1/update`)                                 |
+| `WATCHTOWER_HTTP_API_TOKEN`          | un token aleatorio largo | protege la API: Gladys lo envía con cada petición                                        |
+| `WATCHTOWER_HTTP_API_PERIODIC_POLLS` | `true`                   | mantiene las comprobaciones programadas: sin ella, la API de actualización las desactiva |
+
+Por ejemplo, el Watchtower que actualiza el propio Gladys queda así:
+
+```bash
+docker run -d \
+  --name watchtower \
+  --restart=always \
+  -p 8080:8080 \
+  -e WATCHTOWER_HTTP_API_METRICS=true \
+  -e WATCHTOWER_HTTP_API_UPDATE=true \
+  -e WATCHTOWER_HTTP_API_PERIODIC_POLLS=true \
+  -e WATCHTOWER_HTTP_API_TOKEN=sustituir-por-un-token-aleatorio-largo \
+  -v /var/run/docker.sock:/var/run/docker.sock \
+  containrrr/watchtower --cleanup --include-restarting
+```
+
+Genere el token con `openssl rand -hex 32`, por ejemplo. Mantenga el puerto 8080 en su red local: quien tenga el token puede lanzar actualizaciones.
+
+## Instalación
+
+1. En Gladys, abra **Integraciones** y luego la tienda de integraciones externas.
+2. Busque **Watchtower** y haga clic en **Instalar**.
+3. Espere a que arranque el contenedor: la integración aparece en la lista.
+
+## Configuración
+
+Abra la pestaña **Configuración** de la integración:
+
+- **Dirección de Watchtower**: la dirección de la máquina donde funciona Watchtower, con el puerto, p. ej. `http://192.168.1.10:8080`. Use la dirección de red de la máquina, no `localhost`: la integración funciona en su propio contenedor.
+- **Token de API**: el valor de `WATCHTOWER_HTTP_API_TOKEN`.
+- **Intervalo de actualización**: frecuencia de lectura de las cifras, en segundos (5 minutos por defecto, 1 minuto como mínimo).
+
+Guarde y haga clic en **Probar la conexión**: el mensaje indica los contenedores revisados en la última pasada, o qué falla (dirección, token, API desactivada). El botón **Actualizar los contenedores** lanza una actualización enseguida, de todos los contenedores o solo de las imágenes indicadas (`nginx, redis`). Espera a Watchtower hasta 100 segundos; una actualización más larga continúa en segundo plano.
+
+## Dispositivo
+
+En **Descubrir**, añada el dispositivo **Watchtower**. Sus funciones siguen las cifras de Watchtower, con historial:
+
+- contenedores revisados, actualizados y fallidos en la última pasada;
+- pasadas desde el inicio de Watchtower y pasadas omitidas (una pasada seguía en curso).
+
+## Escenas y paneles
+
+**Disparadores de escena**
+
+- **Pasada de Watchtower terminada**: Watchtower terminó de revisar los contenedores. Filtro por resultado (nada que actualizar, contenedores actualizados, algunas actualizaciones fallaron). Variables: resultado, contenedores revisados, actualizados y fallidos. Ejemplo: enviar un mensaje cuando una actualización falla.
+- **Watchtower en línea / sin conexión**: Watchtower dejó de responder, o vuelve a responder. Filtro por estado. Variables: estado y, sin conexión, el motivo (`unreachable`, `unauthorized`, `timeout`…).
+
+**Acciones de escena**
+
+- **Actualizar los contenedores**: pide a Watchtower que actualice ahora, todos los contenedores o las imágenes indicadas. Salidas: actualización terminada (sí/no: no cuando Watchtower sigue trabajando tras 100 segundos), contenedores revisados, actualizados y fallidos. La pasada lanzada por una escena no dispara «Pasada terminada»: una escena no puede entrar en bucle.
+- **Leer el estado de Watchtower**: lee las cifras ahora para las siguientes acciones de la escena. Salidas: Watchtower en línea, contenedores revisados, actualizados y fallidos en la última pasada, pasadas desde el inicio.
+
+**Widget del panel**
+
+El widget **Watchtower** muestra las cifras de la última pasada, la conexión, el resultado de la última pasada, los contadores de pasadas y un botón **Actualizar ahora** (con confirmación).
+
+## Bueno saber
+
+- Watchtower solo da las cifras de su **última** pasada, no los nombres de los contenedores. Cuando hay varias pasadas entre dos lecturas, Gladys ve la última.
+- Cuando Watchtower se reinicia, sus contadores vuelven a cero: no se emite ningún evento por ello.
+- Watchtower hace una actualización a la vez: una actualización de todos los contenedores pedida mientras otra está en curso la omite Watchtower.
+
+## Ayuda
+
+¿Una pregunta o un problema? Pregunte en el [foro de la comunidad Gladys](https://community.gladysassistant.com) o abra una issue en el [repositorio de GitHub](https://github.com/prohand/gladys-watchtower/issues).
+
+## Parámetros de configuración
+
+Estos son los parámetros que Watchtower te pide en su pantalla de configuración en Gladys.
+
+| Parámetro | Tipo | Obligatorio | Descripción |
+| --- | --- | --- | --- |
+| Activar la API HTTP de Watchtower | `section` | No | Inicie Watchtower con WATCHTOWER_HTTP_API_METRICS=true, WATCHTOWER_HTTP_API_UPDATE=true, WATCHTOWER_HTTP_API_TOKEN=\<un token aleatorio largo> y WATCHTOWER_HTTP_API_PERIODIC_POLLS=true (mantiene sus comprobaciones programadas), y publique su puerto 8080. Después introduzca su dirección y su token abajo. |
+| Dirección de Watchtower | `string` | Sí | Dirección de la API HTTP de Watchtower en su red, puerto incluido. |
+| Token de API | `secret` | Sí | El valor de WATCHTOWER_HTTP_API_TOKEN. |
+| Intervalo de actualización (s) | `number` | No | Frecuencia de lectura de las cifras de Watchtower, en segundos (un minuto como mínimo). |
+
+## Cómo instalar Watchtower en Gladys
+
+1. En Gladys, abre **Integraciones**: Watchtower aparece en el catálogo junto a las integraciones nativas, con una insignia de comunidad.
+2. Haz clic en **Instalar**. Gladys descarga la imagen Docker (`ghcr.io/prohand/gladys-watchtower:1.1.0`), la ejecuta en un entorno aislado del núcleo y genera la interfaz de la integración (dispositivos, descubrimiento y configuración).
+3. Abre la pantalla de **Configuración** de la integración, rellena los parámetros y guarda.
+4. También puedes instalarla directamente desde la URL de su repositorio: [https://github.com/prohand/gladys-watchtower](https://github.com/prohand/gladys-watchtower).
+
+Watchtower requiere Gladys `>=5.1.0`. El catálogo de Gladys se actualiza cada hora, así que una nueva versión está disponible como máximo una hora después de publicarse.
+
+¿Todavía no usas Gladys? Es gratuito y de código abierto: [sigue la guía de instalación](/es/docs/) para empezar.
+
+## Sobre las integraciones externas
+
+Watchtower es una **integración externa**: una integración comunitaria empaquetada como contenedor Docker y publicada en GitHub. Gladys la instala con un clic y la ejecuta en un entorno aislado del núcleo. La publica y mantiene [prohand](https://github.com/prohand), no el equipo principal de Gladys.
+
+- [Explorar todas las integraciones](/es/docs/integrations/), nativas y de la comunidad
+- [Crear y publicar tu propia integración externa](/es/docs/dev/external-integrations/)
+- [Código fuente en GitHub](https://github.com/prohand/gladys-watchtower) — [fuente de esta documentación](https://github.com/prohand/gladys-watchtower/blob/HEAD/docs/es.md)

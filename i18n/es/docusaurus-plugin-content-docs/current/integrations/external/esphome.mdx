@@ -19,7 +19,7 @@ https://github.com/William-De71/gladys-esphome instead. */}
 
 import ExternalIntegrationHeader from "@site/src/components/ExternalIntegrationHeader";
 
-<ExternalIntegrationHeader integration={{"name":"ESPHome","description":"Controle sus dispositivos ESPHome (ESP32/ESP8266) en local, mediante la API nativa.","owner":"William-De71","owner_avatar_url":"https://avatars.githubusercontent.com/u/11477113?v=4","repo_url":"https://github.com/William-De71/gladys-esphome","cover_url":"https://integration-store-storage.gladysassistant.com/covers/William-De71--gladys-esphome.jpg","type":"device","version":"1.5.0","gladys_version":">=5.3.0","stars":0,"pushed_at":"2026-11-24T22:24:01Z"}} />
+<ExternalIntegrationHeader integration={{"name":"ESPHome","description":"Controle sus dispositivos ESPHome (ESP32/ESP8266) en local, mediante la API nativa.","owner":"William-De71","owner_avatar_url":"https://avatars.githubusercontent.com/u/11477113?v=4","repo_url":"https://github.com/William-De71/gladys-esphome","cover_url":"https://integration-store-storage.gladysassistant.com/covers/William-De71--gladys-esphome.jpg","type":"device","version":"1.6.0","gladys_version":">=5.3.0","stars":0,"pushed_at":"2026-12-02T21:07:23Z"}} />
 
 Esta integración permite controlar sus dispositivos **ESPHome** (ESP32, ESP8266) desde Gladys Assistant, directamente en su red local, mediante la **API nativa** de ESPHome. Sin nube, sin broker MQTT y sin necesidad de Home Assistant.
 
@@ -29,24 +29,24 @@ Esta integración permite controlar sus dispositivos **ESPHome** (ESP32, ESP8266
 
 A diferencia de un aparato comercial, un nodo ESPHome expone exactamente lo que **usted** ha declarado en su archivo YAML. Por eso la integración se adapta a lo que anuncia cada nodo:
 
-| Componente ESPHome | Lo que obtiene en Gladys                                                                               |
-| ------------------ | ------------------------------------------------------------------------------------------------------ |
-| `sensor`           | Sensor numérico (temperatura, humedad, potencia, batería…)                                             |
-| `binary_sensor`    | Sensor binario (movimiento, apertura, presencia, fuga, humo…)                                          |
-| `text_sensor`      | Sensor de texto (solo lectura)                                                                         |
-| `text`             | Texto editable: enviar un mensaje al nodo (pantalla)                                                   |
-| `switch`           | Interruptor (encendido/apagado)                                                                        |
-| `light`            | Lámpara: encendido/apagado, brillo, color, temperatura de color                                        |
-| `cover`            | Persiana o cortina: abrir, cerrar, detener, posición                                                   |
-| `fan`              | Ventilador: encendido/apagado y velocidad                                                              |
-| `lock`             | Cerradura: bloquear / desbloquear                                                                      |
-| `siren`            | Sirena: encendida / apagada                                                                            |
-| `valve`            | Válvula: abierta / cerrada                                                                             |
-| `button`           | Pulsador                                                                                               |
-| `number`           | Ajuste numérico editable (control deslizante)                                                          |
-| `select`           | Lista de opciones declarada en el YAML (`options:`): elegir una                                        |
-| `climate`          | Termostato o aire acondicionado: consigna, temperatura medida, encendido, modo, ventilador, oscilación |
-| `event`            | Ninguna funcionalidad: el disparador de escena «Evento de ESPHome»                                     |
+| Componente ESPHome | Lo que obtiene en Gladys                                                                                       |
+| ------------------ | -------------------------------------------------------------------------------------------------------------- |
+| `sensor`           | Sensor numérico (temperatura, humedad, potencia, batería…)                                                     |
+| `binary_sensor`    | Sensor binario (movimiento, apertura, presencia, fuga, humo…)                                                  |
+| `text_sensor`      | Sensor de texto (solo lectura)                                                                                 |
+| `text`             | Texto editable: enviar un mensaje al nodo (pantalla)                                                           |
+| `switch`           | Interruptor (encendido/apagado)                                                                                |
+| `light`            | Lámpara: encendido/apagado, brillo, color, temperatura de color                                                |
+| `cover`            | Persiana o cortina: abrir, cerrar, detener, posición                                                           |
+| `fan`              | Ventilador: encendido/apagado, velocidad, oscilación, sentido de giro y preajustes (lista de opciones)         |
+| `lock`             | Cerradura: bloquear / desbloquear                                                                              |
+| `siren`            | Sirena: encendida / apagada                                                                                    |
+| `valve`            | Válvula: abierta / cerrada                                                                                     |
+| `button`           | Pulsador                                                                                                       |
+| `number`           | Ajuste numérico editable (control deslizante)                                                                  |
+| `select`           | Lista de opciones declarada en el YAML (`options:`): elegir una                                                |
+| `climate`          | Termostato o aire acondicionado: consigna, temperatura medida, encendido, modo, ventilador, oscilación         |
+| `event`            | El disparador de escena «Evento de ESPHome»; con `device_class: doorbell`, también un timbre (último timbrazo) |
 
 Los tipos que no tienen equivalente en Gladys (`media_player`, `camera`, `date`…) simplemente se omiten en la búsqueda. Un sensor `energy` (en kWh o Wh) es un índice acumulado: Gladys calcula a partir de él el consumo y su coste.
 
@@ -77,6 +77,8 @@ Un termostato ya añadido en Gladys conserva sus funciones: para obtener las nue
 ### Los estados llegan en tiempo real
 
 ESPHome **envía** sus cambios de estado por sí mismo: la integración mantiene una conexión abierta con cada nodo, y Gladys recibe el nuevo valor en el instante en que cambia. No hay ningún intervalo de consulta que ajustar. Un dispositivo que usted añade recibe de inmediato los valores que su nodo ya ha comunicado, y una lectura que no cambia no se vuelve a enviar (se actualiza una vez por hora).
+
+Un nodo que cambia de dirección IP (una nueva concesión DHCP) se vuelve a encontrar solo: tras tres minutos sin noticias, la integración lanza una búsqueda mDNS (como máximo una cada cinco minutos mientras falte un nodo), se reconecta a su nueva dirección y actualiza su dispositivo.
 
 ## Requisitos
 
@@ -156,8 +158,11 @@ El puerto es opcional (6053 por defecto). Una vez conectado, el nodo anuncia él
 ### Disparadores
 
 - **Evento de ESPHome**: una entidad `event` de un nodo se ha activado: un botón pulsado una o dos veces o mantenido, un timbre, un código de mando recibido. Filtros: el nodo (`esphome: name:`), la entidad (su `name:`) y el tipo de evento (uno de sus `event_types`); deje un filtro vacío para aceptarlo todo. Variables: `node`, `entity`, `entity_id`, `event_type`.
-- **Nodo ESPHome desconectado**: un nodo ha permanecido desconectado durante un minuto. Un reinicio o una actualización OTA que terminan en ese minuto no activan nada. Variables: `node`, `address`.
+- **Nodo ESPHome desconectado**: un nodo ha permanecido desconectado durante un minuto. Un reinicio o una actualización OTA que terminan en ese minuto no activan nada. Un nodo con `deep_sleep:` en su YAML nunca lo activa: cierra su sesión en cada ciclo de reposo y sigue mostrándose accesible entre dos despertares. Variables: `node`, `address`.
 - **Nodo ESPHome conectado de nuevo**: un nodo notificado como desconectado vuelve a estar conectado. Variables: `node`, `address`, `offline_minutes`.
+- **Evento de un nodo ESPHome**: el YAML de un nodo ha llamado a `homeassistant.event`. Filtros: el nodo y el nombre del evento (`event:`, por ejemplo `esphome.button_pressed`). Variables: `node`, `event`, `data` (los `data:` de la llamada, en JSON). `data_template:` contiene plantillas de Home Assistant que Gladys no interpreta: use `data:` con lambdas en su lugar.
+- **Etiqueta escaneada en ESPHome**: un lector RFID o NFC (`rc522`, `pn532`…) ha llamado a `homeassistant.tag_scanned`. Filtros: el nodo y el identificador de la etiqueta. Variables: `node`, `tag_id`.
+- Gladys no ejecuta las llamadas a `homeassistant.action`.
 
 Una entidad de evento, activada por un botón que distingue los clics simples y dobles:
 
@@ -179,6 +184,16 @@ binary_sensor:
       - timing: [ON for at most 0.5s, OFF for at least 0.4s]
         then:
           - event.trigger: { id: button_event, event_type: single }
+```
+
+Un lector RFID cuyas etiquetas inician una escena, tal como lo escribe su documentación para Home Assistant (no hay nada que cambiar):
+
+```yaml
+rc522_spi:
+  cs_pin: GPIO15
+  on_tag:
+    then:
+      - homeassistant.tag_scanned: !lambda 'return x;'
 ```
 
 ### Acción «Ejecutar una acción de ESPHome»
@@ -232,7 +247,7 @@ Dos familias de sensores escapan a esta regla, porque ESPHome nunca les asigna u
 
 Es el caso típico de los sensores mmWave (`ld2410`, `ld2450`…): sus contadores de objetivos (_Moving / Still / Presence Target Count_) llegan como **Contador**, y sus ángulos de objetivo (_Target-1 Angle_) como **Ángulo**. Un firmware que declara explícitamente `state_class: measurement_angle`, `total` o `total_increasing` se clasifica prioritariamente según esa declaración.
 
-Entre los `device_class` reconocidos están: `temperature`, `humidity`, `pressure`, `illuminance`, `battery`, `signal_strength`, `carbon_dioxide`, `pm25`, `pm10`, `power`, `energy`, `voltage`, `current`, `distance`, `moisture`, `speed`, `duration` y, para los sensores binarios: `motion`, `occupancy`, `door`, `window`, `smoke`, `gas`, `moisture`, `vibration`, `tamper`, `battery`, `lock`.
+Entre los `device_class` reconocidos están: `temperature`, `humidity`, `pressure`, `illuminance`, `battery`, `signal_strength`, `carbon_dioxide`, `pm25`, `pm10`, `power`, `energy`, `voltage`, `current`, `distance`, `moisture`, `speed`, `duration`, `volume`, `water` y `gas` (en L, mL o m³), `nitrogen_dioxide`, `ozone` y `sulphur_dioxide` (en µg/m³, mg/m³ o ng/m³), `wind_direction` (en °) y, para los sensores binarios: `motion`, `occupancy`, `door`, `window`, `smoke`, `gas`, `moisture`, `vibration`, `tamper`, `battery`, `lock`.
 
 ## Solución de problemas
 
@@ -274,7 +289,7 @@ Estos son los parámetros que ESPHome te pide en su pantalla de configuración e
 ## Cómo instalar ESPHome en Gladys
 
 1. En Gladys, abre **Integraciones**: ESPHome aparece en el catálogo junto a las integraciones nativas, con una insignia de comunidad.
-2. Haz clic en **Instalar**. Gladys descarga la imagen Docker (`ghcr.io/william-de71/gladys-esphome:1.5.0`), la ejecuta en un entorno aislado del núcleo y genera la interfaz de la integración (dispositivos, descubrimiento y configuración).
+2. Haz clic en **Instalar**. Gladys descarga la imagen Docker (`ghcr.io/william-de71/gladys-esphome:1.6.0`), la ejecuta en un entorno aislado del núcleo y genera la interfaz de la integración (dispositivos, descubrimiento y configuración).
 3. Abre la pantalla de **Configuración** de la integración, rellena los parámetros y guarda.
 4. También puedes instalarla directamente desde la URL de su repositorio: [https://github.com/William-De71/gladys-esphome](https://github.com/William-De71/gladys-esphome).
 

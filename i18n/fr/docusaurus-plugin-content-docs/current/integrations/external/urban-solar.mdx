@@ -1,0 +1,241 @@
+---
+title: "Intégration domotique Urban Solar, gratuite et open source"
+sidebar_label: "Urban Solar"
+description: "Suivez et pilotez votre batterie virtuelle Urban Solar : stock, économies, scènes, widgets. Gratuite, open source, installable en un clic."
+image: "https://integration-store-storage.gladysassistant.com/covers/gboulvin--Gladys-Urban-Solar.png"
+keywords:
+  - "urban solar"
+  - "domotique urban solar"
+  - "gladys urban solar"
+  - "urban solar gladys assistant"
+  - "intégration externe"
+  - "domotique open source"
+custom_edit_url: null
+---
+
+{/* GENERATED FILE: built by `yarn load-external-integrations` from the
+integration store. Do not edit by hand, edit docs/fr.md in
+https://github.com/gboulvin/Gladys-Urban-Solar instead. */}
+
+import ExternalIntegrationHeader from "@site/src/components/ExternalIntegrationHeader";
+
+<ExternalIntegrationHeader integration={{"name":"Urban Solar","description":"Suivez et pilotez votre batterie virtuelle Urban Solar : stock, économies, scènes, widgets.","owner":"gboulvin","owner_avatar_url":"https://avatars.githubusercontent.com/u/78817935?v=4","repo_url":"https://github.com/gboulvin/Gladys-Urban-Solar","cover_url":"https://integration-store-storage.gladysassistant.com/covers/gboulvin--Gladys-Urban-Solar.png","type":"device","version":"3.1.2","gladys_version":">=5.3.0","stars":0,"pushed_at":"2026-11-30T18:50:16Z"}} />
+
+Suivez et pilotez votre **batterie virtuelle Urban Solar** depuis Gladys :
+le stock de kWh disponible, l'énergie stockée et déstockée chaque jour, les
+économies réalisées, des scènes qui réagissent à la batterie et deux widgets
+de tableau de bord.
+
+## Fonctionnement
+
+Avec l'offre Urban Solar, l'énergie solaire que vous ne consommez pas est
+injectée sur le réseau et créditée, en kWh, dans une batterie virtuelle.
+Quand votre logement soutire ensuite de l'énergie au réseau, elle est
+d'abord puisée dans ce stock ; une fois le stock vide, l'énergie est facturée
+au prix plein du réseau. Chaque kWh déstocké paie encore des frais de
+déstockage (acheminement, taxes).
+
+Urban Solar ne propose pas d'API publique : l'intégration reconstitue donc ce
+compte à partir des **index cumulés** de votre compteur (soutirage et
+injection), avec l'une des deux sources suivantes, au choix dans la
+configuration :
+
+- **Appareils Gladys** (par défaut) : n'importe quel appareil déjà présent
+  dans Gladys qui mesure l'énergie soutirée et injectée — le compteur créé par
+  le **suivi énergie**, un Shelly ou une pince ampèremétrique d'une autre
+  intégration… Une scène Gladys lit leurs index et les transmet à
+  l'intégration (voir ci-dessous).
+- **Compteur Shelly** : un Shelly Pro 3EM, 3EM Gen3, Pro EM ou EM Gen3 posé
+  sur l'arrivée du réseau, lu directement par l'intégration sur votre réseau
+  local. Puissances en direct, sans scène à créer.
+
+Dans les deux cas, l'intégration calcule elle-même la différence entre deux
+relevés : un relevé manqué, un redémarrage ou une coupure ne font rien perdre,
+le relevé suivant compte tout l'écart. Tout reste local : aucun service cloud
+n'est utilisé.
+
+## Prérequis
+
+- Gladys Assistant 5.3 ou plus récent.
+- Source « Appareils Gladys » : un ou deux appareils qui exposent un **index
+  cumulé** (en kWh ou en Wh) de l'énergie soutirée et de l'énergie injectée.
+  Une puissance (W) ou une consommation journalière ne conviennent pas.
+- Source « Compteur Shelly » : un compteur d'énergie Shelly (Gen2 ou plus
+  récent) sur l'arrivée du réseau, joignable depuis la machine Gladys, **sans
+  authentification** sur son API locale. Donnez-lui une adresse IP fixe dans
+  votre box.
+
+## Configuration
+
+1. Ouvrez l'onglet **Configuration** de l'intégration.
+2. Choisissez la **source des données**. Pour le Shelly, renseignez aussi son
+   adresse et son modèle.
+3. Créez votre **contrat d'énergie** dans Gladys (voir plus bas) : les
+   tarifs se saisissent là, une seule fois, pas dans l'intégration.
+4. Réglez si besoin la **capacité de référence** (le stock affiché à 100 %),
+   le seuil d'**alerte de stock bas** et l'**intervalle de rafraîchissement**.
+5. Enregistrez. Avec la source « Appareils Gladys », créez la scène de relevé
+   décrite ci-dessous.
+6. Cliquez sur **Tester les sources de données** : la lecture du Shelly, ou
+   le dernier relevé reçu de la scène, s'affiche sous le bouton.
+7. Cliquez sur **Régler le stock** et saisissez le stock affiché dans votre
+   espace client Urban Solar : l'intégration compte à partir de là.
+8. Ajoutez les deux appareils depuis l'onglet **Découverte**.
+
+## La scène de relevé (source « Appareils Gladys »)
+
+Une intégration externe ne peut pas lire elle-même les appareils des autres
+intégrations : c'est une scène Gladys qui lui transmet leurs valeurs.
+
+1. Créez une scène déclenchée **toutes les 5 minutes** (déclencheur
+   planifié). Plus court, les chiffres de la demi-heure sont plus fins ; plus
+   long, rien n'est perdu pour autant.
+2. Ajoutez l'action **« Récupérer la dernière valeur d'un appareil »** sur la
+   fonctionnalité qui donne l'**index de soutirage** (par exemple le compteur
+   du suivi énergie).
+3. Ajoutez la même action sur la fonctionnalité qui donne l'**index
+   d'injection** (le même compteur, ou un autre appareil : Shelly, pince…).
+4. Ajoutez l'action **« Urban Solar : enregistrer un relevé du compteur »**
+   et remplissez ses champs avec les variables que l'éditeur de scène propose
+   pour ces deux valeurs (par exemple `{{0.0.last_value}}` et
+   `{{0.1.last_value}}`, selon la place des actions dans la scène). Choisissez
+   l'**unité** des index : kWh ou Wh.
+5. Facultatif : renseignez aussi les **puissances soutirée et injectée** (W)
+   pour les valeurs en direct.
+
+Bon à savoir :
+
+- Envoyer deux fois le même relevé ne compte rien. Un index qui recule
+  (compteur remplacé) fait simplement repartir de ce relevé.
+- Les index de soutirage et d'injection peuvent arriver dans des actions, ou
+  même des scènes, séparées.
+- Sans relevé pendant 2 heures, l'écran de configuration le signale et le
+  badge des appareils passe à l'orange.
+
+## Contrat d'énergie
+
+Les tarifs ne font pas partie de la configuration de l'intégration : ils
+viennent de votre contrat d'énergie dans Gladys. Dans l'assistant des contrats d'énergie de Gladys, créez un contrat à partir du modèle **Urban Solar — batterie
+virtuelle**, rattachez-le à votre compteur électrique et renseignez :
+
+- le **prix du kWh réseau** : le prix d'un kWh acheté au réseau une fois la
+  batterie virtuelle vide ;
+- les **frais de déstockage** : ce que coûte encore un kWh puisé dans la
+  batterie virtuelle ;
+- l'**abonnement électricité** et l'**abonnement batterie virtuelle**
+  mensuels.
+
+L'intégration lit ces tarifs pour calculer vos économies, et Gladys lui
+demande de chiffrer votre consommation : chaque demi-heure, l'énergie couverte
+par la batterie virtuelle est facturée aux frais de déstockage et le reste au
+prix du réseau, si bien que le tableau de bord énergie de Gladys affiche ce
+qu'Urban Solar facture réellement. Quand le tarif change, clôturez le contrat
+et créez-en un nouveau à la date du changement : le passé garde ses anciens
+prix. Sans contrat Urban Solar, la batterie est toujours suivie, mais aucune
+économie n'est calculée.
+
+## Appareils
+
+- **Urban Solar virtual battery** : stock (kWh), niveau (%), puissances de
+  charge et de décharge (W), totaux stocké et déstocké (kWh), économies (€),
+  et un interrupteur **Comptabilisation** pour suspendre le comptage
+  (changement de compteur, travaux).
+- **Urban Solar grid connection** : puissances soutirée et injectée (W),
+  énergie soutirée et injectée depuis le début (kWh), et énergie achetée au
+  prix plein faute de stock.
+
+## Scènes
+
+Déclencheurs :
+
+- **État de la batterie virtuelle changé** — en charge, en décharge, vide ou
+  au repos (filtre sur le nouvel état). Variables : `state`, `stock_kwh`.
+- **Stock de batterie virtuelle bas** — le stock est passé sous le seuil
+  d'alerte. Variables : `stock_kwh`, `threshold_kwh`.
+- **Bilan quotidien de la batterie virtuelle** — une journée est close.
+  Variables : `date`, `charged_kwh`, `discharged_kwh`, `grid_import_kwh`,
+  `stock_kwh`, `savings_eur`.
+
+Actions :
+
+- **Urban Solar : enregistrer un relevé du compteur** — transmet les index
+  du compteur lus sur des appareils Gladys (voir la scène de relevé).
+- **Lire la batterie virtuelle** — renvoie le stock, le niveau, l'état, les
+  économies, les chiffres du jour et les puissances en direct, pour les
+  actions suivantes (par exemple : ne lancer le chauffe-eau que si le stock
+  dépasse 50 kWh).
+- **Actualiser la batterie virtuelle** — lit le Shelly tout de suite (source
+  « Compteur Shelly »).
+- **Régler le stock de la batterie virtuelle** — aligne le stock sur Urban
+  Solar.
+- **Suspendre ou reprendre le comptage**.
+
+## Tableau de bord
+
+- **Batterie virtuelle** : jauge de niveau, stock et puissances en direct,
+  état, source des données, économies, historique du stock (période choisie
+  dans les réglages du widget), avec un bouton **Actualiser** et un bouton
+  **Régler le stock**.
+- **Bilan énergétique** : énergie stockée, déstockée et achetée plein tarif
+  sur la journée, totaux, part du soutirage couverte par la batterie,
+  économies, et un bouton pour suspendre ou reprendre le comptage.
+
+## Dépannage
+
+- _« La source de données ne répond pas »_ : vérifiez que le Shelly répond à
+  `http://<adresse>/rpc/EMData.GetStatus?id=0` (triphasé) ou
+  `/rpc/EM1Data.GetStatus?id=0` (monophasé) depuis votre réseau, et que le
+  bon modèle est choisi.
+- _« En attente du premier relevé »_ ou _« Aucun relevé reçu depuis… »_ :
+  vérifiez que la scène de relevé est active et s'exécute, et que ses
+  variables pointent sur les bonnes valeurs.
+- _« Not a number »_ dans le journal de la scène : la variable ne renvoie pas
+  un nombre ; vérifiez la fonctionnalité choisie.
+- _Rien ne bouge, et la scène utilise « Actualiser la batterie virtuelle »_ :
+  cette action ne lit rien avec la source « Appareils Gladys ». La scène doit
+  appeler **« Urban Solar : enregistrer un relevé du compteur »**, avec les
+  index dans ses champs. Chaque relevé est écrit dans les logs de
+  l'intégration (`Meter reading: …`), et un relevé refusé avec sa raison
+  (`Scene action record_meter_reading failed: …`).
+- Les relevés cloud du Linky (API Conso) ne sont plus pris en charge depuis
+  la version 3.
+- Le stock s'écarte de celui d'Urban Solar : utilisez à nouveau **Régler le
+  stock**. Les chiffres d'Urban Solar font foi.
+- Lancez l'intégration avec `LOG_LEVEL=debug` et consultez ses logs.
+
+## Paramètres de configuration
+
+Voici les paramètres demandés par Urban Solar dans son écran de configuration dans Gladys.
+
+| Paramètre | Type | Obligatoire | Description |
+| --- | --- | --- | --- |
+| Votre batterie virtuelle | `section` | Non | Urban Solar crédite l'énergie solaire que vous injectez sur le réseau dans une batterie virtuelle, et y puise l'énergie que vous soutirez. L'intégration reconstitue ce compte à partir des index de votre compteur : depuis des appareils déjà présents dans Gladys, ou depuis un compteur Shelly. |
+| Source des données | `select` | Oui | D'où viennent les index du compteur. Une seule source à la fois, pour ne jamais compter deux fois la même énergie. |
+| Source : appareils Gladys | `section` | Non | Utilisez n'importe quel appareil déjà présent dans Gladys : le compteur du suivi énergie, un Shelly ou une pince ampèremétrique d'une autre intégration… Créez une scène qui lit les index cumulés de soutirage et d'injection (« Récupérer la dernière valeur d'un appareil ») et les transmet à l'action « Urban Solar : enregistrer un relevé du compteur », toutes les 5 minutes par exemple. Pas à pas : voir la documentation. |
+| Source : compteur Shelly | `section` | Non | Uniquement avec la source « Compteur Shelly » : un Shelly Pro 3EM, Pro EM ou EM Gen3 posé sur l'arrivée du réseau, lu directement sur votre réseau local à chaque intervalle. Puissances en direct. |
+| Adresse du Shelly | `string` | Non | Adresse IP ou nom d'hôte du compteur, sans http:\/\/. |
+| Modèle de Shelly | `select` | Non |  |
+| Batterie virtuelle | `section` | Non | Les tarifs viennent de votre contrat d'énergie : créez un contrat « Urban Solar — batterie virtuelle » dans les contrats d'énergie de Gladys et rattachez-le à votre compteur. Réglez ensuite le stock actuel avec l'action « Régler le stock », d'après la valeur de votre espace client Urban Solar. |
+| Capacité de référence (kWh) | `number` | Non | La batterie virtuelle n'a pas de limite réelle : c'est le stock affiché à 100 %. |
+| Alerte de stock bas (kWh) | `number` | Non | Déclenche le déclencheur de scène « Stock de batterie virtuelle bas » quand le stock passe en dessous. |
+| Intervalle de rafraîchissement (s) | `number` | Non | Fréquence de lecture du Shelly, ou de vérification de la scène Gladys (une minute minimum). |
+| Fuseau horaire | `string` | Non | Fuseau horaire des journées du compteur (nom IANA). |
+
+## Comment installer Urban Solar dans Gladys
+
+1. Dans Gladys, ouvrez **Intégrations** : Urban Solar apparaît dans le catalogue, aux côtés des intégrations natives, avec un badge communautaire.
+2. Cliquez sur **Installer**. Gladys télécharge l'image Docker (`ghcr.io/gboulvin/gladys-urban-solar:3.1.2`), la démarre dans un bac à sable isolé du cœur, et génère l'interface de l'intégration (appareils, découverte et configuration).
+3. Ouvrez l'écran **Configuration** de l'intégration, remplissez les paramètres, puis enregistrez.
+4. Vous pouvez aussi l'installer directement depuis l'URL de son dépôt : [https://github.com/gboulvin/Gladys-Urban-Solar](https://github.com/gboulvin/Gladys-Urban-Solar).
+
+Urban Solar nécessite Gladys `>=5.3.0`. Le catalogue dans Gladys se rafraîchit toutes les heures : une nouvelle version est donc disponible au plus tard une heure après sa sortie.
+
+Vous n'utilisez pas encore Gladys ? C'est gratuit et open source : [suivez le guide d'installation](/fr/docs/) pour démarrer.
+
+## À propos des intégrations externes
+
+Urban Solar est une **intégration externe** : une intégration communautaire empaquetée dans un conteneur Docker et publiée sur GitHub, que Gladys installe en un clic et exécute dans un bac à sable isolé de son cœur. Elle est publiée et maintenue par [gboulvin](https://github.com/gboulvin), et non par l'équipe cœur de Gladys.
+
+- [Parcourir toutes les intégrations](/fr/docs/integrations/), natives et communautaires
+- [Créer et publier votre propre intégration externe](/fr/docs/dev/external-integrations/)
+- [Code source sur GitHub](https://github.com/gboulvin/Gladys-Urban-Solar) — [source de cette documentation](https://github.com/gboulvin/Gladys-Urban-Solar/blob/HEAD/docs/fr.md)

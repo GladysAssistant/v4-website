@@ -1,0 +1,150 @@
+---
+title: "Intégration domotique line-messaging, gratuite et open source"
+sidebar_label: "line-messaging"
+description: "Non officiel : messages LINE depuis vos scènes par votre compte LINE Official Account. Gratuite, open source, installable en un clic."
+image: "https://integration-store-storage.gladysassistant.com/covers/LM1LC3N7--gladys-line-messaging.png"
+keywords:
+  - "line-messaging"
+  - "domotique line-messaging"
+  - "gladys line-messaging"
+  - "line-messaging gladys assistant"
+  - "intégration externe"
+  - "domotique open source"
+custom_edit_url: null
+---
+
+{/* GENERATED FILE: built by `yarn load-external-integrations` from the
+integration store. Do not edit by hand, edit docs/fr.md in
+https://github.com/LM1LC3N7/gladys-line-messaging instead. */}
+
+import ExternalIntegrationHeader from "@site/src/components/ExternalIntegrationHeader";
+
+<ExternalIntegrationHeader integration={{"name":"line-messaging","description":"Non officiel : messages LINE depuis vos scènes par votre compte LINE Official Account.","owner":"LM1LC3N7","owner_avatar_url":"https://avatars.githubusercontent.com/u/14235706?v=4","repo_url":"https://github.com/LM1LC3N7/gladys-line-messaging","cover_url":"https://integration-store-storage.gladysassistant.com/covers/LM1LC3N7--gladys-line-messaging.png","type":"provider","version":"0.1.1","gladys_version":">=5.1.0","stars":0,"pushed_at":"2026-12-03T13:05:33Z"}} />
+
+Intégration non officielle, sans lien avec LY Corporation (LINE). Vos scènes
+Gladys envoient des messages texte LINE depuis **votre propre compte LINE
+Official Account**, par la LINE Messaging API officielle
+(`https://api.line.me`). Les messages ne partent que vers les destinataires
+listés dans la configuration.
+
+> Jamais testé avec un vrai compte LINE : le module a été écrit d'après la
+> documentation officielle et testé contre un faux serveur qui répond comme la
+> documentation l'indique.
+
+## Ce qu'il faut
+
+1. Un compte LINE Official Account avec la Messaging API activée : créez un
+   canal Messaging API dans la [LINE Developers Console](https://developers.line.biz/console/).
+2. Un **jeton d'accès de canal longue durée** : onglet Messaging API du canal,
+   « Channel access token », Issue.
+3. Les **identifiants** des destinataires :
+   - votre identifiant d'utilisateur est affiché comme « Your user ID » dans
+     l'onglet Basic settings du canal (`U` suivi de 32 caractères) ;
+   - l'identifiant d'une autre personne, d'un groupe (`C…`) ou d'un salon
+     (`R…`) n'est donné par LINE qu'à un webhook (ce module n'en reçoit pas) :
+     relevez-le avec un outil à vous, par exemple le journal de webhook de la
+     console.
+     La personne doit avoir ajouté le compte en ami ; le compte doit être
+     membre du groupe.
+
+## Configuration
+
+| Champ                                    | Rôle                                                                                                                            |
+| ---------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------- |
+| Jeton d'accès du canal                   | Gardé par Gladys dans sa base, jamais réaffiché, envoyé seulement à LINE (en-tête Authorization).                               |
+| Destinataires autorisés                  | Jusqu'à 10 identifiants, séparés par des virgules. Aucun message ne part vers un autre.                                         |
+| Nombre maximal de messages par 24 heures | De 1 à 200, 6 par défaut. Un par destinataire, sur 24 heures glissantes, gardé dans `/data` après un redémarrage.               |
+| Longueur maximale du texte               | De 20 à 5000 caractères (le maximum de LINE ; un emoji compte pour deux). Un texte plus long est coupé et se termine par « … ». |
+| Messages silencieux                      | Désactivé par défaut. Activé, les destinataires ne reçoivent pas de notification.                                               |
+
+## Le quota mensuel
+
+Chaque message compte dans le quota mensuel de messages de votre plan LINE.
+Le quota gratuit dépend du pays du compte (par exemple 200 messages par mois
+sur le plan gratuit Communication au Japon ; voyez les plans de votre pays sur
+le site professionnel de LINE). Un message vers un groupe ou un salon compte
+**une fois par membre** dans le quota LINE, mais une fois dans le plafond du
+module. Quand le quota est épuisé, LINE refuse les messages (429 « monthly
+limit ») : le module n'envoie alors plus rien pendant 6 heures et le dit dans
+le statut ; « Vérifier le canal » lève cette pause dès que LINE indique des
+messages restants.
+
+Le plafond par défaut (6 par 24 heures, environ 180 par mois) reste sous le
+plus petit quota gratuit connu ; montez-le si votre plan le permet.
+
+## Action de scène « Envoyer un message LINE »
+
+- **Texte** : le message (variables de la scène permises).
+- **Destinataires** : vide, envoie à tous les destinataires autorisés ; sinon
+  seulement des identifiants de la liste, séparés par des virgules. Un
+  identifiant hors de la liste refuse toute l'action, rien n'est envoyé.
+
+Sorties pour les actions suivantes : `sent` (messages acceptés par LINE),
+`not_sent` (destinataires non atteints), `message_ids` (identifiants LINE,
+séparés par des virgules), `truncated` (le texte a été coupé).
+
+## Boutons
+
+- **Vérifier le canal** : demande à LINE s'il accepte le jeton, le nom du bot
+  et les messages utilisés ce mois-ci. N'envoie aucun message.
+- **Envoyer un message de test** : un message (compté dans le plafond et dans
+  le quota LINE) au destinataire saisi, ou au premier autorisé.
+
+## Sécurité
+
+- Un message ne part que de l'action de scène ou du bouton de test : rien au
+  démarrage, à une reconnexion, ni quand la configuration est enregistrée.
+- Une requête à la fois ; 20 en attente au plus.
+- Un message qui a pu partir (pas de réponse à temps, connexion coupée, 5xx,
+  409, 4xx non documenté) n'est **jamais renvoyé** : un second essai pourrait
+  être un second message compté dans le quota. Le journal de la scène dit
+  « envoyé sans confirmation ».
+- Un message que LINE a sûrement refusé (400, 401, 403, 404, 413, 429) rend sa
+  place dans le plafond.
+- Un jeton refusé (401) n'est plus utilisé par les scènes tant que vous n'en
+  saisissez pas un autre, ou qu'un bouton ne réussit pas avec lui. Seules deux
+  empreintes de 8 bits sont gardées dans `/data`.
+- Après un 429 de débit : une pause (Retry-After s'il est donné, de 60 s à
+  6 heures) ; après un 5xx : 60 s, doublées à chaque répétition, 6 heures au
+  plus. Gardée dans `/data`.
+- Tant que `/data` ne peut être lu ou écrit, 2 messages par 24 heures au plus
+  partent, car leur compte ne survivrait pas à un redémarrage.
+- Le jeton, les identifiants complets et les textes ne sont jamais écrits
+  dans les journaux, le statut ni `/data` (identifiants affichés `U1a2b…`).
+
+## Non inclus
+
+Réception de messages (webhook), images et autres types de messages, diffusion
+à tous les amis, le service LINE Notify (fermé par LINE en 2025).
+
+## Paramètres de configuration
+
+Voici les paramètres demandés par line-messaging dans son écran de configuration dans Gladys.
+
+| Paramètre | Type | Obligatoire | Description |
+| --- | --- | --- | --- |
+| Messages LINE par la Messaging API | `section` | Non | Connecteur non officiel, sans lien avec LY Corporation. Vos scènes envoient des messages texte avec l'action « Envoyer un message LINE », depuis votre propre compte LINE Official Account (canal Messaging API) vers les destinataires autorisés ci-dessous. Chaque message compte dans le quota mensuel de messages de votre plan LINE (quota gratuit selon le pays : par exemple 200 par mois sur le plan gratuit japonais) ; au-delà, LINE refuse les messages. Les messages ne partent que dans le plafond par 24 heures ci-dessous ; rien n'est jamais envoyé à un autre moment (rien au démarrage, ni quand vous enregistrez cette page), et rien n'est reçu. Créez un canal Messaging API dans la LINE Developers Console, puis émettez un jeton d'accès de canal longue durée (onglet Messaging API). |
+| Jeton d'accès du canal | `secret` | Oui | Le jeton d'accès longue durée du canal Messaging API. Gardé par Gladys dans sa base, jamais réaffiché, envoyé seulement à LINE (en-tête Authorization). |
+| Destinataires autorisés | `string` | Oui | Les seuls identifiants LINE vers lesquels un message peut partir, séparés par des virgules, 10 au plus : un identifiant d'utilisateur (U suivi de 32 caractères ; le vôtre est affiché comme « Your user ID » dans les réglages de base du canal), de groupe (C…) ou de salon (R…). La personne doit avoir ajouté le compte en ami, le compte doit être dans le groupe. Une action de scène sans destinataire envoie à tous. |
+| Nombre maximal de messages par 24 heures | `number` | Non | Plafond de sécurité contre une scène qui s'emballe et pour le quota mensuel : les messages envoyés sur les 24 dernières heures, un par destinataire, de 1 à 200 (6 par défaut, environ 200 par mois). Un message vers un groupe compte ici une fois, mais une fois par membre dans le quota LINE. Au-delà, rien n'est envoyé et l'action de scène échoue. |
+| Longueur maximale du texte | `number` | Non | En caractères (un emoji compte pour deux), de 20 à 5000 (le maximum de LINE). Un texte plus long est coupé et se termine par « … ». |
+| Messages silencieux | `boolean` | Non | Activé, les destinataires ne reçoivent pas de notification pour ces messages. |
+
+## Comment installer line-messaging dans Gladys
+
+1. Dans Gladys, ouvrez **Intégrations** : line-messaging apparaît dans le catalogue, aux côtés des intégrations natives, avec un badge communautaire.
+2. Cliquez sur **Installer**. Gladys télécharge l'image Docker (`ghcr.io/lm1lc3n7/gladys-line-messaging:0.1.1`), la démarre dans un bac à sable isolé du cœur, et génère l'interface de l'intégration (appareils, découverte et configuration).
+3. Ouvrez l'écran **Configuration** de l'intégration, remplissez les paramètres, puis enregistrez.
+4. Vous pouvez aussi l'installer directement depuis l'URL de son dépôt : [https://github.com/LM1LC3N7/gladys-line-messaging](https://github.com/LM1LC3N7/gladys-line-messaging).
+
+line-messaging nécessite Gladys `>=5.1.0`. Le catalogue dans Gladys se rafraîchit toutes les heures : une nouvelle version est donc disponible au plus tard une heure après sa sortie.
+
+Vous n'utilisez pas encore Gladys ? C'est gratuit et open source : [suivez le guide d'installation](/fr/docs/) pour démarrer.
+
+## À propos des intégrations externes
+
+line-messaging est une **intégration externe** : une intégration communautaire empaquetée dans un conteneur Docker et publiée sur GitHub, que Gladys installe en un clic et exécute dans un bac à sable isolé de son cœur. Elle est publiée et maintenue par [LM1LC3N7](https://github.com/LM1LC3N7), et non par l'équipe cœur de Gladys.
+
+- [Parcourir toutes les intégrations](/fr/docs/integrations/), natives et communautaires
+- [Créer et publier votre propre intégration externe](/fr/docs/dev/external-integrations/)
+- [Code source sur GitHub](https://github.com/LM1LC3N7/gladys-line-messaging) — [source de cette documentation](https://github.com/LM1LC3N7/gladys-line-messaging/blob/HEAD/docs/fr.md)

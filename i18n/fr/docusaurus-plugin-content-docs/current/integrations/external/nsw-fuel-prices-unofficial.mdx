@@ -1,0 +1,134 @@
+---
+title: "Intégration domotique NSW Fuel Prices (unofficial), gratuite et open source"
+sidebar_label: "NSW Fuel Prices (unofficial)"
+description: "Non officiel. Prix des carburants en Nouvelle-Galles du Sud et Tasmanie (NSW FuelCheck). Gratuite, open source, installable en un clic."
+image: "https://integration-store-storage.gladysassistant.com/covers/LM1LC3N7--gladys-nsw-fuel-prices.png"
+keywords:
+  - "nsw fuel prices (unofficial)"
+  - "domotique nsw fuel prices (unofficial)"
+  - "gladys nsw fuel prices (unofficial)"
+  - "nsw fuel prices (unofficial) gladys assistant"
+  - "intégration externe"
+  - "domotique open source"
+custom_edit_url: null
+---
+
+{/* GENERATED FILE: built by `yarn load-external-integrations` from the
+integration store. Do not edit by hand, edit docs/fr.md in
+https://github.com/LM1LC3N7/gladys-nsw-fuel-prices instead. */}
+
+import ExternalIntegrationHeader from "@site/src/components/ExternalIntegrationHeader";
+
+<ExternalIntegrationHeader integration={{"name":"NSW Fuel Prices (unofficial)","description":"Non officiel. Prix des carburants en Nouvelle-Galles du Sud et Tasmanie (NSW FuelCheck).","owner":"LM1LC3N7","owner_avatar_url":"https://avatars.githubusercontent.com/u/14235706?v=4","repo_url":"https://github.com/LM1LC3N7/gladys-nsw-fuel-prices","cover_url":"https://integration-store-storage.gladysassistant.com/covers/LM1LC3N7--gladys-nsw-fuel-prices.png","type":"device","version":"0.1.1","gladys_version":">=5.3.0","stars":0,"pushed_at":"2026-12-03T05:34:23Z"}} />
+
+Les prix des carburants de Nouvelle-Galles du Sud (et de Tasmanie) dans Gladys : les prix des stations que vous
+suivez, et le prix le plus bas de chaque carburant autour d'un point. Lus dans **NSW FuelCheck** avec la Fuel API
+d'API.NSW.
+
+> Source : NSW FuelCheck, gouvernement de Nouvelle-Galles du Sud (Department of Customer Service), via la Fuel API
+> d'API.NSW. Cette intégration est sans lien avec le gouvernement de Nouvelle-Galles du Sud et n'est pas approuvée par
+> lui. Prix tels que déclarés par les stations : vérifiez le prix à la pompe.
+
+Cette intégration n'a jamais été testée avec une vraie clé : elle suit la documentation d'API.NSW, et ses tests
+jouent une Fuel API scriptée.
+
+## Ce qu'il faut
+
+Un compte API.NSW gratuit : inscrivez-vous sur https://api.nsw.gov.au, créez une application, abonnez-la à la **Fuel
+API** (offre gratuite) et copiez sa **clé d'API** et son **secret d'API**. Tous deux sont gardés par Gladys dans sa
+base, jamais réaffichés, et envoyés seulement à api.onegov.nsw.gov.au.
+
+Codes des stations : cherchez une station sur https://www.fuelcheck.nsw.gov.au ; son code est le code de station
+FuelCheck. Une station de Tasmanie s'écrit `TAS:code` et demande la région « Nouvelle-Galles du Sud et Tasmanie ».
+
+## Configuration
+
+| Champ                   | Sens                                                                                            |
+| ----------------------- | ----------------------------------------------------------------------------------------------- |
+| Clé d'API, secret d'API | De votre application API.NSW abonnée à la Fuel API (obligatoires).                              |
+| Région                  | Nouvelle-Galles du Sud seule (par défaut), ou Nouvelle-Galles du Sud et Tasmanie.               |
+| Carburants              | Codes FuelCheck, 6 au plus : E10, U91, P95, P98, DL, PDL, E85, B20, LPG... Vide : E10, U91, DL. |
+| Stations suivies        | Codes de stations, 10 au plus ; chacune devient un appareil avec un prix par carburant.         |
+| Intervalle de lecture   | 1 à 24 heures (1 par défaut).                                                                   |
+| Le moins cher autour    | Latitude, longitude et rayon (1 à 50 km, 5 par défaut) d'un cercle ; facultatif.                |
+
+## Appareils
+
+- **Un appareil par station suivie** (au nom FuelCheck une fois lu) : un prix par carburant, en dollars australiens
+  par litre (1.899 pour 189,9 c/L). Un prix de plus de 30 jours, absurde ou sans heure n'est pas publié : inconnu,
+  jamais 0.
+- **Carburant le moins cher autour** (si un cercle est défini) : pour chaque carburant, le prix le plus bas mis à jour
+  depuis 7 jours dans le cercle, et la station qui l'affiche (enseigne, nom, adresse, distance). À égalité, la station
+  la plus proche.
+
+Une valeur est publiée quand la station a changé son prix ou l'a confirmé (nouvelle heure FuelCheck).
+
+## Quota : 2 500 appels par mois
+
+L'offre gratuite permet 2 500 appels par mois, appel du jeton compris. L'intégration :
+
+- lit **tous les prix en un appel** par intervalle, quel que soit le nombre de stations, une fois
+  par heure au plus (un essai de plus dans le même tour seulement quand un jeton gardé d'avant est refusé) ; le jeton (environ 12 heures) est réutilisé, soit environ 800 appels par mois à 1 heure ;
+- compte ses appels dans `/data`, par mois civil de Sydney, avant le départ de chaque appel, et **s'arrête à 2 300**
+  jusqu'au premier jour du mois suivant (une marge pour les autres usages de la même clé, qu'elle ne voit pas) ;
+- ne lit jamais plus tôt (tant que `/data` peut être écrit ; l'état dit le contraire) après un redémarrage, une reconnexion, une configuration enregistrée (les prix lus depuis
+  moins de 2 heures resservent sans appel) ou un appui sur le bouton de test ;
+- met tous les appels en pause après un 429 (Retry-After respecté), un 5xx ou une autre réponse inattendue : 15 ou
+  30 minutes, doublées à chaque fois, 6 heures au plus.
+
+## Clé refusée
+
+Quand API.NSW refuse la clé ou le secret (`invalid_client` au jeton), plus rien n'est envoyé : l'état le dit et
+l'intégration attend de nouveaux identifiants, ou un appui sur **Voir la dernière lecture / réessayer la clé** (un
+essai par appui). Un jeton refusé sur l'appel des prix n'est pas un refus de la clé : un nouveau jeton, un essai de
+plus, puis une pause.
+
+## État et bouton de test
+
+L'état donne l'heure de la dernière lecture, les stations introuvables ou sans prix actuel, les appels comptés ce
+mois-ci et la prochaine lecture. Le bouton de test montre la même chose ; il n'appelle l'API que pour réessayer des
+identifiants refusés.
+
+## Vie privée
+
+La clé, le secret et le jeton n'apparaissent jamais dans les journaux, l'état ni `/data`. Le centre du cercle n'est
+jamais journalisé. `/data` garde l'heure de la dernière lecture, le compte des appels, une pause, les noms des
+stations et ce qui a été publié ; une clé refusée n'y est gardée que sous deux empreintes salées de 8 bits.
+
+## Paramètres de configuration
+
+Voici les paramètres demandés par NSW Fuel Prices (unofficial) dans son écran de configuration dans Gladys.
+
+| Paramètre | Type | Obligatoire | Description |
+| --- | --- | --- | --- |
+| Prix des carburants NSW FuelCheck | `section` | Non | Prix des stations suivies et prix le plus bas autour d'un point, lus avec la Fuel API d'API.NSW (NSW FuelCheck), clé et secret gratuits. L'offre gratuite permet 2 500 appels par mois : cette intégration lit tous les prix en un appel par intervalle (1 heure au moins), compte ses appels et s'arrête à 2 300 jusqu'au mois suivant. Source : NSW FuelCheck, gouvernement de Nouvelle-Galles du Sud. Sans lien avec le gouvernement de Nouvelle-Galles du Sud ni approuvé par lui ; prix tels que déclarés par les stations, vérifiez le prix à la pompe. |
+| Clé d'API | `secret` | Oui | La clé d'API de votre application API.NSW abonnée à la Fuel API. Gardé par Gladys dans sa base, jamais réaffiché, envoyé seulement à api.onegov.nsw.gov.au. |
+| Secret d'API | `secret` | Oui | Le secret d'API de la même application. Gardé par Gladys dans sa base, jamais réaffiché, envoyé seulement à api.onegov.nsw.gov.au. |
+| Région | `select` | Non | Nouvelle-Galles du Sud seule (réponse plus petite), ou Nouvelle-Galles du Sud et Tasmanie (nécessaire pour une station de Tasmanie). Un appel dans les deux cas. |
+| Carburants | `string` | Non | Codes de carburant FuelCheck, séparés par des virgules, 6 au plus : E10, U91, P95, P98, DL, PDL, E85, B20, LPG... Vide : E10, U91, DL. |
+| Stations suivies | `string` | Non | Codes de stations FuelCheck, séparés par des virgules, 10 au plus ; une station de Tasmanie s'écrit TAS:code. Chacune devient un appareil avec un prix par carburant. |
+| Intervalle de lecture (heures) | `number` | Non | De 1 à 24 heures. Un appel par lecture, plus un jeton environ deux fois par jour : environ 800 appels par mois à 1 heure. |
+| Langue | `select` | Non | Langue des noms des appareils et des fonctions. |
+| Le moins cher autour (facultatif) | `section` | Non | Un cercle autour d'un point : pour chaque carburant, le prix le plus bas mis à jour depuis 7 jours et la station qui l'affiche, sur un appareil. Laissez la latitude et la longitude vides pour le désactiver. |
+| Latitude | `number` | Non | Centre du cercle (degrés décimaux, négatif : sud). |
+| Longitude | `number` | Non | Centre du cercle (degrés décimaux). |
+| Rayon (km) | `number` | Non | De 1 à 50 km. |
+
+## Comment installer NSW Fuel Prices (unofficial) dans Gladys
+
+1. Dans Gladys, ouvrez **Intégrations** : NSW Fuel Prices (unofficial) apparaît dans le catalogue, aux côtés des intégrations natives, avec un badge communautaire.
+2. Cliquez sur **Installer**. Gladys télécharge l'image Docker (`ghcr.io/lm1lc3n7/gladys-nsw-fuel-prices:0.1.1`), la démarre dans un bac à sable isolé du cœur, et génère l'interface de l'intégration (appareils, découverte et configuration).
+3. Ouvrez l'écran **Configuration** de l'intégration, remplissez les paramètres, puis enregistrez.
+4. Vous pouvez aussi l'installer directement depuis l'URL de son dépôt : [https://github.com/LM1LC3N7/gladys-nsw-fuel-prices](https://github.com/LM1LC3N7/gladys-nsw-fuel-prices).
+
+NSW Fuel Prices (unofficial) nécessite Gladys `>=5.3.0`. Le catalogue dans Gladys se rafraîchit toutes les heures : une nouvelle version est donc disponible au plus tard une heure après sa sortie.
+
+Vous n'utilisez pas encore Gladys ? C'est gratuit et open source : [suivez le guide d'installation](/fr/docs/) pour démarrer.
+
+## À propos des intégrations externes
+
+NSW Fuel Prices (unofficial) est une **intégration externe** : une intégration communautaire empaquetée dans un conteneur Docker et publiée sur GitHub, que Gladys installe en un clic et exécute dans un bac à sable isolé de son cœur. Elle est publiée et maintenue par [LM1LC3N7](https://github.com/LM1LC3N7), et non par l'équipe cœur de Gladys.
+
+- [Parcourir toutes les intégrations](/fr/docs/integrations/), natives et communautaires
+- [Créer et publier votre propre intégration externe](/fr/docs/dev/external-integrations/)
+- [Code source sur GitHub](https://github.com/LM1LC3N7/gladys-nsw-fuel-prices) — [source de cette documentation](https://github.com/LM1LC3N7/gladys-nsw-fuel-prices/blob/HEAD/docs/fr.md)
