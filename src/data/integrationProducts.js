@@ -17,7 +17,7 @@
  * they work in every Amazon store.
  *
  * An integration with nothing to buy on Amazon (a web service, a car, a heat
- * pump fitted by an installer...) simply has no entry. The weekly refresh
+ * pump fitted by an installer...) simply has no entry. The scheduled refresh
  * lists the integrations new to the store that have none, see
  * .github/workflows/refresh-external-integrations.yml.
  *
