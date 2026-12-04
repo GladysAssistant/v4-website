@@ -156,8 +156,8 @@ function useRelativeDays(locale) {
   }, [now, locale]);
 }
 
-// The community catalog: the committed snapshot (refreshed every week) on the
-// server and on the first render, so that hydration matches the HTML; then,
+// The community catalog: the committed snapshot (refreshed twice a week) on
+// the server and on the first render, so that hydration matches the HTML; then,
 // once mounted, the live store index, rebuilt every hour, so that a newly
 // published integration shows up without waiting for the next refresh. If the
 // request fails (offline, blocked), the snapshot stays.
