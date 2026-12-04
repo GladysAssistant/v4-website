@@ -19,7 +19,7 @@ https://github.com/prohand/gladys-olvid instead. */}
 
 import ExternalIntegrationHeader from "@site/src/components/ExternalIntegrationHeader";
 
-<ExternalIntegrationHeader integration={{"name":"Olvid","description":"Converse con su casa desde Olvid, la mensajería cifrada de extremo a extremo.","owner":"prohand","owner_avatar_url":"https://avatars.githubusercontent.com/u/20227162?v=4","repo_url":"https://github.com/prohand/gladys-olvid","cover_url":"https://integration-store-storage.gladysassistant.com/covers/prohand--gladys-olvid.png","type":"communication","version":"1.4.3","gladys_version":">=5.3.0","stars":0,"pushed_at":"2026-11-29T11:25:15Z"}} />
+<ExternalIntegrationHeader integration={{"name":"Olvid","description":"Converse con su casa desde Olvid, la mensajería cifrada de extremo a extremo.","owner":"prohand","owner_avatar_url":"https://avatars.githubusercontent.com/u/20227162?v=4","repo_url":"https://github.com/prohand/gladys-olvid","cover_url":"https://integration-store-storage.gladysassistant.com/covers/prohand--gladys-olvid.png","type":"communication","version":"1.5.0","gladys_version":">=5.3.0","stars":0,"pushed_at":"2026-12-03T12:15:52Z"}} />
 
 Esta integración añade [Olvid](https://olvid.io) como canal de chat en Gladys,
 exactamente igual que la integración de Telegram: haga una pregunta a su casa
@@ -78,7 +78,17 @@ Después puede ajustar, si lo desea:
 | Campo             | Valor                                                   |
 | ----------------- | ------------------------------------------------------- |
 | Nombre / apellido | el nombre mostrado a sus contactos («Gladys Assistant») |
-| Número del perfil | `0` (Gladys toma el primer perfil, o crea uno)          |
+
+Un cambio de nombre se aplica enseguida al perfil de Olvid: sus contactos ven el
+nuevo.
+
+Para dar una **foto de perfil** a Gladys, use el botón **Cambiar la foto del
+perfil**: pegue la dirección (`https://…`) de una imagen JPEG o PNG de 5 MB como
+máximo. Gladys la descarga y la pone en su perfil de Olvid. Deje la dirección
+vacía para quitar la foto.
+
+La última sección de la página, **Solo para mi propio daemon**, se queda vacía
+cuando Gladys gestiona el daemon.
 
 > Su **identidad de Olvid** (perfil, contactos, mensajes) se encuentra en el
 > volumen del contenedor del daemon, gestionado por Gladys junto con los datos
@@ -147,12 +157,17 @@ conversación individual.
 
 Si **ya** ejecuta un daemon de Olvid — porque lo usa para otros bots, o porque
 quiere controlar su versión y sus copias de seguridad —, cambie el campo
-**Daemon de Olvid** a «Mi propio daemon» y rellene:
+**Daemon de Olvid** a «Mi propio daemon» y rellene la última sección de la
+página, **Solo para mi propio daemon**:
 
-| Campo                   | Valor                                       |
-| ----------------------- | ------------------------------------------- |
-| URL del daemon de Olvid | `http://olvid-daemon:50051`                 |
-| Clave de cliente admin  | el valor de `OLVID_ADMIN_CLIENT_KEY_GLADYS` |
+| Campo                   | Valor                                                                |
+| ----------------------- | -------------------------------------------------------------------- |
+| URL del daemon de Olvid | `http://olvid-daemon:50051`                                          |
+| Clave de cliente admin  | el valor de `OLVID_ADMIN_CLIENT_KEY_GLADYS`                          |
+| Número del perfil       | `0` (Gladys toma el primer perfil, o crea uno) o el que se va a usar |
+
+En su propio daemon, un perfil existente conserva su nombre: Gladys solo lo
+renombra si cambia el nombre o el apellido en el formulario.
 
 Gladys detiene entonces el daemon que gestionaba, para que nunca se ejecuten dos
 clientes de Olvid en paralelo. El daemon debe ser accesible desde el contenedor
@@ -180,17 +195,18 @@ services:
 
 ## Solución de problemas
 
-| Síntoma                                                    | Causa probable                                                                                                                                                                                                                                                                                                                            |
-| ---------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| «Iniciando el daemon de Olvid…» que no avanza              | La descarga de la imagen sigue en curso, o ha fallado: consulte los registros de la integración.                                                                                                                                                                                                                                          |
-| «El contenedor del daemon de Olvid se ha detenido»         | El daemon se cerró al arrancar: sus propios registros, en Gladys, indican el motivo.                                                                                                                                                                                                                                                      |
-| «Daemon de Olvid inaccesible»                              | El daemon no ha terminado de arrancar (la integración lo reintenta por sí sola). Con su propio daemon: URL o red Docker.                                                                                                                                                                                                                  |
-| `unauthenticated` en la prueba de conexión                 | Con su propio daemon: la clave de cliente admin no coincide con la del contenedor del daemon.                                                                                                                                                                                                                                             |
-| La invitación se queda bloqueada                           | El código de 4 cifras no se intercambió en ambos sentidos (acciones «Invitaciones en curso» y «Validar una invitación»).                                                                                                                                                                                                                  |
-| «Su cuenta de Olvid aún no está vinculada a Gladys»        | El código de vinculación nunca se envió, o ha caducado (15 minutos).                                                                                                                                                                                                                                                                      |
-| No llega nada tras un reinicio                             | Los mensajes recibidos sin conexión se procesan de nuevo al arrancar; consulte los registros de la integración.                                                                                                                                                                                                                           |
-| Una notificación de escena nunca llegó                     | Se envió mientras el daemon estaba detenido y esperó más de 5 minutos, o se acumularon más de 20 mensajes: los registros de la integración lo indican.                                                                                                                                                                                    |
-| «Conexión con el daemon de Olvid perdida» de vez en cuando | El contenedor del daemon se detuvo — casi siempre porque el propio Gladys se reinició. La integración lo detecta enseguida, lo vuelve a iniciar si es necesario y se reconecta en pocos segundos; un daemon que ya está en marcha nunca se reinicia. El motivo de una parada puntual está en los registros del contenedor `olvid-daemon`. |
+| Síntoma                                                                      | Causa probable                                                                                                                                                                                                                                                                                                                            |
+| ---------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Registros: `Gladys does not answer on 172.30.0.1:…` (or `connect ETIMEDOUT`) | Un cortafuegos en la máquina de Gladys descarta el tráfico de la red Docker de las integraciones (`172.30.0.0/24`) hacia Gladys. Permítalo hacia el puerto indicado en el registro, por ejemplo `sudo ufw allow from 172.30.0.0/24 to any port 8080 proto tcp`.                                                                           |
+| «Iniciando el daemon de Olvid…» que no avanza                                | La descarga de la imagen sigue en curso, o ha fallado: consulte los registros de la integración.                                                                                                                                                                                                                                          |
+| «El contenedor del daemon de Olvid se ha detenido»                           | El daemon se cerró al arrancar: sus propios registros, en Gladys, indican el motivo.                                                                                                                                                                                                                                                      |
+| «Daemon de Olvid inaccesible»                                                | El daemon no ha terminado de arrancar (la integración lo reintenta por sí sola). Con su propio daemon: URL o red Docker.                                                                                                                                                                                                                  |
+| `unauthenticated` en la prueba de conexión                                   | Con su propio daemon: la clave de cliente admin no coincide con la del contenedor del daemon.                                                                                                                                                                                                                                             |
+| La invitación se queda bloqueada                                             | El código de 4 cifras no se intercambió en ambos sentidos (acciones «Invitaciones en curso» y «Validar una invitación»).                                                                                                                                                                                                                  |
+| «Su cuenta de Olvid aún no está vinculada a Gladys»                          | El código de vinculación nunca se envió, o ha caducado (15 minutos).                                                                                                                                                                                                                                                                      |
+| No llega nada tras un reinicio                                               | Los mensajes recibidos sin conexión se procesan de nuevo al arrancar; consulte los registros de la integración.                                                                                                                                                                                                                           |
+| Una notificación de escena nunca llegó                                       | Se envió mientras el daemon estaba detenido y esperó más de 5 minutos, o se acumularon más de 20 mensajes: los registros de la integración lo indican.                                                                                                                                                                                    |
+| «Conexión con el daemon de Olvid perdida» de vez en cuando                   | El contenedor del daemon se detuvo — casi siempre porque el propio Gladys se reinició. La integración lo detecta enseguida, lo vuelve a iniciar si es necesario y se reconecta en pocos segundos; un daemon que ya está en marcha nunca se reinicia. El motivo de una parada puntual está en los registros del contenedor `olvid-daemon`. |
 
 Los registros de la integración (`LOG_LEVEL=debug` para más detalle) muestran
 cada paso: aprovisionamiento del perfil, invitaciones, mensajes entrantes.
@@ -202,19 +218,20 @@ Estos son los parámetros que Olvid te pide en su pantalla de configuración en 
 | Parámetro | Tipo | Obligatorio | Descripción |
 | --- | --- | --- | --- |
 | Cómo funciona | `section` | No | Olvid no tiene API de bots en la nube: los mensajes pasan por un daemon de Olvid que aloja su perfil personal de Olvid. Gladys ejecuta ese daemon por usted, en su propio contenedor, con una clave que genera ella misma — no hay nada que instalar a mano. Use los botones de abajo para presentar Gladys a su aplicación Olvid y, después, vincule su cuenta. |
-| Daemon de Olvid | `select` | No | Gestionado por Gladys: el daemon se ejecuta en un contenedor que Gladys inicia, mantiene en marcha y protege con una clave generada — deje vacíos los dos campos de abajo. Elija su propio daemon solo si ya ejecuta uno y, en ese caso, rellénelos. |
-| URL del daemon de Olvid | `string` | No | Solo para su propio daemon: punto de acceso gRPC, accesible desde este contenedor. http:\/\/ sin cifrar, https:\/\/ si el daemon ofrece TLS. |
-| Clave de cliente admin | `secret` | No | Solo para su propio daemon: su valor OLVID_ADMIN_CLIENT_KEY_*. Gladys la usa una sola vez para elegir su perfil y crear su propia clave. |
-| Número del perfil de Olvid | `number` | No | Perfil del daemon que se va a usar. Deje 0 para tomar el primero, y crear uno si el daemon está vacío. |
-| Nombre del perfil | `string` | No | Nombre mostrado a sus contactos, utilizado cuando Gladys crea el perfil de Olvid. |
+| Daemon de Olvid | `select` | No | Gestionado por Gladys: el daemon se ejecuta en un contenedor que Gladys inicia, mantiene en marcha y protege con una clave generada — no hay nada más que rellenar. Elija su propio daemon solo si ya ejecuta uno y, en ese caso, rellene la última sección de esta página. |
+| Nombre del perfil | `string` | No | Nombre con el que sus contactos de Olvid ven a Gladys. Un cambio se aplica enseguida al perfil de Olvid. |
 | Apellido del perfil | `string` | No |  |
 | Aceptar invitaciones automáticamente | `boolean` | No | Gladys acepta las invitaciones que recibe, así que solo tiene que intercambiar el código de 4 cifras. Las invitaciones de grupo nunca se aceptan. |
 | Conservación de los mensajes (días) | `number` | No | El daemon de Olvid elimina los mensajes más antiguos que este plazo. 0 lo conserva todo. |
+| Solo para mi propio daemon | `section` | No | Deje estos campos vacíos cuando Gladys gestiona el daemon: solo se usan en el modo «Mi propio daemon». |
+| URL del daemon de Olvid | `string` | No | Solo para su propio daemon: punto de acceso gRPC, accesible desde este contenedor. http:\/\/ sin cifrar, https:\/\/ si el daemon ofrece TLS. |
+| Clave de cliente admin | `secret` | No | Solo para su propio daemon: su valor OLVID_ADMIN_CLIENT_KEY_*. Gladys la usa una sola vez para elegir su perfil y crear su propia clave. |
+| Número del perfil de Olvid | `number` | No | Solo para su propio daemon: el perfil que se va a usar. Deje 0 para tomar el primero, y crear uno si el daemon está vacío. |
 
 ## Cómo instalar Olvid en Gladys
 
 1. En Gladys, abre **Integraciones**: Olvid aparece en el catálogo junto a las integraciones nativas, con una insignia de comunidad.
-2. Haz clic en **Instalar**. Gladys descarga la imagen Docker (`ghcr.io/prohand/gladys-olvid:1.4.3`), la ejecuta en un entorno aislado del núcleo y genera la interfaz de la integración (dispositivos, descubrimiento y configuración).
+2. Haz clic en **Instalar**. Gladys descarga la imagen Docker (`ghcr.io/prohand/gladys-olvid:1.5.0`), la ejecuta en un entorno aislado del núcleo y genera la interfaz de la integración (dispositivos, descubrimiento y configuración).
 3. Abre la pantalla de **Configuración** de la integración, rellena los parámetros y guarda.
 4. También puedes instalarla directamente desde la URL de su repositorio: [https://github.com/prohand/gladys-olvid](https://github.com/prohand/gladys-olvid).
 

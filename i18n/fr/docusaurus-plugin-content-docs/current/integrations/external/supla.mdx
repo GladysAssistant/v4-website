@@ -1,0 +1,146 @@
+---
+title: "Intégration domotique SUPLA, gratuite et open source"
+sidebar_label: "SUPLA"
+description: "SUPLA Cloud : capteurs, lumières, relais, volets roulants, portails et serrures. Gratuite, open source, installable en un clic."
+image: "https://integration-store-storage.gladysassistant.com/covers/LM1LC3N7--gladys-supla.png"
+keywords:
+  - "supla"
+  - "domotique supla"
+  - "gladys supla"
+  - "supla gladys assistant"
+  - "intégration externe"
+  - "domotique open source"
+custom_edit_url: null
+---
+
+{/* GENERATED FILE: built by `yarn load-external-integrations` from the
+integration store. Do not edit by hand, edit docs/fr.md in
+https://github.com/LM1LC3N7/gladys-supla instead. */}
+
+import ExternalIntegrationHeader from "@site/src/components/ExternalIntegrationHeader";
+
+<ExternalIntegrationHeader integration={{"name":"SUPLA","description":"SUPLA Cloud : capteurs, lumières, relais, volets roulants, portails et serrures.","owner":"LM1LC3N7","owner_avatar_url":"https://avatars.githubusercontent.com/u/14235706?v=4","repo_url":"https://github.com/LM1LC3N7/gladys-supla","cover_url":"https://integration-store-storage.gladysassistant.com/covers/LM1LC3N7--gladys-supla.png","type":"device","version":"0.1.2","gladys_version":">=5.1.0","stars":0,"pushed_at":"2026-12-03T04:39:27Z"}} />
+
+Gladys lit votre installation SUPLA par **SUPLA Cloud** (cloud.supla.org, ou
+votre propre SUPLA Cloud auto-hébergé) et son API v3, avec un jeton d'accès
+personnel. Chaque canal d'un type géré devient un appareil à ajouter depuis la
+Découverte.
+
+Intégration non officielle, sans lien avec SUPLA. Jamais testé avec un vrai
+appareil : écrite d'après la description de l'API de SUPLA Cloud et testée
+contre un serveur simulé.
+
+## Mise en place
+
+1. Dans SUPLA Cloud : **Mon compte**, **Intégrations**, **Jetons d'accès
+   personnels**, **Générer**. Droits : **Canaux (lecture)**, plus **Canaux
+   (exécuter des actions)** pour les commandes.
+2. Copiez le jeton entier : sa seconde partie (après le point) est l'adresse de
+   votre SUPLA Cloud. Gladys n'envoie le jeton qu'à ce serveur, en HTTPS, avec
+   un certificat valide et un nom de domaine public (un SUPLA Cloud
+   auto-hébergé avec un certificat auto-signé, une adresse IP ou `localhost`
+   ne sont pas pris en charge).
+3. Collez-le dans la configuration de l'intégration, enregistrez, puis ajoutez
+   les appareils depuis la Découverte.
+
+## Ce qui est lu
+
+| Fonction SUPLA                                                                                     | Fonctions Gladys                                  |
+| -------------------------------------------------------------------------------------------------- | ------------------------------------------------- |
+| Thermomètre, humidité, température et humidité, pression                                           | température (°C), humidité (%), pression (hPa)    |
+| Capteurs d'ouverture (portail, portillon, porte de garage, porte, volet, fenêtre, fenêtre de toit) | fermé (1 fermé, 0 ouvert)                         |
+| Interrupteur d'éclairage, variateur, éclairage RVB, variateur et RVB                               | marche, luminosité, couleur                       |
+| Interrupteur de puissance, minuterie d'escalier                                                    | relais (marche/arrêt)                             |
+| Volet roulant                                                                                      | ouvrir / fermer / arrêter, position (% ouvert)    |
+| Portail, porte de garage                                                                           | fermé (capteur associé), boutons Ouvrir et Fermer |
+| Serrure de portillon, serrure de porte                                                             | bouton Ouvrir                                     |
+
+Thermostats, compteurs, vannes et autres fonctions sont laissés de côté (le
+statut les compte). Un canal hors ligne dans SUPLA Cloud ne publie rien et
+affiche un badge « hors ligne » ; un « pas de valeur » d'un capteur (comme
+-275 °C) n'est jamais publié.
+
+Les canaux sont lus toutes les 60 s par défaut (30 à 3600), une requête par
+lecture. SUPLA Cloud limite les requêtes d'API d'un compte : quand il en reste
+peu, les lectures attendent la remise à zéro ; un 429 ou un 5xx met les
+lectures en pause (1 min à 6 h, croissante, gardée après un redémarrage).
+
+## Commandes et options
+
+- **Jamais bloquées** : éteindre une lumière ou un relais, arrêter un volet,
+  fermer un portail. Elles ne sont refusées que dans ces cas : l'intégration
+  n'a pas de jeton valide ; SUPLA Cloud répond une erreur (action impossible
+  sur ce canal, ou jeton sans le droit « exécuter des actions ») ; le réseau
+  ne permet pas de l'envoyer en 3,5 s (« rien envoyé » ; un Éteindre est alors
+  gardé, voir plus bas). Aucune option, pause, quota, jeton refusé, canal hors
+  ligne, lecture, autre commande en cours, bouton Tester ni nouveau jeton
+  enregistré ne les retient ni ne les coupe en vol. Un Éteindre que SUPLA
+  Cloud n'a pas pris (pas parti, 429, 5xx, réseau, sans réponse) est gardé
+  jusqu'à ce qu'une lecture, partie après lui, montre le canal éteint : tant
+  qu'il se lit allumé, les lectures suivantes le renvoient (3 fois au plus,
+  10 min au plus). Un Éteindre pris par SUPLA Cloud (2xx) n'est plus jamais
+  renvoyé de lui-même : si une lecture ensuite montre le canal allumé, c'est
+  un rallumage par quelqu'un d'autre (appli SUPLA, interrupteur) ;
+  l'intégration l'accepte, oublie cet Éteindre et le dit une fois dans son
+  statut et son journal. Une commande plus récente de ce canal annule un
+  Éteindre gardé seulement si SUPLA Cloud l'accepte (2xx) ; refusée (4xx, 429)
+  ou sans réponse, l'Éteindre reste gardé. Une fois le canal lu éteint, il
+  n'est plus renvoyé : un allumage ensuite par l'appli SUPLA ou un
+  interrupteur n'est pas visé.
+  Un Fermer n'est jamais renvoyé de lui-même : une impulsion de plus pourrait
+  rouvrir le portail.
+- **Derrière une option, désactivée par défaut** : allumer un relais
+  (_Autoriser l'allumage des relais_), ouvrir un portail ou une porte de
+  garage (_Autoriser l'ouverture des portails et portes de garage_), ouvrir
+  une serrure (_Autoriser l'ouverture des serrures_). Fermer une porte de
+  garage exige aussi l'option des portails : une porte à bascule bouge à
+  chaque impulsion, quelle que soit sa position (l'option est relue juste
+  avant chaque envoi : décochée au dernier moment, rien n'est envoyé). Pendant 30 s après un Fermer,
+  l'Ouvrir de ce portail ou de cette porte de garage est refusé.
+- **Libres** : allumer une lumière, luminosité, couleur, ouvrir, fermer et
+  positionner un volet roulant.
+
+Chaque commande (sauf celles jamais bloquées) lit d'abord le canal (fonction,
+connexion, état), est revérifiée juste avant l'envoi et répond à Gladys en
+3,5 s. Elle est « faite » quand une lecture suivante le montre (relectures à
+3, 10 et 30 s) ; le résultat reste 10 min dans le statut de l'intégration.
+
+## Vie privée
+
+Le jeton est gardé par Gladys dans sa base, jamais réaffiché, jamais écrit
+dans les journaux, le statut ni /data. Un jeton refusé ne laisse dans /data
+qu'une marque salée de 16 bits, pour ne pas le réessayer tout seul après un
+redémarrage.
+
+## Paramètres de configuration
+
+Voici les paramètres demandés par SUPLA dans son écran de configuration dans Gladys.
+
+| Paramètre | Type | Obligatoire | Description |
+| --- | --- | --- | --- |
+| Fonctionnement | `section` | Non | Gladys lit votre installation SUPLA par l'API v3 de SUPLA Cloud (cloud.supla.org ou votre propre SUPLA Cloud auto-hébergé) avec un jeton d'accès personnel : thermomètres, capteurs d'humidité et de pression, capteurs d'ouverture, lumières (marche/arrêt, luminosité, couleur), relais, volets roulants, portails, portes de garage et serrures, comme appareils à ajouter depuis la Découverte. Éteindre une lumière, arrêter un volet et fermer un portail ne sont jamais bloqués. Allumer un relais, ouvrir un portail ou une porte de garage (fermer une porte de garage aussi) et ouvrir une serrure sont chacun désactivés tant que vous ne les autorisez pas plus bas. Les thermostats ne sont pas encore gérés. Jamais testé avec un vrai appareil. Intégration non officielle, sans lien avec SUPLA. |
+| Jeton d'accès personnel SUPLA | `secret` | Oui | SUPLA Cloud, Mon compte, Intégrations, Jetons d'accès personnels, Générer. Droits : Canaux (lecture) pour lire, plus Canaux (exécuter des actions) pour les commandes. Copiez le jeton entier (il se termine par l'adresse de votre SUPLA Cloud). Gardé par Gladys dans sa base, jamais réaffiché, envoyé seulement à SUPLA Cloud (le serveur indiqué dans le jeton, en HTTPS). Si SUPLA Cloud le refuse, Gladys s'arrête jusqu'à l'enregistrement d'un autre ou un clic sur Tester. |
+| Intervalle de rafraîchissement (s) | `number` | Non | Fréquence de lecture des canaux, en secondes (30 à 3600). Une requête par lecture ; SUPLA Cloud limite les requêtes d'API d'un compte. |
+| Autoriser l'allumage des relais | `boolean` | Non | Interrupteurs de puissance et minuteries d'escalier : désactivé par défaut, un relais peut seulement être éteint. Un relais peut alimenter n'importe quoi (radiateur, pompe, moteur de portail) : autorisez-le seulement si vous savez ce que chaque relais commande. |
+| Autoriser l'ouverture des portails et portes de garage | `boolean` | Non | Désactivé par défaut : les boutons Ouvrir des portails et portes de garage sont refusés. Fermer un portail n'est jamais bloqué ; Fermer une porte de garage exige aussi cette option (une porte à bascule bouge à chaque impulsion, quelle que soit sa position). |
+| Autoriser l'ouverture des serrures | `boolean` | Non | Désactivé par défaut : le bouton Ouvrir des serrures de porte et de portillon est refusé. |
+| Langue des noms et messages | `select` | Non |  |
+
+## Comment installer SUPLA dans Gladys
+
+1. Dans Gladys, ouvrez **Intégrations** : SUPLA apparaît dans le catalogue, aux côtés des intégrations natives, avec un badge communautaire.
+2. Cliquez sur **Installer**. Gladys télécharge l'image Docker (`ghcr.io/lm1lc3n7/gladys-supla:0.1.2`), la démarre dans un bac à sable isolé du cœur, et génère l'interface de l'intégration (appareils, découverte et configuration).
+3. Ouvrez l'écran **Configuration** de l'intégration, remplissez les paramètres, puis enregistrez.
+4. Vous pouvez aussi l'installer directement depuis l'URL de son dépôt : [https://github.com/LM1LC3N7/gladys-supla](https://github.com/LM1LC3N7/gladys-supla).
+
+SUPLA nécessite Gladys `>=5.1.0`. Le catalogue dans Gladys se rafraîchit toutes les heures : une nouvelle version est donc disponible au plus tard une heure après sa sortie.
+
+Vous n'utilisez pas encore Gladys ? C'est gratuit et open source : [suivez le guide d'installation](/fr/docs/) pour démarrer.
+
+## À propos des intégrations externes
+
+SUPLA est une **intégration externe** : une intégration communautaire empaquetée dans un conteneur Docker et publiée sur GitHub, que Gladys installe en un clic et exécute dans un bac à sable isolé de son cœur. Elle est publiée et maintenue par [LM1LC3N7](https://github.com/LM1LC3N7), et non par l'équipe cœur de Gladys.
+
+- [Parcourir toutes les intégrations](/fr/docs/integrations/), natives et communautaires
+- [Créer et publier votre propre intégration externe](/fr/docs/dev/external-integrations/)
+- [Code source sur GitHub](https://github.com/LM1LC3N7/gladys-supla) — [source de cette documentation](https://github.com/LM1LC3N7/gladys-supla/blob/HEAD/docs/fr.md)

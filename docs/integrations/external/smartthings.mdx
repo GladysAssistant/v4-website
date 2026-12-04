@@ -20,7 +20,7 @@ https://github.com/callemand/gladys-smartthings instead. */}
 import ExternalIntegrationHeader from "@site/src/components/ExternalIntegrationHeader";
 import ExternalIntegrationProducts from "@site/src/components/ExternalIntegrationProducts";
 
-<ExternalIntegrationHeader integration={{"name":"SmartThings","description":"Control your Samsung SmartThings switches, lights, locks, shades and sensors from Gladys.","owner":"callemand","owner_avatar_url":"https://avatars.githubusercontent.com/u/11317212?v=4","repo_url":"https://github.com/callemand/gladys-smartthings","cover_url":"https://integration-store-storage.gladysassistant.com/covers/callemand--gladys-smartthings.png","type":"device","version":"1.1.0","gladys_version":">=4.62.0","stars":0,"pushed_at":"2026-10-20T12:17:34Z"}} />
+<ExternalIntegrationHeader integration={{"name":"SmartThings","description":"Control your Samsung SmartThings switches, lights, locks, shades and sensors from Gladys.","owner":"callemand","owner_avatar_url":"https://avatars.githubusercontent.com/u/11317212?v=4","repo_url":"https://github.com/callemand/gladys-smartthings","cover_url":"https://integration-store-storage.gladysassistant.com/covers/callemand--gladys-smartthings.png","type":"device","version":"1.2.0","gladys_version":">=4.62.0","stars":0,"pushed_at":"2026-12-04T07:33:03Z"}} />
 
 <ExternalIntegrationProducts name={"SmartThings"} products={[{"label":"Aeotec Smart Home Hub","href":"https://www.amazon.com/s?k=Aeotec+Smart+Home+Hub&tag=gladproj-20"}]} />
 
@@ -62,9 +62,62 @@ component of consumer devices). Devices exposing only unsupported capabilities
   the SmartThings mobile app.
 - Internet access on your Gladys instance: this integration talks to the
   SmartThings cloud (`api.smartthings.com`).
-- A **Personal Access Token** (see below).
+- Either a **SmartThings OAuth-In app** (recommended, see below), or a
+  **Personal Access Token**, which expires after 24 hours.
 
-## Getting a Personal Access Token
+## Connecting with OAuth2 (recommended)
+
+SmartThings Personal Access Tokens created since late 2024 expire after 24
+hours. With OAuth2, the integration renews its access by itself: you connect
+once and never paste a token again.
+
+### 1. Create a SmartThings OAuth-In app (once)
+
+This is done with the [SmartThings CLI](https://developer.smartthings.com/docs/sdks/cli/)
+(`npm install -g @smartthings/cli`, or Homebrew on macOS):
+
+```sh
+smartthings apps:create
+```
+
+Answer the questions:
+
+- **What kind of app?** → `OAuth-In App`;
+- **Display name** → for example `Gladys`;
+- **Scopes** → select `r:devices:*`, `x:devices:*` and `r:locations:*`;
+- **Redirect URIs** → `https://my.gladysassistant.com/redirect/oauth`.
+
+The CLI prints an **OAuth Client Id** and an **OAuth Client Secret**. The secret
+is shown **only once**: copy both.
+
+The redirect URI is the Gladys relay: SmartThings sends you back there, and it
+forwards you to your own Gladys instance, whatever its address (no public HTTPS
+address needed on your side).
+
+If you access Gladys over HTTPS (Gladys Plus or your own domain), the
+Configuration screen offers **"Use the address of my instance instead"** under
+the Connect button. When it is ticked, Gladys sends the address it shows there
+(for example
+`https://plus.gladysassistant.com/dashboard/integration/device/external/<integration>/oauth-callback`)
+instead of the relay: declare that exact address in the app too, otherwise
+SmartThings answers `'redirect_uri' could not be validated`. An app can list
+several redirect URIs.
+
+### 2. Connect from Gladys
+
+1. Open the integration **Configuration** screen.
+2. Paste the **Client id** and the **Client secret**, then **save**.
+3. Click **Connect**: the SmartThings authorization page opens. Sign in, pick
+   the location to share and confirm.
+4. You are sent back to Gladys: the integration stores the tokens (never shown
+   in the interface) and loads your devices.
+
+The access token lives 24 hours; the integration refreshes it a few hours before
+it expires, and checks every hour even when no device is polled. SmartThings
+cancels an authorization left unused for 29 days: as long as the integration
+runs, this never happens.
+
+## Alternative: a Personal Access Token
 
 1. Open **https://account.smartthings.com/tokens** and sign in with your
    Samsung / SmartThings account.
@@ -76,31 +129,45 @@ component of consumer devices). Devices exposing only unsupported capabilities
 5. Click **Generate token**. The token is shown **only once** — copy it.
 
 > ⚠️ Since late 2024, newly created SmartThings Personal Access Tokens **expire
-> after 24 hours**. This is fine for testing; for permanent use you will need to
-> regenerate the token or use an OAuth2-based setup in a future version of the
-> integration.
+> after 24 hours**: the integration then stops until you paste a new one. Use
+> OAuth2 (above) for permanent use. Once an account is connected with OAuth2,
+> the token field is ignored.
 
 ## Configuration
 
 1. Install the integration from the Gladys store.
-2. Open its **Configuration** screen and paste your **Personal Access Token**
-   (stored as a secret, never displayed back).
-3. Save. The integration connects to SmartThings and loads your devices.
+2. Open its **Configuration** screen and connect your account with OAuth2 (see
+   above), or paste a **Personal Access Token** (stored as a secret, never
+   displayed back) and save.
+3. The integration connects to SmartThings and loads your devices.
 4. Open the **Discovery** screen: your devices are listed there. Add the ones
    you want, then place them in your rooms and dashboards like any Gladys
    device.
 
-To use another SmartThings account or a fresh token later, just update the
-token in the Configuration screen: the integration reconnects and refreshes the
-device list automatically.
+To use another SmartThings account later, click **Connect** again (OAuth2) or
+update the token: the integration reconnects and refreshes the device list
+automatically. Changing the client id makes the integration forget the tokens
+of the previous app: click **Connect** again.
 
 ## Troubleshooting
 
-- **"SmartThings is not configured" during discovery** — the token is missing:
-  paste it in the Configuration screen and save.
-- **The connection status says the token was rejected** — the token is invalid
-  or expired (remember the 24-hour expiry): generate a new one and update the
-  configuration.
+- **"SmartThings is not configured" during discovery** — no account is
+  connected and no token is filled in: connect with OAuth2, or paste a token,
+  in the Configuration screen.
+- **"Fill in and save the client id and client secret" when clicking Connect**
+  — save the two fields first, then click **Connect**.
+- **`'redirect_uri' could not be validated` on the SmartThings page** — the app
+  does not list the redirect URI Gladys sent: the relay
+  `https://my.gladysassistant.com/redirect/oauth`, or, when "Use the address of
+  my instance instead" is ticked, the address shown under the Connect button.
+  Check the app with `smartthings apps:oauth <app id>` and add the missing
+  address with `smartthings apps:oauth:update <app id>`.
+- **The connection status asks to click "Connect" again** — SmartThings no
+  longer accepts the authorization (revoked in the SmartThings app, or unused
+  for 29 days): click **Connect**.
+- **The connection status says the token was rejected** — the Personal Access
+  Token is invalid or expired (24-hour expiry): switch to OAuth2, or generate a
+  new token.
 - **A device is missing from Discovery** — make sure it is visible in the
   SmartThings app with the same account, that it is online, and that it exposes
   at least one supported capability, then run the discovery again.
@@ -117,13 +184,17 @@ These are the settings SmartThings asks for in its configuration screen in Glady
 
 | Setting | Type | Required | Description |
 | --- | --- | --- | --- |
-| Get your Personal Access Token | `section` | No | Open the SmartThings token page below and sign in, then click "Generate new token". Give it a name, tick the scopes Devices (list all, see all, control all) and Locations (see all), and generate it. Copy the token (it is shown only once) and paste it in the field below. Note: newly created tokens expire after 24 hours. |
-| SmartThings Personal Access Token | `secret` | Yes | Generate a token at https:\/\/account.smartthings.com/tokens with the Devices (list, see, control) and Locations (see) scopes. New tokens expire after 24 hours. |
+| Connect your SmartThings account (OAuth2, recommended) | `section` | No | Once, with the SmartThings CLI: run "smartthings apps:create", choose "OAuth-In App", enter https:\/\/my.gladysassistant.com/redirect/oauth as the redirect URI and select the scopes r:devices:*, x:devices:* and r:locations:*. If you tick "Use the address of my instance instead" under the Connect button, declare the address Gladys shows there instead. Copy the client id and the client secret it prints (shown only once) into the fields below, save, then click "Connect". The connection is then renewed automatically: no token to paste every day. |
+| Client id | `string` | No | Client id of your SmartThings OAuth-In app. |
+| Client secret | `secret` | No | Client secret of your SmartThings OAuth-In app. |
+| SmartThings account | `oauth2` | No | Save the client id and secret first, then connect. |
+| Alternative: Personal Access Token | `section` | No | Only if you do not use OAuth2 above. Open the SmartThings token page below and sign in, then click "Generate new token". Give it a name, tick the scopes Devices (list all, see all, control all) and Locations (see all), and generate it. Copy the token (it is shown only once) and paste it in the field below. Warning: newly created tokens expire after 24 hours, and the integration stops working until you paste a new one. |
+| SmartThings Personal Access Token | `secret` | No | Ignored once a SmartThings account is connected with OAuth2. New tokens expire after 24 hours. |
 
 ## How to install SmartThings in Gladys
 
 1. In Gladys, open **Integrations**: SmartThings appears in the catalog, next to the native integrations, with a community badge.
-2. Click **Install**. Gladys pulls the Docker image (`ghcr.io/callemand/gladys-smartthings:1.1.0`), starts it in a sandbox isolated from the core, and generates the integration's interface (devices, discovery and configuration).
+2. Click **Install**. Gladys pulls the Docker image (`ghcr.io/callemand/gladys-smartthings:1.2.0`), starts it in a sandbox isolated from the core, and generates the integration's interface (devices, discovery and configuration).
 3. Open the **Configuration** screen of the integration, fill in the settings, and save.
 4. You can also install it directly from its repository URL: [https://github.com/callemand/gladys-smartthings](https://github.com/callemand/gladys-smartthings).
 

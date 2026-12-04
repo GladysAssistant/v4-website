@@ -20,7 +20,7 @@ https://github.com/LM1LC3N7/gladys-bosch-indego instead. */}
 import ExternalIntegrationHeader from "@site/src/components/ExternalIntegrationHeader";
 import ExternalIntegrationProducts from "@site/src/components/ExternalIntegrationProducts";
 
-<ExternalIntegrationHeader integration={{"name":"Bosch Indego","description":"Unofficial connector: Bosch Indego mowers, state, battery, progress, alerts, mow, pause, dock.","owner":"LM1LC3N7","owner_avatar_url":"https://avatars.githubusercontent.com/u/14235706?v=4","repo_url":"https://github.com/LM1LC3N7/gladys-bosch-indego","cover_url":"https://integration-store-storage.gladysassistant.com/covers/LM1LC3N7--gladys-bosch-indego.png","type":"device","version":"0.1.3","gladys_version":">=5.1.0","stars":0,"pushed_at":"2026-11-30T00:10:18Z"}} />
+<ExternalIntegrationHeader integration={{"name":"Bosch Indego","description":"Unofficial connector: Bosch Indego mowers, state, battery, progress, alerts, mow, pause, dock.","owner":"LM1LC3N7","owner_avatar_url":"https://avatars.githubusercontent.com/u/14235706?v=4","repo_url":"https://github.com/LM1LC3N7/gladys-bosch-indego","cover_url":"https://integration-store-storage.gladysassistant.com/covers/LM1LC3N7--gladys-bosch-indego.png","type":"device","version":"0.1.5","gladys_version":">=5.1.0","stars":0,"pushed_at":"2026-12-03T01:07:40Z"}} />
 
 <ExternalIntegrationProducts name={"Bosch Indego"} products={[{"label":"Bosch Indego robot mower","href":"https://www.amazon.com/s?k=Bosch+Indego+robot+mower&tag=gladproj-20"}]} />
 
@@ -43,7 +43,7 @@ One device per mower of the account:
 | Feature             | What it shows                                                                        |
 | ------------------- | ------------------------------------------------------------------------------------ |
 | State               | Running, paused, returning to dock, charging, docked, error, stopped                 |
-| Mow / pause         | Select: _Mow_ starts mowing, _Pause_ stops the mower where it is                     |
+| Mow / pause         | Select: _Mow_ starts mowing (setting below), _Pause_ stops the mower where it is     |
 | Back to the station | Button: sends the mower back to its station                                          |
 | Battery             | Level in %                                                                           |
 | Activity            | The detailed state, as text ("Mowing, relocalising", "Stuck on the lawn"...)         |
@@ -64,10 +64,14 @@ when the integration starts never fire.
 Bosch SingleKey ID only sends the sign-in back to the Bosch Indego app (an
 address starting with `com.bosch.indegoconnect://`), which no browser can
 open. The integration therefore signs in in two steps, without any browser
-extension:
+extension.
 
-Do it on a computer (Chrome, Edge, Firefox, Safari with its developer menu
-turned on):
+Bosch has no public API: the integration connects the way the Indego app
+does, with the app's own sign-in identity, as pyIndego and the Home Assistant
+integration do. Bosch can block it at any time.
+
+Do it on a computer (Chrome, Edge, Firefox; Safari with its developer menu turned
+on is not checked yet):
 
 1. In the **Configuration** tab, click **Connect** next to "Bosch SingleKey
    ID account": Gladys opens the Bosch sign-in page **in a new tab**. (The
@@ -75,19 +79,21 @@ turned on):
    as text, to open yourself.)
 2. **In that new tab, before typing your e-mail**, open the developer tools:
    **F12** (**Cmd+Option+I** on a Mac), **Console** tab, and tick
-   **Preserve log** (Firefox: **Persist Logs**, in the settings of the
-   console), so the line survives the end of the sign-in.
+   **Preserve log** (the gear of the console in Chrome and Edge; in Firefox
+   the option is called **Persist Logs**), so the line survives the end of
+   the sign-in.
 3. Sign in with your Bosch SingleKey ID (the e-mail and password of the
    Indego app). At the end the page stops, and the console shows a line
    like:
    `Failed to launch 'com.bosch.indegoconnect://login?state=…&code=…' because the scheme does not have a registered handler.`
-   The console shortens long addresses: **right-click the address** and
-   choose **Copy link address**. A text that contains "…" is cut short and
-   refused.
-   If the console shows nothing (Firefox often does not), open the
-   **Network** tab instead (with **Preserve log** / **Persist Logs**),
-   click the last request named `authresp`, and copy the value of its
-   **Location** response header.
+   In Chrome and Edge this is the line the console shows. The console
+   shortens long addresses: **right-click the address** and choose **Copy
+   link address**. A text that contains "…" is cut short and refused.
+   In Firefox (not yet checked on a real sign-in) the console may show
+   nothing: use the **Network** tab instead (tick **Preserve log** in Chrome
+   and Edge, **Persist Logs** in Firefox, before signing in), click the last
+   request named `authresp` (a redirect), and copy the value of its
+   **Location** response header; it is the same address.
 4. Paste that address into the **Finish the sign-in** action, then click it,
    **within 15 minutes** (the code expires quickly and serves once).
 
@@ -124,6 +130,11 @@ is used, up to about **90 days**: expect to sign in again around then.
   request per mower and answers as soon as the state changes, or after about
   4 minutes. Turn it off if your network cuts long requests: the state is
   then read at the interval above.
+- **Allow starting to mow** (off by default): while it is off, _Mow_ sends
+  nothing and says why. Tick it to let Gladys (dashboard, scenes) start a
+  mower. _Pause_ and _Back to the station_ never depend on it: they are sent
+  even when the state cannot be read, behind another command, once during a
+  "too many requests" pause, and after renewing an expired session.
 - **Language** of the feature names (set when the mower is added) and of the
   texts (activity, next mowing, last alert).
 
@@ -142,8 +153,9 @@ Assistant integration does:
 - around a command: the state read right before, then 10 s and 45 s after.
 
 On errors it waits 30 s, 1, 2, 5, 10 then 15 minutes between tries. An HTTP
-429 (too many requests) pauses **every** call, commands included, for the
-time Bosch asks (1 minute to 6 hours; 5 minutes when it does not say).
+429 (too many requests) pauses **every** call, _Mow_ included, for the
+time Bosch asks (1 minute to 6 hours; 5 minutes when it does not say). A
+pause or a return to the station still makes one try.
 
 ## Commands
 
@@ -152,15 +164,33 @@ The **Mow / pause** select and the **Back to the station** button send the
 command the integration:
 
 - runs one command at a time per mower;
-- reads the state of the mower right before, and does **not** send the
-  command when the state cannot be read or the mower is offline;
+- reads the state of the mower right before when it can.
+
+**Mow** (a start) is NOT sent, and Gladys says why, when:
+
+- "Allow starting to mow" is off (checked on arrival and again right before
+  sending);
+- a pause or a return to the station came after it (it is cancelled);
+- the state cannot be read, or the mower is offline or not in the list yet;
+- a 429 pause runs, or the Bosch session has expired;
+- the cloud is too slow to answer within 3.5 seconds (Gladys gives up after
+  5 seconds): nothing was sent; try again.
+
+**Pause** and **Back to the station** are refused only when the
+integration is not signed in, when Bosch refused the session (sign in
+again), when the session cannot be renewed, or when the state read answers
+that the session is refused. Otherwise they are sent: after a command still
+running, without the state when it cannot be read or time is short, to an
+offline mower or one not in the list yet, once during a 429 pause, after
+renewing an expired session (if that takes long, Gladys says the command
+leaves right after), tried twice when the network fails, and sent again
+after a start whose request was still in flight, so the stop is the last
+request Bosch handles. Besides, the integration:
+
 - always sends a stop (pause, back to the station), even when the cloud
   already shows the mower stopped: its state can lag. Only a start while
   the mower already mows is skipped, and never within 90 seconds of another
   command that the mower has not visibly followed yet;
-- refuses the command, before sending anything, when the cloud is too slow
-  to answer within 3.5 seconds (Gladys gives up after 5 seconds): Gladys
-  then shows an error and nothing was sent; try again;
 - once sent, never cuts the request: when Bosch does not answer in time,
   Gladys shows "command sent, but not confirmed in time";
 - reads the state back 10 and 45 seconds later.
@@ -202,16 +232,17 @@ These are the settings Bosch Indego asks for in its configuration screen in Glad
 | Setting | Type | Required | Description |
 | --- | --- | --- | --- |
 | Bosch Indego in Gladys | `section` | No | Unofficial connector, not affiliated with Bosch. It reads your Bosch Indego robotic mowers through the Bosch cloud, with the Bosch SingleKey ID account of the Indego app: one device per mower (state, battery, activity, mowing progress, next mowing, unread alerts, last alert, online), a mow / pause select and a back-to-the-station button, and a scene trigger on new alerts. Never tested yet on a real account or mower. Indego and Bosch are trademarks of their owner. |
-| Signing in, in two steps | `section` | No | On a computer: 1. Click Connect below: Gladys opens the Bosch page in a new tab. 2. In that tab, before typing your e-mail, open the developer tools (F12, Cmd+Option+I on a Mac), Console tab, and tick "Preserve log". 3. Sign in: the console shows "Failed to launch 'com.bosch.indegoconnect:\/\/login?…'". Right-click that address, "Copy link address" (a copied line ending in … is cut short). Otherwise: Network tab, request "authresp", Location header (Firefox too). 4. Paste it into "Finish the sign-in" at the bottom, within 15 minutes. Gladys keeps a renewal token in its database, in clear like every configuration value: never shown again, sent only to Bosch. A new sign-in may be needed after about 90 days. |
+| Signing in, in two steps | `section` | No | On a computer: 1. Click Connect below: Gladys opens the Bosch page in a new tab. 2. In that tab, before typing your e-mail, open the developer tools (F12, Cmd+Option+I on a Mac), Console tab, and tick "Preserve log". 3. Sign in: the console shows "Failed to launch 'com.bosch.indegoconnect:\/\/login?…'". Right-click that address, "Copy link address" (a copied line ending in … is cut short). Otherwise: Network tab, request "authresp", Location header. 4. Paste it into "Finish the sign-in" at the bottom, within 15 minutes. Gladys keeps a renewal token in its database, in clear like every configuration value: never shown again, sent only to Bosch. A new sign-in may be needed after about 90 days. |
 | Bosch SingleKey ID account | `account_link` | No | Opens the Bosch sign-in page (step 1 above). Then finish with the "Finish the sign-in" action. |
 | Refresh interval while mowing (minutes) | `number` | No | The state (and the mowing progress) is read at this pace while the mower is out of its station, and at all times when the live state is off. Battery, alerts and next mowing are read every 10 minutes at most. |
 | Live state (long poll) | `boolean` | No | The Bosch cloud holds one request per mower and answers as soon as the state changes (or after about 4 minutes). Turn it off if your network cuts long requests. |
+| Allow starting to mow | `boolean` | No | Off by default: the "Mow" choice of the run mode sends nothing. Tick it to let Gladys (dashboard, scenes) start a mower. Pause and Return to the station always work. |
 | Language of the names and texts | `select` | No |  |
 
 ## How to install Bosch Indego in Gladys
 
 1. In Gladys, open **Integrations**: Bosch Indego appears in the catalog, next to the native integrations, with a community badge.
-2. Click **Install**. Gladys pulls the Docker image (`ghcr.io/lm1lc3n7/gladys-bosch-indego:0.1.3`), starts it in a sandbox isolated from the core, and generates the integration's interface (devices, discovery and configuration).
+2. Click **Install**. Gladys pulls the Docker image (`ghcr.io/lm1lc3n7/gladys-bosch-indego:0.1.5`), starts it in a sandbox isolated from the core, and generates the integration's interface (devices, discovery and configuration).
 3. Open the **Configuration** screen of the integration, fill in the settings, and save.
 4. You can also install it directly from its repository URL: [https://github.com/LM1LC3N7/gladys-bosch-indego](https://github.com/LM1LC3N7/gladys-bosch-indego).
 

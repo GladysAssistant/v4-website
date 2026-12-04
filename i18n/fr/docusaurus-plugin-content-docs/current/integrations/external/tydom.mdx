@@ -20,7 +20,7 @@ https://github.com/quentinlegay/gladys-tydom instead. */}
 import ExternalIntegrationHeader from "@site/src/components/ExternalIntegrationHeader";
 import ExternalIntegrationProducts from "@site/src/components/ExternalIntegrationProducts";
 
-<ExternalIntegrationHeader integration={{"name":"Tydom","description":"Pilotez vos appareils Delta Dore Tydom (volets, lumières, portails, thermostats) via tydom2mqtt.","owner":"quentinlegay","owner_avatar_url":"https://avatars.githubusercontent.com/u/71465560?v=4","repo_url":"https://github.com/quentinlegay/gladys-tydom","cover_url":"https://integration-store-storage.gladysassistant.com/covers/quentinlegay--gladys-tydom.png","type":"device","version":"2.2.2","gladys_version":">=5.3.0","stars":0,"pushed_at":"2026-10-26T13:43:48Z"}} />
+<ExternalIntegrationHeader integration={{"name":"Tydom","description":"Pilotez vos appareils Delta Dore Tydom (volets, lumières, portails, thermostats) via tydom2mqtt.","owner":"quentinlegay","owner_avatar_url":"https://avatars.githubusercontent.com/u/71465560?v=4","repo_url":"https://github.com/quentinlegay/gladys-tydom","cover_url":"https://integration-store-storage.gladysassistant.com/covers/quentinlegay--gladys-tydom.png","type":"device","version":"2.4.0","gladys_version":">=5.3.0","stars":0,"pushed_at":"2026-12-01T23:04:30Z"}} />
 
 <ExternalIntegrationProducts name={"Tydom"} products={[{"label":"Delta Dore Tydom Home","href":"https://www.amazon.fr/s?k=Delta+Dore+Tydom+Home&tag=gladproj-21"}]} />
 
@@ -89,6 +89,46 @@ inclinaison des lames.
 - **Resynchroniser les appareils Tydom** — demande à tydom2mqtt de recharger
   la configuration Tydom et de republier tous les appareils. À utiliser après
   avoir ajouté un appareil à votre installation Tydom.
+
+## Scènes et tableaux de bord
+
+Dans l'éditeur de scènes, l'intégration Tydom ajoute :
+
+**Déclencheurs** (ce qui démarre une scène)
+
+- **Pile Tydom faible** — un appareil signale une pile faible (défaut de pile,
+  ou niveau à 15 % ou moins). Filtre : un appareil (tous si vide). Variables :
+  `device_name`, `level`. Émis une fois quand la pile devient faible.
+- **Connexion Tydom perdue** — le broker MQTT de tydom2mqtt est injoignable.
+  Variable : `reason`. Émis une fois par coupure.
+- **Connexion Tydom rétablie** — le broker est de nouveau joignable.
+
+**Actions** (ce qu'une scène peut faire)
+
+- **Resynchroniser les appareils Tydom** — comme le bouton de la section
+  Actions. Sortie : `devices`, le nombre d'appareils connus.
+- **Envoyer un ordre à un volet Tydom** — champs : le volet, l'ordre (ouvrir,
+  stop, fermer, position précise) et la position (0-100) pour une position
+  précise. Sortie : `order`.
+- **Envoyer un ordre à plusieurs volets Tydom** — champs : les volets (tous si
+  vide) et l'ordre (ouvrir, stop, fermer). Sortie : `shutters`, le nombre de
+  volets commandés.
+- **Piloter une lumière Tydom** — champs : la lumière, l'ordre (allumer,
+  éteindre, luminosité) et la luminosité (0-100 %) pour l'ordre luminosité.
+  Sortie : `order`.
+- **Régler la consigne d'un thermostat Tydom** — champs : le thermostat et la
+  température de consigne, arrondie à 0,5 °C et gardée dans les limites du
+  thermostat. Sortie : `temperature`, la consigne envoyée.
+- **Actionner un portail ou une porte Tydom** — champ : le portail ou la porte.
+  Envoie une impulsion : il s'ouvre, s'arrête ou se ferme selon son mouvement en
+  cours.
+
+**Tableau de bord** : les trois widgets sont décrits dans la section suivante.
+
+**Local ou cloud** : avec une IP locale renseignée, l'option **Préférer la
+connexion locale** de Gladys la choisit plutôt que l'adresse du champ IP de la
+Tydom (par exemple le cloud mediation.tydom.com). Le badge des appareils
+indique le canal utilisé.
 
 ## Widgets du tableau de bord
 
@@ -194,7 +234,8 @@ Voici les paramètres demandés par Tydom dans son écran de configuration dans 
 | Box Tydom | `section` | Non | L'adresse MAC est inscrite sous la box (elle commence par 001A25). Le mot de passe est celui inscrit sous la box, ou laissez-le vide et renseignez votre compte Delta Dore pour que tydom2mqtt le récupère. |
 | Adresse MAC de la Tydom | `string` | Oui |  |
 | Mot de passe de la Tydom | `secret` | Non |  |
-| Adresse IP de la Tydom | `string` | Oui | Adresse IP locale de la box (recommandé). Laissez mediation.tydom.com pour passer par le cloud Delta Dore. |
+| Adresse IP de la Tydom | `string` | Oui | Adresse de la box : son IP locale (recommandé) ou mediation.tydom.com pour passer par le cloud Delta Dore. Si vous renseignez l'IP locale ci-dessous et préférez la connexion locale, c'est elle qui est utilisée. |
+| Adresse IP locale de la Tydom (facultatif) | `string` | Non | Utilisée à la place de l'adresse ci-dessus quand « Préférer la connexion locale » est activé. |
 | E-mail du compte Delta Dore | `string` | Non | Facultatif : nécessaire uniquement si le mot de passe Tydom est laissé vide. |
 | Mot de passe du compte Delta Dore | `secret` | Non |  |
 | Intervalle d'interrogation Tydom (s) | `number` | Non |  |
@@ -208,7 +249,7 @@ Voici les paramètres demandés par Tydom dans son écran de configuration dans 
 ## Comment installer Tydom dans Gladys
 
 1. Dans Gladys, ouvrez **Intégrations** : Tydom apparaît dans le catalogue, aux côtés des intégrations natives, avec un badge communautaire.
-2. Cliquez sur **Installer**. Gladys télécharge l'image Docker (`ghcr.io/quentinlegay/gladys-tydom:2.2.2`), la démarre dans un bac à sable isolé du cœur, et génère l'interface de l'intégration (appareils, découverte et configuration).
+2. Cliquez sur **Installer**. Gladys télécharge l'image Docker (`ghcr.io/quentinlegay/gladys-tydom:2.4.0`), la démarre dans un bac à sable isolé du cœur, et génère l'interface de l'intégration (appareils, découverte et configuration).
 3. Ouvrez l'écran **Configuration** de l'intégration, remplissez les paramètres, puis enregistrez.
 4. Vous pouvez aussi l'installer directement depuis l'URL de son dépôt : [https://github.com/quentinlegay/gladys-tydom](https://github.com/quentinlegay/gladys-tydom).
 

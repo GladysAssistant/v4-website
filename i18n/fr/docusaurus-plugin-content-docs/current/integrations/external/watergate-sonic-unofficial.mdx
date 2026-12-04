@@ -1,0 +1,198 @@
+---
+title: "Intégration domotique Watergate Sonic (unofficial), gratuite et open source"
+sidebar_label: "Watergate Sonic (unofficial)"
+description: "Vanne anti-fuite Watergate Sonic par son API locale : vanne, débit, compteur, coupure auto. Gratuite, open source, installable en un clic."
+image: "https://integration-store-storage.gladysassistant.com/covers/LM1LC3N7--gladys-watergate.png"
+keywords:
+  - "watergate sonic (unofficial)"
+  - "domotique watergate sonic (unofficial)"
+  - "gladys watergate sonic (unofficial)"
+  - "watergate sonic (unofficial) gladys assistant"
+  - "intégration externe"
+  - "domotique open source"
+custom_edit_url: null
+---
+
+{/* GENERATED FILE: built by `yarn load-external-integrations` from the
+integration store. Do not edit by hand, edit docs/fr.md in
+https://github.com/LM1LC3N7/gladys-watergate instead. */}
+
+import ExternalIntegrationHeader from "@site/src/components/ExternalIntegrationHeader";
+
+<ExternalIntegrationHeader integration={{"name":"Watergate Sonic (unofficial)","description":"Vanne anti-fuite Watergate Sonic par son API locale : vanne, débit, compteur, coupure auto.","owner":"LM1LC3N7","owner_avatar_url":"https://avatars.githubusercontent.com/u/14235706?v=4","repo_url":"https://github.com/LM1LC3N7/gladys-watergate","cover_url":"https://integration-store-storage.gladysassistant.com/covers/LM1LC3N7--gladys-watergate.png","type":"device","version":"0.1.1","gladys_version":">=5.1.0","stars":0,"pushed_at":"2026-12-03T04:39:33Z"}} />
+
+> **Licence payante.** Cette intégration utilise l'**API locale** du Sonic,
+> une licence vendue par Watergate (« Local API », achetée chez Watergate et
+> activée sur votre Sonic). Sans elle, le Sonic ne répond pas à ces requêtes
+> et l'intégration affiche « l'API locale ne répond pas ». L'intégration est
+> gratuite ; la licence se règle entre vous et Watergate.
+
+Lit la vanne anti-fuite **Watergate Sonic** par votre réseau local, sans le
+cloud Watergate : état de la vanne, débit, pression, température de l'eau,
+compteur d'eau, alimentation et réglages de la coupure automatique ; coupe
+l'eau et, si vous l'autorisez, la rouvre.
+
+Jamais testé avec un vrai appareil : écrit d'après la description OpenAPI
+officielle de l'API locale du Sonic (« Sonic local API » 2026.1.0,
+docs.watergate.ai) et testé contre de faux Sonic construits d'après elle.
+Sans lien avec Watergate.
+
+## Mise en route
+
+1. Achetez et activez la licence Local API de votre Sonic (Watergate).
+2. Donnez au Sonic une adresse IP fixe dans votre box.
+3. Dans Gladys, ouvrez l'intégration, saisissez l'adresse de chaque Sonic (4
+   au plus, séparées par des virgules ; `:port` seulement s'il n'est pas 80),
+   enregistrez.
+4. Ouvrez l'onglet **Découverte** et ajoutez le Sonic.
+
+Le statut en haut de l'écran de configuration donne chaque adresse : le
+Sonic lu (fin de son numéro de série, état de la vanne), ou pourquoi il ne
+l'est pas (pas de réponse, connexion refusée, API locale qui ne répond pas,
+autre erreur).
+
+## Ce que vous obtenez
+
+| Fonctionnalité                        | Sens                                                                                  |
+| ------------------------------------- | ------------------------------------------------------------------------------------- |
+| Vanne ouverte                         | 1 ouverte, 0 fermée (en ouverture, en fermeture : inconnue)                           |
+| Couper l'eau                          | bouton, voir plus bas                                                                 |
+| Ouvrir l'eau                          | bouton, désactivé par défaut, voir plus bas                                           |
+| L'eau coule                           | 1 tant que l'eau coule                                                                |
+| Débit                                 | m³/h (le Sonic donne des ml/min)                                                      |
+| Pression                              | millibar                                                                              |
+| Température de l'eau                  | °C                                                                                    |
+| Compteur d'eau                        | litres, total depuis l'origine dans le sens du Sonic                                  |
+| Volume du puisage en cours            | litres depuis que l'eau coule (0 sinon)                                               |
+| Sur piles                             | 1 quand le Sonic n'est alimenté que par ses piles                                     |
+| Coupure automatique activée           | 1 quand la coupure automatique du Sonic est activée                                   |
+| Volume, durée de coupure automatique  | ses seuils (litres, minutes), en lecture seule                                        |
+| Eau coupée par la coupure automatique | 1 tant que le Sonic signale une coupure automatique et que sa vanne n'est pas ouverte |
+
+Une valeur que le Sonic signale en erreur, ou ne donne pas, reste inconnue :
+elle n'est jamais publiée comme 0. Le compteur d'eau n'est jamais publié plus
+bas que la plus haute valeur déjà publiée (gardée dans `/data`) ; s'il baisse
+(remise à zéro du Sonic), il est retenu et le statut le dit.
+
+Chaque Sonic est lu toutes les 30 s par défaut (10 à 600 s dans la
+configuration), une requête à la fois. Un Sonic qui répond en erreur (5xx)
+est relu 60 s plus tard, puis 2 min, jusqu'à 1 h ; le bouton **Tester la
+connexion** lève cette pause (la lecture suivante attend tout de même
+l'intervalle de lecture). Un Sonic qui ne répond pas ne retarde jamais les
+autres.
+
+L'intégration ne change aucun réglage du Sonic : ni réseau, ni webhook, ni
+redémarrage, ni buzzer, ni seuils de coupure automatique.
+
+## Couper l'eau
+
+Le bouton **Couper l'eau** n'est derrière aucune option et n'est jamais un
+interrupteur (un « tout éteindre » d'un assistant vocal ou une scène sur les
+interrupteurs ne peut pas toucher la vanne). Ses seuls refus : une
+fonctionnalité inconnue ou une valeur autre que 1. Une coupure :
+
+- part tout de suite, même quand le Sonic est en pause après des erreurs,
+  avant la lecture de la configuration, ou quand `/data` ne peut pas être
+  écrit ; une lecture en cours vers ce Sonic est coupée pour elle ; une
+  ouverture du même Sonic encore en attente est annulée ; une ouverture déjà
+  partie sur le réseau est laissée finir avant (sa réponse, 2,5 s au plus),
+  puis la coupure part ;
+- est gardée, en mémoire et dans `/data`, jusqu'à ce qu'une lecture du même
+  Sonic (même numéro de série) faite après son envoi montre la vanne
+  **fermée** : relue pendant que Gladys attend la réponse, puis 20 s après
+  chaque envoi ;
+- est renvoyée tant que la vanne n'est pas vue fermée : 3 fois à 20 s
+  d'écart, puis toutes les 10 min (« en attente » dans le statut) ;
+- est renvoyée après un redémarrage de l'intégration, d'après `/data`, avant
+  la lecture de la configuration ;
+- est abandonnée 24 h après son premier envoi qui a pu atteindre le Sonic
+  (compté dans cette exécution de l'intégration : un redémarrage repart de
+  zéro), ou quand vous supprimez l'appareil dans Gladys. Une coupure
+  abandonnée est nommée dans le statut.
+
+La réponse à Gladys arrive en 3,5 s : « fait, vu par le Sonic », « coupure
+envoyée, vanne pas encore vue fermée : gardée », « le Sonic n'a pas pris la
+coupure maintenant : gardée », ou « adresse encore inconnue : gardée » (un
+appareil dont le Sonic n'a pas été lu depuis le démarrage et dont l'adresse
+est inconnue : elle part dès qu'il est lu).
+
+Le prix de « dans le doute, la coupure reste » : si le Sonic n'a pas pu être
+lu après une coupure (réseau coupé) et que vous rouvrez l'eau entre-temps
+avec l'application Watergate, l'intégration referme la vanne dès que le Sonic
+répond, jusqu'à la voir fermée. Pour abandonner une coupure gardée, supprimez
+l'appareil dans Gladys et ajoutez-le de nouveau depuis l'onglet Découverte.
+
+## Ouvrir l'eau
+
+Désactivé par défaut : activez d'abord **Autoriser l'ouverture de l'eau**. Le
+bouton **Ouvrir l'eau** n'ouvre alors la vanne que si :
+
+- l'option est activée, au clic et de nouveau juste avant la requête ;
+- `/data` a été lu (une coupure gardée dedans est alors connue) : tant qu'il ne
+  peut pas l'être, rien ne s'ouvre ;
+- aucune coupure de ce Sonic n'est gardée (vanne pas encore vue fermée) ;
+- le Sonic a été lu depuis le démarrage et ses lectures ne sont pas en pause
+  après des erreurs ;
+- une lecture faite après le clic répond à temps, du même Sonic (même numéro
+  de série), avec sa vanne **fermée** ;
+- elle part dans les 2 s après le clic, et aucune coupure n'a été cliquée
+  depuis.
+
+Sinon la réponse dit pourquoi, suivie de « Rien envoyé ». Déjà ouverte (ou en
+ouverture) : « déjà ouverte », rien n'est envoyé. Une fois envoyée, elle
+n'est confirmée que par une lecture suivante qui montre la vanne ouverte ; la
+réponse est « fait », « envoyé, la vanne s'ouvre » ou « envoyé, sans
+confirmation pour l'instant », et le statut la suit encore 5 s et 20 s après.
+
+## Sécurité
+
+L'API locale du Sonic n'a pas de mot de passe : tout appareil de votre réseau
+peut commander la vanne. Gardez le Sonic sur un réseau de confiance.
+L'intégration ne garde rien de secret ; `/data/watergate-state.json` ne
+contient que les coupures gardées (numéro de série, adresse, nom, date) et la
+plus haute valeur publiée du compteur d'eau.
+
+## Pas dans cette version
+
+- Le webhook du Sonic (événements instantanés) : l'intégration lit à son
+  intervalle à la place.
+- Le changement des réglages de coupure automatique (lecture seule).
+- La tension des piles et le signal Wi-Fi.
+
+## À vérifier sur un vrai Sonic
+
+- Quand le rapport de coupure automatique disparaît (204) une fois la vanne
+  rouverte.
+- Si le compteur de l'état de l'appareil peut baisser.
+- Les types de contenu que le micrologiciel renvoie vraiment.
+
+## Paramètres de configuration
+
+Voici les paramètres demandés par Watergate Sonic (unofficial) dans son écran de configuration dans Gladys.
+
+| Paramètre | Type | Obligatoire | Description |
+| --- | --- | --- | --- |
+| Votre Watergate Sonic | `section` | Non | Licence payante : ce module utilise l'API locale du Sonic, une licence vendue par Watergate (« Local API », achetée chez Watergate et activée sur votre Sonic) ; sans elle, le Sonic ne répond pas. Lit la vanne, le débit, la pression, la température de l'eau, le compteur et les réglages de coupure automatique par votre réseau local, sans le cloud Watergate. Saisissez l'adresse de chaque Sonic ci-dessous, enregistrez, puis ajoutez-le depuis l'onglet Découverte. Couper l'eau marche toujours (jamais un interrupteur : un « tout éteindre » ne peut pas y toucher) ; l'ouvrir reste désactivé tant que vous ne l'autorisez pas ci-dessous. Tout appareil de votre réseau peut commander le Sonic : l'API locale n'a pas de mot de passe. Jamais testé avec un vrai appareil. Sans lien avec Watergate. |
+| Adresses des Sonic | `string` | Oui | L'adresse IP (ou le nom) de chaque Sonic sur votre réseau, séparées par des virgules, 4 au plus ; :port seulement s'il n'est pas 80. Donnez-lui une adresse fixe dans votre box. |
+| Intervalle de lecture (secondes) | `number` | Non | Tous les combien chaque Sonic est lu (10 à 600). Une coupure ne l'attend jamais. |
+| Autoriser l'ouverture de l'eau | `boolean` | Non | Désactivé par défaut. Activé : le bouton « Ouvrir l'eau » ouvre la vanne, seulement si une lecture faite après le clic montre le même Sonic avec sa vanne fermée, et qu'aucune coupure de ce Sonic n'est encore gardée. Désactivé : il refuse toute commande. Couper l'eau marche toujours. |
+| Langue des noms des fonctionnalités | `select` | Non | La langue des noms donnés aux fonctionnalités. |
+
+## Comment installer Watergate Sonic (unofficial) dans Gladys
+
+1. Dans Gladys, ouvrez **Intégrations** : Watergate Sonic (unofficial) apparaît dans le catalogue, aux côtés des intégrations natives, avec un badge communautaire.
+2. Cliquez sur **Installer**. Gladys télécharge l'image Docker (`ghcr.io/lm1lc3n7/gladys-watergate:0.1.1`), la démarre dans un bac à sable isolé du cœur, et génère l'interface de l'intégration (appareils, découverte et configuration).
+3. Ouvrez l'écran **Configuration** de l'intégration, remplissez les paramètres, puis enregistrez.
+4. Vous pouvez aussi l'installer directement depuis l'URL de son dépôt : [https://github.com/LM1LC3N7/gladys-watergate](https://github.com/LM1LC3N7/gladys-watergate).
+
+Watergate Sonic (unofficial) nécessite Gladys `>=5.1.0`. Le catalogue dans Gladys se rafraîchit toutes les heures : une nouvelle version est donc disponible au plus tard une heure après sa sortie.
+
+Vous n'utilisez pas encore Gladys ? C'est gratuit et open source : [suivez le guide d'installation](/fr/docs/) pour démarrer.
+
+## À propos des intégrations externes
+
+Watergate Sonic (unofficial) est une **intégration externe** : une intégration communautaire empaquetée dans un conteneur Docker et publiée sur GitHub, que Gladys installe en un clic et exécute dans un bac à sable isolé de son cœur. Elle est publiée et maintenue par [LM1LC3N7](https://github.com/LM1LC3N7), et non par l'équipe cœur de Gladys.
+
+- [Parcourir toutes les intégrations](/fr/docs/integrations/), natives et communautaires
+- [Créer et publier votre propre intégration externe](/fr/docs/dev/external-integrations/)
+- [Code source sur GitHub](https://github.com/LM1LC3N7/gladys-watergate) — [source de cette documentation](https://github.com/LM1LC3N7/gladys-watergate/blob/HEAD/docs/fr.md)

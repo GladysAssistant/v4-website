@@ -1,0 +1,162 @@
+---
+title: "Intégration domotique Västra Götaland Transit, gratuite et open source"
+sidebar_label: "Västra Götaland Transit"
+description: "Non officiel. Départs et perturbations à vos arrêts de Västra Götaland (données Västtrafik). Gratuite, open source, installable en un clic."
+image: "https://integration-store-storage.gladysassistant.com/covers/LM1LC3N7--gladys-vastra-gotaland-transit.png"
+keywords:
+  - "västra götaland transit"
+  - "domotique västra götaland transit"
+  - "gladys västra götaland transit"
+  - "västra götaland transit gladys assistant"
+  - "intégration externe"
+  - "domotique open source"
+custom_edit_url: null
+---
+
+{/* GENERATED FILE: built by `yarn load-external-integrations` from the
+integration store. Do not edit by hand, edit docs/fr.md in
+https://github.com/LM1LC3N7/gladys-vastra-gotaland-transit instead. */}
+
+import ExternalIntegrationHeader from "@site/src/components/ExternalIntegrationHeader";
+
+<ExternalIntegrationHeader integration={{"name":"Västra Götaland Transit","description":"Non officiel. Départs et perturbations à vos arrêts de Västra Götaland (données Västtrafik).","owner":"LM1LC3N7","owner_avatar_url":"https://avatars.githubusercontent.com/u/14235706?v=4","repo_url":"https://github.com/LM1LC3N7/gladys-vastra-gotaland-transit","cover_url":"https://integration-store-storage.gladysassistant.com/covers/LM1LC3N7--gladys-vastra-gotaland-transit.png","type":"device","version":"0.1.1","gladys_version":">=5.3.0","stars":0,"pushed_at":"2026-12-03T05:39:39Z"}} />
+
+Intégration non officielle, sans lien avec Västtrafik. Elle affiche dans Gladys les prochains départs (trams, bus,
+bateaux, trains) à quatre zones d'arrêt de Västra Götaland au plus, et les perturbations en cours. Les données
+viennent des API ouvertes de Västtrafik (CC0 1.0) : Planera Resa v4 pour les départs, Traffic Situations v1 pour
+les perturbations.
+
+Cette version n'a **jamais été testée avec une vraie clé** : elle a été écrite d'après les définitions officielles
+des API (OpenAPI de Planera Resa v4, Swagger de Traffic Situations v1, guide OAuth 2 du portail) et testée sur
+des réponses simulées. Merci de signaler ce que vous voyez avec une vraie clé.
+
+## Ce qu'il faut
+
+1. Un compte gratuit sur le [portail développeur de Västtrafik](https://developer.vasttrafik.se/).
+2. Une application enregistrée sur ce portail, abonnée à **Planera Resa v4** et à **Traffic Situations**
+   (« Störning »). Un abonnement ajouté plus tard est vu avec le jeton d'accès suivant (sous 24 heures) ou après
+   un redémarrage de l'intégration.
+3. La **clé** et le **secret** de cette application, copiés dans la configuration. Gladys les garde dans sa base,
+   ne les réaffiche pas et ne les envoie qu'à Västtrafik (pour demander un jeton d'accès). Les conditions du
+   portail interdisent de donner sa clé à un tiers : chaque Gladys utilise sa propre application.
+
+## Configuration
+
+- **Clé** et **Secret** : les deux, sinon rien n'est envoyé.
+- **Langue des textes** : anglais ou français pour les noms d'appareils et les textes de départ. Les noms
+  d'arrêts, destinations et perturbations restent tels que Västtrafik les envoie (surtout en suédois).
+- **Intervalle de lecture** : 30 à 600 secondes (60 par défaut) pour les départs. Les perturbations sont lues
+  toutes les 5 minutes.
+- **Arrêt 1 à 4** : le **gid à 16 chiffres d'une zone d'arrêt** (ex. `9021014001760000` pour Brunnsparken,
+  `9021014008000000` pour Göteborg Centralstationen), un nom facultatif, des quais facultatifs (`A, C2` : ces
+  quais seulement) et des lignes facultatives (`6, 11, GRÖN` : ces lignes seulement ; une perturbation qui ne
+  nomme que d'autres lignes est écartée). Le gid est celui que donne la recherche `locations/by-text` de Planera
+  Resa.
+
+## Appareils
+
+Un appareil par arrêt, en lecture seule, avec :
+
+- **Prochain départ** et **Départ suivant** (textes) : `6 → Kortedala dans 4 min (09:18, quai C, 2 min de retard)`.
+  L'heure est l'estimation temps réel quand Västtrafik en a une, sinon l'horaire théorique (indiqué). Un départ
+  supprimé est écarté ; un départ partiellement supprimé est signalé. S'il n'y en a pas : `Aucun départ (lu à 09:14)`.
+- **Départs (30 min)** (compteur) : les départs des 30 prochaines minutes.
+- **Départs** (texte) : un résumé par ligne et destination, avec l'heure de la lecture.
+- **Perturbations en cours** (compteur) et **Perturbation** (texte : la plus grave, et combien d'autres).
+
+Une lecture échouée ou illisible ne publie rien : les valeurs précédentes restent, avec leur heure de lecture
+dans les textes, et le statut de l'intégration dit depuis quand rien n'a été publié. Une zone d'arrêt que
+Västtrafik ne connaît pas (ou sans trafic sous peu : l'API donne la même réponse, 404) est redemandée 30 minutes
+plus tard ; une fois que Västtrafik a répondu pour ce gid, un 404 veut dire « aucun départ ».
+
+## Déclencheur de scène
+
+**Nouvelle perturbation à un arrêt** : une perturbation en cours apparaît pour la première fois à un arrêt suivi,
+commencée dans les dernières 24 heures. La première lecture après un démarrage, ou après un changement d'arrêt,
+ne fait qu'apprendre ce qui est là. Filtre facultatif sur la gravité (severe, normal, slight). Variables : titre,
+description, gravité, numéro de la perturbation, lignes.
+
+## Rythme et courtoisie
+
+Les conditions du portail demandent de limiter l'usage au nécessaire ; Västtrafik ne publie aucun nombre maximal de requêtes.
+
+- Une requête à la fois, 1 seconde au moins entre deux.
+- Une requête de départs par arrêt et par lecture ; les perturbations toutes les 5 minutes par arrêt.
+- Un seul jeton d'accès, gardé en mémoire (pas dans `/data`) et utilisé jusqu'à son expiration (24 heures,
+  renouvelé quand il en reste moins de 30 secondes). Deux demandes de jeton sont espacées de 60 secondes au moins ;
+  après un redémarrage, un nouveau jeton est demandé.
+- Un 401 sur un jeton que la même API avait accepté : un nouveau jeton et un nouvel essai. Un 401 ou un 403 sur un
+  jeton neuf veut dire que l'application n'a pas l'abonnement : cette API est redemandée plus tard (2 minutes,
+  doublé jusqu'à 1 heure), la clé et le secret ne sont pas considérés comme refusés.
+- 429 et erreurs serveur mettent ce service en pause (le `Retry-After` de Västtrafik s'il est plus long, de
+  1 minute à 6 heures, doublé à chaque fois), gardée dans `/data` après un redémarrage.
+- Clé et secret refusés (le serveur de jetons répond 401 ou `invalid_client`) : plus rien n'est envoyé avec eux
+  tant qu'ils ne changent pas, ou que le bouton **Voir la dernière lecture / réessayer la clé** n'obtient pas de
+  jeton (une demande de jeton par appui, 30 secondes au moins entre deux). Seules deux empreintes salées de
+  8 bits de la paire sont gardées dans `/data`, jamais la clé, le secret ni le jeton.
+- Un redémarrage, une reconnexion, une configuration enregistrée sans changement, la Découverte ou le bouton ne
+  lisent pas plus tôt que l'intervalle (l'heure de la dernière lecture est gardée dans `/data`).
+
+## Vie privée
+
+La clé, le secret et le jeton d'accès voyagent dans des en-têtes HTTP vers `ext-api.vasttrafik.se` seulement. Ils
+ne sont écrits ni dans les journaux, ni dans `/data`, ni dans le statut, ni dans une erreur. `/data` contient
+l'heure de la dernière lecture, les pauses, les empreintes d'identifiants refusés, et des empreintes salées des
+arrêts avec les numéros des perturbations déjà annoncées.
+
+## Données et licence
+
+Les données de Västtrafik sont publiées sous CC0 1.0. Västtrafik fournit ses API « en l'état », sans garantie de
+disponibilité ni d'exactitude. L'intégration n'est pas une application de billetterie et n'utilise ni logo ni
+marque de Västtrafik.
+
+## Paramètres de configuration
+
+Voici les paramètres demandés par Västra Götaland Transit dans son écran de configuration dans Gladys.
+
+| Paramètre | Type | Obligatoire | Description |
+| --- | --- | --- | --- |
+| Départs et perturbations Västtrafik | `section` | Non | Non officiel, sans lien avec Västtrafik. Données des API ouvertes de Västtrafik (CC0 1.0) : les prochains départs à quatre zones d'arrêt de Västra Götaland au plus (Planera Resa v4) et les perturbations en cours (Traffic Situations). Créez un compte gratuit sur le portail développeur de Västtrafik, enregistrez une application, abonnez-la à « Planera Resa v4 » et « Traffic Situations », puis copiez ici sa clé et son secret. L'intégration limite son usage au nécessaire, comme le demandent les conditions du portail : une requête par arrêt et par lecture, les perturbations toutes les 5 minutes, un jeton d'accès pour 24 heures. |
+| Clé de l'application | `secret` | Non | La clé (identifiant client) de votre application sur le portail Västtrafik, gardée par Gladys dans sa base, jamais réaffichée, envoyée seulement à Västtrafik. |
+| Secret de l'application | `secret` | Non | Le secret de la même application, gardé par Gladys dans sa base, jamais réaffiché, envoyé seulement à Västtrafik. |
+| Langue des textes | `select` | Non | La langue des noms d'appareils et des textes de départ (noms d'arrêts, destinations et perturbations restent tels que Västtrafik les envoie, surtout en suédois). |
+| Intervalle de lecture (s) | `number` | Non | Fréquence de lecture des départs, en secondes (30 à 600). Les perturbations sont lues toutes les 5 minutes. |
+| Arrêt 1 | `section` | Non | Le gid à 16 chiffres d'une zone d'arrêt (ex. 9021014001760000 pour Brunnsparken, 9021014008000000 pour Göteborg Centralstationen). C'est l'identifiant de la zone d'arrêt dans l'adresse d'un arrêt sur vasttrafik.se, ou le gid que donne la recherche « locations/by-text » de Planera Resa. |
+| Nom (facultatif) | `string` | Non |  |
+| Gid de la zone d'arrêt | `string` | Non |  |
+| Quais (facultatif) | `string` | Non | Seulement ces quais (Läge), séparés par des virgules, comme Västtrafik les nomme (ex. A, C2). Vide : tous les quais. |
+| Lignes (facultatif) | `string` | Non | Seulement ces lignes, séparées par des virgules, comme affichées aux voyageurs (ex. 6, 11, GRÖN). Vide : toutes les lignes. Une perturbation qui ne nomme que d'autres lignes est écartée. |
+| Arrêt 2 | `section` | Non |  |
+| Nom (facultatif) | `string` | Non |  |
+| Gid de la zone d'arrêt | `string` | Non |  |
+| Quais (facultatif) | `string` | Non | Seulement ces quais (Läge), séparés par des virgules, comme Västtrafik les nomme (ex. A, C2). Vide : tous les quais. |
+| Lignes (facultatif) | `string` | Non | Seulement ces lignes, séparées par des virgules, comme affichées aux voyageurs (ex. 6, 11, GRÖN). Vide : toutes les lignes. Une perturbation qui ne nomme que d'autres lignes est écartée. |
+| Arrêt 3 | `section` | Non |  |
+| Nom (facultatif) | `string` | Non |  |
+| Gid de la zone d'arrêt | `string` | Non |  |
+| Quais (facultatif) | `string` | Non | Seulement ces quais (Läge), séparés par des virgules, comme Västtrafik les nomme (ex. A, C2). Vide : tous les quais. |
+| Lignes (facultatif) | `string` | Non | Seulement ces lignes, séparées par des virgules, comme affichées aux voyageurs (ex. 6, 11, GRÖN). Vide : toutes les lignes. Une perturbation qui ne nomme que d'autres lignes est écartée. |
+| Arrêt 4 | `section` | Non |  |
+| Nom (facultatif) | `string` | Non |  |
+| Gid de la zone d'arrêt | `string` | Non |  |
+| Quais (facultatif) | `string` | Non | Seulement ces quais (Läge), séparés par des virgules, comme Västtrafik les nomme (ex. A, C2). Vide : tous les quais. |
+| Lignes (facultatif) | `string` | Non | Seulement ces lignes, séparées par des virgules, comme affichées aux voyageurs (ex. 6, 11, GRÖN). Vide : toutes les lignes. Une perturbation qui ne nomme que d'autres lignes est écartée. |
+
+## Comment installer Västra Götaland Transit dans Gladys
+
+1. Dans Gladys, ouvrez **Intégrations** : Västra Götaland Transit apparaît dans le catalogue, aux côtés des intégrations natives, avec un badge communautaire.
+2. Cliquez sur **Installer**. Gladys télécharge l'image Docker (`ghcr.io/lm1lc3n7/gladys-vastra-gotaland-transit:0.1.1`), la démarre dans un bac à sable isolé du cœur, et génère l'interface de l'intégration (appareils, découverte et configuration).
+3. Ouvrez l'écran **Configuration** de l'intégration, remplissez les paramètres, puis enregistrez.
+4. Vous pouvez aussi l'installer directement depuis l'URL de son dépôt : [https://github.com/LM1LC3N7/gladys-vastra-gotaland-transit](https://github.com/LM1LC3N7/gladys-vastra-gotaland-transit).
+
+Västra Götaland Transit nécessite Gladys `>=5.3.0`. Le catalogue dans Gladys se rafraîchit toutes les heures : une nouvelle version est donc disponible au plus tard une heure après sa sortie.
+
+Vous n'utilisez pas encore Gladys ? C'est gratuit et open source : [suivez le guide d'installation](/fr/docs/) pour démarrer.
+
+## À propos des intégrations externes
+
+Västra Götaland Transit est une **intégration externe** : une intégration communautaire empaquetée dans un conteneur Docker et publiée sur GitHub, que Gladys installe en un clic et exécute dans un bac à sable isolé de son cœur. Elle est publiée et maintenue par [LM1LC3N7](https://github.com/LM1LC3N7), et non par l'équipe cœur de Gladys.
+
+- [Parcourir toutes les intégrations](/fr/docs/integrations/), natives et communautaires
+- [Créer et publier votre propre intégration externe](/fr/docs/dev/external-integrations/)
+- [Code source sur GitHub](https://github.com/LM1LC3N7/gladys-vastra-gotaland-transit) — [source de cette documentation](https://github.com/LM1LC3N7/gladys-vastra-gotaland-transit/blob/HEAD/docs/fr.md)

@@ -1,0 +1,141 @@
+---
+title: "Intégration domotique pigpio (Raspberry Pi GPIO), gratuite et open source"
+sidebar_label: "pigpio (Raspberry Pi GPIO)"
+description: "GPIO d’un Raspberry Pi par pigpiod : entrées en déclencheurs, sorties, PWM. Gratuite, open source, installable en un clic."
+image: "https://integration-store-storage.gladysassistant.com/covers/LM1LC3N7--gladys-pigpio.png"
+keywords:
+  - "pigpio (raspberry pi gpio)"
+  - "domotique pigpio (raspberry pi gpio)"
+  - "gladys pigpio (raspberry pi gpio)"
+  - "pigpio (raspberry pi gpio) gladys assistant"
+  - "intégration externe"
+  - "domotique open source"
+custom_edit_url: null
+---
+
+{/* GENERATED FILE: built by `yarn load-external-integrations` from the
+integration store. Do not edit by hand, edit docs/fr.md in
+https://github.com/LM1LC3N7/gladys-pigpio instead. */}
+
+import ExternalIntegrationHeader from "@site/src/components/ExternalIntegrationHeader";
+
+<ExternalIntegrationHeader integration={{"name":"pigpio (Raspberry Pi GPIO)","description":"GPIO d’un Raspberry Pi par pigpiod : entrées en déclencheurs, sorties, PWM.","owner":"LM1LC3N7","owner_avatar_url":"https://avatars.githubusercontent.com/u/14235706?v=4","repo_url":"https://github.com/LM1LC3N7/gladys-pigpio","cover_url":"https://integration-store-storage.gladysassistant.com/covers/LM1LC3N7--gladys-pigpio.png","type":"device","version":"0.1.1","gladys_version":">=5.1.0","stars":0,"pushed_at":"2026-12-03T05:34:27Z"}} />
+
+Intégration externe pour Gladys Assistant (5.1.0 ou plus) : les broches GPIO d’un Raspberry Pi de votre réseau
+local, par le service **pigpiod** et son interface socket documentée (port TCP 8888), sans compte.
+**Non officielle, sans lien avec le projet pigpio ni avec Raspberry Pi Ltd. Elle n’a jamais été testée avec un
+vrai appareil** : elle a été écrite d’après la documentation officielle de pigpio et testée sur un faux pigpiod.
+
+## Ce qu’elle fait
+
+- **Entrées** : chaque GPIO listé devient un capteur binaire (1 = niveau haut). Ses changements arrivent aussitôt
+  dans Gladys (notifications de pigpiod) et peuvent déclencher des scènes. Les entrées sont seulement lues :
+  l’intégration n’écrit ni leur mode ni leur tirage.
+- **Sorties marche/arrêt** : interrupteurs (une lampe, un ventilateur).
+- **Sorties PWM** : variateurs de 0 à 100 % (rapport cyclique, à la fréquence et la plage réglées dans pigpiod).
+- **Sorties à impulsion** (portail, porte de garage) : un bouton « impulsion » (sortie active pendant la durée
+  choisie, puis arrêtée par l’intégration), un bouton « arrêt » et l’état de la sortie. Jamais un interrupteur :
+  une scène « tout allumer » ne peut pas les actionner.
+- Tous les GPIO sont aussi relus à l’intervalle choisi (30 s par défaut).
+
+## Sécurité
+
+- pigpiod **n’a pas de mot de passe** : quiconque atteint son port peut piloter les GPIO. Gardez-le sur votre
+  réseau local, jamais exposé à Internet, et limitez-le à l’adresse de Gladys (option `-n <adresse>` de pigpiod).
+  L’option `-x` de pigpiod limite aussi les GPIO modifiables.
+- Une broche que vous n’avez jamais listée n’est jamais écrite, pas même pour l’arrêter. Un arrêt encore dû
+  (une impulsion coupée par un redémarrage) part même si vous avez retiré cette broche des listes depuis. Il suit
+  la configuration actuelle : une broche devenue entrée n’est plus écrite (cet arrêt est abandonné), une sortie
+  reçoit le niveau d’arrêt de son réglage « actives à l’état bas » actuel. Au démarrage, avant la lecture de la
+  configuration, il part tel qu’il a été gardé. Avant d’écrire un arrêt, l’intégration lit le mode de la broche : en mode ALT (UART, I2C, SPI…), l’arrêt est abandonné sans rien écrire (journal et statut le disent, `/data` est mis à jour) ; en mode entrée, il est abandonné sans écrire seulement si la broche n’est plus dans la liste des sorties (une sortie configurée revenue en entrée après un redémarrage du Pi reçoit son niveau d’arrêt) ; si la lecture du mode échoue, l’arrêt est écrit quand même.
+- **Les sorties sont désactivées par défaut** : tant que « Autoriser les sorties » n’est pas cochée, l’allumage,
+  le PWM et les impulsions sont refusés et rien n’est envoyé. L’option est relue juste avant l’envoi.
+- Avant chaque allumage, l’intégration relit la révision matérielle du Pi sur la même connexion : si un autre
+  Raspberry Pi répond à l’adresse, rien n’est envoyé. Elle lit aussi le mode de la broche : un allumage n’est
+  jamais envoyé sur une broche tenue par une fonction du système (UART 14/15, I2C 2/3, SPI 7 à 11 quand ces fonctions sont activées sur le Pi : mode ALT).
+- **L’arrêt** (interrupteur à 0, PWM à 0, bouton « arrêt », fin d’impulsion) ne dépend ni de l’option, ni de
+  l’identité, ni d’une lecture, ni même de la configuration (l’adresse et les sorties actives à l’état bas sont
+  aussi gardées dans l’appareil, utilisées tant que l’adresse enregistrée est vide ou invalide). Il est refusé
+  seulement si la broche n’est plus listée avec ce rôle (dans la configuration, ou à défaut dans l’appareil), si
+  l’appareil est inconnu ou si la valeur est invalide. Il part sur sa propre connexion, est relu, réessayé dans
+  les 250 ms, puis gardé (en mémoire et dans `/data`) et renvoyé (1 s, 2 s, 5 s, 10 s, 30 s, puis chaque minute)
+  jusqu’à ce que la relecture le confirme, ainsi qu’à chaque lecture et à chaque démarrage, avant même la lecture
+  de la configuration. Un allumage plus récent de la même broche, une fois envoyé, le remplace. Si un allumage
+  parti juste avant est resté sans réponse, sa connexion est coupée net et l’arrêt confirmé est relu 5 s, 20 s
+  puis 60 s plus tard, et réécrit si la sortie s’est rallumée. Un arrêt dû à une ancienne adresse (adresse changée
+  depuis) reste renvoyé chaque minute jusqu’à confirmation et compté dans le statut.
+- Une impulsion écrit son arrêt dans `/data` avant de partir : s’il n’a pas pu être écrit, rien n’est envoyé.
+  Un redémarrage pendant une impulsion envoie l’arrêt au démarrage suivant. Une impulsion est refusée si la
+  sortie est déjà active ou si un arrêt de cette broche attend encore sa confirmation.
+- Pendant l’arrêt de l’intégration, chaque impulsion en cours est arrêtée (2 s au plus).
+- Beaucoup de cartes relais sont **actives à l’état bas** : listez ces sorties dans « Sorties actives à l’état
+  bas », leur arrêt sera alors le niveau haut.
+
+## Préparer le Raspberry Pi
+
+1. Installez pigpio et activez le service pigpiod (paquet `pigpio` de Raspberry Pi OS).
+2. Limitez-le à Gladys : par exemple `pigpiod -n 192.168.1.10` (adresse de Gladys) dans la commande du service.
+3. Donnez au Pi une adresse fixe (réservation DHCP) : l’adresse est son identité dans Gladys.
+4. Réglez le tirage des entrées dans `/boot/firmware/config.txt` (par exemple `gpio=17=ip,pu`).
+
+Le **Raspberry Pi 5** n’est pas pris en charge par pigpio.
+
+## Configuration
+
+| Champ                                  | Rôle                                                                   |
+| -------------------------------------- | ---------------------------------------------------------------------- |
+| Adresse du Raspberry Pi                | adresse IP ou nom ; `:port` seulement si pigpiod n’écoute pas sur 8888 |
+| Entrées                                | numéros BCM (2 à 27) séparés par des virgules                          |
+| Intervalle de lecture                  | 5 à 3600 s (30 par défaut)                                             |
+| Autoriser les sorties                  | décochée par défaut                                                    |
+| Sorties marche/arrêt, à impulsion, PWM | numéros BCM ; une broche n’a qu’un rôle                                |
+| Sorties actives à l’état bas           | sorties allumées au niveau bas                                         |
+| Durée de l’impulsion                   | 100 à 10000 ms (500 par défaut)                                        |
+
+Enregistrez, lancez une **Découverte** et ajoutez l’appareil. Le bouton « Tester la connexion » relit le Pi
+(au plus une fois toutes les 5 s). Après un changement des listes de broches, relancez une Découverte et
+enregistrez de nouveau l’appareil.
+
+## Limites
+
+- Un seul Raspberry Pi par installation de l’intégration.
+- Notifications seulement pour les GPIO 0 à 31 (tous ceux du connecteur) ; un capteur qui rebondit est publié au
+  plus toutes les 250 ms par broche, son dernier niveau toujours compris.
+
+## Paramètres de configuration
+
+Voici les paramètres demandés par pigpio (Raspberry Pi GPIO) dans son écran de configuration dans Gladys.
+
+| Paramètre | Type | Obligatoire | Description |
+| --- | --- | --- | --- |
+| Raspberry Pi avec pigpiod | `section` | Non | L’intégration parle au service pigpiod d’un Raspberry Pi de votre réseau local (port TCP 8888), sans compte. pigpiod n’a pas de mot de passe : quiconque atteint son port peut piloter les GPIO, gardez-le sur votre réseau local et limitez-le à l’adresse de Gladys (option -n de pigpiod). Le Raspberry Pi 5 n’est pas pris en charge par pigpio. Donnez au Pi une adresse fixe : l’adresse est son identité dans Gladys. Les GPIO se donnent par leur numéro BCM (2 à 27) ; une broche non listée n’est jamais écrite. |
+| Adresse du Raspberry Pi | `string` | Oui | Adresse IP ou nom d’hôte ; ajoutez « :port » seulement si pigpiod n’écoute pas sur 8888. |
+| Entrées (numéros BCM) | `string` | Non | GPIO lus comme entrées, séparés par des virgules : leurs changements arrivent aussitôt dans Gladys et peuvent déclencher des scènes. Ils sont seulement lus : réglez leur tirage (pull-up, pull-down) sur le Pi (config.txt). |
+| Intervalle de lecture (s) | `number` | Non | Chaque GPIO est aussi relu à cet intervalle, en secondes (5 à 3600), au cas où une notification se serait perdue. |
+| Sorties | `section` | Non | Une sortie peut commander un relais, une pompe, un portail. Rien n’est jamais écrit sur une broche que vous n’avez jamais listée ci-dessous, et rien d’autre que « arrêt » tant que l’option « Autoriser les sorties » est décochée. Un portail ou une porte de garage va dans « Sorties à impulsion » : un bouton poussoir, jamais un interrupteur, pour qu’une scène « tout allumer » ne l’ouvre jamais. |
+| Autoriser les sorties | `boolean` | Non | Décochée : allumage, PWM et impulsions refusés ; l’arrêt reste possible. |
+| Sorties marche/arrêt (numéros BCM) | `string` | Non | GPIO présentés comme interrupteurs (une lampe, un ventilateur). Jamais un portail : utilisez les sorties à impulsion. |
+| Sorties à impulsion (numéros BCM) | `string` | Non | GPIO avec un bouton « impulsion » (actif pendant la durée d’impulsion, puis arrêté) et un bouton « arrêt » : un portail, une porte de garage. |
+| Sorties PWM (numéros BCM) | `string` | Non | GPIO présentés comme variateurs, rapport cyclique de 0 à 100 % (fréquence et plage de pigpiod). |
+| Sorties actives à l’état bas | `string` | Non | Sorties allumées quand le GPIO est bas (beaucoup de cartes relais) : leur arrêt est le niveau haut. |
+| Durée de l’impulsion (ms) | `number` | Non | Durée pendant laquelle une impulsion garde la sortie active, en millisecondes (100 à 10000). |
+| Langue des noms | `select` | Non | Langue des noms d’appareils et de fonctions proposés par la Découverte. |
+
+## Comment installer pigpio (Raspberry Pi GPIO) dans Gladys
+
+1. Dans Gladys, ouvrez **Intégrations** : pigpio (Raspberry Pi GPIO) apparaît dans le catalogue, aux côtés des intégrations natives, avec un badge communautaire.
+2. Cliquez sur **Installer**. Gladys télécharge l'image Docker (`ghcr.io/lm1lc3n7/gladys-pigpio:0.1.1`), la démarre dans un bac à sable isolé du cœur, et génère l'interface de l'intégration (appareils, découverte et configuration).
+3. Ouvrez l'écran **Configuration** de l'intégration, remplissez les paramètres, puis enregistrez.
+4. Vous pouvez aussi l'installer directement depuis l'URL de son dépôt : [https://github.com/LM1LC3N7/gladys-pigpio](https://github.com/LM1LC3N7/gladys-pigpio).
+
+pigpio (Raspberry Pi GPIO) nécessite Gladys `>=5.1.0`. Le catalogue dans Gladys se rafraîchit toutes les heures : une nouvelle version est donc disponible au plus tard une heure après sa sortie.
+
+Vous n'utilisez pas encore Gladys ? C'est gratuit et open source : [suivez le guide d'installation](/fr/docs/) pour démarrer.
+
+## À propos des intégrations externes
+
+pigpio (Raspberry Pi GPIO) est une **intégration externe** : une intégration communautaire empaquetée dans un conteneur Docker et publiée sur GitHub, que Gladys installe en un clic et exécute dans un bac à sable isolé de son cœur. Elle est publiée et maintenue par [LM1LC3N7](https://github.com/LM1LC3N7), et non par l'équipe cœur de Gladys.
+
+- [Parcourir toutes les intégrations](/fr/docs/integrations/), natives et communautaires
+- [Créer et publier votre propre intégration externe](/fr/docs/dev/external-integrations/)
+- [Code source sur GitHub](https://github.com/LM1LC3N7/gladys-pigpio) — [source de cette documentation](https://github.com/LM1LC3N7/gladys-pigpio/blob/HEAD/docs/fr.md)

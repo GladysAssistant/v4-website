@@ -1,0 +1,182 @@
+---
+title: "Intégration domotique Amazon SES, gratuite et open source"
+sidebar_label: "Amazon SES"
+description: "Non officiel : e-mails de vos scènes envoyés via votre compte Amazon SES. Gratuite, open source, installable en un clic."
+image: "https://integration-store-storage.gladysassistant.com/covers/LM1LC3N7--gladys-amazon-ses.png"
+keywords:
+  - "amazon ses"
+  - "domotique amazon ses"
+  - "gladys amazon ses"
+  - "amazon ses gladys assistant"
+  - "intégration externe"
+  - "domotique open source"
+custom_edit_url: null
+---
+
+{/* GENERATED FILE: built by `yarn load-external-integrations` from the
+integration store. Do not edit by hand, edit docs/fr.md in
+https://github.com/LM1LC3N7/gladys-amazon-ses instead. */}
+
+import ExternalIntegrationHeader from "@site/src/components/ExternalIntegrationHeader";
+
+<ExternalIntegrationHeader integration={{"name":"Amazon SES","description":"Non officiel : e-mails de vos scènes envoyés via votre compte Amazon SES.","owner":"LM1LC3N7","owner_avatar_url":"https://avatars.githubusercontent.com/u/14235706?v=4","repo_url":"https://github.com/LM1LC3N7/gladys-amazon-ses","cover_url":"https://integration-store-storage.gladysassistant.com/covers/LM1LC3N7--gladys-amazon-ses.png","type":"provider","version":"0.1.1","gladys_version":">=5.1.0","stars":0,"pushed_at":"2026-12-03T16:21:20Z"}} />
+
+Intégration non officielle, sans lien avec Amazon Web Services. Elle **envoie** des e-mails depuis vos scènes
+par votre compte Amazon SES avec l’API SES v2 (`SendEmail`, requêtes signées avec AWS Signature Version 4) ;
+elle n’en lit jamais. Cette intégration n’a jamais été testée avec un vrai compte AWS : elle a été écrite
+d’après la documentation officielle d’Amazon SES et testée contre de faux serveurs locaux. Les retours sont
+bienvenus.
+
+## Ce qui part, et quand
+
+Un e-mail ne part que par l’un de ces deux chemins :
+
+1. **L’action de scène « Envoyer un e-mail avec Amazon SES »** : un e-mail en texte brut, avec un objet
+   facultatif (sinon l’objet par défaut), aux **destinataires de la configuration** : à tous quand le champ
+   « Destinataire » est vide, ou à celui qu’il nomme. Une adresse absente de la liste est refusée et rien ne
+   part : une scène ne peut écrire à personne d’autre. Un destinataire est mis en « À » ; plusieurs sont mis
+   en copie cachée (« Cci ») seulement, personne ne voit donc l’adresse des autres. Sa sortie `message_id`
+   est le `MessageId` de SES.
+2. **Le bouton Tester** : un e-mail de votre expéditeur vers le **simulateur de boîte aux lettres** de SES
+   (`success@simulator.amazonses.com`), que SES accepte puis jette. Il vérifie la clé, son autorisation et
+   l’expéditeur. Il fonctionne dans le bac à sable SES, mais AWS le facture comme tout e-mail : il est donc
+   **compté dans le plafond journalier**. Dans le bac à sable, vos destinataires doivent aussi être vérifiés :
+   le test ne les vérifie pas, le premier vrai e-mail le fait. Si votre politique IAM limite les destinataires
+   (`ses:Recipients`), autorisez l’adresse du simulateur, sinon le test est refusé.
+
+Rien n’est envoyé au démarrage, à intervalle régulier, à une reconnexion ni à l’enregistrement de la
+configuration. Les messages de Gladys (action « Envoyer un message », messages système) ne sont pas relayés :
+cette intégration ne sert que les scènes.
+
+## Mise en place
+
+1. Dans la console Amazon SES, **dans la région que vous utiliserez**, vérifiez l’adresse de l’expéditeur (ou
+   son domaine) : **Configuration → Identities → Create identity**. Tant que votre compte est dans le **bac à
+   sable SES**, vérifiez aussi chaque adresse de destinataire (ou demandez l’accès production).
+2. Dans IAM, créez un utilisateur pour Gladys avec cette seule autorisation (une politique en ligne) :
+
+   ```json
+   {
+     "Version": "2012-10-17",
+     "Statement": [{ "Effect": "Allow", "Action": "ses:SendEmail", "Resource": "*" }]
+   }
+   ```
+
+   Vous pouvez restreindre `Resource` à l’ARN de votre identité. Puis **Security credentials → Create access
+   key** : copiez l’identifiant de clé d’accès (`AKIA…`) et la clé d’accès secrète (affichée une seule fois).
+   Les clés temporaires (`ASIA…`) sont refusées : elles demandent un jeton de session.
+
+3. Dans Gladys, choisissez la région, saisissez l’identifiant de clé d’accès, la clé d’accès secrète,
+   l’adresse de l’expéditeur, au besoin son nom, les destinataires (1 à 10 adresses séparées par des
+   virgules), l’objet par défaut et le plafond journalier ; enregistrez, puis cliquez sur **Tester**.
+
+La clé d’accès secrète est gardée par Gladys dans sa base, jamais réaffichée, et envoyée seulement à Amazon
+SES, sous forme de signature de chaque requête : la clé elle-même ne voyage jamais.
+
+## Ce qui protège votre compte et votre facture
+
+- **Destinataires et expéditeur fixés** : seul l’administrateur les choisit, dans la configuration.
+- **Plafond journalier** (20 par défaut, 1 à 500) : au plus ce nombre d’e-mails sur 24 heures glissantes,
+  **un par destinataire** (un e-mail à 3 destinataires compte 3, comme SES le facture ; l’e-mail de Tester
+  compte 1). Au-delà rien n’est envoyé (un e-mail qui ne tient pas pour tous ses destinataires est refusé en
+  entier) et l’action échoue avec l’heure du prochain e-mail possible. Le compte est gardé dans `/data` aux
+  redémarrages. Un e-mail est compté avant de partir. Il n’est rendu que si rien n’est parti : SES a répondu
+  un des refus que sa documentation liste (ci-dessous), ou la connexion ne s’est jamais ouverte (connexion
+  refusée, nom inconnu, réseau injoignable). Pas de réponse, une connexion coupée, un ralentissement (429,
+  `ThrottlingException`), un 5xx, une redirection, un 4xx sans type d’erreur AWS (une page de proxy) ou avec
+  un type que SES n’y documente pas le laissent compté : il a pu partir.
+- **/data peu sûr** : tant que `/data` n’est pas encore lu, est illisible, trop lent (plus d’une seconde) ou
+  qu’une écriture échoue, le compte ne survivrait pas à un redémarrage. Seuls **2 e-mails par 24 heures
+  glissantes** partent alors (comptés en mémoire, un par destinataire) ; le suivant est refusé (« /data n’est
+  pas lu, est illisible ou ne peut pas être écrit… ») et le statut le dit. Un `/data` qui n’existe pas encore
+  (premier démarrage) est normal : le plafond journalier s’applique.
+- **Jamais envoyé deux fois** : SES accepte un e-mail par un `200` et son `MessageId` ; l’intégration ne
+  renvoie jamais un e-mail, quoi qu’il arrive. Si SES n’a pas confirmé, l’action échoue avec « l’e-mail a pu
+  être envoyé, il n’est donc pas renvoyé ».
+- **Textes bornés** : objet sur une ligne (sauts de ligne retirés), 200 caractères au plus ; texte de 10 000
+  caractères au plus ; texte brut seulement, UTF-8.
+- **Une requête à la fois**, 10 en attente ; au-delà, ou quand l’attente laisserait trop peu de temps,
+  « trop d’e-mails à la fois » et rien n’est envoyé. Deux requêtes partent à au moins **1 seconde par
+  destinataire** de la première d’écart (le débit d’envoi par défaut de SES est de 1 e-mail par seconde). Un
+  e-mail en attente pendant que la clé, la région ou l’expéditeur change, ou dont le destinataire est retiré
+  de la liste, n’est pas envoyé.
+- **Pauses** : après un ralentissement, une erreur serveur de SES (5xx), un refus d’autorisation
+  (`AccessDeniedException`, `NotAuthorized`, `OptInRequired`…), un compte en pause ou suspendu
+  (`SendingPausedException`, `AccountSuspendedException`), un quota atteint (`LimitExceededException`) ou une
+  horloge que SES trouve décalée, rien n’est envoyé pendant 60 secondes, durée doublée à chaque nouvel échec
+  jusqu’à 1 heure (un `Retry-After` est suivi jusqu’à 6 heures), Tester compris. La pause est gardée dans
+  `/data`. Enregistrer une autre clé, région ou adresse d’expéditeur lève aussitôt une pause due à un refus
+  d’autorisation, un compte en pause ou au quota (une pause de ralentissement, de 5xx ou d’horloge reste).
+- **Clé refusée** : seulement `UnrecognizedClientException`, `InvalidClientTokenId`,
+  `InvalidSignatureException` ou `SignatureDoesNotMatch` (HTTP 403) avec un type d’erreur AWS. Plus rien
+  n’est alors envoyé avec cette clé tant que l’identifiant, le secret ou la région ne change pas ou que le
+  bouton Tester ne réussit pas (le bouton Tester essaie aussi une clé refusée, hors pause). Seules deux
+  empreintes de 8 bits d’un HMAC salé sont gardées dans `/data`, jamais la clé ; une nouvelle clé saisie
+  pendant que l’intégration tourne est essayée même si ses empreintes coïncident (une clé saisie pendant
+  qu’elle était arrêtée est bloquée par une telle coïncidence, 1 chance sur 65 536 : le bouton Tester la lève
+  alors). Une signature refusée à cause de l’heure (« Signature expired », `RequestExpired`) n’est pas un
+  refus de la clé : après la pause, les requêtes suivantes sont datées avec l’horloge de SES (lue dans ses
+  réponses).
+- **Adresse non vérifiée** (`MessageRejected`, `MailFromDomainNotVerifiedException`) : rien n’est parti et
+  rien n’est facturé ; l’action échoue et le statut dit de vérifier l’expéditeur ou, dans le bac à sable, les
+  destinataires. Pas de pause.
+
+## Statut
+
+| Statut                                                              | Sens                                                                                                |
+| ------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------- |
+| Prêt                                                                | Réglages remplis ; la clé est vérifiée au premier e-mail ou par le bouton Tester.                   |
+| Amazon SES a accepté le dernier e-mail                              | Avec le compte des dernières 24 heures et le plafond.                                               |
+| Amazon SES a accepté la clé, l’expéditeur et un e-mail de test      | Le dernier test a réussi (le simulateur ne distribue rien).                                         |
+| Clé refusée / envoi refusé / non vérifiée / pause / plafond atteint | Rien n’est envoyé ; le texte dit jusqu’à quand ou quoi changer.                                     |
+| Compteur journalier non enregistré                                  | `/data` non lu, en lecture seule ou lent : seuls 2 e-mails par 24 heures partent tant qu’il échoue. |
+
+## Vie privée
+
+Les journaux montrent les adresses masquées (`j***@e***.com`) ; l’identifiant de clé, le secret, les objets
+et les textes ne sont jamais journalisés, mis dans le statut ni écrits dans `/data`, pas plus que les textes
+des réponses d’erreur de SES (ils peuvent citer une adresse). `/data/amazon-ses.json` contient les heures des
+e-mails des dernières 24 heures, la pause et les empreintes d’une clé refusée.
+
+## Limites
+
+- Texte brut seulement ; ni pièce jointe, ni modèle, ni HTML, ni jeu de configuration.
+- Les e-mails ne sont pas reçus ; rebonds et plaintes ne sont pas lus.
+- Les quotas SES de votre compte (quota sur 24 heures, débit d’envoi) s’ajoutent au plafond journalier ;
+  chaque e-mail est facturé par AWS.
+- Clés à long terme d’utilisateur IAM seulement (ni identifiants temporaires, ni rôle d’instance).
+
+## Paramètres de configuration
+
+Voici les paramètres demandés par Amazon SES dans son écran de configuration dans Gladys.
+
+| Paramètre | Type | Obligatoire | Description |
+| --- | --- | --- | --- |
+| Amazon SES dans Gladys | `section` | Non | Intégration non officielle, sans lien avec Amazon Web Services. Elle envoie des e-mails, n’en lit jamais, par l’action de scène « Envoyer un e-mail avec Amazon SES », et seulement aux destinataires listés ci-dessous. Dans AWS, vérifiez l’adresse de l’expéditeur (ou son domaine) dans Amazon SES, dans la région choisie ci-dessous ; tant que le compte est dans le bac à sable SES, vérifiez aussi chaque destinataire. Créez un utilisateur IAM dont la seule autorisation est « ses:SendEmail », donnez-lui une clé d’accès, puis cliquez sur « Tester » : un e-mail part vers le simulateur de boîte aux lettres de SES, qui ne distribue rien. Chaque e-mail est facturé par AWS (celui du test aussi) ; le plafond journalier ci-dessous arrête une scène qui s’emballe. |
+| Région AWS | `select` | Non | La région où l’expéditeur est vérifié dans Amazon SES (identités et bac à sable sont propres à chaque région). |
+| Identifiant de clé d’accès | `string` | Oui | D’un utilisateur IAM autorisé à « ses:SendEmail » seulement ; commence par « AKIA ». |
+| Clé d’accès secrète | `secret` | Oui | Gardée par Gladys dans sa base, jamais réaffichée, envoyée seulement à Amazon SES, et seulement sous forme de signature de chaque requête (la clé elle-même ne voyage jamais). |
+| Adresse de l’expéditeur | `string` | Oui | Doit être vérifiée dans Amazon SES dans cette région (l’adresse ou son domaine), sinon SES refuse chaque e-mail. |
+| Nom de l’expéditeur | `string` | Non |  |
+| Destinataires | `string` | Oui | 1 à 10 adresses séparées par des virgules. Les scènes n’écrivent qu’à elles : à toutes, ou à celle que l’action nomme. À plusieurs, elles reçoivent un e-mail en copie cachée (personne ne voit les autres) ; chacune compte pour un e-mail. Dans le bac à sable SES, chacune doit être vérifiée. |
+| Objet par défaut | `string` | Non | Utilisé par l’action de scène quand elle ne donne pas d’objet. |
+| Plafond journalier d’e-mails | `number` | Non | Au plus ce nombre d’e-mails sur 24 heures glissantes, un par destinataire, e-mail de Tester compris ; au-delà, rien n’est envoyé et l’action échoue. Conservé aux redémarrages. |
+
+## Comment installer Amazon SES dans Gladys
+
+1. Dans Gladys, ouvrez **Intégrations** : Amazon SES apparaît dans le catalogue, aux côtés des intégrations natives, avec un badge communautaire.
+2. Cliquez sur **Installer**. Gladys télécharge l'image Docker (`ghcr.io/lm1lc3n7/gladys-amazon-ses:0.1.1`), la démarre dans un bac à sable isolé du cœur, et génère l'interface de l'intégration (appareils, découverte et configuration).
+3. Ouvrez l'écran **Configuration** de l'intégration, remplissez les paramètres, puis enregistrez.
+4. Vous pouvez aussi l'installer directement depuis l'URL de son dépôt : [https://github.com/LM1LC3N7/gladys-amazon-ses](https://github.com/LM1LC3N7/gladys-amazon-ses).
+
+Amazon SES nécessite Gladys `>=5.1.0`. Le catalogue dans Gladys se rafraîchit toutes les heures : une nouvelle version est donc disponible au plus tard une heure après sa sortie.
+
+Vous n'utilisez pas encore Gladys ? C'est gratuit et open source : [suivez le guide d'installation](/fr/docs/) pour démarrer.
+
+## À propos des intégrations externes
+
+Amazon SES est une **intégration externe** : une intégration communautaire empaquetée dans un conteneur Docker et publiée sur GitHub, que Gladys installe en un clic et exécute dans un bac à sable isolé de son cœur. Elle est publiée et maintenue par [LM1LC3N7](https://github.com/LM1LC3N7), et non par l'équipe cœur de Gladys.
+
+- [Parcourir toutes les intégrations](/fr/docs/integrations/), natives et communautaires
+- [Créer et publier votre propre intégration externe](/fr/docs/dev/external-integrations/)
+- [Code source sur GitHub](https://github.com/LM1LC3N7/gladys-amazon-ses) — [source de cette documentation](https://github.com/LM1LC3N7/gladys-amazon-ses/blob/HEAD/docs/fr.md)

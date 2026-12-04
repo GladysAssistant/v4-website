@@ -1,0 +1,127 @@
+---
+title: "Intégration domotique Citéa Valence, gratuite et open source"
+sidebar_label: "Citéa Valence"
+description: "Prochains bus Citéa à Valence et Romans en temps réel, avec retards et perturbations. Gratuite, open source, installable en un clic."
+image: "https://integration-store-storage.gladysassistant.com/covers/prohand--gladys-citea-valence.png"
+keywords:
+  - "citéa valence"
+  - "domotique citéa valence"
+  - "gladys citéa valence"
+  - "citéa valence gladys assistant"
+  - "intégration externe"
+  - "domotique open source"
+custom_edit_url: null
+---
+
+{/* GENERATED FILE: built by `yarn load-external-integrations` from the
+integration store. Do not edit by hand, edit docs/fr.md in
+https://github.com/prohand/gladys-citea-valence instead. */}
+
+import ExternalIntegrationHeader from "@site/src/components/ExternalIntegrationHeader";
+
+<ExternalIntegrationHeader integration={{"name":"Citéa Valence","description":"Prochains bus Citéa à Valence et Romans en temps réel, avec retards et perturbations.","owner":"prohand","owner_avatar_url":"https://avatars.githubusercontent.com/u/20227162?v=4","repo_url":"https://github.com/prohand/gladys-citea-valence","cover_url":"https://integration-store-storage.gladysassistant.com/covers/prohand--gladys-citea-valence.png","type":"device","version":"1.1.0","gladys_version":">=5.3.0","stars":0,"pushed_at":"2026-11-30T19:37:11Z"}} />
+
+Les prochains passages des bus **Citéa** (réseau de Valence Romans Mobilités, à Valence, Romans et alentour) dans Gladys : horaires théoriques corrigés en temps réel, retards, bus supprimés et perturbations.
+
+L'intégration lit les **données ouvertes** publiées par Valence Romans Mobilités sur [transport.data.gouv.fr](https://transport.data.gouv.fr/datasets/ce-jeu-de-donnees-contient-la-liste-des-arrets-des-horaires-et-des-parcours-theoriques-du-reseau-de-transport-urbain-et-interurbain-de-vrm) : aucun compte ni clé d'API n'est nécessaire.
+
+## Installation
+
+1. Dans Gladys, ouvrez **Intégrations**, puis le store des intégrations externes.
+2. Cherchez **Citéa Valence** et cliquez sur **Installer**.
+3. Attendez que le conteneur démarre : l'intégration apparaît dans la liste.
+
+Au premier démarrage, l'intégration télécharge les horaires du réseau (une dizaine de mégaoctets). Elle les garde ensuite dans son volume de données et ne les télécharge à nouveau que lorsque le réseau publie de nouveaux horaires (vérification une fois par jour).
+
+## Configuration
+
+Ouvrez l'onglet **Configuration** de l'intégration :
+
+- **Arrêts** (obligatoire) : les arrêts à suivre, séparés par des virgules, par exemple `Pôle Bus, Victor Hugo`. Les accents et les majuscules ne comptent pas. Le bouton **Chercher un arrêt** donne le nom exact d'un arrêt à partir d'une partie de son nom. Quand deux arrêts portent le même nom (il y a un arrêt Libération à Valence et un autre à Romans), la recherche affiche aussi leur identifiant (`1:L_LIB10`) : saisissez cet identifiant pour n'en suivre qu'un.
+- **Lignes** : pour ne garder que certaines lignes, par exemple `C1, C3`. Vide : toutes les lignes.
+- **Départs listés** : le nombre de départs dans la fonction « Prochains départs » (5 par défaut).
+- **« Bus proche » (min)** : le délai du déclencheur « Bus proche » (5 minutes par défaut).
+- **Seuil de retard (min)** : le retard à partir duquel le déclencheur « Bus en retard » se déclenche (5 minutes par défaut).
+- **Intervalle de rafraîchissement (s)** : la fréquence de lecture du temps réel (60 secondes par défaut, 30 au minimum).
+
+Enregistrez, puis cliquez sur **Tester la connexion** : le message indique le nombre de courses suivies en temps réel, le nombre de bus en circulation et les arrêts trouvés (ou introuvables).
+
+## Appareils
+
+Allez dans l'onglet **Découverte** de l'intégration pour ajouter les appareils :
+
+- **Un appareil par arrêt suivi** (« Citéa Pole Bus »…) :
+  - **Next departure** : le prochain départ, en minutes ;
+  - **Next departure line** : sa ligne et sa destination, par exemple `C1 → Valence Valensolles` ;
+  - **Next departure delay** : son retard en minutes (négatif s'il est en avance, 0 sans donnée temps réel) ;
+  - **Following departure** et **Following departure line** : le départ suivant ;
+  - **Next departures** : la liste des prochains départs, en texte.
+- **Citéa network** : le nombre de **perturbations en cours**, le titre de la **dernière perturbation** et le nombre de **bus en circulation**.
+
+Un bus supprimé n'est jamais compté comme prochain départ. Le terminus d'une course n'est pas un départ : un bus qui finit sa course à l'arrêt n'apparaît pas.
+
+## Scènes et tableaux de bord
+
+### Déclencheurs
+
+Tous les déclencheurs peuvent être filtrés par **arrêt** et par **ligne** (numéro exact, par exemple `C1`) :
+
+- **Bus proche** : un bus part d'un arrêt suivi dans le nombre de minutes configuré. Pour partir à temps : « quand le C1 part de Pôle Bus dans 5 minutes, faire clignoter la lampe de l'entrée ».
+- **Bus en retard** : un bus a au moins le retard configuré.
+- **Bus supprimé** : un départ des deux prochaines heures est supprimé.
+- **Nouvelle perturbation** : Citéa publie une nouvelle perturbation (travaux, déviation…). Les perturbations déjà en cours au démarrage de l'intégration ne se déclenchent pas.
+
+Chaque déclencheur se produit une seule fois par bus. La scène reçoit les variables **arrêt**, **ligne**, **destination**, **minutes avant le départ**, **heure de départ**, **heure prévue** et **retard** ; pour une perturbation : **ligne**, **lignes concernées**, **titre** et **description**.
+
+### Actions
+
+- **Obtenir le prochain bus** : pour un arrêt (et éventuellement une ligne), donne les minutes avant le départ, la ligne, la destination, l'heure, le retard et si l'heure vient du temps réel. Idéal pour un message du matin : « Le prochain C1 part dans 7 minutes ». La sortie **Bus trouvé** vaut faux quand aucun bus n'est prévu.
+- **Obtenir les perturbations** : le nombre et la liste des perturbations en cours, sur tout le réseau ou sur une ligne.
+
+### Widget
+
+Le widget **Prochains départs** affiche le tableau des départs d'un arrêt (le premier arrêt suivi, ou celui choisi dans les réglages du widget) : le prochain bus en grand, puis la liste des départs avec leur ligne, leur destination, leur heure, leur retard (en orange au-delà du seuil) et les bus supprimés (en rouge). Il indique aussi le nombre de perturbations en cours et l'heure des dernières données temps réel. Le bouton **Actualiser** relit le temps réel aussitôt.
+
+## Données et limites
+
+- Les horaires viennent du jeu de données GTFS de Valence Romans Mobilités, le temps réel de ses flux GTFS-Realtime. Les deux sont publiés sur le point d'accès national aux données de transport (transport.data.gouv.fr).
+- Le temps réel ne couvre que les courses déjà suivies par le réseau, en général la prochaine heure. Au-delà, ce sont les horaires théoriques.
+- Si le temps réel ne répond pas, l'intégration continue avec les horaires théoriques et l'écran de configuration signale le problème.
+- L'intégration n'utilise qu'Internet (pas de connexion locale) et ne sert qu'en France.
+
+## Aide
+
+Une question ou un problème ? Posez-la sur le [forum de la communauté Gladys](https://community.gladysassistant.com) ou ouvrez une issue sur le [dépôt GitHub](https://github.com/prohand/gladys-citea-valence/issues).
+
+## Paramètres de configuration
+
+Voici les paramètres demandés par Citéa Valence dans son écran de configuration dans Gladys.
+
+| Paramètre | Type | Obligatoire | Description |
+| --- | --- | --- | --- |
+| Pour commencer | `section` | Non | L'intégration lit les données ouvertes du réseau Citéa (Valence Romans Mobilités) sur transport.data.gouv.fr : horaires et temps réel, sans compte. Indiquez les arrêts à suivre ; le bouton « Chercher un arrêt » ci-dessous donne leur nom exact. |
+| Arrêts | `string` | Oui | Noms (ou identifiants) des arrêts à suivre, séparés par des virgules. Accents et majuscules indifférents. |
+| Lignes | `string` | Non | Lignes à garder, séparées par des virgules (ex. C1, C3). Vide : toutes les lignes. |
+| Départs listés | `number` | Non | Nombre de départs dans la fonction « Prochains départs ». |
+| « Bus proche » (min) | `number` | Non | Le déclencheur de scène « Bus proche » se déclenche quand un bus part dans ce nombre de minutes. |
+| Seuil de retard (min) | `number` | Non | Le déclencheur de scène « Bus en retard » se déclenche à partir de ce retard. |
+| Intervalle de rafraîchissement (s) | `number` | Non | Fréquence de lecture des données temps réel, en secondes. |
+
+## Comment installer Citéa Valence dans Gladys
+
+1. Dans Gladys, ouvrez **Intégrations** : Citéa Valence apparaît dans le catalogue, aux côtés des intégrations natives, avec un badge communautaire.
+2. Cliquez sur **Installer**. Gladys télécharge l'image Docker (`ghcr.io/prohand/gladys-citea-valence:1.1.0`), la démarre dans un bac à sable isolé du cœur, et génère l'interface de l'intégration (appareils, découverte et configuration).
+3. Ouvrez l'écran **Configuration** de l'intégration, remplissez les paramètres, puis enregistrez.
+4. Vous pouvez aussi l'installer directement depuis l'URL de son dépôt : [https://github.com/prohand/gladys-citea-valence](https://github.com/prohand/gladys-citea-valence).
+
+Citéa Valence nécessite Gladys `>=5.3.0`. Le catalogue dans Gladys se rafraîchit toutes les heures : une nouvelle version est donc disponible au plus tard une heure après sa sortie.
+
+Vous n'utilisez pas encore Gladys ? C'est gratuit et open source : [suivez le guide d'installation](/fr/docs/) pour démarrer.
+
+## À propos des intégrations externes
+
+Citéa Valence est une **intégration externe** : une intégration communautaire empaquetée dans un conteneur Docker et publiée sur GitHub, que Gladys installe en un clic et exécute dans un bac à sable isolé de son cœur. Elle est publiée et maintenue par [prohand](https://github.com/prohand), et non par l'équipe cœur de Gladys.
+
+- [Parcourir toutes les intégrations](/fr/docs/integrations/), natives et communautaires
+- [Créer et publier votre propre intégration externe](/fr/docs/dev/external-integrations/)
+- [Code source sur GitHub](https://github.com/prohand/gladys-citea-valence) — [source de cette documentation](https://github.com/prohand/gladys-citea-valence/blob/HEAD/docs/fr.md)

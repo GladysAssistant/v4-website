@@ -1,0 +1,177 @@
+---
+title: "SimpleFIN smart home integration, free and open source"
+sidebar_label: "SimpleFIN"
+description: "Your bank account balances in Gladys through SimpleFIN Bridge, mostly US banks. Free, open source, installable in one click."
+image: "https://integration-store-storage.gladysassistant.com/covers/guim31--gladys-simplefin.png"
+keywords:
+  - "simplefin"
+  - "simplefin smart home"
+  - "gladys simplefin"
+  - "simplefin gladys assistant"
+  - "external integration"
+  - "open source home automation"
+custom_edit_url: null
+---
+
+{/* GENERATED FILE: built by `yarn load-external-integrations` from the
+integration store. Do not edit by hand, edit docs/en.md in
+https://github.com/guim31/gladys-simplefin instead. */}
+
+import ExternalIntegrationHeader from "@site/src/components/ExternalIntegrationHeader";
+
+<ExternalIntegrationHeader integration={{"name":"SimpleFIN","description":"Your bank account balances in Gladys through SimpleFIN Bridge, mostly US banks.","owner":"guim31","owner_avatar_url":"https://avatars.githubusercontent.com/u/33096540?v=4","repo_url":"https://github.com/guim31/gladys-simplefin","cover_url":"https://integration-store-storage.gladysassistant.com/covers/guim31--gladys-simplefin.png","type":"device","version":"1.0.0","gladys_version":">=5.1.0","stars":0,"pushed_at":"2026-12-03T09:41:26Z"}} />
+
+Bring your bank balances into Gladys: the balance and the available balance of each of your accounts (checking,
+savings, credit cards, loans…), read through [SimpleFIN Bridge](https://beta-bridge.simplefin.org), the service
+that connects thousands of banks, mostly in the United States and Canada, for about $1.50 a month.
+
+The integration only reads balances: it never writes to SimpleFIN, never asks for transactions, and never sees
+your bank credentials (they stay with SimpleFIN Bridge). Not affiliated with SimpleFIN.
+
+## What you get
+
+- One **device per account**: balance, available balance, currency and date of the balance (as the bank
+  stamped it), with the history of the amounts.
+- A **dashboard widget**: the accounts added to Gladys, the totals per currency, and the messages of SimpleFIN.
+- Two **scene triggers**: the available balance of an account goes below a threshold; SimpleFIN reports a
+  problem with a bank connection (often a login to renew).
+- A **scene action**: read the balances, as a sentence to send by message or have read aloud.
+- A **Read SimpleFIN now** button in the configuration, to test the connection.
+
+## Requirements
+
+- Gladys Assistant 5.1 or later, with internet access (SimpleFIN Bridge is a cloud service).
+- An account on [SimpleFIN Bridge](https://beta-bridge.simplefin.org) with at least one bank connected.
+
+## Configuration
+
+### Getting a setup token
+
+1. Sign in to SimpleFIN Bridge and connect your banks there.
+2. Create a setup token for a new app connection: a long line of letters and digits.
+3. Paste it in the **Setup token** field of the integration and save.
+
+A setup token can be used **only once**: Gladys exchanges it for a private access (the "Access URL") that it
+keeps in its own storage, never shown in the interface nor written in the logs. The token is then spent:
+pasting it again changes nothing. To change access, create a new token on the Bridge and paste it. If you
+already have an Access URL (from another app), you can paste it instead of a token.
+
+### Settings
+
+- **Reading interval**: from every hour to once a day (default: every 4 hours). SimpleFIN Bridge expects 24
+  requests a day at most and refreshes the banks about once a day: reading more often brings nothing new.
+- **Low balance threshold**: an amount, for example `500` or `1 000,50`. Empty: the low balance trigger is off.
+  It is compared with the available balance, in the currency of each account.
+- **Language of the names and messages**: language of the feature names, the scene sentences and the status.
+
+## Devices
+
+After the first reading, the accounts appear in the **Discover** tab: add the ones you want. Each account
+device has:
+
+| Feature           | Content                                                             |
+| ----------------- | ------------------------------------------------------------------- |
+| Balance           | the balance (negative for a credit card or a loan you owe)          |
+| Available balance | what you can spend; the balance when the bank gives no other figure |
+| Currency          | the currency code (USD, CAD…) or the name of a custom one (miles…)  |
+| Balance date      | when the bank stamped the balance, in the time zone of Gladys       |
+
+Amounts in US dollars, euros and pounds carry the Gladys unit; other currencies have their code in the
+feature name, for example "Balance (CAD)". Only the devices you add get values, triggers and a place in the
+widget. Renaming an account in Gladys keeps it.
+
+## Dashboard widget
+
+**SimpleFIN balances**: one line per account added (the name given in Gladys, the balance and the available
+balance when it differs, a "Low" badge under the threshold), the totals per currency when there are several
+accounts, and the time of the last reading with the messages of SimpleFIN. Two settings hide the available
+balance and the totals.
+
+## Scene triggers
+
+- **SimpleFIN: balance below the threshold**: the available balance of an added account goes below the
+  threshold of the configuration. Once per crossing: it fires again only after going back above. The first
+  reading of an account is the starting point, not an event. Variables: account, available balance,
+  threshold, currency and a ready-made sentence. Filter: the account (optional).
+- **SimpleFIN: bank connection error**: SimpleFIN reports a problem with a bank connection or with the
+  access, typically a bank login that must be renewed on the Bridge. Once per problem while it lasts.
+  Variables: connection, error code, message of SimpleFIN and a ready-made sentence.
+
+## Scene actions
+
+**SimpleFIN: read the balances**: the available balances of the accounts added to Gladys (or of one account),
+from the last reading: it never spends a request of the quota. Outputs: the sentence, the total (when every
+account shares one currency, otherwise 0) and its currency.
+
+## Scene examples
+
+- **Morning summary**: every day at 8 am, "SimpleFIN: read the balances", then send the sentence by Telegram.
+- **Low balance alert**: "SimpleFIN: balance below the threshold" on the checking account, then a notification
+  with the sentence.
+- **Bank login to renew**: "SimpleFIN: bank connection error", then a message with the sentence, so the
+  balances do not silently stop moving.
+
+## Privacy and data
+
+- The integration claims the setup token (`POST` on the claim URL), then reads
+  `GET <access>/accounts?version=2&balances-only=1`: balances only, never transactions, over HTTPS with
+  verified certificates. It never writes to SimpleFIN.
+- The Access URL is stored by Gladys in the internal configuration of the integration (never shown). Under
+  `/data`, the integration keeps the times of its requests of the last 24 hours (the quota survives a restart)
+  and the state of the triggers (an account id hash, no amount).
+- The logs never hold an amount, an account or bank name, the token or the Access URL, even at debug level.
+- Your balances go from your banks to SimpleFIN Bridge, then to Gladys: no other service.
+
+## Troubleshooting
+
+- **"SimpleFIN refused the setup token"**: it was already used (by Gladys or by another app), or someone else
+  claimed it. Disable it on the Bridge, as SimpleFIN recommends, create a new one and paste it.
+- **"SimpleFIN refused the access"**: the access of Gladys was disabled on the Bridge. Create a new setup token.
+- **"SimpleFIN asks for payment"**: renew your SimpleFIN Bridge subscription.
+- **"The daily request budget is used up"**: the integration counts its own requests and never goes beyond 24
+  over 24 hours, the limit of SimpleFIN (beyond it, the Bridge can disable the access). Wait: the last
+  balances stay.
+- **The balances do not move**: the Bridge refreshes most banks once a day; check the balance date. A bank
+  that needs a new login shows a message in the widget and fires the connection error trigger.
+- More details: set `LOG_LEVEL=debug` on the integration and read its logs.
+
+## Limits
+
+- Read only, balances only: no transactions, no holdings.
+- Custom currencies (miles, points) are shown by the end of their address, without conversion; totals are
+  per currency.
+- The widget lists 8 accounts at most (the totals count them all).
+- The balances are as fresh as the Bridge: usually once a day.
+- Tested against the public demo of SimpleFIN Bridge, not with a real bank account: feedback welcome.
+- Not affiliated with SimpleFIN.
+
+## Configuration settings
+
+These are the settings SimpleFIN asks for in its configuration screen in Gladys.
+
+| Setting | Type | Required | Description |
+| --- | --- | --- | --- |
+| Connection to SimpleFIN Bridge | `section` | No | On SimpleFIN Bridge, connect your banks, then create a setup token for Gladys and paste it below. It is used once: Gladys exchanges it for a private access that it keeps, never shown. Then add the accounts you want in the Discover tab. |
+| Setup token | `secret` | No | The long text SimpleFIN Bridge gives for a new app. Paste a new one to change access. |
+| Reading interval | `select` | No | SimpleFIN allows 24 requests a day and banks update about once a day. |
+| Low balance threshold | `string` | No | The low balance trigger fires when an available balance goes below it. Empty: off. |
+| Language of the names and messages | `select` | No | Language of the feature names, the scene sentences and the status. |
+
+## How to install SimpleFIN in Gladys
+
+1. In Gladys, open **Integrations**: SimpleFIN appears in the catalog, next to the native integrations, with a community badge.
+2. Click **Install**. Gladys pulls the Docker image (`ghcr.io/guim31/gladys-simplefin:1.0.0`), starts it in a sandbox isolated from the core, and generates the integration's interface (devices, discovery and configuration).
+3. Open the **Configuration** screen of the integration, fill in the settings, and save.
+4. You can also install it directly from its repository URL: [https://github.com/guim31/gladys-simplefin](https://github.com/guim31/gladys-simplefin).
+
+SimpleFIN requires Gladys `>=5.1.0`. The catalog inside Gladys refreshes every hour, so a new version becomes available at most one hour after its release.
+
+Not running Gladys yet? It is free and open source: [follow the installation guide](/docs/) to get started.
+
+## About external integrations
+
+SimpleFIN is an **external integration**: a community integration packaged as a Docker container and published on GitHub, that Gladys installs in one click and runs in a sandbox isolated from its core. It is published and maintained by [guim31](https://github.com/guim31), not by the Gladys core team.
+
+- [Browse all integrations](/docs/integrations/), native and community
+- [Build and publish your own external integration](/docs/dev/external-integrations/)
+- [Source code on GitHub](https://github.com/guim31/gladys-simplefin) — [source of this documentation](https://github.com/guim31/gladys-simplefin/blob/HEAD/docs/en.md)

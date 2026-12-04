@@ -1,0 +1,172 @@
+---
+title: "Intégration domotique Deepgram Aura, gratuite et open source"
+sidebar_label: "Deepgram Aura"
+description: "Voix Deepgram Aura-2 pour les annonces de Gladys, avec votre clé d’API. Gratuite, open source, installable en un clic."
+image: "https://integration-store-storage.gladysassistant.com/covers/LM1LC3N7--gladys-deepgram-aura.png"
+keywords:
+  - "deepgram aura"
+  - "domotique deepgram aura"
+  - "gladys deepgram aura"
+  - "deepgram aura gladys assistant"
+  - "intégration externe"
+  - "domotique open source"
+custom_edit_url: null
+---
+
+{/* GENERATED FILE: built by `yarn load-external-integrations` from the
+integration store. Do not edit by hand, edit docs/fr.md in
+https://github.com/LM1LC3N7/gladys-deepgram-aura instead. */}
+
+import ExternalIntegrationHeader from "@site/src/components/ExternalIntegrationHeader";
+
+<ExternalIntegrationHeader integration={{"name":"Deepgram Aura","description":"Voix Deepgram Aura-2 pour les annonces de Gladys, avec votre clé d’API.","owner":"LM1LC3N7","owner_avatar_url":"https://avatars.githubusercontent.com/u/14235706?v=4","repo_url":"https://github.com/LM1LC3N7/gladys-deepgram-aura","cover_url":"https://integration-store-storage.gladysassistant.com/covers/LM1LC3N7--gladys-deepgram-aura.png","type":"tts","version":"0.1.1","gladys_version":">=5.3.0","stars":0,"pushed_at":"2026-12-03T16:19:17Z"}} />
+
+Donne à Gladys les voix **Deepgram Aura-2** pour ses annonces (l’action de scène « Jouer une notification ») et la
+réponse de l’assistant vocal, avec **la clé d’API de votre propre projet Deepgram**. Non officielle : sans lien avec
+Deepgram.
+
+Cette intégration n’a encore jamais été testée avec un vrai compte Deepgram : elle a été écrite d’après la
+documentation de Deepgram (developers.deepgram.com, « Text to Speech REST », « Voices and languages », « Errors »,
+décembre 2026) et testée contre une imitation locale de cette API.
+
+## Ce qu’elle fait
+
+Gladys envoie un texte (2 000 caractères au plus) et la langue de l’utilisateur. L’intégration prend la voix Aura-2
+choisie pour cette langue (français, anglais ou allemand ; sinon la voix de la « Langue si inconnue »), demande à
+Deepgram un clip MP3 et le remet à Gladys, qui le joue sur vos enceintes. Chaque langue ne propose que les voix que
+Deepgram a faites pour elle (2 en français, 41 en anglais, 7 en allemand) : la voix française est toujours une
+voix française, et ainsi de suite.
+
+Ensuite, dans Gladys, ouvrez **Intégrations → Intelligence artificielle**, carte **Voix**, et choisissez
+**Deepgram Aura**.
+
+Limites de Gladys elle-même (pas de cette intégration) : le clip est servi aux enceintes de votre réseau local, et
+la réponse de l’assistant vocal reste en texte dans une page HTTPS (voir la documentation de Gladys).
+
+## Ce que cela coûte
+
+Deepgram facture la synthèse vocale **au caractère de texte**, sur le crédit de votre projet : 0,030 USD les 1 000
+caractères pour Aura-2 en paiement à l’usage ([deepgram.com/pricing](https://deepgram.com/pricing), décembre 2026).
+Un nouveau compte reçoit un crédit d’essai.
+
+Pour garder la facture en main :
+
+- **Longueur maximale d’un texte** (1 000 caractères par défaut, environ une minute de parole ; Deepgram en accepte
+  2 000 au plus) : un texte plus long est coupé avant l’envoi, sur une espace s’il y en a une dans la seconde
+  moitié.
+- **Limite quotidienne** (10 000 caractères par défaut, au plus environ 0,30 USD par jour), sur toutes 24 heures
+  glissantes (comptées par minute, jamais remises à zéro à minuit) : avant chaque requête,
+  l’intégration réserve la taille du texte en octets UTF-8 (une lettre accentuée compte 2, jamais moins que le
+  compte de Deepgram), en mémoire et dans `/data` (écriture attendue 1 s au plus) ; quand Deepgram répond avec le
+  nombre de caractères qu’il a comptés (en-tête `dg-char-count`), le compte prend ce nombre, mais jamais moins que
+  les caractères du texte : un en-tête hors de proportion avec le texte (sous ses caractères, ou plus du double de
+  la réservation et plus de 2 000) est ignoré, la réservation gardée et un avertissement journalisé. Une fois la
+  limite atteinte, plus rien n’est envoyé avant que des caractères comptés il y a 24 heures se libèrent, ou une
+  limite plus haute ; le compte est gardé dans `/data` d’un redémarrage à l’autre. Une requête qui a pu être
+  facturée reste comptée : pas de réponse, connexion coupée, clip inutilisable, et toute réponse que la
+  documentation de la synthèse vocale de Deepgram ne décrit pas comme « non traitée » : 400, 401, 402, 403, 415,
+  422, 429, 5xx, tout autre code (même un refus d’après la nature de l’erreur, car la documentation ne dit pas
+  qu’il n’est pas facturé ; le 402 n’y est décrit que pour la reconnaissance vocale). Seuls le HTTP 413 (« le
+  fichier audio ne sera pas créé ») et une connexion jamais ouverte rendent les caractères.
+  Une annonce n’est pas retenue par `/data` plus de 3 s (2 s au plus pour la première lecture, 1 s pour une
+  écriture). Tant que `/data` n’a pas pu être lu (illisible, en lecture seule, mal monté) ou ne peut pas être
+  écrit, le compte pourrait être perdu à un redémarrage : l’intégration n’a alors qu’un **budget de secours** sur
+  24 heures glissantes, le plus petit de votre limite quotidienne et de 1 000 caractères (environ 0,03 USD), chaque requête
+  comptée en mémoire. Au-delà, rien n’est envoyé et le statut le dit ; il est levé dès que `/data` est relu ou
+  réécrit. Un `/data` vraiment vide (premier démarrage) garde la limite normale. Une coupure de courant ou un
+  plantage au mauvais moment peut perdre le compte d’une requête.
+- Le même texte dans la même voix est rejoué depuis la mémoire (7 jours, 50 clips, perdus au redémarrage), sans
+  être facturé deux fois ; demandé plusieurs fois au même moment (une scène qui annonce sur plusieurs enceintes),
+  il ne fait qu’une requête dont tous partagent la réponse.
+- Au plus 2 requêtes à la fois (Deepgram en permet 15 par projet) et 8 en attente ; au-delà au même moment, refus
+  (« Trop d’annonces à la fois »).
+- Aucun nouvel essai : une requête qui a pu partir n’est pas renvoyée par l’intégration (elle pourrait être
+  facturée deux fois).
+
+## Créer la clé d’API
+
+1. Créez un compte sur [console.deepgram.com](https://console.deepgram.com/) (un crédit d’essai l’accompagne).
+2. Dans votre projet, ouvrez **API Keys** et créez une clé (le rôle « Member » suffit).
+3. Collez-la dans le champ **Clé d’API**, puis choisissez une voix par langue (par défaut les voix mises en avant
+   par Deepgram : Agathe en français, Thalia en anglais, Julius en allemand).
+
+## Configuration
+
+| Champ                                     | Rôle                                                                                                      |
+| ----------------------------------------- | --------------------------------------------------------------------------------------------------------- |
+| Clé d’API                                 | Gardée par Gladys dans sa base, jamais réaffichée, envoyée seulement à Deepgram (`Authorization: Token`). |
+| Voix française / anglaise / allemande     | Une voix Aura-2 de cette langue (toutes au même prix). Par défaut : Agathe, Thalia, Julius.               |
+| Langue si inconnue                        | La voix utilisée quand Gladys n’envoie pas de langue, ou une autre.                                       |
+| Limite quotidienne (caractères)           | 200 à 5 000 000 ; 10 000 par défaut.                                                                      |
+| Longueur maximale d’un texte (caractères) | 100 à 2 000 ; 1 000 par défaut.                                                                           |
+
+Le bouton **Tester la voix** demande à Deepgram une courte phrase (environ 45 caractères facturés) avec les réglages
+enregistrés et dit combien de caractères Deepgram a comptés et le temps mis. Rien n’est joué. Il compte dans la
+limite quotidienne et attend la fin d’une pause comme une annonce.
+
+## En cas de problème
+
+Le statut de l’écran Configuration dit pourquoi :
+
+- **Deepgram a refusé cette clé d’API** (HTTP 401 : clé erronée, supprimée ou expirée, ou clé sans le droit
+  d’utiliser la synthèse vocale) : plus rien n’est envoyé avec elle, même après un redémarrage (une fois `/data`
+  lu), tant que vous ne saisissez pas une autre clé ou que le bouton **Tester** ne réussit pas (il envoie quand
+  même). `/data` ne garde que deux empreintes de 8 bits d’une empreinte salée de la clé refusée, jamais la clé :
+  une nouvelle clé est essayée tout de suite ; après un redémarrage, une autre clé a 1 chance sur 65 536 de
+  paraître refusée, et le bouton Tester l’efface alors.
+- **Plus assez de crédit** (HTTP 402) : ajoutez du crédit dans la console Deepgram. Aucune requête pendant 60 s,
+  puis 2, 4… minutes jusqu’à 1 heure tant que cela dure ; le bouton Tester attend aussi. Ce n’est pas un refus de
+  la clé. Les caractères de cette requête restent comptés.
+- **Pas d’accès à cette voix** (HTTP 403) : pas un refus de la clé ; l’annonce suivante réessaie. Les caractères
+  de cette requête restent comptés.
+- **Ralentir / Deepgram a échoué** (HTTP 429 ou 5xx) : aucune requête pendant 60 s, puis 2, 4… minutes jusqu’à
+  1 heure si cela dure (plus quand la réponse porte un `Retry-After`, 6 heures au plus) ; le bouton Tester attend
+  aussi. La pause est gardée dans `/data` d’un redémarrage à l’autre ; un succès y met fin. Les caractères de cette
+  requête restent comptés.
+- **Deepgram a refusé la requête** (HTTP 413 : rendus ; 400, 415, 422, 404 ou autre code : restent comptés) : seul
+  le code est affiché (le corps de la réponse pourrait citer votre texte).
+- **Injoignable, ou connexion coupée** : une coupure après le départ de la requête reste comptée.
+- **N’a pas répondu à temps** : Gladys attend 30 s ; l’intégration abandonne à 25 s.
+- **Pas un clip MP3** : la réponse est refusée (et reste comptée : elle a pu être facturée).
+
+## Confidentialité
+
+Le texte à dire est envoyé à Deepgram. L’intégration ne l’écrit jamais dans les journaux ni dans `/data` (seulement
+sa longueur en caractères) ; les clips restent en mémoire seulement. Une redirection depuis l’adresse de Deepgram
+n’est jamais suivie : la clé ne part nulle part ailleurs. L’intégration ne se retire pas du programme
+d’amélioration des modèles de Deepgram (`mip_opt_out`), car Deepgram indique que ce retrait change le prix : voir
+les conditions de Deepgram.
+
+## Paramètres de configuration
+
+Voici les paramètres demandés par Deepgram Aura dans son écran de configuration dans Gladys.
+
+| Paramètre | Type | Obligatoire | Description |
+| --- | --- | --- | --- |
+| Votre projet Deepgram | `section` | Non | Deepgram facture la synthèse vocale au caractère de texte, sur le crédit de votre projet : 0,030 USD les 1 000 caractères pour Aura-2 en paiement à l’usage (décembre 2026). Créez une clé d’API dans la console Deepgram (projet, API Keys) ; un nouveau compte reçoit un crédit d’essai. |
+| Clé d’API | `secret` | Oui | Gardée par Gladys dans sa base, jamais réaffichée, envoyée seulement à Deepgram. |
+| Voix française | `select` | Non | La voix Aura-2 qui dit les annonces dans cette langue (toutes les voix Aura-2 coûtent le même prix). |
+| Voix anglaise | `select` | Non | La voix Aura-2 qui dit les annonces dans cette langue (toutes les voix Aura-2 coûtent le même prix). |
+| Voix allemande | `select` | Non | La voix Aura-2 qui dit les annonces dans cette langue (toutes les voix Aura-2 coûtent le même prix). |
+| Langue si inconnue | `select` | Non | La voix utilisée quand Gladys n’envoie pas de langue, ou une autre. |
+| Limite quotidienne (caractères) | `number` | Non | Plus rien n’est envoyé à Deepgram une fois ce nombre de caractères compté sur les dernières 24 heures (fenêtre glissante). La valeur par défaut, 10 000 caractères, coûte au plus environ 0,30 USD par jour. Un clip resservi depuis la mémoire (la même phrase à nouveau) n’est pas compté. |
+| Longueur maximale d’un texte (caractères) | `number` | Non | Un texte plus long est coupé (sur une espace si possible) avant l’envoi : 1 000 caractères font environ une minute de parole. Deepgram en accepte 2 000 au plus. |
+
+## Comment installer Deepgram Aura dans Gladys
+
+1. Dans Gladys, ouvrez **Intégrations** : Deepgram Aura apparaît dans le catalogue, aux côtés des intégrations natives, avec un badge communautaire.
+2. Cliquez sur **Installer**. Gladys télécharge l'image Docker (`ghcr.io/lm1lc3n7/gladys-deepgram-aura:0.1.1`), la démarre dans un bac à sable isolé du cœur, et génère l'interface de l'intégration (appareils, découverte et configuration).
+3. Ouvrez l'écran **Configuration** de l'intégration, remplissez les paramètres, puis enregistrez.
+4. Vous pouvez aussi l'installer directement depuis l'URL de son dépôt : [https://github.com/LM1LC3N7/gladys-deepgram-aura](https://github.com/LM1LC3N7/gladys-deepgram-aura).
+
+Deepgram Aura nécessite Gladys `>=5.3.0`. Le catalogue dans Gladys se rafraîchit toutes les heures : une nouvelle version est donc disponible au plus tard une heure après sa sortie.
+
+Vous n'utilisez pas encore Gladys ? C'est gratuit et open source : [suivez le guide d'installation](/fr/docs/) pour démarrer.
+
+## À propos des intégrations externes
+
+Deepgram Aura est une **intégration externe** : une intégration communautaire empaquetée dans un conteneur Docker et publiée sur GitHub, que Gladys installe en un clic et exécute dans un bac à sable isolé de son cœur. Elle est publiée et maintenue par [LM1LC3N7](https://github.com/LM1LC3N7), et non par l'équipe cœur de Gladys.
+
+- [Parcourir toutes les intégrations](/fr/docs/integrations/), natives et communautaires
+- [Créer et publier votre propre intégration externe](/fr/docs/dev/external-integrations/)
+- [Code source sur GitHub](https://github.com/LM1LC3N7/gladys-deepgram-aura) — [source de cette documentation](https://github.com/LM1LC3N7/gladys-deepgram-aura/blob/HEAD/docs/fr.md)

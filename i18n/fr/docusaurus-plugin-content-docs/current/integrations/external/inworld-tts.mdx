@@ -1,0 +1,179 @@
+---
+title: "Intégration domotique Inworld TTS, gratuite et open source"
+sidebar_label: "Inworld TTS"
+description: "Voix Inworld TTS à bas coût pour les annonces de Gladys, avec votre clé d’API. Gratuite, open source, installable en un clic."
+image: "https://integration-store-storage.gladysassistant.com/covers/LM1LC3N7--gladys-inworld-tts.png"
+keywords:
+  - "inworld tts"
+  - "domotique inworld tts"
+  - "gladys inworld tts"
+  - "inworld tts gladys assistant"
+  - "intégration externe"
+  - "domotique open source"
+custom_edit_url: null
+---
+
+{/* GENERATED FILE: built by `yarn load-external-integrations` from the
+integration store. Do not edit by hand, edit docs/fr.md in
+https://github.com/LM1LC3N7/gladys-inworld-tts instead. */}
+
+import ExternalIntegrationHeader from "@site/src/components/ExternalIntegrationHeader";
+
+<ExternalIntegrationHeader integration={{"name":"Inworld TTS","description":"Voix Inworld TTS à bas coût pour les annonces de Gladys, avec votre clé d’API.","owner":"LM1LC3N7","owner_avatar_url":"https://avatars.githubusercontent.com/u/14235706?v=4","repo_url":"https://github.com/LM1LC3N7/gladys-inworld-tts","cover_url":"https://integration-store-storage.gladysassistant.com/covers/LM1LC3N7--gladys-inworld-tts.png","type":"tts","version":"0.1.1","gladys_version":">=5.3.0","stars":0,"pushed_at":"2026-12-03T16:24:46Z"}} />
+
+Donne à Gladys les voix d’**Inworld TTS** (ses voix intégrées, ou une voix clonée ou conçue dans votre espace
+Inworld) pour ses annonces (l’action de scène « Jouer une notification ») et la réponse de l’assistant vocal, avec
+**la clé d’API de votre propre compte Inworld**. Inworld TTS-2 Flash est l’une des voix de bonne qualité les moins
+chères. Non officielle : sans lien avec Inworld AI.
+
+Cette intégration n’a jamais été testée avec un vrai compte Inworld : elle a été construite d’après la documentation
+d’Inworld (docs.inworld.ai, « Synthesize speech », « Billing », « Rate limits », décembre 2026) et testée contre
+une imitation locale de cette API.
+
+## Ce qu’elle fait
+
+Gladys envoie un texte (2 000 caractères au plus) et la langue de l’utilisateur. L’intégration choisit la voix que
+vous avez choisie pour cette langue (français, anglais ou allemand ; sinon celle de « Langue si inconnue »), demande
+à Inworld un clip MP3 (128 kbit/s) avec le modèle choisi, en lui indiquant la langue (`fr-FR`, `en-US`, `de-DE`),
+et passe le clip à Gladys, qui le joue sur vos enceintes.
+
+Ensuite, dans Gladys, ouvrez **Intégrations → Intelligence artificielle**, carte **Voix**, et choisissez
+**Inworld TTS**.
+
+Limites de Gladys elle-même (pas de cette intégration) : le clip est servi aux enceintes de votre réseau local, et
+la réponse de l’assistant vocal reste en texte dans une page HTTPS (voir la documentation de Gladys).
+
+## Ce que cela coûte
+
+Inworld facture la synthèse vocale **au caractère de texte envoyé**, espaces, ponctuation et balises compris ; un
+emoji ou un autre caractère hors du plan multilingue de base compte 2 (tarifs sur
+[inworld.ai/pricing](https://inworld.ai/pricing), décembre 2026, offre On-Demand) : **15 USD le million de
+caractères pour TTS-2 Flash**, 25 USD pour TTS-2 ; les offres payantes coûtent moins cher au caractère. Environ
+1 000 caractères font une minute de parole.
+
+Pour garder la facture sous contrôle :
+
+- **Longueur maximale d’un texte** (1 000 caractères par défaut, environ une minute de parole ; Inworld en accepte
+  2 000 au plus) : un texte plus long est coupé avant l’envoi, sur une espace quand il y en a une dans la seconde
+  moitié. Un texte n’est jamais plus long que la limite par 24 heures elle-même.
+- **Limite par 24 heures** (20 000 caractères par défaut, au plus environ 0,30 USD par jour sur TTS-2 Flash,
+  0,50 USD sur TTS-2), sur une fenêtre **glissante** : chaque requête compte pendant les 24 heures qui suivent son
+  départ. Elle est comptée en mémoire avant le départ de la requête et écrite dans `/data` (écriture attendue 1 s au
+  plus) ; une fois atteinte, plus rien n’est envoyé avant que des requêtes plus anciennes sortent de la fenêtre ou
+  que la limite soit relevée.
+  - Une requête qui **a pu être facturée reste comptée** : pas de réponse, connexion coupée, clip inutilisable, et
+    aussi tout code d’erreur (400, 402, 403, 429, 5xx…), puisqu’Inworld n’en décrit aucun comme non facturé. Seule
+    une requête qui n’est certainement jamais partie (la connexion elle-même n’a pas pu s’ouvrir) est rendue.
+  - Quand Inworld répond qu’il a traité plus de caractères que le texte envoyé (`usage.processedCharactersCount`),
+    la différence est comptée aussi : le compte n’est jamais inférieur au texte envoyé ni à ce qu’Inworld indique.
+    Un chiffre hors de proportion (plus de 2 000, la limite d’Inworld pour une requête, ou plus de 4 fois le texte)
+    est ignoré et signalé dans le journal (sans le texte) : le texte envoyé reste compté.
+  - Au redémarrage, une entrée de `/data` illisible (compte négatif, trop grand, absent) compte pour la limite la
+    plus haute (10 000 000) pendant 24 heures : le compte ne repart jamais de 0.
+- **Budget de secours** : tant que `/data` n’a pas pu être lu (illisible, en lecture seule, mal monté) ou ne peut
+  pas être écrit, le compte pourrait être perdu à un redémarrage ; au plus **2 requêtes** dont le compte n’a pas été
+  enregistré peuvent alors partir en 24 heures (compte gardé en mémoire). Au-delà, rien n’est envoyé et le statut le
+  dit ; cela se lève dès que `/data` peut de nouveau être écrit. Un `/data` vraiment vide (premier démarrage) garde
+  la limite normale. Une annonce n’est pas retenue par `/data` plus de 3 s (2 s au plus pour la première lecture,
+  1 s pour une écriture). Une coupure de courant ou un plantage au mauvais moment peut perdre le compte d’une
+  requête.
+- Le même texte dans la même voix, langue, modèle et vitesse est rejoué depuis la mémoire (7 jours, 50 clips,
+  perdus au redémarrage), sans être facturé deux fois ; demandé plusieurs fois à la fois (une scène qui annonce sur
+  plusieurs enceintes), il ne fait qu’une requête dont toutes partagent la réponse.
+- Au plus 2 requêtes à la fois (l’offre On-Demand en permet 5 par compte) et 8 en attente ; au-delà, au même
+  moment, elles sont refusées (« Trop d’annonces à la fois »).
+- Aucun nouvel essai : une requête qui a pu partir n’est jamais renvoyée par l’intégration (elle pourrait être
+  facturée deux fois).
+
+## Créer la clé d’API
+
+1. Créez un compte sur le [Portal Inworld](https://platform.inworld.ai/), ouvrez **API Keys** dans votre espace et
+   créez une clé.
+2. Copiez ses identifiants **Basic (Base64)** (une longue chaîne de lettres, chiffres, `+`, `/` et `=`) et
+   collez-les dans le champ **Clé d’API**. Un `Basic ` collé devant est retiré.
+3. Choisissez des voix dans la bibliothèque de voix Inworld ou le TTS Playground : l’identifiant de voix est un nom
+   (`Ashley`, `Dennis`…) pour une voix intégrée, ou `espace__voix` pour une voix de votre espace.
+
+## Configuration
+
+| Champ                                     | Ce qu’il fait                                                                                               |
+| ----------------------------------------- | ----------------------------------------------------------------------------------------------------------- |
+| Clé d’API (Base64)                        | Gardée par Gladys dans sa base, jamais réaffichée, envoyée seulement à Inworld (en `Authorization: Basic`). |
+| Modèle                                    | `inworld-tts-2-flash` (par défaut, 15 USD le million de caractères) ou `inworld-tts-2` (25 USD).            |
+| Voix française / anglaise / allemande     | Facultatif. Un identifiant de voix Inworld. Vide : la voix de la langue par défaut, sinon `Ashley`.         |
+| Langue si inconnue                        | La voix utilisée quand Gladys n’envoie pas de langue, ou une autre.                                         |
+| Vitesse de parole                         | 0,8× à 1,25× (`speakingRate`).                                                                              |
+| Limite par 24 heures (caractères)         | 500 à 10 000 000 ; 20 000 par défaut.                                                                       |
+| Longueur maximale d’un texte (caractères) | 100 à 2 000 ; 1 000 par défaut.                                                                             |
+
+Inworld parle la langue demandée avec n’importe quelle voix (synthèse interlangue) ; une voix dont c’est la langue
+d’origine sonne le plus naturellement.
+
+Le bouton **Tester la voix** demande à Inworld une courte phrase (environ 45 caractères facturés) avec les réglages
+enregistrés et dit combien de temps cela a pris. Rien n’est joué. Il compte dans la limite et le budget de secours,
+et attend la fin d’une pause comme une annonce.
+
+## En cas de problème
+
+Le statut de l’écran de configuration dit pourquoi :
+
+- **Inworld a refusé cette clé d’API** (HTTP 401 : clé erronée, supprimée ou expirée) : plus rien n’est envoyé avec
+  elle, même après un redémarrage (une fois `/data` lu), tant que vous n’avez pas saisi une autre clé ou que le
+  bouton **Tester** n’a pas réussi (il envoie quand même). `/data` ne garde que deux empreintes de 8 bits d’un
+  condensé salé de la clé refusée, jamais la clé : une nouvelle clé est essayée aussitôt ; après un redémarrage, une
+  autre clé a 1 chance sur 65 536 de passer pour refusée, et le bouton Tester lève alors ce refus.
+- **Le compte ne peut pas payer** (HTTP 402) : ajoutez du crédit ou vérifiez l’offre dans le Portal Inworld. Aucune
+  requête pendant 60 s, puis 2, 4… minutes jusqu’à 1 heure tant que cela dure ; le bouton Tester attend aussi. Ce
+  n’est pas un refus de la clé.
+- **Refusé** (HTTP 403) : pas un refus de la clé ; la prochaine annonce réessaie.
+- **Ralentir / Inworld a échoué** (HTTP 429 ou 5xx) : aucune requête pendant 60 s, puis 2, 4… minutes jusqu’à
+  1 heure si cela continue (plus longtemps quand la réponse porte un `Retry-After`, 6 heures au plus) ; le bouton
+  Tester attend aussi. La pause est gardée dans `/data` d’un redémarrage à l’autre ; un succès y met fin.
+- **Inworld a refusé la requête** (HTTP 400, 404 ou un autre 4xx) : le plus souvent un identifiant de voix qui
+  n’existe pas ; seul le code est affiché (le corps de la réponse pourrait citer votre texte) ; la requête reste
+  comptée.
+- **Injoignable, ou connexion coupée** : une coupure après le départ de la requête reste comptée.
+- **N’a pas répondu à temps** : Gladys attend 30 s ; l’intégration abandonne à 25 s (la requête reste comptée).
+- **Pas un clip MP3** : la réponse est refusée (et reste comptée : elle a pu être facturée).
+
+## Vie privée
+
+Le texte à dire est envoyé à Inworld. L’intégration ne l’écrit jamais dans les journaux ni dans `/data` (seulement
+sa longueur en caractères) ; les clips restent en mémoire seulement. Une redirection depuis l’adresse d’Inworld n’est
+jamais suivie : la clé ne part nulle part ailleurs.
+
+## Paramètres de configuration
+
+Voici les paramètres demandés par Inworld TTS dans son écran de configuration dans Gladys.
+
+| Paramètre | Type | Obligatoire | Description |
+| --- | --- | --- | --- |
+| Votre compte Inworld | `section` | Non | Inworld facture la synthèse vocale au caractère de texte envoyé, espaces et ponctuation compris (un emoji compte 2) : 15 USD le million de caractères pour TTS-2 Flash, 25 USD pour TTS-2 (offre On-Demand, moins sur les offres payantes). 1 000 caractères font environ une minute de parole. Dans le Portal Inworld, créez une clé d’API et copiez ses identifiants « Basic (Base64) ». |
+| Clé d’API (Base64) | `secret` | Oui | Gardée par Gladys dans sa base, jamais réaffichée, envoyée seulement à Inworld. |
+| Modèle | `select` | Non | TTS-2 Flash : le moins cher et le plus rapide (15 USD le million de caractères). TTS-2 : la meilleure qualité (25 USD le million). Les anciens modèles dépréciés ne sont pas proposés. |
+| Voix française | `string` | Non | Facultatif. L’identifiant de voix affiché dans la bibliothèque de voix ou le Portal Inworld : une voix intégrée (par ex. Ashley, Dennis) ou une voix de votre espace (espace__voix). Vide : la voix de la langue par défaut, sinon Ashley. Inworld parle la langue avec n’importe quelle voix ; une voix native de cette langue sonne mieux. |
+| Voix anglaise | `string` | Non | Facultatif. L’identifiant de voix affiché dans la bibliothèque de voix ou le Portal Inworld : une voix intégrée (par ex. Ashley, Dennis) ou une voix de votre espace (espace__voix). Vide : la voix de la langue par défaut, sinon Ashley. Inworld parle la langue avec n’importe quelle voix ; une voix native de cette langue sonne mieux. |
+| Voix allemande | `string` | Non | Facultatif. L’identifiant de voix affiché dans la bibliothèque de voix ou le Portal Inworld : une voix intégrée (par ex. Ashley, Dennis) ou une voix de votre espace (espace__voix). Vide : la voix de la langue par défaut, sinon Ashley. Inworld parle la langue avec n’importe quelle voix ; une voix native de cette langue sonne mieux. |
+| Langue si inconnue | `select` | Non | La voix utilisée quand Gladys n’envoie pas de langue, ou une autre. |
+| Vitesse de parole | `select` | Non |  |
+| Limite par 24 heures (caractères) | `number` | Non | Plus rien n’est envoyé à Inworld une fois ce nombre de caractères envoyé ces dernières 24 heures (fenêtre glissante). La valeur par défaut, 20 000 caractères, coûte au plus environ 0,30 USD par jour sur TTS-2 Flash, 0,50 USD sur TTS-2. Une requête qui a pu être facturée reste comptée ; un clip resservi depuis la mémoire (la même phrase à nouveau) n’est pas compté. |
+| Longueur maximale d’un texte (caractères) | `number` | Non | Un texte plus long est coupé (sur une espace si possible) avant l’envoi : 1 000 caractères font environ une minute de parole. Inworld en accepte 2 000 au plus. |
+
+## Comment installer Inworld TTS dans Gladys
+
+1. Dans Gladys, ouvrez **Intégrations** : Inworld TTS apparaît dans le catalogue, aux côtés des intégrations natives, avec un badge communautaire.
+2. Cliquez sur **Installer**. Gladys télécharge l'image Docker (`ghcr.io/lm1lc3n7/gladys-inworld-tts:0.1.1`), la démarre dans un bac à sable isolé du cœur, et génère l'interface de l'intégration (appareils, découverte et configuration).
+3. Ouvrez l'écran **Configuration** de l'intégration, remplissez les paramètres, puis enregistrez.
+4. Vous pouvez aussi l'installer directement depuis l'URL de son dépôt : [https://github.com/LM1LC3N7/gladys-inworld-tts](https://github.com/LM1LC3N7/gladys-inworld-tts).
+
+Inworld TTS nécessite Gladys `>=5.3.0`. Le catalogue dans Gladys se rafraîchit toutes les heures : une nouvelle version est donc disponible au plus tard une heure après sa sortie.
+
+Vous n'utilisez pas encore Gladys ? C'est gratuit et open source : [suivez le guide d'installation](/fr/docs/) pour démarrer.
+
+## À propos des intégrations externes
+
+Inworld TTS est une **intégration externe** : une intégration communautaire empaquetée dans un conteneur Docker et publiée sur GitHub, que Gladys installe en un clic et exécute dans un bac à sable isolé de son cœur. Elle est publiée et maintenue par [LM1LC3N7](https://github.com/LM1LC3N7), et non par l'équipe cœur de Gladys.
+
+- [Parcourir toutes les intégrations](/fr/docs/integrations/), natives et communautaires
+- [Créer et publier votre propre intégration externe](/fr/docs/dev/external-integrations/)
+- [Code source sur GitHub](https://github.com/LM1LC3N7/gladys-inworld-tts) — [source de cette documentation](https://github.com/LM1LC3N7/gladys-inworld-tts/blob/HEAD/docs/fr.md)

@@ -19,7 +19,7 @@ https://github.com/LM1LC3N7/gladys-bring instead. */}
 
 import ExternalIntegrationHeader from "@site/src/components/ExternalIntegrationHeader";
 
-<ExternalIntegrationHeader integration={{"name":"Bring!","description":"Unofficial connector: your Bring! shopping lists on the dashboard and in your scenes.","owner":"LM1LC3N7","owner_avatar_url":"https://avatars.githubusercontent.com/u/14235706?v=4","repo_url":"https://github.com/LM1LC3N7/gladys-bring","cover_url":"https://integration-store-storage.gladysassistant.com/covers/LM1LC3N7--gladys-bring.png","type":"provider","version":"0.1.1","gladys_version":">=5.1.0","stars":0,"pushed_at":"2026-11-30T00:10:24Z"}} />
+<ExternalIntegrationHeader integration={{"name":"Bring!","description":"Unofficial connector: your Bring! shopping lists on the dashboard and in your scenes.","owner":"LM1LC3N7","owner_avatar_url":"https://avatars.githubusercontent.com/u/14235706?v=4","repo_url":"https://github.com/LM1LC3N7/gladys-bring","cover_url":"https://integration-store-storage.gladysassistant.com/covers/LM1LC3N7--gladys-bring.png","type":"provider","version":"0.2.0","gladys_version":">=5.1.0","stars":0,"pushed_at":"2026-12-03T02:33:21Z"}} />
 
 :::info
 
@@ -99,13 +99,45 @@ and their language are read once an hour, the article translations once a
 day. With the option off, nothing runs in the background: the widget and the
 actions read a list when they need it, and the triggers never fire.
 
+## The Bring! app key
+
+Bring! has no developer programme. Like the `bring-api` library used by Home
+Assistant, the integration sends the headers of the Bring! app with every
+call: its public key (`X-BRING-API-KEY`, the same for every user, built into
+the code), `X-BRING-CLIENT: android` and `X-BRING-APPLICATION: bring`. It is
+the only way to reach Bring!, and the maintainer agreed to it for this module
+(decision of 2026-12-02). The `User-Agent` stays the integration's own.
+
+If Bring! changes its key, the status says so ("the key of the Bring! app may
+have changed: see the guide"). To avoid waiting for a new version:
+
+1. Open [web.getbring.com](https://web.getbring.com/) in a browser and sign
+   in.
+2. Open the developer tools (F12), **Network** tab, and reload the page.
+3. Click a request to `api.getbring.com` and copy the value of the
+   `X-BRING-API-KEY` header (letters and digits).
+4. In Gladys, paste it in **Advanced → Bring! API key** and save: the
+   integration takes it at once, without a restart, and signs in again.
+
+Empty the field to go back to the built-in key (for instance after an update
+of the integration that replaced it). A value that is not a key (anything
+but letters and digits, under 16 or over 128 characters; spaces are removed)
+is refused without any call to Bring!. The key is sent only to Bring! and
+appears in no log nor status.
+
 ## Troubleshooting
 
 - **"Bring! refused the email or the password"**: fix them in the
   configuration and save; the integration does not try again by itself, so
-  a wrong password cannot lock your account.
+  a wrong password cannot lock your account. If the email and the password
+  are right, the key of the Bring! app may have changed: see "The Bring! app
+  key".
+- **"The Bring! API key of the advanced settings is not valid"**: fix it or
+  empty the field.
 - **"Bring! is unreachable"**: the integration tries again at the next
   refresh. If it lasts, Bring! may have changed its web API: open an issue.
+  With "refused the session" or "403", it may be the key: see "The Bring!
+  app key".
 - **A trigger does not fire**: check that the lists are watched and that the
   filter is spelled exactly like in Bring! (case included).
 - **The widget forms do nothing**: the forms behind a button need Gladys 5.2
@@ -125,16 +157,18 @@ Estos son los parámetros que Bring! te pide en su pantalla de configuración en
 
 | Parámetro | Tipo | Obligatorio | Descripción |
 | --- | --- | --- | --- |
-| Bring! shopping lists | `section` | No | Unofficial connector, not affiliated with Bring! Labs. It signs in to your Bring! account like the Bring! web app does, with your email and password: the password is sent only to Bring! (api.getbring.com), stored encrypted by Gladys and never logged. You get a dashboard widget per list (items to buy, add, check off), scene actions (add, check off or remove an item, read a list) and scene triggers (item added, item checked off, list emptied). Bring! has no public API: this connector uses the one of its web app, which Bring! may change at any time. |
+| Bring! shopping lists | `section` | No | Unofficial connector, not affiliated with Bring! Labs. It signs in to your Bring! account like the Bring! web app does, with your email and password: the password is sent only to Bring! (api.getbring.com), stored encrypted by Gladys and never logged. You get a dashboard widget per list (items to buy, add, check off), scene actions (add, check off or remove an item, read a list) and scene triggers (item added, item checked off, list emptied). Bring! has no public API: this connector uses the one of its web app, which Bring! may change at any time, along with the public key of its app that every call sends (a new key can be entered in the advanced settings). |
 | Bring! account email | `string` | Sí |  |
 | Bring! account password | `secret` | Sí | Sent only to Bring!. An account opened with Google or Apple sign-in may have no password: see the guide. |
 | Watch the lists (needed by the scene triggers) | `boolean` | No | Reads the lists in the background so that "item added", "item checked off" and "list emptied" work. Off: no background call, the widget and the scene actions read a list when they need it. |
 | Refresh interval (minutes) | `number` | No | How often each watched list is read. A change made through Gladys is read back right away. |
+| Advanced | `section` | No | Leave empty unless the status says that the key of the Bring! app may have changed. |
+| Bring! API key | `secret` | No | Optional. Empty: the key built into the integration (the public key of the Bring! web app). Filled: replaces it, for when Bring! changes its key before an update of the integration. Letters and digits only; see the guide to find it. Sent only to Bring!, never logged. |
 
 ## Cómo instalar Bring! en Gladys
 
 1. En Gladys, abre **Integraciones**: Bring! aparece en el catálogo junto a las integraciones nativas, con una insignia de comunidad.
-2. Haz clic en **Instalar**. Gladys descarga la imagen Docker (`ghcr.io/lm1lc3n7/gladys-bring:0.1.1`), la ejecuta en un entorno aislado del núcleo y genera la interfaz de la integración (dispositivos, descubrimiento y configuración).
+2. Haz clic en **Instalar**. Gladys descarga la imagen Docker (`ghcr.io/lm1lc3n7/gladys-bring:0.2.0`), la ejecuta en un entorno aislado del núcleo y genera la interfaz de la integración (dispositivos, descubrimiento y configuración).
 3. Abre la pantalla de **Configuración** de la integración, rellena los parámetros y guarda.
 4. También puedes instalarla directamente desde la URL de su repositorio: [https://github.com/LM1LC3N7/gladys-bring](https://github.com/LM1LC3N7/gladys-bring).
 
