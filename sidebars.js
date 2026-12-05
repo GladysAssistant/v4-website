@@ -132,6 +132,7 @@ module.exports = {
         "dashboard/camera",
         "dashboard/music",
         "dashboard/photo",
+        "dashboard/link",
         "dashboard/devices",
         "dashboard/energy-consumption",
         "dashboard/energy-price",
