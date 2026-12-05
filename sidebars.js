@@ -100,6 +100,7 @@ module.exports = {
         "scenes/energy-price-trigger",
         "scenes/gladys-started-trigger",
         "scenes/mqtt-message-trigger",
+        "scenes/integration-triggers",
         "scenes/calendar-event-is-coming-trigger",
         "scenes/calendar-event-is-running-condition",
         "scenes/edf-tempo",
