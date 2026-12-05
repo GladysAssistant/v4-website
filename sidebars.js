@@ -91,6 +91,7 @@ module.exports = {
         "using-gladys/users",
         "using-gladys/sessions",
         "using-gladys/backups",
+        "using-gladys/background-jobs",
         "using-gladys/system-settings",
       ],
     },
