@@ -72,3 +72,5 @@ To run only these specs, in the same order as the CI, start a fresh test backend
 ```
 SPEC_SHARD=1/2 npm run cypress:run
 ```
+
+On Windows, in PowerShell: `$env:SPEC_SHARD="1/2"; npm run cypress:run`. In the Command Prompt: `set SPEC_SHARD=1/2`, then `npm run cypress:run`.

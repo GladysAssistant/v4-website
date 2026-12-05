@@ -72,3 +72,5 @@ Para ejecutar solo esas specs, en el mismo orden que la CI, arranca un backend d
 ```
 SPEC_SHARD=1/2 npm run cypress:run
 ```
+
+En Windows, en PowerShell: `$env:SPEC_SHARD="1/2"; npm run cypress:run`. En el símbolo del sistema: `set SPEC_SHARD=1/2` y luego `npm run cypress:run`.

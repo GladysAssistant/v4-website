@@ -72,3 +72,5 @@ Pour ne lancer que ces specs, dans le même ordre que la CI, démarrez un backen
 ```
 SPEC_SHARD=1/2 npm run cypress:run
 ```
+
+Sous Windows, dans PowerShell : `$env:SPEC_SHARD="1/2"; npm run cypress:run`. Dans l'invite de commandes : `set SPEC_SHARD=1/2`, puis `npm run cypress:run`.
