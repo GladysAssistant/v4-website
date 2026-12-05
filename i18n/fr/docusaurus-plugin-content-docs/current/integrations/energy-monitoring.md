@@ -195,7 +195,7 @@ Cliquez d'abord sur le premier bouton pour calculer la consommation depuis les i
 
 ### Étape n°7 : Afficher sa consommation sur le tableau de bord
 
-Sur votre tableau de bord, il est maintenant possible d'ajouter un nouveau widget "Consommation Énergétique" :
+Sur votre tableau de bord, il est maintenant possible d'ajouter un nouveau widget "Consommation Énergétique" (voir [la page du widget](/fr/docs/dashboard/energy-consumption) pour toutes ses options) :
 
 ![Tableau de bord widget énergie](../../../../../static/img/docs/fr/configuration/energy-monitoring/dashboard-energy-widget.png)
 
@@ -223,14 +223,14 @@ Le widget "Prix de l'électricité" affiche, pour le contrat de votre choix, le 
 
 ![Le widget prix de l'électricité sur le tableau de bord](../../../../../static/img/docs/fr/configuration/energy-monitoring/energy-price-widget.webp)
 
-Il fonctionne avec tous les contrats, quel que soit leur fournisseur ou leur pays, et se rafraîchit toutes les 5 minutes.
+Il fonctionne avec tous les contrats, quel que soit leur fournisseur ou leur pays, et se rafraîchit toutes les 5 minutes. Voir [la page du widget « Prix de l'électricité »](/fr/docs/dashboard/energy-price).
 
 ### Étape n°9 : Utiliser le prix dans vos scènes
 
 Deux blocs de scène utilisent votre contrat :
 
-- le déclencheur **"Changement de prix de l'électricité"** lance une scène dès que le prix du kWh (ou la tranche tarifaire) du contrat change, par exemple au passage des heures creuses aux heures pleines ;
-- l'action **"Condition sur le prix de l'électricité"** ne laisse la scène continuer que si le prix actuel est inférieur, supérieur ou égal au seuil choisi.
+- le [déclencheur](/fr/docs/scenes/energy-price-trigger) **"Changement de prix de l'électricité"** lance une scène dès que le prix du kWh (ou la tranche tarifaire) du contrat change, par exemple au passage des heures creuses aux heures pleines ;
+- l'[action](/fr/docs/scenes/energy-price-condition) **"Condition sur le prix de l'électricité"** ne laisse la scène continuer que si le prix actuel est inférieur, supérieur ou égal au seuil choisi.
 
 Par exemple, pour lancer le lave-vaisselle dès que l'électricité devient moins chère :
 
