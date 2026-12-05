@@ -97,6 +97,7 @@ module.exports = {
         "scenes/device-state-changed-trigger",
         "scenes/scheduled-trigger",
         "scenes/weather-alert-trigger",
+        "scenes/energy-price-trigger",
         "scenes/calendar-event-is-coming-trigger",
         "scenes/calendar-event-is-running-condition",
         "scenes/edf-tempo",
