@@ -102,6 +102,7 @@ module.exports = {
         "scenes/if-then-else-action",
         "scenes/while-loop-action",
         "scenes/set-variable-action",
+        "scenes/current-date-time-action",
         "scenes/send-a-sms-action",
         "scenes/send-a-message-action",
         "scenes/send-a-zigbee2mqtt-message-action",
