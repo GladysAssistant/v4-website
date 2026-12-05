@@ -72,10 +72,10 @@ Un dispositivo también se puede crear publicando su descripción JSON en este t
 
 ```
 Topic: gladys/master/device/create
-Body: {"name": "Mi sensor", "external_id": "mqtt:my-sensor", "selector": "mqtt-my-sensor", "features": [{"name": "Temperatura", "external_id": "mqtt:my-sensor:temperature", "selector": "mqtt-my-sensor-temperature", "category": "temperature-sensor", "type": "decimal", "read_only": true, "has_feedback": false, "min": -50, "max": 100, "unit": "celsius"}]}
+Body: {"service_id": "<mqtt-service-id>", "name": "Mi sensor", "external_id": "mqtt:my-sensor", "selector": "mqtt-my-sensor", "features": [{"name": "Temperatura", "external_id": "mqtt:my-sensor:temperature", "selector": "mqtt-my-sensor-temperature", "category": "temperature-sensor", "type": "decimal", "read_only": true, "has_feedback": false, "min": -50, "max": 100, "unit": "celsius"}]}
 ```
 
-El mensaje se trata como un dispositivo creado mediante la API: dale el `service_id` de la integración MQTT, como en los dispositivos que creas en la interfaz.
+Sustituye `<mqtt-service-id>` por el `id` de la integración MQTT, que devuelve `GET /api/v1/service/mqtt` en la [API HTTP](/es/docs/api/rest-api). El mensaje se trata como un dispositivo creado mediante la API: sin `service_id`, el dispositivo no se crea.
 
 ### Usar tus propios topics para una función
 

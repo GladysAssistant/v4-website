@@ -72,10 +72,10 @@ A device can also be created by publishing its JSON description on this topic:
 
 ```
 Topic: gladys/master/device/create
-Body: {"name": "My sensor", "external_id": "mqtt:my-sensor", "selector": "mqtt-my-sensor", "features": [{"name": "Temperature", "external_id": "mqtt:my-sensor:temperature", "selector": "mqtt-my-sensor-temperature", "category": "temperature-sensor", "type": "decimal", "read_only": true, "has_feedback": false, "min": -50, "max": 100, "unit": "celsius"}]}
+Body: {"service_id": "<mqtt-service-id>", "name": "My sensor", "external_id": "mqtt:my-sensor", "selector": "mqtt-my-sensor", "features": [{"name": "Temperature", "external_id": "mqtt:my-sensor:temperature", "selector": "mqtt-my-sensor-temperature", "category": "temperature-sensor", "type": "decimal", "read_only": true, "has_feedback": false, "min": -50, "max": 100, "unit": "celsius"}]}
 ```
 
-The message is handled like a device created through the API: give it the `service_id` of the MQTT integration, like the devices you create in the interface.
+Replace `<mqtt-service-id>` with the `id` of the MQTT integration, returned by `GET /api/v1/service/mqtt` on the [HTTP API](/docs/api/rest-api). The message is handled like a device created through the API: without `service_id`, the device is not created.
 
 ### Use your own topics for a feature
 

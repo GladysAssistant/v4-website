@@ -70,10 +70,10 @@ Un appareil peut aussi être créé en publiant sa description JSON sur ce topic
 
 ```
 Topic: gladys/master/device/create
-Body: {"name": "Mon capteur", "external_id": "mqtt:my-sensor", "selector": "mqtt-my-sensor", "features": [{"name": "Température", "external_id": "mqtt:my-sensor:temperature", "selector": "mqtt-my-sensor-temperature", "category": "temperature-sensor", "type": "decimal", "read_only": true, "has_feedback": false, "min": -50, "max": 100, "unit": "celsius"}]}
+Body: {"service_id": "<mqtt-service-id>", "name": "Mon capteur", "external_id": "mqtt:my-sensor", "selector": "mqtt-my-sensor", "features": [{"name": "Température", "external_id": "mqtt:my-sensor:temperature", "selector": "mqtt-my-sensor-temperature", "category": "temperature-sensor", "type": "decimal", "read_only": true, "has_feedback": false, "min": -50, "max": 100, "unit": "celsius"}]}
 ```
 
-Le message est traité comme un appareil créé via l'API : donnez-lui le `service_id` de l'intégration MQTT, comme pour les appareils que vous créez dans l'interface.
+Remplacez `<mqtt-service-id>` par l'`id` de l'intégration MQTT, renvoyé par `GET /api/v1/service/mqtt` sur l'[API HTTP](/fr/docs/api/rest-api). Le message est traité comme un appareil créé via l'API : sans `service_id`, l'appareil n'est pas créé.
 
 ### Utiliser vos propres topics pour une fonctionnalité
 
