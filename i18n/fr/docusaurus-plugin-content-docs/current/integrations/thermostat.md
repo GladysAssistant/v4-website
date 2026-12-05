@@ -27,16 +27,16 @@ Rendez-vous dans `Intégrations / Thermostat`, onglet « Mes thermostats », et 
 
 ![Les thermostats de la maison, avec leur planning et leur consigne](../../../../../static/img/docs/fr/configuration/thermostat/thermostat-list.webp)
 
-Donnez un nom et une pièce au thermostat, puis choisissez son **type**.
+Donnez un nom et une pièce au thermostat, puis choisissez son **type** : thermostat virtuel, thermostat réel ou radiateur à fil pilote. Les listes d'appareils du formulaire ne proposent que les appareils de la pièce du thermostat : l'interrupteur « Afficher les appareils de toutes les pièces » les élargit, pratique pour un salon ouvert sur la cuisine.
 
 ### Thermostat virtuel (Gladys régule)
 
 Gladys joue le rôle du thermostat. Il vous faut :
 
 - un **capteur de température**, celui qui mesure la température de la pièce. Un capteur qui remonte une autre unité que le thermostat (°F et °C) est converti automatiquement ;
-- un **commutateur (actionneur)** : le relais, la prise ou le contact de chaudière qui allume et éteint le chauffage ;
+- un **actionneur** : un **commutateur** (le relais, la prise ou le contact de chaudière qui allume et éteint le chauffage) ou, pour un radiateur électrique français, un **fil pilote** (voir plus bas) ;
 - éventuellement un **capteur d'humidité**, affiché dans le widget ;
-- éventuellement un **capteur d'ouverture de fenêtre** : quand la fenêtre s'ouvre, le chauffage est coupé immédiatement, et reprend à sa fermeture.
+- éventuellement un ou plusieurs **capteurs d'ouverture de fenêtre** (« Ajouter un capteur d'ouverture ») : quand l'un d'eux reste ouvert plus longtemps que le « Délai avant coupure », le chauffage est coupé, et reprend quand tous sont fermés. Le délai est de 60 secondes par défaut, pour qu'ouvrir une porte pour entrer et la refermer derrière soi ne coupe rien. Mettez 0 pour couper aussitôt, jusqu'à 3600 secondes (une heure).
 
 Dans « Réglage fin », choisissez comment Gladys régule :
 
@@ -51,7 +51,8 @@ Votre thermostat régule déjà : Gladys écrit seulement la consigne de son pla
 
 - la **consigne du thermostat réel** : la fonctionnalité sur laquelle Gladys écrit la température de consigne. Certains appareils en exposent plusieurs (chauffage / refroidissement, présent / absent) : choisissez celle qui pilote réellement votre chauffage ;
 - l'**état de chauffe** (facultatif), pour afficher dans le widget si l'appareil chauffe. Un état de fonctionnement comme un contact de chaudière conviennent ;
-- le **mode de fonctionnement** (facultatif), si le thermostat en a un : Gladys le bascule sur Arrêt quand le thermostat est arrêté, et le rétablit dès qu'une consigne reprend la main.
+- le **mode de fonctionnement** (facultatif), si le thermostat en a un : Gladys le bascule sur Arrêt quand le thermostat est arrêté, et le rétablit dès qu'une consigne reprend la main ;
+- l'**alimentation** (facultatif), pour une climatisation ou une pompe à chaleur : l'interrupteur qui allume et éteint l'appareil. Le mode d'une climatisation n'a pas de position Arrêt : Gladys l'arrête donc par son alimentation, quand le thermostat est arrêté, quand une fenêtre s'ouvre ou quand un créneau Arrêt s'applique, et la rallume dès qu'une consigne reprend la main. Quand vous choisissez la consigne d'une climatisation, son mode et son alimentation sont remplis pour vous, et le formulaire vous prévient s'il manque l'alimentation.
 
 ![Le formulaire d'un thermostat réel : la consigne, l'état de chauffe et le mode de l'appareil qu'il pilote](../../../../../static/img/docs/fr/configuration/thermostat/thermostat-edit-external.webp)
 
@@ -61,11 +62,32 @@ Désactivez le programme du fabricant sur l'appareil (application Netatmo, Tado.
 
 Si vous changez la consigne directement sur l'appareil (sa molette, son application), Gladys le voit et le traite comme un changement manuel : elle ne l'écrase pas une minute plus tard.
 
-### Réglages communs aux deux types
+### Radiateur à fil pilote (le radiateur régule lui-même) {/* #pilot-wire-heater */}
+
+Un radiateur électrique français à fil pilote garde son propre thermostat et reçoit un **ordre** (confort, éco, hors-gel, arrêt...) plutôt qu'une température. Voir [la page fil pilote](/fr/docs/integrations/pilot-wire) pour choisir et appairer le module. Pour ce type, vous choisissez :
+
+- le **fil pilote** du module, l'actionneur auquel Gladys envoie les ordres ;
+- éventuellement un **capteur de la pièce**, seulement affiché dans le widget.
+
+Le tableau des préréglages a alors une colonne **« Ordre envoyé »** à la place des consignes : chaque préréglage envoie l'ordre que vous choisissez. Par défaut Hors-gel et Absence envoient hors-gel, Éco et Nuit envoient éco, et Confort envoie confort (les ordres confort -1 et confort -2 sont proposés aussi, si le module les a). « Arrêt » arrête toujours le radiateur. Les plannings, les scènes et les préréglages du widget fonctionnent comme pour tout autre thermostat : le planning envoie simplement l'ordre de son préréglage en cours.
+
+![Un thermostat à fil pilote et son widget, sans molette](../../../../../static/img/articles/gladys-assistant-5-3-1/02-pilot-wire-fr.webp)
+
+Le widget de ce type n'a pas de molette, puisque le radiateur ne prend pas de consigne en degrés : il affiche la température de la pièce et l'ordre en cours. Le réglage fin, l'usage et la plage de température sont masqués dans le formulaire.
+
+Si vous préférez que Gladys régule à partir d'un capteur de la pièce, créez un **thermostat virtuel** et choisissez le fil pilote comme actionneur : Gladys envoie l'ordre confort sous la consigne, et un ordre de repos une fois la pièce assez chaude. Cet ordre de repos est hors-gel par défaut. Certains radiateurs verrouillent alors leurs propres fonctions, comme le boost d'un sèche-serviettes : cochez « Forcer un autre ordre que hors-gel au repos » pour envoyer éco ou arrêt à la place (avec un repos en éco, le radiateur régule sur sa propre consigne éco ; avec arrêt, la pièce n'a plus de protection hors-gel si Gladys s'arrête). Réglez la consigne confort du radiateur lui-même assez haut (24 °C par exemple) : il obéit alors à Gladys, et cette valeur reste un plafond de sécurité si Gladys s'arrête. Un fil pilote ne fait que chauffer : la climatisation et le TPI ne sont pas proposés.
+
+:::warning
+Désactivez le programme ou le mode thermostat propre au module (programmation Heatzy, programme Tuya...) avant de le piloter depuis Gladys. Sinon chaque ordre écrit par le programme est pris pour un changement fait sur le module, et le module et Gladys écrivent tour à tour l'ordre.
+:::
+
+Un ordre changé sur le module (son bouton, l'application du fabricant) est pris pour ce préréglage choisi à la main.
+
+### Réglages communs à tous les types
 
 - **Usage** : chauffage ou climatisation.
 - **Unité** (°C ou °F) et **plage de température** de la molette. Pour un thermostat réel, Gladys propose de reprendre la plage annoncée par l'appareil.
-- **Presets de température** : la consigne de chaque préréglage. Par défaut Hors-gel 7 °C, Absence 16 °C, Éco 18 °C, Nuit 17 °C et Confort 21 °C.
+- **Presets de température** : la consigne de chaque préréglage. Par défaut Hors-gel 7 °C, Absence 16 °C, Éco 18 °C, Nuit 17 °C et Confort 21 °C. Pour un thermostat utilisé en climatisation, les valeurs par défaut sont adaptées : Hors-gel 30 °C, Absence 28 °C, Éco 26 °C, Nuit 25 °C et Confort 24 °C.
 - **Planning actif** : le planning hebdomadaire que suit ce thermostat.
 - **Fin du mode manuel** : quand vous changez la température à la main, au bout de combien de temps le planning reprend la main. « Au prochain créneau du planning » (par défaut, comme chez Tado et Netatmo) ou « Après une durée fixe » en minutes. Sans planning, un changement manuel reste jusqu'à ce que vous le changiez à nouveau, comme sur un thermostat classique.
 
@@ -116,7 +138,7 @@ Les mêmes fonctionnalités sont visibles par l'IA, MQTT, Gladys Plus et les ass
 
 ## Bon à savoir
 
-- Gladys régule toutes les minutes. Le capteur d'ouverture de fenêtre agit immédiatement.
+- Gladys régule toutes les minutes. Un capteur d'ouverture coupe le chauffage une fois son délai écoulé (60 secondes par défaut), et le chauffage reprend dès que la fenêtre se ferme.
 - Un thermostat ne peut pas piloter un autre thermostat de cette intégration : les sélecteurs de fonctionnalités ne proposent que les appareils des autres intégrations.
-- Les radiateurs à **fil pilote** sont pris en charge depuis Gladys 5.3.1. Choisissez le type « Radiateur à fil pilote (le radiateur régule lui-même) » : Gladys envoie seulement au radiateur l'ordre de chaque préréglage (éco, confort, hors-gel...). Ou choisissez le module fil pilote comme actionneur d'un « Thermostat virtuel (Gladys régule) » : Gladys utilise le fil pilote comme interrupteur : confort pour chauffer et, au lieu de couper, hors-gel (ou un autre ordre, avec « Forcer un autre ordre que hors-gel au repos »). Réglez la consigne confort du radiateur lui-même assez haut (24 °C par exemple). Dans les deux cas, désactivez d'abord le programme du module. Pour appairer un module, voir [la page fil pilote](/fr/docs/integrations/pilot-wire).
+- Les radiateurs à **fil pilote** ont leur propre type de thermostat, voir [la section ci-dessus](#pilot-wire-heater) et [la page fil pilote](/fr/docs/integrations/pilot-wire).
 - Un thermostat réversible (chauffage et climatisation) est piloté sur une seule consigne : créez deux thermostats si vous voulez programmer les deux.

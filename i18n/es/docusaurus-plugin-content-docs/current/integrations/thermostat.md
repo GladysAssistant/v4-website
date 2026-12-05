@@ -27,16 +27,16 @@ Ve a `Integraciones / Termostato`, pestaña «Mis termostatos», y haz clic en �
 
 ![Los termostatos de la casa, con su programación y su consigna](../../../../../static/img/docs/en/configuration/thermostat/thermostat-list.webp)
 
-Dale un nombre y una habitación al termostato y elige su **tipo**.
+Dale un nombre y una habitación al termostato y elige su **tipo**: termostato virtual, termostato real o radiador con hilo piloto. Las listas de dispositivos del formulario solo ofrecen los dispositivos de la habitación del termostato: el interruptor «Mostrar los dispositivos de todas las habitaciones» las amplía, útil para un salón abierto a la cocina.
 
 ### Termostato virtual (Gladys regula)
 
 Gladys hace de termostato. Necesitas:
 
 - un **sensor de temperatura**, el que mide la temperatura de la habitación. Un sensor que informa en otra unidad que el termostato (°F y °C) se convierte automáticamente;
-- un **interruptor (actuador)**: el relé, el enchufe o el contacto de caldera que enciende y apaga la calefacción;
+- un **actuador**: un **interruptor** (el relé, el enchufe o el contacto de caldera que enciende y apaga la calefacción) o, para un radiador eléctrico francés, un **hilo piloto** (ver más abajo);
 - opcionalmente, un **sensor de humedad**, que se muestra en el widget;
-- opcionalmente, un **sensor de apertura de ventana**: cuando se abre la ventana, la calefacción se corta de inmediato y vuelve cuando se cierra.
+- opcionalmente, uno o varios **sensores de apertura de ventana** («Añadir un sensor de apertura»): cuando uno de ellos permanece abierto más tiempo que el «Retardo antes del corte», la calefacción se corta, y vuelve cuando todos están cerrados. El retardo es de 60 segundos por defecto, para que abrir una puerta para entrar y cerrarla detrás de ti no corte nada. Pon 0 para cortar al instante, hasta 3600 segundos (una hora).
 
 En «Ajuste fino», elige cómo regula Gladys:
 
@@ -51,7 +51,8 @@ Tu termostato ya regula: Gladys solo escribe la consigna de su programación y m
 
 - la **consigna del termostato real**: la función en la que Gladys escribe la temperatura objetivo. Algunos aparatos exponen varias (calefacción / refrigeración, presente / ausente): elige la que realmente controla tu calefacción;
 - el **estado de calefacción** (opcional), para mostrar en el widget si el aparato está calentando. Sirven tanto un estado de funcionamiento como un contacto de caldera;
-- el **modo de funcionamiento** (opcional), si el termostato tiene uno: Gladys lo pone en Apagado cuando el termostato se detiene y lo restablece en cuanto una consigna vuelve a tomar el control.
+- el **modo de funcionamiento** (opcional), si el termostato tiene uno: Gladys lo pone en Apagado cuando el termostato se detiene y lo restablece en cuanto una consigna vuelve a tomar el control;
+- la **alimentación** (opcional), para un aire acondicionado o una bomba de calor: el interruptor que enciende y apaga el aparato. El modo de un aire acondicionado no tiene Apagado, así que Gladys lo detiene mediante su alimentación, cuando el termostato se detiene, se abre una ventana o se aplica una franja Apagado, y lo vuelve a encender en cuanto una consigna retoma el control. Cuando eliges la consigna de un aire acondicionado, su modo y su alimentación se rellenan por ti, y el formulario te avisa si falta la alimentación.
 
 ![El formulario de un termostato real: la consigna, el estado de calefacción y el modo del aparato que controla](../../../../../static/img/docs/en/configuration/thermostat/thermostat-edit-external.webp)
 
@@ -61,11 +62,32 @@ Desactiva el programa del fabricante en el aparato (app de Netatmo, Tado…) ant
 
 Si cambias la consigna directamente en el aparato (su rueda, su app), Gladys lo ve y lo trata como un cambio manual: no lo sobrescribe un minuto después.
 
-### Ajustes comunes a los dos tipos
+### Radiador con hilo piloto (el radiador regula por sí mismo) {/* #pilot-wire-heater */}
+
+Un radiador eléctrico francés con hilo piloto conserva su propio termostato y recibe una **orden** (confort, eco, antihielo, apagado...) en lugar de una temperatura. Consulta [la página del hilo piloto](/es/docs/integrations/pilot-wire) para elegir y emparejar el módulo. Para este tipo, eliges:
+
+- el **hilo piloto** del módulo, el actuador al que Gladys envía las órdenes;
+- opcionalmente, un **sensor de la habitación**, que solo se muestra en el widget.
+
+La tabla de preajustes tiene entonces una columna **«Orden enviada»** en lugar de las consignas: cada preajuste envía la orden que elijas. Por defecto Antihielo y Ausencia envían antihielo, Eco y Noche envían eco, y Confort envía confort (las órdenes confort -1 y confort -2 también se ofrecen, si el módulo las tiene). «Apagado» detiene siempre el radiador. Las programaciones, las escenas y los preajustes del widget funcionan como en cualquier otro termostato: la programación simplemente envía la orden de su preajuste actual.
+
+![Un termostato de hilo piloto y su widget, sin rueda](../../../../../static/img/articles/gladys-assistant-5-3-1/02-pilot-wire-es.webp)
+
+El widget de este tipo no tiene rueda, porque el radiador no admite una consigna en grados: muestra la temperatura de la habitación y la orden actual. El ajuste fino, el uso y el rango de temperatura se ocultan en el formulario.
+
+Si prefieres que Gladys regule a partir de un sensor de la habitación, crea un **termostato virtual** y elige el hilo piloto como actuador: Gladys envía la orden confort por debajo de la consigna, y una orden de reposo cuando la habitación ya está lo bastante caliente. Esa orden de reposo es antihielo por defecto. Algunos radiadores bloquean entonces sus propias funciones, como el boost de un toallero: marca «Forzar otra orden que antihielo en reposo» para enviar eco o apagado en su lugar (con un reposo en eco, el radiador regula con su propia consigna eco; con apagado, la habitación se queda sin protección antihielo si Gladys se detiene). Ajusta la consigna confort del propio radiador lo bastante alta (24 °C, por ejemplo): así obedece a Gladys, y ese valor sigue siendo un techo de seguridad si Gladys se detiene. Un hilo piloto solo calienta: no se ofrecen refrigeración ni TPI.
+
+:::warning
+Desactiva el programa o el modo termostato propios del módulo (programación Heatzy, programa Tuya...) antes de controlarlo desde Gladys. De lo contrario, cada orden que escribe el programa se toma como un cambio hecho en el módulo, y el módulo y Gladys se turnan para escribir la orden.
+:::
+
+Una orden cambiada en el módulo (su botón, la aplicación del fabricante) se toma como ese preajuste elegido a mano.
+
+### Ajustes comunes a todos los tipos
 
 - **Uso**: calefacción o refrigeración (un aire acondicionado, por ejemplo).
 - **Unidad** (°C o °F) y **rango de temperaturas** de la rueda. Para un termostato real, Gladys propone usar el rango que anuncia el aparato.
-- **Preajustes de temperatura**: la consigna de cada preajuste. Por defecto Antihielo 7 °C, Ausencia 16 °C, Eco 18 °C, Noche 17 °C y Confort 21 °C.
+- **Preajustes de temperatura**: la consigna de cada preajuste. Por defecto Antihielo 7 °C, Ausencia 16 °C, Eco 18 °C, Noche 17 °C y Confort 21 °C. Para un termostato usado en refrigeración, los valores por defecto están pensados para enfriar: Antihielo 30 °C, Ausencia 28 °C, Eco 26 °C, Noche 25 °C y Confort 24 °C.
 - **Programación activa**: la programación semanal que sigue este termostato.
 - **Fin del modo manual**: cuando cambias la temperatura a mano, cuánto tiempo pasa antes de que la programación vuelva a tomar el control. «En el siguiente tramo de la programación» (por defecto, como en Tado y Netatmo) o «Tras una duración fija» en minutos. Sin programación, un cambio manual se mantiene hasta que lo vuelvas a cambiar, como en un termostato clásico.
 
@@ -116,7 +138,7 @@ Las mismas funciones son visibles para la IA, MQTT, Gladys Plus y los asistentes
 
 ## Bueno saberlo
 
-- Gladys regula cada minuto. El sensor de apertura de ventana actúa de inmediato.
+- Gladys regula cada minuto. Un sensor de apertura corta la calefacción una vez agotado su retardo (60 segundos por defecto), y la calefacción vuelve en cuanto se cierra la ventana.
 - Un termostato no puede controlar otro termostato de esta integración: los selectores de funciones solo ofrecen los dispositivos de otras integraciones.
-- Los radiadores con **hilo piloto** se admiten desde Gladys 5.3.1. Elige el tipo «Radiador con hilo piloto (el radiador regula por sí mismo)»: Gladys solo envía al radiador la orden de cada preajuste (eco, confort, antihielo...). O elige el módulo de hilo piloto como actuador de un «Termostato virtual (Gladys regula)»: Gladys usa el hilo piloto como interruptor: confort para calentar y, en lugar de apagar, antihielo (u otra orden, con «Forzar otra orden que antihielo en reposo»). Ajusta la consigna de confort del propio radiador lo bastante alta (24 °C, por ejemplo). En ambos casos, desactiva primero el programa propio del módulo. Para emparejar un módulo, consulta [la página del hilo piloto](/es/docs/integrations/pilot-wire).
+- Los radiadores con **hilo piloto** tienen su propio tipo de termostato, consulta [la sección anterior](#pilot-wire-heater) y [la página del hilo piloto](/es/docs/integrations/pilot-wire).
 - Un termostato reversible (calefacción y refrigeración) se controla con una sola consigna: crea dos termostatos si quieres programar ambos.
