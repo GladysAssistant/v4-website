@@ -93,6 +93,7 @@ module.exports = {
       label: "Scenes",
       items: [
         "scenes/intro",
+        "scenes/variables",
         "scenes/math-functions",
         "scenes/device-state-changed-trigger",
         "scenes/scheduled-trigger",

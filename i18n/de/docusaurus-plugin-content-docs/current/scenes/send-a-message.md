@@ -30,3 +30,5 @@ Weiter hinten in der Szene kannst du dann die Aktion „Nachricht senden“ hinz
 ![Variable einfügen](../../../../../static/img/docs/en/scenes/send-a-message-action/inject-variable-demo.png)
 
 Wenn die Szene ausgeführt wird, solltest du den Wert in deiner Nachricht erhalten 🥳
+
+Siehe [Szenenvariablen](/de/docs/scenes/variables) für alles, was du einfügen kannst, auch das Gerät, das die Szene ausgelöst hat.

@@ -26,3 +26,5 @@ By setting the condition `kitchen temperature sensor <20°C`, this gives us this
 In this action, you can inject variables and use mathematical functions.
 
 See [Math functions available](/docs/scenes/math-functions).
+
+You can also compare the value of the device that triggered the scene, see [scene variables](/docs/scenes/variables).

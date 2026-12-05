@@ -26,3 +26,5 @@ En mettant la condition "capteur température cuisine < 20°C", cela nous donne 
 Dans cette action, vous pouvez injecter des variables et utiliser des fonctions mathématiques.
 
 Voir [Fonctions mathématiques disponibles](/fr/docs/scenes/math-functions/).
+
+Vous pouvez aussi comparer la valeur de l'appareil qui a déclenché la scène, voir les [variables de scène](/fr/docs/scenes/variables).

@@ -30,3 +30,5 @@ Después, más adelante en la escena, puedes añadir una acción "Enviar un mens
 ![Insertar una variable](../../../../../static/img/docs/en/scenes/send-a-message-action/inject-variable-demo.png)
 
 Cuando se ejecute la escena, deberías recibir el valor en tu mensaje 🥳
+
+Consulta las [variables de escena](/es/docs/scenes/variables) para ver todo lo que puedes insertar, incluido el dispositivo que activó la escena.
