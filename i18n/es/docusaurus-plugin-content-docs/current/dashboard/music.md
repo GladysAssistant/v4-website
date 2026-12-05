@@ -16,7 +16,7 @@ Desde Gladys 5.3, muestra:
 - reproducir / pausa, anterior y siguiente;
 - aleatorio y repetir (desactivado, todo o una pista);
 - el volumen y un botón de silencio;
-- la cola y una búsqueda, en un panel que se abre dentro de la tarjeta.
+- la cola y una búsqueda, en un panel que se abre sobre el panel de control (desde la parte inferior de la pantalla en un teléfono).
 
 Un control solo se muestra si el reproductor lo ofrece: un reproductor que solo tiene reproducir, pausa y volumen muestra únicamente esos.
 
@@ -24,10 +24,10 @@ Un control solo se muestra si el reproductor lo ofrece: un reproductor que solo 
 
 Necesitas un dispositivo de la categoría música, creado por una integración:
 
-- las integraciones incluidas [AirPlay](/es/docs/integrations/airplay), Sonos y Google Cast: el widget conserva los mismos controles que antes (sin carátula ni cola);
+- la integración Sonos incluida: el widget conserva los mismos controles que antes (sin carátula ni cola);
 - los reproductores de música publicados por la comunidad (Sonos, Spotify, Jellyfin, Plex, Volumio, MPD, Lyrion, Yamaha MusicCast...): ofrecen el reproductor completo. Consulta las [integraciones de la comunidad](/es/docs/integrations/community-integrations).
 
-En el editor del widget solo se ofrecen los reproductores a los que se puede ordenar reproducir. Un dispositivo que solo reproduce notificaciones no aparece.
+En el editor del widget solo se ofrecen los reproductores a los que se puede ordenar reproducir. Un dispositivo que solo reproduce notificaciones no aparece: es el caso de las integraciones incluidas [AirPlay](/es/docs/integrations/airplay) y Google Cast, que solo reproducen anuncios (la acción «[Hablar en un altavoz](/es/docs/scenes/play-notification-action)» de las escenas).
 
 ## Configuración
 

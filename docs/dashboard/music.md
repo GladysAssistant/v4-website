@@ -16,7 +16,7 @@ Since Gladys 5.3, it shows:
 - play / pause, previous and next;
 - shuffle and repeat (off, all or one);
 - the volume, and a mute button;
-- the queue and a search, in a panel that opens inside the card.
+- the queue and a search, in a panel that opens over the dashboard (from the bottom of the screen on a phone).
 
 A control is displayed only when the player offers it: a player that only has play, pause and volume shows only these.
 
@@ -24,10 +24,10 @@ A control is displayed only when the player offers it: a player that only has pl
 
 You need a device in the music category, created by an integration:
 
-- the built-in [AirPlay](/docs/integrations/airplay), Sonos and Google Cast integrations: the widget keeps the same controls as before (no artwork or queue);
+- the built-in Sonos integration: the widget keeps the same controls as before (no artwork or queue);
 - the music players published by the community (Sonos, Spotify, Jellyfin, Plex, Volumio, MPD, Lyrion, Yamaha MusicCast...): they provide the full player. See the [community integrations](/docs/integrations/community-integrations).
 
-Only players that can be told to play are listed in the widget editor. A device that only plays notifications is not.
+Only players that can be told to play are listed in the widget editor. A device that only plays notifications is not: this is the case of the built-in [AirPlay](/docs/integrations/airplay) and Google Cast integrations, which only play announcements (the "[Talk on a speaker](/docs/scenes/play-notification-action)" action of scenes).
 
 ## Configuration
 

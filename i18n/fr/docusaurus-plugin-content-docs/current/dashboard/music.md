@@ -16,7 +16,7 @@ Depuis Gladys 5.3, il affiche :
 - lecture / pause, précédent et suivant ;
 - la lecture aléatoire et la répétition (désactivée, tout ou un seul morceau) ;
 - le volume, et un bouton muet ;
-- la file d'attente et une recherche, dans un panneau qui s'ouvre dans la carte.
+- la file d'attente et une recherche, dans un panneau qui s'ouvre par-dessus le tableau de bord (depuis le bas de l'écran sur un téléphone).
 
 Un contrôle n'est affiché que si le lecteur le propose : un lecteur qui n'a que lecture, pause et volume n'affiche que ceux-là.
 
@@ -24,10 +24,10 @@ Un contrôle n'est affiché que si le lecteur le propose : un lecteur qui n'a qu
 
 Il vous faut un appareil de la catégorie musique, créé par une intégration :
 
-- les intégrations intégrées [AirPlay](/fr/docs/integrations/airplay), Sonos et Google Cast : le widget garde les mêmes contrôles qu'avant (sans pochette ni file d'attente) ;
+- l'intégration Sonos intégrée : le widget garde les mêmes contrôles qu'avant (sans pochette ni file d'attente) ;
 - les lecteurs de musique publiés par la communauté (Sonos, Spotify, Jellyfin, Plex, Volumio, MPD, Lyrion, Yamaha MusicCast...) : ils fournissent le lecteur complet. Voir les [intégrations de la communauté](/fr/docs/integrations/community-integrations).
 
-Seuls les lecteurs auxquels on peut demander de jouer sont proposés dans l'éditeur du widget. Un appareil qui ne sait que jouer des notifications n'y figure pas.
+Seuls les lecteurs auxquels on peut demander de jouer sont proposés dans l'éditeur du widget. Un appareil qui ne sait que jouer des notifications n'y figure pas : c'est le cas des intégrations intégrées [AirPlay](/fr/docs/integrations/airplay) et Google Cast, qui ne jouent que des annonces (l'action « [Parler sur une enceinte](/fr/docs/scenes/play-notification-action) » des scènes).
 
 ## Configuration
 

@@ -16,7 +16,7 @@ Seit Gladys 5.3 zeigt es:
 - Wiedergabe / Pause, zurück und weiter;
 - Zufallswiedergabe und Wiederholen (aus, alle oder einen Titel);
 - die Lautstärke und eine Stummschalttaste;
-- die Warteschlange und eine Suche, in einem Bereich, der sich in der Karte öffnet.
+- die Warteschlange und eine Suche, in einem Bereich, der sich über dem Dashboard öffnet (auf dem Handy vom unteren Bildschirmrand aus).
 
 Ein Bedienelement wird nur angezeigt, wenn der Player es anbietet: Ein Player, der nur Wiedergabe, Pause und Lautstärke kennt, zeigt nur diese.
 
@@ -24,10 +24,10 @@ Ein Bedienelement wird nur angezeigt, wenn der Player es anbietet: Ein Player, d
 
 Du brauchst ein Gerät der Kategorie Musik, das von einer Integration erstellt wurde:
 
-- die eingebauten Integrationen [AirPlay](/de/docs/integrations/airplay), Sonos und Google Cast: Das Widget behält die gleichen Bedienelemente wie zuvor (ohne Cover und Warteschlange);
+- die eingebaute Sonos-Integration: Das Widget behält die gleichen Bedienelemente wie zuvor (ohne Cover und Warteschlange);
 - die von der Community veröffentlichten Musik-Player (Sonos, Spotify, Jellyfin, Plex, Volumio, MPD, Lyrion, Yamaha MusicCast...): Sie liefern den vollständigen Player. Siehe die [Community-Integrationen](/de/docs/integrations/community-integrations).
 
-Im Editor des Widgets werden nur Player angeboten, denen man das Abspielen befehlen kann. Ein Gerät, das nur Benachrichtigungen abspielt, erscheint dort nicht.
+Im Editor des Widgets werden nur Player angeboten, denen man das Abspielen befehlen kann. Ein Gerät, das nur Benachrichtigungen abspielt, erscheint dort nicht: Das gilt für die eingebauten Integrationen [AirPlay](/de/docs/integrations/airplay) und Google Cast, die nur Durchsagen abspielen (die Aktion „[Auf einem Lautsprecher sprechen](/de/docs/scenes/play-notification-action)“ der Szenen).
 
 ## Konfiguration
 
