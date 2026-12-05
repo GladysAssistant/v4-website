@@ -13,7 +13,7 @@ Du findest sie im Hauptmenü: `Chat`.
 
 Der Chat braucht eine KI, um zu antworten. Zwei Möglichkeiten:
 
-- [Gladys Plus](/de/docs/plus/intro): Die KI ist enthalten.
+- [Gladys Plus](/de/docs/plus/intro) mit dem [Plus-Tarif](/de/docs/plus/plans): Die KI ist enthalten.
 - Ein externer KI-Anbieter, ausgewählt in der KI-Integration (siehe [KI-Seite](/de/docs/integrations/openai)).
 
 Ohne eines von beiden zeigt die Chat-Seite statt der Unterhaltung eine kurze Vorstellung von Gladys Plus.
@@ -32,7 +32,7 @@ Während die KI an einer Antwort arbeitet, dreht sich Gladys' Avatar unter der l
 
 ## KI-Modell wählen
 
-Mit Gladys Plus und ohne externen KI-Anbieter erscheint über dem Nachrichtenfeld eine Auswahl „KI-Modell“.
+Mit dem Plus-Tarif von Gladys Plus und ohne externen KI-Anbieter erscheint über dem Nachrichtenfeld eine Auswahl „KI-Modell“.
 
 - „Auto“ lässt Gladys das Modell wählen. Das ist die Voreinstellung.
 - Jedes andere Modell wird mit einer Preisstufe angezeigt: „€ günstig · €€ mittel · €€€ premium“.
@@ -41,7 +41,7 @@ Die Wahl gilt für die Nachrichten, die du von dieser Seite sendest, und springt
 
 ## Eine Nachricht diktieren
 
-Wenn Gladys Plus eingerichtet ist und dein Browser das Mikrofon aufnehmen kann, erscheint im Nachrichtenfeld eine Mikrofon-Schaltfläche.
+Wenn Gladys Plus mit dem Plus-Tarif eingerichtet ist und dein Browser das Mikrofon aufnehmen kann, erscheint im Nachrichtenfeld eine Mikrofon-Schaltfläche.
 
 1. Klicke auf die Schaltfläche („Nachricht diktieren“) und sprich. Gladys nimmt auf, bis du aufhörst zu sprechen.
 2. Klicke erneut auf die Schaltfläche („Diktat beenden“), um die Aufnahme selbst zu beenden, oder brich sie ab („Diktat abbrechen“).

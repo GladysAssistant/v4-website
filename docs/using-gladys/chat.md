@@ -13,7 +13,7 @@ You find it in the main menu: `Chat`.
 
 The chat needs an AI to answer. Two options:
 
-- [Gladys Plus](/docs/plus/intro): the AI is included.
+- [Gladys Plus](/docs/plus/intro), on the [Plus plan](/docs/plus/plans): the AI is included.
 - An external AI provider, selected in the AI integration (see the [AI page](/docs/integrations/openai)).
 
 Without either, the Chat page shows a short presentation of Gladys Plus instead of the conversation.
@@ -32,7 +32,7 @@ While the AI works on an answer, Gladys' avatar spins under the last message and
 
 ## Choose the AI model
 
-With Gladys Plus and no external AI provider, an "AI model" selector appears above the message field.
+With the Plus plan of Gladys Plus and no external AI provider, an "AI model" selector appears above the message field.
 
 - "Auto" lets Gladys pick the model. This is the default.
 - Each other model is listed with a price level: "€ cheap · €€ mid · €€€ premium".
@@ -41,7 +41,7 @@ The choice applies to the messages you send from this page, and goes back to "Au
 
 ## Dictate a message
 
-With Gladys Plus configured, and a browser that can record from the microphone, a microphone button appears in the message field.
+With Gladys Plus configured on the Plus plan, and a browser that can record from the microphone, a microphone button appears in the message field.
 
 1. Click the button ("Dictate a message") and speak. Gladys records until you stop speaking.
 2. Click the button again ("Stop dictation") to end the recording yourself, or cancel it ("Cancel dictation").

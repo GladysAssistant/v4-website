@@ -13,7 +13,7 @@ Vous la trouvez dans le menu principal : `Discussion`.
 
 Le chat a besoin d'une IA pour répondre. Deux possibilités :
 
-- [Gladys Plus](/fr/docs/plus/intro) : l'IA est incluse.
+- [Gladys Plus](/fr/docs/plus/intro), avec le [plan Plus](/fr/docs/plus/plans) : l'IA est incluse.
 - Un fournisseur d'IA externe, choisi dans l'intégration IA (voir la [page IA](/fr/docs/integrations/openai)).
 
 Sans l'un des deux, la page Discussion affiche une courte présentation de Gladys Plus à la place de la conversation.
@@ -32,7 +32,7 @@ Pendant que l'IA prépare une réponse, l'avatar de Gladys tourne sous le dernie
 
 ## Choisir le modèle IA
 
-Avec Gladys Plus et sans fournisseur d'IA externe, un sélecteur « Modèle IA » apparaît au-dessus du champ de message.
+Avec le plan Plus de Gladys Plus et sans fournisseur d'IA externe, un sélecteur « Modèle IA » apparaît au-dessus du champ de message.
 
 - « Auto » laisse Gladys choisir le modèle. C'est le choix par défaut.
 - Chaque autre modèle est affiché avec un niveau de prix : « € économique · €€ moyen · €€€ premium ».
@@ -41,7 +41,7 @@ Le choix s'applique aux messages envoyés depuis cette page, et revient sur « A
 
 ## Dicter un message
 
-Avec Gladys Plus configuré et un navigateur capable d'enregistrer le micro, un bouton microphone apparaît dans le champ de message.
+Avec Gladys Plus configuré sur le plan Plus et un navigateur capable d'enregistrer le micro, un bouton microphone apparaît dans le champ de message.
 
 1. Cliquez sur le bouton (« Dicter un message ») et parlez. Gladys enregistre jusqu'à ce que vous vous arrêtiez de parler.
 2. Cliquez à nouveau sur le bouton (« Arrêter la dictée ») pour terminer l'enregistrement vous-même, ou annulez-le (« Annuler la dictée »).

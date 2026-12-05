@@ -13,7 +13,7 @@ La encuentras en el menú principal: `Chat`.
 
 El chat necesita una IA para responder. Hay dos opciones:
 
-- [Gladys Plus](/es/docs/plus/intro): la IA está incluida.
+- [Gladys Plus](/es/docs/plus/intro), con el [plan Plus](/es/docs/plus/plans): la IA está incluida.
 - Un proveedor de IA externo, seleccionado en la integración de IA (consulta la [página de IA](/es/docs/integrations/openai)).
 
 Sin ninguno de los dos, la página Chat muestra una breve presentación de Gladys Plus en lugar de la conversación.
@@ -32,7 +32,7 @@ Mientras la IA prepara una respuesta, el avatar de Gladys gira bajo el último m
 
 ## Elegir el modelo de IA
 
-Con Gladys Plus y sin proveedor de IA externo, aparece un selector «Modelo de IA» encima del campo de mensaje.
+Con el plan Plus de Gladys Plus y sin proveedor de IA externo, aparece un selector «Modelo de IA» encima del campo de mensaje.
 
 - «Auto» deja que Gladys elija el modelo. Es la opción por defecto.
 - Cada uno de los demás modelos se muestra con un nivel de precio: «€ económico · €€ medio · €€€ premium».
@@ -41,7 +41,7 @@ La elección se aplica a los mensajes que envías desde esta página y vuelve a 
 
 ## Dictar un mensaje
 
-Con Gladys Plus configurado y un navegador capaz de grabar el micrófono, aparece un botón de micrófono en el campo de mensaje.
+Con Gladys Plus configurado en el plan Plus y un navegador capaz de grabar el micrófono, aparece un botón de micrófono en el campo de mensaje.
 
 1. Haz clic en el botón («Dictar un mensaje») y habla. Gladys graba hasta que dejas de hablar.
 2. Vuelve a hacer clic en el botón («Detener el dictado») para terminar tú la grabación, o cancélala («Cancelar el dictado»).
