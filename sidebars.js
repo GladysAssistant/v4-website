@@ -129,6 +129,7 @@ module.exports = {
         "dashboard/voice-assistant",
         "dashboard/temperature-in-room",
         "dashboard/humidity-in-room",
+        "dashboard/house-view",
         "dashboard/camera",
         "dashboard/music",
         "dashboard/photo",
