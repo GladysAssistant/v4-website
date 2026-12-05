@@ -142,6 +142,7 @@ module.exports = {
         "dashboard/energy-price",
         "dashboard/edf-tempo",
         "dashboard/ecowatt",
+        "dashboard/integration-widgets",
       ],
     },
     {
