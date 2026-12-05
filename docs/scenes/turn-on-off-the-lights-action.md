@@ -23,3 +23,19 @@ If you want to turn on lights in a scene, you can add a “turn on light” acti
 To turn off the lights in a scene, you can add an "turn off light" action to your scene and select the lights you want to turn off.
 
 ![Turn off the lights](../../static/img/docs/en/scenes/turn-on-off-the-lights-action/turn-off.png)
+
+## Toggle a light
+
+The "Toggle the Lights" action inverts the current state of the lights you select: a light that is on is turned off, and a light that is off is turned on. Each light is handled on its own, so a mix of on and off lights ends up inverted, not all in the same state.
+
+If one light cannot be switched (unreachable, deleted), the others are still toggled and the scene continues.
+
+## Make a light blink
+
+The "Make the Lights blink" action flashes lights to get attention, for example when someone rings the doorbell or when an alarm is triggered.
+
+- **Select the lights you want to make blink**: lights and switches can be picked.
+- **Duration (in seconds)**: how long the lights blink (3 by default in the field).
+- **Mode**: "Slow" (the light changes state every second), "Medium" (every half second) or "Fast" (every fifth of a second). "Slow" is selected by default.
+
+When the blinking ends, each light goes back to the state it had before the action. The scene waits for the end of the blinking before running the next action, so the duration also delays the rest of the scene.
