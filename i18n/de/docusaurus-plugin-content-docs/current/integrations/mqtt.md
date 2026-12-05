@@ -20,7 +20,7 @@ Die MQTT-API ist in der [MQTT-Dokumentation](/de/docs/api/mqtt-api) beschrieben.
 
 ## Einen MQTT-Broker in Gladys Assistant einrichten
 
-Dieses Tutorial setzt voraus, dass du entweder (1) Gladys Assistant 4 mit dem offiziellen Raspbian-Image installiert hast, wie [hier beschrieben](/de/docs/), oder (2) Gladys mit Docker installiert hast.
+Dieses Tutorial setzt voraus, dass du Gladys Assistant installiert hast, entweder mit dem offiziellen Raspberry-Pi-Image, wie [hier beschrieben](/de/docs/installation/raspberry-pi), oder mit Docker.
 
 Öffne zuerst in Gladys den Bereich `Integrationen` und dort die MQTT-Integration:
 
