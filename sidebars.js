@@ -83,6 +83,7 @@ module.exports = {
       label: "Using Gladys",
       items: [
         "using-gladys/chat",
+        "using-gladys/activity",
       ],
     },
     {
