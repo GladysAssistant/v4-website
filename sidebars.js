@@ -133,6 +133,7 @@ module.exports = {
         "dashboard/energy-consumption",
         "dashboard/energy-price",
         "dashboard/edf-tempo",
+        "dashboard/ecowatt",
       ],
     },
     {
