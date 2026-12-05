@@ -17,7 +17,7 @@ Das kann ein Sensor mit beliebigem Protokoll sein (Zigbee, Matter, MQTT, ganz eg
 
 ## Konfiguration
 
-Öffne das Dashboard und klicke auf „Bearbeiten“.
+Öffne das Dashboard und [füge ein Widget hinzu](/de/docs/dashboard/intro#das-dashboard-bearbeiten).
 
 Wähle das Widget „Luftfeuchtigkeit im Raum“ und klicke auf die Schaltfläche +.
 

@@ -101,7 +101,7 @@ Gladys conserve l'historique de chaque capteur. Dans **Paramètres > Système**,
 
 ### Comment restaurer une sauvegarde ?
 
-Avec [Gladys Plus](/fr/docs/plus/intro), Gladys est sauvegardée tous les jours, de manière chiffrée. Pour restaurer une sauvegarde, ouvrez **Paramètres > Sauvegardes** et cliquez sur **Restaurer**. Sur une nouvelle installation, choisissez **Restauration Gladys Plus** sur l'écran d'accueil. Dans les deux cas, il vous faut votre clé de sauvegarde : elle est affichée dans **Paramètres > Gladys Plus** de votre instance actuelle, notez-la donc avant d'en avoir besoin.
+Avec [Gladys Plus](/fr/docs/plus/intro), Gladys est sauvegardée tous les jours, de manière chiffrée. Pour restaurer une sauvegarde, ouvrez **Paramètres > Sauvegardes** et cliquez sur **Restaurer**. Sur une nouvelle installation, choisissez **Restauration Gladys Plus** sur l'écran d'accueil. Dans les deux cas, il vous faut votre clé de sauvegarde : elle est affichée dans **Paramètres > Gladys Plus** de votre instance actuelle, notez-la donc avant d'en avoir besoin. Détails : [Les sauvegardes Gladys Plus](/fr/docs/plus/backups).
 
 Vous remplacez la machine qui fait tourner Gladys ? Suivez le [guide pour changer de machine](/fr/docs/installation/migrate) : il liste ce qu'il faut noter avant de basculer, et récupère vos appareils Zigbee et Matter sans les réappairer.
 

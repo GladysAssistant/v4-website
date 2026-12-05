@@ -21,7 +21,7 @@ Manche Sensoren melden eine „Gerätetemperatur“ – ein Computer meldet zum 
 
 ## Konfiguration
 
-Öffne das Dashboard und klicke auf „Bearbeiten“.
+Öffne das Dashboard und [füge ein Widget hinzu](/de/docs/dashboard/intro#das-dashboard-bearbeiten).
 
 Wähle das Widget „Raumtemperatur“ und klicke auf die Schaltfläche +.
 

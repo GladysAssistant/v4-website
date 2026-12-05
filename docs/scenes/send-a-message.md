@@ -30,3 +30,5 @@ Then, further in the scene, you can add a "send message" action, and in the mess
 ![Get sensor value](../../static/img/docs/en/scenes/send-a-message-action/inject-variable-demo.png)
 
 When the scene runs, you should get the value in your message 🥳
+
+See [scene variables](/docs/scenes/variables) for everything you can insert, including the device that triggered the scene.

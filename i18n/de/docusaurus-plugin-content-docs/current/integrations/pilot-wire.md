@@ -67,6 +67,7 @@ Seit Gladys 4.48 ist der **Steuerdraht-Modus** eine eigene Funktion: Das Modul m
 
 - Im **Dashboard** fügst du das Modul einem Widget „Geräte“ hinzu: Den Befehl (Komfort, Eco, Frostschutz, Aus) wählst du aus einem Drop-down.
 - In **Szenen** kannst du den Modus eines oder mehrerer Heizkörper ändern – und genau hier wird es spannend.
+- Mit einem **Thermostat mit Steuerleitung** wählst du den Befehl nicht von Hand: Gladys sendet den Befehl jeder Voreinstellung eines Wochenplans (nachts Eco, morgens Komfort ...), und du steuerst den Heizkörper über das Widget „Thermostat“ und über Szenen. Siehe [den Abschnitt „Heizkörper mit Steuerleitung“ auf der Thermostat-Seite](/de/docs/integrations/thermostat#pilot-wire-heater).
 
 Einige Automatisierungen, die sich lohnen:
 

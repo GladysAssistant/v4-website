@@ -60,7 +60,7 @@ Aquí tienes una breve explicación de todas las carpetas del backend ubicadas e
 
 ### El frontend Preact.js
 
-La aplicación Preact se generó con [preact-cli](https://github.com/preactjs/preact-cli):
+La aplicación Preact se construye con [Vite](https://vite.dev/):
 
 ![Frontend architecture Gladys](../../../../../static/img/docs/fr/dev/frontend_architecture.png)
 
@@ -99,7 +99,7 @@ Esta vía solo merece la pena para protocolos abiertos que tengan su sitio en el
 
 ## Trabajar en la interfaz de usuario
 
-La interfaz de Gladys 4 es una aplicación [Preact](https://preactjs.com/) ubicada en el directorio **front**. El código está organizado así:
+La interfaz de Gladys es una aplicación [Preact](https://preactjs.com/) ubicada en el directorio **front**. El código está organizado así:
 
 - `front/src/routes`: las páginas, con una carpeta por pantalla.
 - `front/src/components`: los componentes de interfaz reutilizables.

@@ -35,6 +35,8 @@ In den Einstellungen des Hauses („Einstellungen“ -> „Häuser“) gibt es 2
 
 Jetzt müssen wir Gladys mitteilen, was im jeweiligen Alarmmodus passieren soll.
 
+Die sechs Alarm-Auslöser sind unter [Alarm-Auslöser](/de/docs/scenes/alarm-trigger) beschrieben.
+
 Die erste Szene, die du erstellst, wird ausgelöst, wenn der Alarm scharf geschaltet wird.
 
 Du kannst dir zum Beispiel eine Telegram-Nachricht senden, wenn der Alarm scharf geschaltet wird, ein akustisches Signal im Haus abspielen oder die Lichter blinken lassen – alles ist möglich!
@@ -80,6 +82,16 @@ Gladys braucht diese Information, um zu wissen, wann das Tablet „gesperrt“ w
 Wenn dein Tablet im Vollbildmodus laufen soll, kannst du der URL den Parameter `?fullscreen=force` hinzufügen.
 
 Dieser „erzwungene Vollbildmodus“ hat nichts mit dem Tablet-Modus zu tun; beide sind völlig unabhängig voneinander.
+
+Um ein Wandtablet in einem Schritt einzurichten, öffne das Menü „Tablet-Modus“ und wähle das Zuhause des Tablets: Gladys zeigt eine fertige URL an, die du kopieren kannst. Verwende sie als Startseite des Tablets (zum Beispiel in Fully Kiosk):
+
+```
+/dashboard/<dashboard>?tablet_mode_house=<haus>&fullscreen=force
+```
+
+Beim Öffnen der Seite aktiviert Gladys den Tablet-Modus für dieses Zuhause, als hättest du das Menü selbst gesichert. Du kannst den Parameter dauerhaft in der URL lassen: Die Seite erneut zu öffnen ändert nichts, wenn das Tablet bereits im Tablet-Modus ist. Der Parameter wird auf Bildschirmen unter 768px und bei der Nutzung von Gladys über Gladys Plus ignoriert. Ist das Zuhause unbekannt, wird auf dem Dashboard ein Fehler angezeigt.
+
+Um den Tablet-Modus auszuschalten, öffne auf diesem Tablet das Menü „Tablet-Modus“ und wähle „Tablet-Modus deaktiviert“. Entferne auch den Parameter aus der URL, sonst schaltet er den Tablet-Modus wieder ein.
 
 Wird der Alarm scharf geschaltet, ermittelt Gladys automatisch alle Tablets im Haus und sperrt sie.
 

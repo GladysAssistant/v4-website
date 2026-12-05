@@ -19,9 +19,9 @@ Du kannst sie mit einem Klick unter **Einstellungen > System > Logs herunterlade
 
 Siehe die [Seite zur Fehlerbehebung](/de/docs/installation/troubleshooting): Sie behandelt die häufigsten Probleme, vom Mini-PC, der nicht vom USB-Stick startet, über ein vergessenes Passwort oder ein fehlgeschlagenes Update bis zum nicht erkannten Zigbee-Dongle.
 
-### Wer nutzt Gladys Assistant 4?
+### Wer nutzt Gladys Assistant?
 
-Gladys Assistant v4 wurde im [November 2020](/de/blog/lancement-gladys-assistant-4) veröffentlicht und wird seitdem aktiv weiterentwickelt, mit einer neuen Version alle paar Wochen.
+Das heutige Gladys Assistant entstand mit Version 4, die im [November 2020](/de/blog/lancement-gladys-assistant-4) veröffentlicht wurde, und wird seitdem aktiv weiterentwickelt, mit einer neuen Version alle paar Wochen. [Gladys Assistant 5](/de/blog/gladys-assistant-5) erschien im August 2026.
 
 Gladys Assistant wird von ganz unterschiedlichen Nutzern installiert:
 

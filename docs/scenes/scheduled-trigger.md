@@ -9,13 +9,14 @@ It is common in home automation to want to schedule a scene: every day? Once a d
 
 Gladys offers a trigger that allows you to schedule the execution of a scene.
 
-There are 5 types of scheduling possible:
+There are 6 types of scheduling possible:
 
 - Every month
 - Every week
 - Everyday
 - At intervals
 - On a specific day
+- Time ranges
 
 Let's run throug the different options available:
 
@@ -60,3 +61,17 @@ This trigger allows you to schedule your scene on a specific day and at a specif
 Example: June 4, 2020 at 2:00 p.m.
 
 ![Scene scheduled every day](../../static/img/docs/en/scenes/scheduled-trigger/scheduled-trigger-specific-day.jpg)
+
+## Time ranges
+
+Since Gladys 5.3.1, this trigger runs the scene **at the start and at the end of each range** of a weekly planning. A single scene is enough to turn a device on in the morning and off in the evening, instead of two scenes kept in sync by hand.
+
+![The "Time ranges" trigger](../../static/img/articles/gladys-assistant-5-3-1/04-time-ranges-en.webp)
+
+- **Days**: tick the days of the week the planning applies to. At least one day must stay selected. The days are shared by all the ranges of the trigger: for different days (weekdays and weekend), add a second "Time ranges" trigger to the scene.
+- **Time ranges**: use "Add a range", then set the "Start" and the "End". The "Duration" is computed for you. A range that ends before it starts crosses midnight and shows "+1d": the days apply to its start, so a range set on Monday from 22:00 to 06:00 runs until Tuesday 06:00.
+- **Re-evaluate when Gladys starts**: when checked, the scene also runs once when Gladys starts, with the real state of the planning. After a power cut, your devices go back to the right state.
+
+A range is active from its start included to its end excluded, so two consecutive ranges (10:00 to 12:00, then 12:00 to 14:00) do not leave a gap. Gladys refuses to save the scene if a range is incomplete, if it starts and ends at the same time, or if the trigger has no range at all.
+
+The scene runs at each boundary, but it has to know which one: use the [Time planning condition](/docs/scenes/time-range-condition) in an "If… Then… Else" block. "We are inside a time range" is true at a start, so "Then" turns the device on, and "Else" turns it off at the end.

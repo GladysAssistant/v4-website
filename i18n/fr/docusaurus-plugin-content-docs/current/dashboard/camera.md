@@ -13,7 +13,7 @@ Vous devez avoir configuré une caméra, voir [la documentation](/fr/docs/integr
 
 ## Configuration
 
-Rendez-vous sur le tableau de bord de Gladys Assistant, puis cliquez sur le bouton "Editer".
+Ouvrez le tableau de bord et [ajoutez un widget](/fr/docs/dashboard/intro#modifier-le-tableau-de-bord).
 
 Sélectionnez le widget "Caméra" :
 

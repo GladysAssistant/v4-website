@@ -157,8 +157,6 @@ Votre ancienne application et vos anciens codes de récupération ne fonctionnen
 
 Pour retrouver votre accès, un administrateur de votre Gladys ouvre votre instance **en local** et va dans **Paramètres > Utilisateurs**. Sous votre utilisateur, dans la section **« Accès à distance · Gladys Plus »**, il vérifie que les empreintes de vos nouvelles clés correspondent à celles affichées sur votre page Gladys Plus, puis active l'interrupteur **« Autorisé »**.
 
-## Nous contacter
+## Toujours bloqué ?
 
-Aucune des solutions ci-dessus n'a fonctionné ? Écrivez-nous à [hello@gladysassistant.com](mailto:hello@gladysassistant.com) **depuis l'adresse e-mail de votre compte Gladys Plus**, pour que nous puissions identifier votre compte, et dites-nous ce que vous avez déjà essayé.
-
-Vous pouvez aussi poser votre question sur le [forum de la communauté](https://community.gladysassistant.com/).
+Aucune des solutions ci-dessus n'a fonctionné ? Posez votre question sur le [forum de la communauté](https://community.gladysassistant.com/) et dites-nous ce que vous avez déjà essayé. N'y publiez jamais votre mot de passe, vos codes de récupération ou un code 2FA.

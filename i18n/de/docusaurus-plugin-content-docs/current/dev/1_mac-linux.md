@@ -15,16 +15,17 @@ Der Server ist ein Node.js-Backend.
 
 Du brauchst:
 
-- Node.js 22 LTS ([Download](https://nodejs.org/en/download/) unter macOS).
-- Node.js 22 LTS unter Ubuntu/Debian:
+- Node.js 24 LTS ([Download](https://nodejs.org/en/download/) unter macOS).
+- Node.js 24 LTS unter Ubuntu/Debian:
 
   ```bash
   curl -sLO https://deb.nodesource.com/nsolid_setup_deb.sh
-  sudo bash nsolid_setup_deb.sh 22
+  sudo bash nsolid_setup_deb.sh 24
   sudo apt install nodejs -y
   ```
 Alternativ kannst du [nvm](https://github.com/nvm-sh/nvm) verwenden, um Node.js-Versionen zu installieren und zu verwalten.
 
+- Build-Tools für die nativen Module (sie werden aus dem Quellcode kompiliert): `gcc`, `g++`, `make` und `python3`, dazu `libudev-dev` für die USB-Dienste. Unter Ubuntu/Debian: `sudo apt install build-essential python3 libudev-dev`.
 - sqlite3 ([sqlite in Homebrew](https://formulae.brew.sh/formula/sqlite) unter macOS, `sudo apt install sqlite3` unter Ubuntu/Debian).
 - OpenSSL ([OpenSSL 3 in Homebrew](https://formulae.brew.sh/formula/openssl@3) unter macOS, `sudo apt install openssl` unter Ubuntu/Debian).
 
@@ -61,6 +62,10 @@ npm install
 
 ### Datenbankmigration ausführen
 
+In der Entwicklung erstellt und migriert der Server seine Datenbank beim Start selbst, dieser Schritt ist also optional. Die Datenbank und alles, was daneben gespeichert wird (DuckDB-Zustände, Backups, Matter-Speicher), liegen im Ordner `server/gladys-data/`, den git ignoriert.
+
+Um die Migration von Hand auszuführen:
+
 ```
 npm run db-migrate:dev
 ```
@@ -72,6 +77,16 @@ npm start
 ```
 
 Der Server sollte nun unter `http://localhost:1443` erreichbar sein.
+
+## Server und Frontend zusammen starten
+
+Sobald die Abhängigkeiten von `server` und `front` installiert sind, kannst du beide vom Stammverzeichnis des Git-Repositorys aus starten:
+
+```
+npm start
+```
+
+Der Server ist unter `http://localhost:1443` erreichbar und das Frontend unter `http://localhost:1444`.
 
 ## Frontend
 
@@ -118,3 +133,11 @@ Um die Tests nur für einen einzelnen Service auszuführen, wechsle in den Ordne
 ```
 npm run test-service --service=tasmota
 ```
+
+## Beitragen
+
+Lies vor dem Programmieren diese Dateien im Stammverzeichnis des [Gladys-Repositorys](https://github.com/GladysAssistant/Gladys):
+
+- `docs/VISION.md`: eine Seite darüber, was Gladys ist, für wen es gedacht ist und welchen Prinzipien jede Änderung folgt. Wenn eine Entscheidung offen ist, entscheidet diese Seite.
+- `AGENTS.md`: wie du das Projekt startest, welche Prüfungen vor einer Pull Request nötig sind (prettier, eslint, Tests mit 100 % Abdeckung der geänderten Zeilen, Übersetzungen, Build) und der Git-Workflow. Die Datei ist für Coding-Agenten geschrieben, gilt aber für alle.
+- `docs/specs/`: die lebenden Spezifikationen der Funktionen. Lies die des Bereichs, in dem du arbeitest, und setze im Einklang mit ihr um. Dieser Ordner ist den Maintainern vorbehalten (siehe `.github/CODEOWNERS`): Ändere keine Spezifikation in einem Bugfix, Refactoring oder einer Textänderung. Eine Änderung des Designs oder eines Vertrags (Datenmodell, Route, Manifest-Feld...) ist ein Feature, das auf einen Maintainer wartet, der die Spezifikation in derselben Pull Request aktualisiert.

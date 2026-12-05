@@ -30,7 +30,7 @@ Du musst nur ein paar Vorsichtsmaßnahmen beachten. Hier ist die Anleitung, Schr
 
 Gehe in deiner aktuellen Instanz zu **Einstellungen > Gladys Plus**, Abschnitt **„Backup-Schlüssel“**, und klicke auf das Auge, um ihn anzuzeigen. Kopiere ihn an einen sicheren Ort außerhalb von Gladys (zum Beispiel in einen Passwort-Manager).
 
-Deine Backups sind **mit diesem Schlüssel verschlüsselt**: Ohne ihn lassen sie sich nicht wiederherstellen.
+Deine Backups sind **mit diesem Schlüssel verschlüsselt**: Ohne ihn lassen sie sich nicht wiederherstellen. Mehr zu den Backups: [Gladys-Plus-Backups](/de/docs/plus/backups).
 
 :::danger
 Trenne Gladys Plus auf der alten Instanz nicht, bevor du den Schlüssel notiert hast: Beim Trennen wird **der Schlüssel aus der Instanz gelöscht**.

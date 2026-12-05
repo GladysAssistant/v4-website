@@ -32,7 +32,7 @@ Sans Gladys Plus, le widget s'affiche mais le micro reste désactivé. Un messag
 
 ## Ajouter le widget au tableau de bord
 
-Rendez-vous sur le tableau de bord et cliquez sur **Éditer**.
+Ouvrez le tableau de bord et [ajoutez un widget](/fr/docs/dashboard/intro#modifier-le-tableau-de-bord).
 
 Ajoutez un widget **Assistant vocal**, puis cliquez sur **Sauvegarder**.
 

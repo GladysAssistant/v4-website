@@ -205,7 +205,7 @@ Klicke zuerst auf den ersten Button, um den Verbrauch aus den Zählerständen zu
 
 ### Schritt 7: Deinen Verbrauch auf dem Dashboard anzeigen
 
-Auf deinem Dashboard kannst du jetzt ein neues Widget „Energieverbrauch“ hinzufügen:
+Auf deinem Dashboard kannst du jetzt ein neues Widget „Energieverbrauch“ hinzufügen (alle Optionen findest du auf [der Seite des Widgets](/de/docs/dashboard/energy-consumption)):
 
 ![Dashboard-Energie-Widget](../../../../../static/img/docs/en/configuration/energy-monitoring/dashboard-energy-widget.png)
 
@@ -227,14 +227,14 @@ Das Widget „Strompreis“ zeigt für den gewählten Vertrag den aktuellen Prei
 
 ![Das Strompreis-Widget auf dem Dashboard](../../../../../static/img/docs/en/configuration/energy-monitoring/energy-price-widget.webp)
 
-Es funktioniert mit jedem Vertrag, unabhängig von Anbieter oder Land, und aktualisiert sich alle 5 Minuten.
+Es funktioniert mit jedem Vertrag, unabhängig von Anbieter oder Land, und aktualisiert sich alle 5 Minuten. Siehe [die Seite des Widgets „Strompreis“](/de/docs/dashboard/energy-price).
 
 ### Schritt 9: Den Preis in deinen Szenen nutzen
 
 Zwei Szenen-Bausteine verwenden deinen Vertrag:
 
-- der Auslöser **„Strompreis geändert“** startet eine Szene, sobald sich der Preis pro kWh (oder die Tarifstufe) des Vertrags ändert, zum Beispiel beim Wechsel vom Hoch- in den Niedertarif;
-- die Aktion **„Bedingung zum Strompreis“** lässt die Szene nur weiterlaufen, wenn der aktuelle Preis unter, über oder gleich dem gewählten Schwellenwert liegt.
+- der [Auslöser](/de/docs/scenes/energy-price-trigger) **„Strompreis geändert“** startet eine Szene, sobald sich der Preis pro kWh (oder die Tarifstufe) des Vertrags ändert, zum Beispiel beim Wechsel vom Hoch- in den Niedertarif;
+- die [Aktion](/de/docs/scenes/energy-price-condition) **„Bedingung zum Strompreis“** lässt die Szene nur weiterlaufen, wenn der aktuelle Preis unter, über oder gleich dem gewählten Schwellenwert liegt.
 
 Zum Beispiel, um den Geschirrspüler zu starten, sobald der Strom günstiger wird:
 

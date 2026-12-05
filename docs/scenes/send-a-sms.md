@@ -5,6 +5,20 @@ description: "Send an SMS to your phone in a Gladys Assistant scene with the Fre
 sidebar_label: Send a SMS
 ---
 
+:::warning Deprecated action
+
+The "Send SMS" action is deprecated. It relies on the built-in Free Mobile integration, which is deprecated and will be removed from Gladys in early 2027. In the scene editor, the action shows a "Deprecated" badge.
+
+**What to use instead:**
+
+1. Install the community integration [Free Mobile SMS](/docs/integrations/external/free-mobile-sms).
+2. In that integration, enter your Free Mobile credentials in the "My account" section of the "Configuration" tab.
+3. In your scenes, replace the "Send SMS" action with a "Send Message" action, targeting the Free Mobile SMS channel and the Gladys user whose account is configured. See [Send a message](/docs/scenes/send-a-message-action).
+
+**What happens to existing scenes:** they are not changed or deleted, and the action stays in the picker. As long as the built-in Free Mobile integration is present, the action still sends the SMS. Once the integration is removed, the action does nothing: the scene keeps running and the next actions are executed, but no SMS is sent. Replace the action before that.
+
+:::
+
 This action allows you to send a SMS to your cell phone with the french mobile operator [Free Mobile](https://mobile.free.fr) in a scene.
 
 ## Simple example

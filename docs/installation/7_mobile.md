@@ -47,6 +47,34 @@ It's super simple to install Gladys on an iOS device (iPhone/iPad).
 
 Success! You have Gladys Plus on your home screen.
 
+## Using Gladys on your phone
+
+Below 768 pixels wide (or on a phone held in landscape), Gladys switches to a layout made for a finger: large touch targets, fields that do not make the iPhone zoom in, nothing that scrolls sideways, nothing deleted with a single tap, and a confirmation before you lose unsaved changes, the phone's back gesture included. On a computer, nothing changes.
+
+### Dashboard
+
+Since Gladys 5.3.6, the content of a dashboard changes from the dashboard itself, and each change is saved at once, with an "Undo".
+
+- A long press on a widget opens its menu: add devices, rename and reorder them, move or remove the widget, edit the layout.
+- The "+" at the bottom of the screen adds a device or a widget.
+- On the page of a device, "Add to a dashboard" lets you pick the dashboard.
+
+The layout editor stays for the layout: a "Move to…" button moves a widget to any column of any section, and "Reorganize" collapses the widgets to rearrange a long dashboard quickly (since Gladys 5.3.3). Panels slide up from the bottom of the screen. See [Dashboard](/docs/dashboard/intro).
+
+### Scenes
+
+The scene list has a search, tag chips, and one row per scene with its last run and a button to start it. Swipe a scene to the left to disable or duplicate it. The editor is a numbered timeline ("When", then "Then"), and each trigger, action or condition opens in a panel with the same form as on a computer. See [Scenes](/docs/scenes/intro).
+
+### Devices, houses and zones
+
+- The [Devices](/docs/using-gladys/devices) page, the device pages and the "Devices" and "Discovery" tabs of the integrations show one row per device. A tap opens the device in a panel.
+- [Houses and rooms](/docs/using-gladys/houses-and-rooms): rooms are added with suggestions of common rooms, "Use my current location" places the house, and the alarm code is typed on a numeric keypad.
+- [Map and zones](/docs/using-gladys/map): the map fills the screen. Tap to place a zone, drag it to move it, drag its handle to resize it. Two buttons place it at your position or at your house.
+
+### Settings
+
+[Sessions](/docs/using-gladys/sessions), [Backups](/docs/using-gladys/backups), [Background jobs](/docs/using-gladys/background-jobs), [System settings](/docs/using-gladys/system-settings), services and Open API keys are lists of rows. Revoking a session, restoring a backup, rebooting or shutting down the host asks for confirmation first. The first setup is also designed for a phone: five full-screen steps with a progress bar.
+
 ## Frequently asked questions
 
 ### Is there a Gladys mobile app for iPhone and Android?

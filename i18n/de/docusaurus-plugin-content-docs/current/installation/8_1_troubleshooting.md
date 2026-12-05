@@ -101,7 +101,7 @@ Gladys speichert den Verlauf jedes Sensors. Verringere unter **Einstellungen > S
 
 ### Wie stelle ich ein Backup wieder her?
 
-Mit [Gladys Plus](/de/docs/plus/intro) wird Gladys jeden Tag verschlüsselt gesichert. Um ein Backup wiederherzustellen, öffne **Einstellungen > Backups** und klicke auf **Backup wiederherstellen**. Bei einer neuen Installation wählst du auf dem Willkommensbildschirm **Gladys-Plus-Backup wiederherstellen**. In beiden Fällen brauchst du deinen Backup-Schlüssel: Er wird unter **Einstellungen > Gladys Plus** deiner aktuellen Instanz angezeigt, notiere ihn also, bevor du ihn brauchst.
+Mit [Gladys Plus](/de/docs/plus/intro) wird Gladys jeden Tag verschlüsselt gesichert. Um ein Backup wiederherzustellen, öffne **Einstellungen > Backups** und klicke auf **Backup wiederherstellen**. Bei einer neuen Installation wählst du auf dem Willkommensbildschirm **Gladys-Plus-Backup wiederherstellen**. In beiden Fällen brauchst du deinen Backup-Schlüssel: Er wird unter **Einstellungen > Gladys Plus** deiner aktuellen Instanz angezeigt, notiere ihn also, bevor du ihn brauchst. Mehr dazu: [Gladys-Plus-Backups](/de/docs/plus/backups).
 
 Du ersetzt den Rechner, auf dem Gladys läuft? Folge der [Anleitung zum Umzug auf einen neuen Rechner](/de/docs/installation/migrate): Sie listet auf, was du vor dem Wechsel notieren solltest, und holt deine Zigbee- und Matter-Geräte zurück, ohne sie neu zu koppeln.
 

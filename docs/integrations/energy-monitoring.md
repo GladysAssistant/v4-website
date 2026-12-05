@@ -205,7 +205,7 @@ First click on the first button to calculate consumption from indexes, then clic
 
 ### Step 7: Display your consumption on the dashboard
 
-On your dashboard, you can now add a new "Energy Consumption" widget:
+On your dashboard, you can now add a new "Energy Consumption" widget (see [the widget page](/docs/dashboard/energy-consumption) for all its options):
 
 ![Dashboard energy widget](../../static/img/docs/en/configuration/energy-monitoring/dashboard-energy-widget.png)
 
@@ -227,14 +227,14 @@ The "Electricity price" widget shows, for the contract you choose, the current p
 
 ![The electricity price widget on the dashboard](../../static/img/docs/en/configuration/energy-monitoring/energy-price-widget.webp)
 
-It works with every contract, whatever its supplier or its country, and refreshes every 5 minutes.
+It works with every contract, whatever its supplier or its country, and refreshes every 5 minutes. See [the "Electricity price" widget page](/docs/dashboard/energy-price).
 
 ### Step 9: Use the price in your scenes
 
 Two scene blocks use your contract:
 
-- the **"Electricity price changed"** trigger starts a scene as soon as the price per kWh (or the tier) of the contract changes, for example when switching from peak to off-peak hours;
-- the **"Condition on electricity price"** action only lets the scene continue if the current price is lower than, higher than or equal to the threshold you choose.
+- the **"Electricity price changed"** [trigger](/docs/scenes/energy-price-trigger) starts a scene as soon as the price per kWh (or the tier) of the contract changes, for example when switching from peak to off-peak hours;
+- the **"Condition on electricity price"** [action](/docs/scenes/energy-price-condition) only lets the scene continue if the current price is lower than, higher than or equal to the threshold you choose.
 
 For example, to start the dishwasher as soon as electricity gets cheaper:
 

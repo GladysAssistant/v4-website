@@ -176,7 +176,7 @@ function PricingTable({ language }) {
     message: "2 months free",
   });
 
-  // ---- Lite features (image: remote, voice, open API)
+  // ---- Lite features (image: remote, voice, open API, MCP)
   const liteFeatures = [
     translate({
       id: "gladysPlusPage.v2.feature.remote",
@@ -196,6 +196,10 @@ function PricingTable({ language }) {
     translate({
       id: "gladysPlusPage.v2.feature.api",
       message: "Open REST API",
+    }),
+    translate({
+      id: "gladysPlusPage.v2.feature.mcp",
+      message: "MCP server (Model Context Protocol)",
     }),
     translate({
       id: "gladysPlusPage.v2.feature.family",
@@ -224,10 +228,6 @@ function PricingTable({ language }) {
     translate({
       id: "gladysPlusPage.v2.feature.enedis",
       message: "Enedis integration (electricity usage, France)",
-    }),
-    translate({
-      id: "gladysPlusPage.v2.feature.mcp",
-      message: "MCP server (Model Context Protocol)",
     }),
   ];
 

@@ -32,7 +32,7 @@ Without Gladys Plus, the widget is displayed but the microphone stays disabled. 
 
 ## Add the widget to your dashboard
 
-Go to the dashboard and click **Edit**.
+Open the dashboard and [add a widget](/docs/dashboard/intro#edit-the-dashboard).
 
 Add a **Voice assistant** widget, then click **Save**.
 

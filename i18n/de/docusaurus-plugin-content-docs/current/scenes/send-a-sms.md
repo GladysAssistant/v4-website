@@ -5,6 +5,20 @@ description: "Sende in einer Szene von Gladys Assistant eine SMS an dein Handy �
 sidebar_label: SMS senden
 ---
 
+:::warning Veraltete Aktion
+
+Die Aktion „SMS senden“ ist veraltet. Sie nutzt die native Free-Mobile-Integration, die ebenfalls veraltet ist und Anfang 2027 aus Gladys entfernt wird. Im Szeneneditor zeigt die Aktion ein Badge „Veraltet“.
+
+**Was du stattdessen verwenden kannst:**
+
+1. Installiere die Community-Integration [Free Mobile SMS](/de/docs/integrations/external/free-mobile-sms).
+2. Hinterlege in dieser Integration deine Free-Mobile-Zugangsdaten im Bereich „Mein Konto“ im Tab „Konfiguration“.
+3. Ersetze in deinen Szenen die Aktion „SMS senden“ durch eine Aktion „Nachricht senden“, die den Kanal Free Mobile SMS und den Gladys-Benutzer anspricht, dessen Konto konfiguriert ist. Siehe [Eine Nachricht senden](/de/docs/scenes/send-a-message-action).
+
+**Was mit bestehenden Szenen passiert:** Sie werden weder geändert noch gelöscht, und die Aktion bleibt in der Auswahl. Solange die native Free-Mobile-Integration vorhanden ist, sendet die Aktion die SMS weiterhin. Sobald die Integration entfernt ist, tut die Aktion nichts mehr: Die Szene läuft weiter und die folgenden Aktionen werden ausgeführt, aber es wird keine SMS gesendet. Ersetze die Aktion rechtzeitig.
+
+:::
+
 Mit dieser Aktion kannst du in einer Szene eine SMS an dein Handy senden – über den französischen Mobilfunkanbieter [Free Mobile](https://mobile.free.fr).
 
 ## Einfaches Beispiel

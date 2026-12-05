@@ -30,7 +30,7 @@ Solo hay que tomar algunas precauciones. Este es el procedimiento, paso a paso.
 
 En tu instancia actual, ve a **Configuración > Gladys Plus**, sección **«Clave de copia de seguridad»**, y haz clic en el ojo para mostrarla. Cópiala en un lugar seguro, fuera de Gladys (en un gestor de contraseñas, por ejemplo).
 
-Tus copias de seguridad están **cifradas con esta clave**: sin ella, es imposible restaurarlas.
+Tus copias de seguridad están **cifradas con esta clave**: sin ella, es imposible restaurarlas. Más información sobre las copias: [Copias de seguridad de Gladys Plus](/es/docs/plus/backups).
 
 :::danger
 No desconectes Gladys Plus en la instancia antigua antes de haber apuntado la clave: la desconexión **borra la clave de la instancia**.

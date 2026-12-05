@@ -9,7 +9,7 @@ sidebar_label: Windows
 Esta guía sirve para contribuir al código de Gladys. Para usar Gladys en tu hogar inteligente, no recomendamos Windows: consulta [Gladys Assistant en Windows](/es/docs/installation/windows).
 :::
 
-A continuación encontrarás las instrucciones para configurar un entorno de desarrollo para Gladys 4.
+A continuación encontrarás las instrucciones para configurar un entorno de desarrollo para Gladys.
 
 ## Requisitos del sistema
 
@@ -48,11 +48,11 @@ sudo apt update && sudo apt upgrade -y && sudo apt autoremove -y
   sudo apt install sqlite3 make g++ git coreutils tzdata nmap openssl gzip udev -y
   ```
 
-- Instalación de Node.js 22:
+- Instalación de Node.js 24:
 
   ```bash
   curl -sLO https://deb.nodesource.com/nsolid_setup_deb.sh
-  sudo bash nsolid_setup_deb.sh 22
+  sudo bash nsolid_setup_deb.sh 24
   sudo apt install nodejs -y
   ```
   También puedes usar [nvm](https://github.com/nvm-sh/nvm) para instalar y gestionar las versiones de Node.js.

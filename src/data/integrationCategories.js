@@ -125,6 +125,46 @@ const integrationCategories = [
       es: "Servicios",
     },
   },
+  {
+    key: "transport",
+    icon: "bus",
+    label: {
+      en: "Transport & mobility",
+      fr: "Transports & mobilité",
+      de: "Verkehr & Mobilität",
+      es: "Transporte y movilidad",
+    },
+  },
+  {
+    key: "vehicles",
+    icon: "car",
+    label: {
+      en: "Vehicles & EV charging",
+      fr: "Véhicules & recharge",
+      de: "Fahrzeuge & Laden",
+      es: "Vehículos y recarga",
+    },
+  },
+  {
+    key: "servers",
+    icon: "server",
+    label: {
+      en: "Servers & self-hosting",
+      fr: "Serveurs & auto-hébergement",
+      de: "Server & Self-Hosting",
+      es: "Servidores y autoalojamiento",
+    },
+  },
+  {
+    key: "leisure",
+    icon: "gamepad-2",
+    label: {
+      en: "Leisure, sport & games",
+      fr: "Loisirs, sport & jeux",
+      de: "Freizeit, Sport & Spiele",
+      es: "Ocio, deporte y juegos",
+    },
+  },
 ];
 
 module.exports = integrationCategories;

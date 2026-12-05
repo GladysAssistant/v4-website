@@ -134,7 +134,7 @@ await gladys.connect();
 
 That is the entire integration. The SDK reads the credentials Gladys injects into the container as environment variables, so there is no configuration to wire up by hand. Using the exported `DEVICE_FEATURE_CATEGORIES`, `DEVICE_FEATURE_TYPES`, and `DEVICE_FEATURE_UNITS` constants (instead of raw strings) keeps your features aligned with the categories, types, and units Gladys understands.
 
-Those constants are a verbatim mirror of the ones in the Gladys core, resynchronized at every SDK release: the latest versions added the **PTZ camera** features, **grid sensors** (`input-power`, `output-power`, a signed `power`, and the import/export indexes), **home output sensors** (the power an inverter or a battery delivers to the home, plus its off-grid output), the **maintenance** category (the remaining life of a consumable: vacuum brush, dust bag, mop pad…), the **NO₂, O₃ and SO₂** gas sensors, and before that charging stations, water heaters, thermostat modes and operating states, battery storage, water valves, doorbells, and the fan speed and swing of air conditioners. Keeping `@gladysassistant/integration-sdk` up to date is how you get them (the current version is `0.12.0`).
+Those constants are a verbatim mirror of the ones in the Gladys core, resynchronized at every SDK release: the latest versions added the **PTZ camera** features, **grid sensors** (`input-power`, `output-power`, a signed `power`, and the import/export indexes), **home output sensors** (the power an inverter or a battery delivers to the home, plus its off-grid output), the **maintenance** category (the remaining life of a consumable: vacuum brush, dust bag, mop pad…), the **NO₂, O₃ and SO₂** gas sensors, and before that charging stations, water heaters, thermostat modes and operating states, battery storage, water valves, doorbells, and the fan speed and swing of air conditioners. Keeping `@gladysassistant/integration-sdk` up to date is how you get them (the current version is `0.16.1`).
 
 ### The SDK API in a nutshell
 
@@ -944,6 +944,79 @@ The core derives the cost feature of that consumption and recomputes the costs f
 
 The tariff grammar of the `rules` mode is described in [the energy contracts specification](https://github.com/GladysAssistant/Gladys/blob/master/docs/specs/energy-contracts.md) of the Gladys repository.
 
+### AI providers: the `ai` type
+
+*Requires Gladys 5.3.0 or later.*
+
+Set `"type": "ai"` and your integration becomes an **AI provider**: Claude, OpenAI, Mistral, DeepSeek, a model running on your own machine. It has Configuration, Supervision and Logs screens and no Devices or Discovery tab. Everything the assistant does with an AI (the chat, the intent router, the "Ask AI" scene action, the weekly digest) runs on the Gladys instance. The only thing sent to you is an **OpenAI-compatible chat completion request**, and you answer with an OpenAI-compatible completion. You render nothing and call no tool yourself.
+
+```js
+client.onAiChat(async (request) => {
+  // request: messages, tools, tool_choice, max_tokens, purpose, categories
+  const completion = await callMyModel(request);
+  return completion; // an OpenAI-compatible completion: choices[0].message
+});
+```
+
+- `purpose` is `chat`, `intent-classification` or `weekly-digest`, so you can pick a cheap model for the router and a strong one for scene creation. The `model` field is removed by Gladys: you choose the model in your own `config_schema`.
+- Gladys keeps only `choices[0].message` (`content` up to 50,000 characters, up to 20 `tool_calls`), and drops everything else. An invalid answer fails the request.
+- You have 120 seconds to answer (20 seconds for `intent-classification`), and at most 4 requests run at once: the next ones fail immediately with a "provider busy" reply.
+- An administrator selects the provider on the AI settings page. Gladys never falls back silently to Gladys Plus: a stopped or failing provider fails the request. The install screen tells the user that an AI provider sees every chat message and drives the assistant with the user's authority.
+- A local model on the host (Ollama, for example) is reached at `172.30.0.1`, the host address of the integrations network. Local runtimes often truncate the start of a request when their context window is small: a scene creation request reaches 10,000 to 15,000 tokens, so configure it (for example `OLLAMA_CONTEXT_LENGTH=16384`) and expose it in your `config_schema`.
+- Declare the `assistants` category.
+
+The contract is in [the AI provider specification](https://github.com/GladysAssistant/Gladys/blob/master/docs/specs/external-integrations/capabilities/ai-type.md).
+
+### Text-to-speech providers: the `tts` type
+
+*Requires Gladys 5.3.0 or later.*
+
+Set `"type": "tts"` and your integration becomes **the voice of the instance**: a self-hosted engine or a cloud text-to-speech API. It has the same screens as an AI provider. The core decides what is said, where and when. You only turn a text into audio:
+
+```js
+client.onTtsSynthesize(async (text, language) => {
+  // language is the language of the requesting user, or null
+  const mp3 = await synthesize(text, language);
+  return `audio/mpeg;base64,${mp3.toString('base64')}`;
+});
+```
+
+- Return a data URI without the `data:` prefix. Accepted types: `audio/mpeg`, `audio/wav`, `audio/ogg`, `audio/aac`. The decoded audio is at most 5 MB, and the text is cut at 2,000 characters before it reaches you.
+- You have 30 seconds to answer.
+- Gladys keeps the clip in memory for 10 minutes and serves it to the speaker (Sonos, Google Cast, AirPlay) on a local network URL. With an integration provider, the voice assistant reply stays text-only.
+- An administrator selects the voice in the "Voice" card of the "Artificial Intelligence" integration page. A stopped provider fails the announcement, with no silent fallback.
+- Declare the `assistants` category.
+
+The contract is in [the TTS provider specification](https://github.com/GladysAssistant/Gladys/blob/master/docs/specs/external-integrations/capabilities/tts-type.md).
+
+### Music players
+
+*Requires Gladys 5.3.0 or later.*
+
+A music player is a `device` integration. Its "now playing" is a set of features of the `music` category: `title`, `artist`, `album` and `artwork` (text), `duration`, `position`, `shuffle`, `repeat`, `mute`, `volume`, and a writable `playback_state` (`0` paused, `1` playing, `2` idle, `3` buffering, reported only). Four rules keep it light:
+
+- Music features never keep a state history.
+- Publish `position` only on an event (play, pause, seek, new track), never on a timer. The dashboard computes the progress from the time of the last value.
+- Publish changes only: the `POST /state` limit is 300 states per minute.
+- Clear a text with an explicit empty string `''`. An absent key means "unchanged".
+
+```js
+client.publishNowPlaying('speaker-kitchen', {
+  playback_state: 1,
+  title: 'Song title',
+  artist: 'Artist',
+  artwork_url: 'https://example.com/cover.jpg',
+  duration: 215,
+  position: 0,
+});
+```
+
+`publishNowPlaying(deviceExternalId, nowPlaying)` compares with the last snapshot and sends one batch with the changed values. `artworkKey(url)` turns an image URL into the key that goes into the `artwork` state: the browser never loads a third-party URL, Gladys asks your integration for the image bytes with `onMusicGetArtwork` (PNG, JPEG or WebP, 300 KB at most, 4096 by 4096 pixels at most), and a default handler fetches the URL for you.
+
+To let users browse, search and start media, declare the `music` manifest field and implement the handlers: `onMusicBrowse`, `onMusicSearch`, `onMusicPlay`, `onMusicQueueGet` and `onMusicQueuePlay`. Items are `MediaItem` objects (`id`, `type` among `track`, `album`, `artist`, `playlist`, `radio`, `folder`, `title`, `subtitle`, `duration`, `artwork_key`, `browsable`, `playable`), 100 per response at most. Users see your player in the [music widget](/docs/dashboard/music).
+
+The contract is in [the music specification](https://github.com/GladysAssistant/Gladys/blob/master/docs/specs/external-integrations/capabilities/music.md).
+
 ### House coordinates
 
 *Requires Gladys 4.85.0 or later.*
@@ -1024,7 +1097,7 @@ Every external integration is described by a single file named `gladys-assistant
 | Field | Required | Description |
 | --- | --- | --- |
 | `manifest_version` | Yes | Must be `1`. |
-| `type` | Yes | `"device"` (exposes devices), `"communication"` (a messaging channel), `"weather"` (a weather provider), `"calendar"` (a calendar provider, Gladys 5.2.0 or later) or `"provider"` (no device, capabilities only). |
+| `type` | Yes | `"device"` (exposes devices), `"communication"` (a messaging channel), `"weather"` (a weather provider), `"calendar"` (a calendar provider, Gladys 5.2.0 or later), `"provider"` (no device, capabilities only), `"ai"` (an AI provider, Gladys 5.3 or later) or `"tts"` (a text-to-speech provider, Gladys 5.3 or later). |
 | `name` | Yes | Display name, 3 to 30 characters. |
 | `description` | Yes | An object keyed by language. `en` is mandatory, each text is 10 to 100 characters. |
 | `version` | Yes | Strict [semantic version](https://semver.org/). Bumping it notifies users an update is available. |
@@ -1032,6 +1105,9 @@ Every external integration is described by a single file named `gladys-assistant
 | `gladys_version` | Yes | A semver range (npm syntax) used to filter compatible instances. |
 | `cover_image` | No | Direct HTTPS URL to a cover image (see rules below). |
 | `categories` | No | 1 to 3 browse categories of the catalog (see below). Requires a `gladys_version` range starting at `4.86.0`. |
+| `keywords` | No | 1 to 10 search-only terms, 2 to 30 characters each: brands and models supported, synonyms, cities or networks served. Never displayed, they are matched by the catalog search. Requires a `gladys_version` range starting at `5.3.0`. |
+| `countries` | No | 1 to 20 upper-case ISO 3166-1 alpha-2 codes (`["FR", "BE"]`) of the countries where the integration is usable. Absent means worldwide. The catalog of an instance located elsewhere hides it from the category views, never from the search. Requires a `gladys_version` range starting at `5.3.0`. |
+| `music` | No, `device` type only | What a music player can do on demand: `{ "browse": true, "search": true, "queue": true, "append": false }`, each boolean defaulting to `false`. `{}` is enough for a player that only publishes its state and artwork. Requires a `gladys_version` range starting at `5.3.0`. |
 | `config_schema` | No | The list of configuration fields shown to the user. |
 | `transports` | No | Non-empty subset of `local` and `cloud`, if your integration is dual-channel. |
 | `actions` | No | 1 to 10 action buttons, each with a `key`, a multi-language `label`, a `timeout_seconds` (5 to 120), and optional `fields`. |
@@ -1061,7 +1137,7 @@ Since Gladys 4.86, the catalog is browsable: a category sidebar, facet filters (
 
 The rules:
 
-- **1 to 3 categories**, from the controlled vocabulary: `climate`, `lighting`, `energy`, `security`, `multimedia`, `appliances`, `environment`, `protocols`, `network`, `notifications`, `assistants`, `services`.
+- **1 to 3 categories**, from the controlled vocabulary: `climate`, `lighting`, `energy`, `security`, `multimedia`, `appliances`, `environment`, `protocols`, `network`, `notifications`, `assistants`, `services`, `transport`, `vehicles`, `servers`, `leisure`.
 - **`gladys_version` must start at `4.86.0`** as soon as you declare the field. Older cores reject any unknown manifest field, so the store validator refuses a manifest that declares `categories` with a lower minimum — the two go together.
 - An unknown key is **dropped with a warning** rather than rejecting the manifest, so an integration published against a newer vocabulary than the running Gladys still installs.
 - Without the field, your integration stays visible under "All" and in search, but it sits on no shelf.
@@ -1252,7 +1328,7 @@ Shipping a new version is one click: run the **Release** workflow again and pick
 
 If you publish manually, do the same two things by hand: build and push a new image tag (for example `ghcr.io/yourname/my-integration:1.1.0`), then bump `version` and `docker_image` in the manifest and push.
 
-Following a new Gladys version is the same, short exercise: bump `@gladysassistant/integration-sdk` (SDK releases are additive, so existing code keeps working), declare the manifest fields the new capabilities need, raise the `gladys_version` range accordingly, run `npx github:GladysAssistant/integration-store .` to validate, and release. For 4.86, that means `^0.12.0`, a `categories` field, and `">=4.86.0"`.
+Following a new Gladys version is the same, short exercise: bump `@gladysassistant/integration-sdk` (SDK releases are additive, so existing code keeps working), declare the manifest fields the new capabilities need, raise the `gladys_version` range accordingly, run `npx github:GladysAssistant/integration-store .` to validate, and release. For 4.86, that means `^0.12.0`, a `categories` field, and `">=4.86.0"`. For 5.3, that means `^0.16.0` and `">=5.3.0"`, plus `keywords` and `countries` if they suit your integration.
 
 ## Troubleshooting
 

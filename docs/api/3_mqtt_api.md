@@ -57,6 +57,34 @@ Or
 
 Meaning "The light needs to be turned off".
 
+### Push a historical state
+
+To import a value measured in the past (a sensor that buffered its data while offline, for example), publish a JSON message with the `state` and its date `created_at`:
+
+```
+Topic: gladys/master/device/:device_external_id/feature/:device_feature_external_id/historical
+Body: {"state": 22.2, "created_at": "2026-12-05T10:00:00.000Z"}
+```
+
+### Create a device with MQTT
+
+A device can also be created by publishing its JSON description on this topic:
+
+```
+Topic: gladys/master/device/create
+Body: {"name": "My sensor", "external_id": "mqtt:my-sensor", "selector": "mqtt-my-sensor", "features": [{"name": "Temperature", "external_id": "mqtt:my-sensor:temperature", "selector": "mqtt-my-sensor-temperature", "category": "temperature-sensor", "type": "decimal", "read_only": true, "has_feedback": false, "min": -50, "max": 100, "unit": "celsius"}]}
+```
+
+The message is handled like a device created through the API: give it the `service_id` of the MQTT integration, like the devices you create in the interface.
+
+### Use your own topics for a feature
+
+If a device already publishes on its own topic (a Shelly, a Tasmota, a home-made sensor...), you don't have to change it. In the MQTT integration, edit the device and, under the feature, use the "Custom MQTT Topic" field: Gladys subscribes to this topic (the `+` and `#` wildcards are accepted) and saves each message as the state of the feature. If the message is a JSON, fill the "MQTT JSON Message" field with the path of the property to use, for example `property1.property2`. Leave it blank for a plain value. Empty messages are ignored.
+
+### Home Assistant discovery
+
+Gladys listens to the topics `homeassistant/#`. Devices that publish their configuration on the broker with the Home Assistant MQTT discovery protocol (`homeassistant/<component>/<object_id>/config`) show up in the discovery tab of the MQTT integration, and you can add them to Gladys from there. This is also how you find your MQTT devices when you [migrate from Home Assistant](/docs/installation/migrate-from-home-assistant).
+
 ### Launch a scene with MQTT
 
 You can now launch a scene using MQTT by posting a message on the topic:

@@ -35,6 +35,8 @@ Hay 2 parámetros que configurar en los ajustes de la casa ("Ajustes" -> "Casas"
 
 Ahora tenemos que decirle a Gladys qué hará cada modo de alarma.
 
+Los seis activadores de alarma se describen en [Activadores de la alarma](/es/docs/scenes/alarm-trigger).
+
 La primera escena que debes crear es la que se activará cuando la alarma se esté armando.
 
 Por ejemplo, puedes enviarte un mensaje de Telegram cuando la alarma se esté armando, emitir una señal sonora en casa, hacer parpadear las luces... ¡todo es posible!
@@ -80,6 +82,16 @@ Gladys necesita esta información para saber cuándo "bloquear" la tableta:
 Si quieres que tu tableta se muestre a pantalla completa, puedes añadir un parámetro a la URL: `?fullscreen=force`.
 
 Esta "pantalla completa forzada" no tiene nada que ver con el modo tableta; ambos son totalmente independientes.
+
+Para configurar una tableta mural en un solo paso, abre el menú «Modo tableta» y elige la casa de la tableta: Gladys muestra una URL lista para usar, que puedes copiar. Úsala como página de inicio de la tableta (en Fully Kiosk, por ejemplo):
+
+```
+/dashboard/<panel>?tablet_mode_house=<casa>&fullscreen=force
+```
+
+Al abrir la página, Gladys activa el modo tableta para esa casa, como si hubieras guardado tú mismo el menú. Puedes dejar el parámetro en la URL para siempre: volver a abrir la página no cambia nada si la tableta ya está en modo tableta. El parámetro se ignora en pantallas de menos de 768px y cuando usas Gladys a través de Gladys Plus. Si la casa es desconocida, se muestra un error en el panel.
+
+Para desactivar el modo tableta, abre el menú «Modo tableta» en esa tableta y elige «Modo tableta desactivado». Quita también el parámetro de la URL, si no volverá a activar el modo tableta.
 
 Cuando la alarma se arme, Gladys buscará automáticamente todas las tabletas de la casa y las bloqueará.
 

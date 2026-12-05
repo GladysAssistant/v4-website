@@ -13,7 +13,7 @@ Debes haber configurado una cámara; consulta [la documentación](/es/docs/integ
 
 ## Configuración
 
-Ve al panel de control de Gladys Assistant y haz clic en el botón "Editar".
+Abre el panel de control y [añade un widget](/es/docs/dashboard/intro#editar-el-panel).
 
 Selecciona el widget "Cámara":
 

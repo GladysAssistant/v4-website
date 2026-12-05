@@ -42,9 +42,35 @@ Gladys Assistant enthält einen MCP-Server, über den deine kompatiblen KI-Agent
   - VOC (flüchtige organische Verbindungen)
   - Lautstärke
 - 📷 Deine Kameras ansehen und beschreiben, was sie zeigen (sofern dein Client das unterstützt)
-- 💡 Lampen ein-/ausschalten
+- 💡 Lampen ein-/ausschalten und Helligkeit, Farbe und Farbtemperatur einstellen
 - 🔌 Schalter und Steckdosen steuern
-- 🎬 Szenen starten
+- 🪟 Rollläden und Vorhänge öffnen, schließen, stoppen oder positionieren
+- 🎬 Szenen starten und neue erstellen (sie erhalten das Label „AI“, damit du sie wiederfindest)
+- 🔋 Den Batteriestand deiner batteriebetriebenen Geräte abrufen
+- ⚡ Den Energieverbrauch (kWh) oder seine Kosten über einen Zeitraum abrufen, nach Tag, Monat oder Jahr
+- 🌤️ Das Wetter zu Hause abrufen: aktuelle Bedingungen, Vorhersage und Wetterwarnungen
+- 🧪 Einen Wert in einen virtuellen MQTT-Sensor schreiben
+- 🌐 Eine öffentliche Webseite lesen (Öffnungszeiten, Fahrpläne ...)
+- 🕐 Uhrzeiten vergleichen (ist es zwischen 8:00 und 18:00 Uhr?), statt sie zu raten
+
+### Die dem Agenten bereitgestellten Tools
+
+| Tool | Was es tut |
+| --- | --- |
+| `device.get-state` | Letzter Zustand eines Gerätetyps oder eines Raums |
+| `device.get-history` | Verlauf der Zustände eines Geräts |
+| `device.turn-on-off` | Geräte ein- oder ausschalten |
+| `device.set-light` | Helligkeit, Farbe und Farbtemperatur von Lampen einstellen, pro Gerät oder Raum |
+| `device.set-shutter` | Rollläden und Vorhänge öffnen, schließen, stoppen oder ihre Position (0-100 %) setzen |
+| `device.get-battery-levels` | Batteriestand in Prozent der batteriebetriebenen Geräte |
+| `device.get-energy-consumption` | Verbrauch oder Kosten eines Energiemessgeräts über einen Zeitraum |
+| `sensor.set-state` | Einen Wert in einen virtuellen MQTT-Sensor schreiben (nur virtuelle MQTT-Geräte) |
+| `camera.get-image` | Bild einer Kamera |
+| `scene.start` | Eine Szene starten |
+| `scene.create` | Eine Szene aus Auslösern und Aktionen erstellen |
+| `weather.get` | Wetter am Standort des Hauses |
+| `web.fetch` | Text einer öffentlichen Webseite (nur HTTP/HTTPS-URLs) |
+| `time.compare-times` | Die aktuelle Uhrzeit (oder eine andere) mit Zeitbereichen vergleichen |
 
 ## Systemarchitektur
 
@@ -87,6 +113,12 @@ Du kannst diesen Schlüssel bei Bedarf jederzeit widerrufen.
 ### Zugriff über das Internet mit Gladys Plus
 
 Wenn du Agenten nutzen möchtest, die eine öffentliche URL benötigen (Mistral Le Chat), kannst du den Weg über Gladys Plus gehen.
+
+:::note
+
+Der MCP-Fernzugriff über Gladys Plus ist im Lite-Tarif von Gladys Plus enthalten: siehe [die Gladys-Plus-Tarife](/de/docs/plus/plans/).
+
+:::
 
 #### URL
 

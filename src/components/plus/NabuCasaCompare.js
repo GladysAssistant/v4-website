@@ -214,7 +214,7 @@ function NabuCasaCompare() {
                 </Translate>
               </th>
               <td>
-                <No />
+                <Yes />
               </td>
               <td>
                 <Yes />

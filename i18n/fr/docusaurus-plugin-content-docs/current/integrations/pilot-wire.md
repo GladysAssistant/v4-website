@@ -67,6 +67,7 @@ Depuis Gladys 4.48, le **mode fil pilote** est une fonctionnalité à part enti�
 
 - Sur le **tableau de bord**, ajoutez le module dans un widget « Appareils » : vous choisissez l'ordre (confort, éco, hors gel, arrêt) dans une liste déroulante.
 - Dans les **scènes**, vous pouvez changer le mode d'un ou plusieurs radiateurs, ce qui est là que tout devient intéressant.
+- Avec un **thermostat à fil pilote**, vous ne choisissez pas l'ordre à la main : Gladys envoie l'ordre de chaque préréglage d'un planning hebdomadaire (éco la nuit, confort le matin...), et vous pilotez le radiateur depuis le widget « Thermostat » et depuis les scènes. Voir [la section « Radiateur à fil pilote » de la page Thermostat](/fr/docs/integrations/thermostat#pilot-wire-heater).
 
 Quelques automatisations qui valent le détour :
 

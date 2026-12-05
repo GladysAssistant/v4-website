@@ -57,6 +57,34 @@ Oder
 
 Das bedeutet „Die Lampe soll ausgeschaltet werden“.
 
+### Einen historischen Zustand senden
+
+Um einen in der Vergangenheit gemessenen Wert zu importieren (zum Beispiel von einem Sensor, der seine Daten offline zwischengespeichert hat), veröffentliche eine JSON-Nachricht mit dem `state` und seinem Datum `created_at`:
+
+```
+Topic: gladys/master/device/:device_external_id/feature/:device_feature_external_id/historical
+Body: {"state": 22.2, "created_at": "2026-12-05T10:00:00.000Z"}
+```
+
+### Ein Gerät per MQTT erstellen
+
+Ein Gerät kann auch erstellt werden, indem du seine JSON-Beschreibung auf diesem Topic veröffentlichst:
+
+```
+Topic: gladys/master/device/create
+Body: {"name": "Mein Sensor", "external_id": "mqtt:my-sensor", "selector": "mqtt-my-sensor", "features": [{"name": "Temperatur", "external_id": "mqtt:my-sensor:temperature", "selector": "mqtt-my-sensor-temperature", "category": "temperature-sensor", "type": "decimal", "read_only": true, "has_feedback": false, "min": -50, "max": 100, "unit": "celsius"}]}
+```
+
+Die Nachricht wird wie ein über die API erstelltes Gerät behandelt: Gib ihr die `service_id` der MQTT-Integration, wie bei den Geräten, die du in der Oberfläche erstellst.
+
+### Eigene Topics für eine Funktion verwenden
+
+Wenn ein Gerät bereits auf einem eigenen Topic veröffentlicht (ein Shelly, ein Tasmota, ein selbstgebauter Sensor...), musst du es nicht ändern. Bearbeite in der MQTT-Integration das Gerät und nutze unter der Funktion das Feld „Benutzerdefiniertes MQTT-Thema“: Gladys abonniert dieses Topic (die Platzhalter `+` und `#` sind erlaubt) und speichert jede Nachricht als Zustand der Funktion. Ist die Nachricht ein JSON, trage im Feld „MQTT JSON Nachricht“ den Pfad der zu verwendenden Eigenschaft ein, zum Beispiel `property1.property2`. Lass es für einen einfachen Wert leer. Leere Nachrichten werden ignoriert.
+
+### Home-Assistant-Erkennung
+
+Gladys lauscht auf den Topics `homeassistant/#`. Geräte, die ihre Konfiguration mit dem MQTT-Discovery-Protokoll von Home Assistant (`homeassistant/<component>/<object_id>/config`) auf dem Broker veröffentlichen, erscheinen im Erkennungs-Tab der MQTT-Integration, und du kannst sie von dort zu Gladys hinzufügen. So findest du auch deine MQTT-Geräte wieder, wenn du [von Home Assistant umziehst](/de/docs/installation/migrate-from-home-assistant).
+
 ### Eine Szene über MQTT starten
 
 Du kannst eine Szene auch über MQTT starten, indem du eine Nachricht auf folgendem Topic veröffentlichst:

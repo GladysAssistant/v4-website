@@ -60,7 +60,7 @@ Hier eine kurze Erklärung aller Backend-Ordner im Verzeichnis **server**:
 
 ### Das Preact.js-Frontend
 
-Die Preact-Anwendung wurde mit [preact-cli](https://github.com/preactjs/preact-cli) erstellt:
+Die Preact-Anwendung wird mit [Vite](https://vite.dev/) gebaut:
 
 ![Frontend architecture Gladys](../../../../../static/img/docs/fr/dev/frontend_architecture.png)
 
@@ -99,7 +99,7 @@ Dieser Weg lohnt sich nur für offene Protokolle, die in den Kern gehören. Für
 
 ## An der Benutzeroberfläche arbeiten
 
-Die Oberfläche von Gladys 4 ist eine [Preact](https://preactjs.com/)-Anwendung im Verzeichnis **front**. Der Code ist wie folgt aufgebaut:
+Die Oberfläche von Gladys ist eine [Preact](https://preactjs.com/)-Anwendung im Verzeichnis **front**. Der Code ist wie folgt aufgebaut:
 
 - `front/src/routes`: die Seiten, ein Ordner pro Bildschirm.
 - `front/src/components`: die wiederverwendbaren UI-Komponenten.

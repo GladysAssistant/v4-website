@@ -108,6 +108,32 @@ Voilà ! Votre caméra est visible.
 
 ![Ajouter une caméra à Gladys Assistant](../../../../../static/img/docs/fr/configuration/camera/camera-step-8.jpg)
 
+## Orienter une caméra motorisée (PTZ)
+
+Une caméra motorisée (panoramique, inclinaison, zoom) peut être orientée depuis Gladys depuis Gladys 4.86. Gladys ne pilote pas le moteur toute seule : l'appareil caméra doit exposer des fonctionnalités de mouvement, ce qui vient d'un [appareil MQTT](/fr/docs/integrations/mqtt) configuré pour une caméra qui en a, ou d'une intégration qui les publie. Une caméra ajoutée uniquement avec son URL RTSP n'a pas de PTZ.
+
+Quand l'appareil caméra a ces fonctionnalités :
+
+- sur la vue en direct du [widget caméra](/fr/docs/dashboard/camera), une croix directionnelle apparaît en haut à droite, avec un bouton stop, des boutons de zoom et une liste « Positions... ». Maintenez une flèche pour déplacer la caméra, relâchez pour arrêter. Elles ne s'affichent que pendant le streaming, et vous pouvez les masquer avec l'option « Afficher les contrôles caméra (PTZ) » du widget ;
+- dans le widget « Appareils » d'une pièce, la fonctionnalité « Mouvement de la caméra (PTZ) » affiche les mêmes boutons, et « Position mémorisée de la caméra (preset) » une liste de positions ;
+- une scène peut rappeler une position avec l'action « Contrôler un appareil », par exemple pour pointer la caméra vers la porte quand vous partez.
+
+Seuls les mouvements pris en charge par la caméra sont affichés. Les positions mémorisées sont des positions que vous avez nommées (« Entrée », « Jardin ») : elles se créent sur la caméra ou dans l'intégration, pas dans Gladys.
+
+## Désactiver une caméra (mode privé)
+
+Plutôt que de supprimer une caméra, vous pouvez la désactiver, et garder sa configuration, son widget de dashboard et son historique. Une caméra désactivée n'est plus interrogée, donc une caméra saisonnière débranchée cesse de remplir les journaux d'erreurs, et Gladys n'affiche ni ne conserve aucune image venant d'elle, et ne démarre aucun streaming. La dernière image connue n'est pas affichée non plus.
+
+- Une caméra ajoutée avec l'intégration RTSP a une fonctionnalité « Caméra activée » : un interrupteur que vous trouvez dans le widget « Appareils » de sa pièce et sur la page de son appareil.
+- Une scène peut la désactiver et la réactiver avec l'action « Contrôler un appareil », par exemple pour passer en mode privé quand tout le monde rentre, et la réactiver quand la maison se vide.
+- Sur le dashboard, le widget d'une caméra désactivée affiche un message à la place de l'image.
+
+L'état est côté Gladys : il ne coupe pas l'alimentation de la caméra. Pour couper l'alimentation, utilisez la prise connectée qui l'alimente. Une caméra MQTT ou d'une intégration n'a cet interrupteur que si son appareil déclare la fonctionnalité « Caméra activée ».
+
+## Regarder vos caméras à distance
+
+Quand vous ouvrez Gladys via [Gladys Plus](/fr/plus/), hors de chez vous, le streaming en direct passe par Gladys Plus, chiffré de bout en bout. Le streaming caméra à distance est inclus dans le plan Plus uniquement, voir [les plans](/fr/docs/plus/plans) : avec un autre plan, le widget propose de changer de plan. La bande passante vidéo est limitée par mois, et le streaming s'arrête quand la limite est atteinte. Chez vous, sur votre réseau local, le flux reste local, quel que soit votre plan.
+
 ## Envoyez un message à Gladys Assistant pour voir une image de caméra
 
 Rendez-vous dans l'onglet message, et demandez à Gladys "Montre moi la caméra dans la XXXXX" (Mettez le nom de la pièce ou se trouve votre caméra)
