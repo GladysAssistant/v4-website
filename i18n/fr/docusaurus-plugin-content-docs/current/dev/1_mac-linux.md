@@ -5,7 +5,7 @@ description: "Installez un environnement de développement Gladys Assistant sur 
 sidebar_label: Mac/Linux
 ---
 
-Vous trouverez ici les instructions pour mettre en place un environnement de développemment Gladys 4.
+Vous trouverez ici les instructions pour mettre en place un environnement de développemment Gladys.
 
 ## Le backend
 
@@ -25,6 +25,7 @@ sudo apt install nodejs -y
 
 Alternative, vous pouvez utilisez [nvm](https://github.com/nvm-sh/nvm) pour installer et gérer les versions de nodejs installées.
 
+- Les outils de compilation des modules natifs (ils sont compilés depuis les sources) : `gcc`, `g++`, `make` et `python3`, plus `libudev-dev` pour les services USB. Sur Ubuntu/Debian : `sudo apt install build-essential python3 libudev-dev`.
 - sqlite3 ([sqlite Homebrew](https://formulae.brew.sh/formula/sqlite) sur MacOS, `sudo apt install sqlite3` sur Ubuntu/Debian).
 - openssl ([OpenSSL 3 Homebrew](https://formulae.brew.sh/formula/openssl@3) sur MacOS, `sudo apt install openssl` sur Ubuntu/Debian).
 
@@ -64,6 +65,10 @@ npm install
 
 ### Lancer la migration de DB
 
+En développement, le serveur crée et migre lui-même sa base de données au démarrage : cette étape est donc facultative. La base et tout ce qui est stocké à côté (états DuckDB, sauvegardes, stockage Matter) se trouvent dans le dossier `server/gladys-data/`, ignoré par git.
+
+Pour lancer la migration à la main :
+
 ```
 npm run db-migrate:dev
 ```
@@ -75,6 +80,16 @@ npm start
 ```
 
 Le serveur devrait être accessible à `http://localhost:1443`.
+
+## Démarrer le serveur et le frontend ensemble
+
+Une fois les dépendances de `server` et de `front` installées, vous pouvez démarrer les deux depuis la racine du dépôt git :
+
+```
+npm start
+```
+
+Le serveur est accessible sur `http://localhost:1443` et le frontend sur `http://localhost:1444`.
 
 ## Le frontend
 
@@ -123,3 +138,11 @@ Pour lancer les tests d'un seul service, placez vous dans le dossier `server`, e
 ```
 npm run test-service --service=tasmota
 ```
+
+## Contribuer
+
+Avant de coder, lisez ces fichiers à la racine du [dépôt de Gladys](https://github.com/GladysAssistant/Gladys) :
+
+- `docs/VISION.md` : une page sur ce qu'est Gladys, à qui il s'adresse et les principes que suit chaque changement. Quand un choix est ouvert, cette page tranche.
+- `AGENTS.md` : comment lancer le projet, les vérifications à faire avant une pull request (prettier, eslint, tests avec 100 % de couverture des lignes modifiées, traductions, build) et le workflow Git. Il est écrit pour les agents de code, mais il vaut pour tout le monde.
+- `docs/specs/` : les spécifications vivantes des fonctionnalités. Lisez celle de la zone sur laquelle vous travaillez et implémentez en cohérence avec elle. Ce dossier est réservé aux mainteneurs (voir `.github/CODEOWNERS`) : ne modifiez pas une spec dans un correctif de bug, un refactor ou un changement de texte. Un changement de conception ou de contrat (modèle de données, route, champ de manifeste...) est une fonctionnalité qui attend un mainteneur, qui met à jour la spec dans la même pull request.
