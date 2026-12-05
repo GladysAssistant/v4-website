@@ -84,6 +84,7 @@ module.exports = {
       items: [
         "using-gladys/chat",
         "using-gladys/activity",
+        "using-gladys/calendar",
         "using-gladys/map",
       ],
     },
