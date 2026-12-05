@@ -90,6 +90,7 @@ module.exports = {
         "using-gladys/houses-and-rooms",
         "using-gladys/users",
         "using-gladys/sessions",
+        "using-gladys/profile",
         "using-gladys/backups",
         "using-gladys/background-jobs",
         "using-gladys/system-settings",
