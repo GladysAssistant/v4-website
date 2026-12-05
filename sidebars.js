@@ -105,6 +105,7 @@ module.exports = {
         "scenes/current-date-time-action",
         "scenes/calendar-events-action",
         "scenes/ask-ai-action",
+        "scenes/play-notification-action",
         "scenes/send-a-sms-action",
         "scenes/send-a-message-action",
         "scenes/send-a-zigbee2mqtt-message-action",
