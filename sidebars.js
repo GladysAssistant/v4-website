@@ -99,6 +99,7 @@ module.exports = {
         "scenes/get-last-device-state-action",
         "scenes/wait-action",
         "scenes/continue-only-if-action",
+        "scenes/if-then-else-action",
         "scenes/send-a-sms-action",
         "scenes/send-a-message-action",
         "scenes/send-a-zigbee2mqtt-message-action",
