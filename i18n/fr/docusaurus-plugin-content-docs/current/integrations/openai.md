@@ -14,13 +14,13 @@ Par défaut, cette fonctionnalité s'appuie sur des **modèles d'IA open-weight*
 Gladys a besoin d'un fournisseur d'IA. Vous avez deux possibilités :
 
 - **Gladys Plus** (par défaut) : l'IA est incluse dans l'abonnement **Gladys Plus** (formule Plus). Elle est activée automatiquement dès que votre instance est connectée à Gladys Plus. [Créez votre compte](/fr/plus/) si ce n'est pas encore fait.
-- **Une intégration « Fournisseur d'IA »** (depuis Gladys 5.3) : installez-en une depuis le [catalogue des intégrations assistants vocaux et IA](/fr/docs/integrations/?category=assistants), par exemple [Claude](/fr/docs/integrations/external/claude-ai/), [Mistral AI](/fr/docs/integrations/external/mistral-ai/), [OpenAI](/fr/docs/integrations/external/openai/), ou un modèle qui tourne sur votre propre machine avec [LocalAI](/fr/docs/integrations/external/local-ai/). Renseignez sa clé d'API et son modèle sur sa page d'intégration, puis allez dans `Intégrations / Intelligence Artificielle` et choisissez-la dans « Fournisseur utilisé pour les requêtes d'IA ». La discussion, l'action « Demander à l'IA » des scènes et le bilan hebdomadaire de la maison passent alors par ce fournisseur, **sans abonnement Gladys Plus**.
+- **Une intégration « Fournisseur d'IA »** (depuis Gladys 5.3) : installez-en une depuis le [catalogue des intégrations assistants vocaux et IA](/fr/docs/integrations/?category=assistants), par exemple [Claude](/fr/docs/integrations/external/claude-ai/), [Mistral AI](/fr/docs/integrations/external/mistral-ai/), [OpenAI](/fr/docs/integrations/external/openai/), ou un modèle qui tourne sur votre propre machine avec [LocalAI](/fr/docs/integrations/external/local-ai/). Configurez-la sur sa page d'intégration (le modèle, et une clé d'API si le fournisseur en demande une), puis allez dans `Intégrations / Intelligence Artificielle` et choisissez-la dans « Fournisseur utilisé pour les requêtes d'IA ». La discussion, l'action « Demander à l'IA » des scènes et le bilan hebdomadaire de la maison passent alors par ce fournisseur, **sans abonnement Gladys Plus**.
 
 :::warning
 Un fournisseur d'IA reçoit toutes les conversations avec l'assistant (messages, historique, états des appareils, images du chat), et ses réponses déclenchent des actions dans votre maison. S'il est en panne, les requêtes d'IA échouent : elles ne sont jamais redirigées vers Gladys Plus.
 :::
 
-Les annonces des scènes sur vos enceintes fonctionnent de la même façon : dans « Voix (fournisseur de synthèse vocale) », gardez Gladys Plus ou choisissez une intégration de synthèse vocale du catalogue, qui génère la voix sur votre réseau local.
+Les annonces des scènes sur vos enceintes fonctionnent de la même façon : dans « Voix (fournisseur de synthèse vocale) », gardez Gladys Plus ou choisissez une intégration de synthèse vocale du catalogue. Selon l'intégration, la voix est générée sur votre propre machine (avec [Piper](/fr/docs/integrations/external/piper-wyoming/), par exemple) ou par un service cloud, qui reçoit alors le texte de vos annonces.
 
 Vous pouvez parler à Gladys depuis :
 
@@ -49,6 +49,6 @@ Ce ne sont que des exemples pour vous lancer. En pratique, vous pouvez demander 
 
 Les modèles open-weight utilisés par Gladys Plus sont hébergés par Scaleway dans des data centers français. Vos requêtes sont traitées en Europe.
 
-Si vous avez choisi un autre fournisseur d'IA, vos conversations lui sont envoyées et traitées selon ses propres conditions. Avec un modèle qui tourne sur votre propre machine, elles restent chez vous.
+Si vous avez choisi un autre fournisseur d'IA, vos conversations lui sont envoyées et traitées selon ses propres conditions. Avec un modèle qui tourne sur votre propre machine, l'IA traite vos demandes chez vous, mais un message envoyé par Telegram passe toujours par les serveurs de Telegram.
 
 En savoir plus sur la [page Gladys Plus](/fr/plus/) et dans la [documentation Gladys Plus](/fr/docs/plus/intro).
