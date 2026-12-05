@@ -122,6 +122,7 @@ module.exports = {
         "dashboard/intro",
         "dashboard/alarm",
         "dashboard/weather",
+        "dashboard/clock",
         "dashboard/chart",
         "dashboard/gauge",
         "dashboard/voice-assistant",
