@@ -296,11 +296,10 @@ function NabuCasaCompare() {
         <p>
           <Translate id="gladysPlusPage.v2.compare.honest.gladys">
             Gladys Plus only makes sense if you actually use Gladys Assistant.
-            Plus Lite is cheaper than Nabu Casa for the basics. Plus is more
-            expensive but adds an open REST API, Open-Weight AI models, MCP,
-            French integrations like Enedis,
-            and
-            direct contact with the maker (in French if you want). It's an indie
+            Plus Lite is cheaper than Nabu Casa for the basics, and already
+            includes the open REST API and the MCP server. Plus is more
+            expensive but adds Open-Weight AI models, French integrations like
+            Enedis, and direct contact with the maker (in French if you want). It's an indie
             project funded by you alone, with no investors and no foundation.
           </Translate>
         </p>
