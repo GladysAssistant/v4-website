@@ -14,6 +14,8 @@ Ein Chip kann Folgendes zeigen:
 - **Alarmstatus**: den Alarmmodus eines Hauses: „Deaktiviert“, „Aktiviert“, „Teilweise aktiviert“ oder „Panik“.
 - **Nächsten Kalendertermin**: den nächsten anstehenden Termin mit Datum innerhalb der nächsten 60 Tage. Gibt es keinen, zeigt der Chip „Kein anstehender Termin“.
 
+![Ein Status-Chips-Widget oben auf einem Dashboard](../../../../../static/img/docs/de/dashboard/chips/chips-widget.webp)
+
 ## Voraussetzungen
 
 Ein Chip braucht das, was er anzeigt: ein Gerät für einen Gerätestatus, Öffnungssensoren für die Öffnungsübersicht, einen in einem Haus konfigurierten Alarm für den Alarmstatus, einen Kalender mit Terminen für den nächsten Termin.

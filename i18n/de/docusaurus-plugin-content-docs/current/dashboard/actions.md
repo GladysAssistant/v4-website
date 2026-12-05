@@ -14,6 +14,8 @@ Ein Button, der ein Gerät steuert, wird hervorgehoben, solange das Gerät einge
 
 Kann ein Befehl nicht gesendet werden, kehrt der Button zum zuletzt bekannten Zustand zurück und Gladys zeigt den Grund an.
 
+![Ein Schnellaktionen-Widget mit Szenen, Lichtern und einem Rollladen](../../../../../static/img/docs/de/dashboard/actions/actions-widget.webp)
+
 ## Voraussetzungen
 
 Du brauchst mindestens eine Szene oder ein Gerät, das ein- und ausgeschaltet werden kann (oder einen Rollladen/Vorhang).

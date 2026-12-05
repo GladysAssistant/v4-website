@@ -14,6 +14,8 @@ El widget tiene dos aspectos:
 
 La hora y la fecha están en el idioma de tu perfil de usuario y siguen el reloj del dispositivo que muestra el panel (tu navegador o tu tableta). El widget no necesita ninguna integración ni dispositivo.
 
+![El widget de reloj, con el aspecto Digital](../../../../../static/img/docs/es/dashboard/clock/clock-widget.webp)
+
 ## Configuración
 
 Ve al panel y haz clic en «Editar». Luego añade un widget «Reloj» (consulta [el panel](/es/docs/dashboard/intro) para el funcionamiento general de la edición). El editor ofrece dos opciones:

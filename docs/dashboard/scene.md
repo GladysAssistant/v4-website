@@ -11,6 +11,8 @@ While a scene is running, the "Start" button is replaced by a stop button showin
 
 Under the name of each scene, the widget can also display the live state of a device, for example the position of a shutter or the status of a vacuum cleaner. Since Gladys 5.0.
 
+![A Scene widget with four scenes and their state](../../static/img/docs/en/dashboard/scene/scene-widget.webp)
+
 ## Prerequisites
 
 You must have created at least one scene. See [the scenes page](/docs/scenes/intro).

@@ -14,6 +14,8 @@ Un chip puede mostrar:
 - **Estado de la alarma**: el modo de alarma de una casa: «Desactivada», «Activada», «Parcialmente activada» o «Pánico».
 - **Próximo evento del calendario**: el próximo evento, con su fecha, dentro de los próximos 60 días. Si no hay ninguno, el chip muestra «Sin próximos eventos».
 
+![Un widget Chips de estado en la parte superior de un panel](../../../../../static/img/docs/es/dashboard/chips/chips-widget.webp)
+
 ## Requisitos previos
 
 Un chip necesita lo que muestra: un dispositivo para un estado de dispositivo, sensores de apertura para el resumen de aperturas, una alarma configurada en una casa para el estado de la alarma, un calendario con eventos para el próximo evento.

@@ -14,6 +14,8 @@ A button controlling a device is highlighted while the device is on (or while th
 
 If a command cannot be sent, the button goes back to the last known state and Gladys shows the reason.
 
+![A Quick actions widget with scenes, lights and a shutter](../../static/img/docs/en/dashboard/actions/actions-widget.webp)
+
 ## Prerequisites
 
 You must have at least one scene, or one device that can be switched on and off (or a shutter/curtain).

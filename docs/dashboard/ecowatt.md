@@ -22,6 +22,8 @@ The three levels are:
 
 The hourly cells of the first block take the color of the level of that hour. When fewer than 8 hours remain today, the strip continues with the hours of tomorrow.
 
+![The Ecowatt widget, with the next hours and the next days](../../static/img/docs/en/dashboard/ecowatt/ecowatt-widget.webp)
+
 ## Prerequisites
 
 The signals are fetched through Gladys Plus: your Gladys must be connected to a [Gladys Plus](/docs/plus/plans) account. The widget is meant for France only, as Ecowatt is the French network signal.

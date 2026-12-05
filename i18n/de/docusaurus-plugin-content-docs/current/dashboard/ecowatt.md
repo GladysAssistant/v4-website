@@ -22,6 +22,8 @@ Die drei Stufen sind:
 
 Die Stundenzellen des ersten Blocks haben die Farbe der Stufe dieser Stunde. Bleiben heute weniger als 8 Stunden, läuft der Streifen mit den Stunden von morgen weiter.
 
+![Das Ecowatt-Widget mit den nächsten Stunden und den nächsten Tagen](../../../../../static/img/docs/de/dashboard/ecowatt/ecowatt-widget.webp)
+
 ## Voraussetzungen
 
 Die Signale werden über Gladys Plus abgerufen: Dein Gladys muss mit einem [Gladys-Plus](/de/docs/plus/plans)-Konto verbunden sein. Das Widget betrifft nur Frankreich, da Ecowatt das Signal des französischen Netzes ist.

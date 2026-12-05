@@ -14,6 +14,8 @@ Un botón que controla un dispositivo se resalta mientras el dispositivo está e
 
 Si no se puede enviar un comando, el botón vuelve al último estado conocido y Gladys indica el motivo.
 
+![Un widget Acciones rápidas con escenas, luces y una persiana](../../../../../static/img/docs/es/dashboard/actions/actions-widget.webp)
+
 ## Requisitos previos
 
 Debes tener al menos una escena, o un dispositivo que se pueda encender y apagar (o una persiana/cortina).

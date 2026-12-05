@@ -11,6 +11,8 @@ Solange eine Szene läuft, wird die Schaltfläche „Starten“ durch eine Stopp
 
 Unter dem Namen jeder Szene kann das Widget außerdem den Live-Status eines Geräts anzeigen, zum Beispiel die Position eines Rollladens oder den Status eines Staubsaugers. Seit Gladys 5.0.
 
+![Ein Szenen-Widget mit vier Szenen und ihrem Zustand](../../../../../static/img/docs/de/dashboard/scene/scene-widget.webp)
+
 ## Voraussetzungen
 
 Du musst mindestens eine Szene erstellt haben. Siehe [die Szenen-Seite](/de/docs/scenes/intro).

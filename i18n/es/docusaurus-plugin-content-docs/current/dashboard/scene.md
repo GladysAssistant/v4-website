@@ -11,6 +11,8 @@ Mientras una escena se está ejecutando, el botón «Iniciar» se sustituye por 
 
 Debajo del nombre de cada escena, el widget también puede mostrar el estado en vivo de un dispositivo, por ejemplo la posición de una persiana o el estado de un aspirador. Desde Gladys 5.0.
 
+![Un widget Escena con cuatro escenas y su estado](../../../../../static/img/docs/es/dashboard/scene/scene-widget.webp)
+
 ## Requisitos previos
 
 Debes haber creado al menos una escena. Consulta [la página de escenas](/es/docs/scenes/intro).

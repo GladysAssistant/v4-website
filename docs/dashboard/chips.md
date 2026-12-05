@@ -14,6 +14,8 @@ A chip can show:
 - **Alarm status**: the alarm mode of a house: "Disarmed", "Armed", "Partially armed" or "Panic".
 - **Next calendar event**: the next upcoming event, with its date, within the next 60 days. If there is none, the chip shows "No upcoming event".
 
+![A Status chips widget at the top of a dashboard](../../static/img/docs/en/dashboard/chips/chips-widget.webp)
+
 ## Prerequisites
 
 A chip needs what it shows: a device for a device state, opening sensors for the openings summary, an alarm configured on a house for the alarm status, a calendar with events for the next event.

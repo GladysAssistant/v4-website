@@ -11,6 +11,8 @@ Pendant l'exécution d'une scène, le bouton « Démarrer » est remplacé par u
 
 Sous le nom de chaque scène, le widget peut aussi afficher l'état en direct d'un appareil, par exemple la position d'un volet ou l'état d'un aspirateur. Depuis Gladys 5.0.
 
+![Un widget Scène avec quatre scènes et leur état](../../../../../static/img/docs/fr/dashboard/scene/scene-widget.webp)
+
 ## Prérequis
 
 Vous devez avoir créé au moins une scène. Voir [la page des scènes](/fr/docs/scenes/intro).

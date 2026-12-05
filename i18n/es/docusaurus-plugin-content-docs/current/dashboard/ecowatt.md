@@ -22,6 +22,8 @@ Los tres niveles son:
 
 Las casillas horarias del primer bloque toman el color del nivel de esa hora. Cuando quedan menos de 8 horas hoy, la franja continúa con las horas de mañana.
 
+![El widget Ecowatt, con las próximas horas y los próximos días](../../../../../static/img/docs/es/dashboard/ecowatt/ecowatt-widget.webp)
+
 ## Requisitos
 
 Las señales se obtienen a través de Gladys Plus: tu Gladys debe estar conectada a una cuenta de [Gladys Plus](/es/docs/plus/plans). El widget solo concierne a Francia, ya que Ecowatt es la señal de la red francesa.

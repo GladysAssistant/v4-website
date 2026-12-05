@@ -14,6 +14,8 @@ Le widget a deux apparences :
 
 L'heure et la date sont dans la langue de votre profil utilisateur et suivent l'horloge de l'appareil qui affiche le tableau de bord (votre navigateur ou votre tablette). Le widget n'a besoin ni d'intégration ni d'appareil.
 
+![Le widget horloge, en apparence digitale](../../../../../static/img/docs/fr/dashboard/clock/clock-widget.webp)
+
 ## Configuration
 
 Allez sur le tableau de bord et cliquez sur « Éditer ». Ajoutez ensuite un widget « Horloge » (voir [le tableau de bord](/fr/docs/dashboard/intro) pour le fonctionnement général de l'édition). L'éditeur propose deux options :

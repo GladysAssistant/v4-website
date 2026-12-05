@@ -14,6 +14,8 @@ Un bouton qui contrôle un appareil est mis en évidence tant que l'appareil est
 
 Si une commande ne peut pas être envoyée, le bouton revient au dernier état connu et Gladys indique la raison.
 
+![Un widget Actions rapides avec des scènes, des lumières et un volet](../../../../../static/img/docs/fr/dashboard/actions/actions-widget.webp)
+
 ## Prérequis
 
 Vous devez avoir au moins une scène, ou un appareil qui peut être allumé et éteint (ou un volet/rideau).

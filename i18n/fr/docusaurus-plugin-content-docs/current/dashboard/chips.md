@@ -14,6 +14,8 @@ Une pastille peut afficher :
 - **État de l'alarme** : le mode d'alarme d'une maison : « Désactivée », « Activée », « Partiellement activée » ou « Panique ».
 - **Prochain événement d'agenda** : le prochain événement à venir, avec sa date, dans les 60 prochains jours. S'il n'y en a pas, la pastille affiche « Aucun événement à venir ».
 
+![Un widget Pastilles d'état en haut d'un tableau de bord](../../../../../static/img/docs/fr/dashboard/chips/chips-widget.webp)
+
 ## Prérequis
 
 Une pastille a besoin de ce qu'elle affiche : un appareil pour l'état d'un appareil, des capteurs d'ouverture pour le résumé des ouvertures, une alarme configurée sur une maison pour l'état de l'alarme, un agenda avec des événements pour le prochain événement.

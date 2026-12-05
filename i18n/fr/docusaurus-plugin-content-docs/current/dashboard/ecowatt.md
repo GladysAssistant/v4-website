@@ -22,6 +22,8 @@ Les trois niveaux sont :
 
 Les cases horaires du premier bloc prennent la couleur du niveau de cette heure. Quand il reste moins de 8 heures aujourd'hui, la bande continue avec les heures de demain.
 
+![Le widget Ecowatt, avec les prochaines heures et les prochains jours](../../../../../static/img/docs/fr/dashboard/ecowatt/ecowatt-widget.webp)
+
 ## Prérequis
 
 Les signaux sont récupérés via Gladys Plus : votre Gladys doit être connectée à un compte [Gladys Plus](/fr/docs/plus/plans). Le widget ne concerne que la France, Ecowatt étant le signal du réseau français.

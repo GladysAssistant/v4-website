@@ -14,6 +14,8 @@ Das Widget hat zwei Darstellungen:
 
 Uhrzeit und Datum sind in der Sprache deines Benutzerprofils und folgen der Uhr des Geräts, das das Dashboard anzeigt (dein Browser oder dein Tablet). Das Widget braucht weder eine Integration noch ein Gerät.
 
+![Das Uhr-Widget in der Ansicht Digital](../../../../../static/img/docs/de/dashboard/clock/clock-widget.webp)
+
 ## Konfiguration
 
 Öffne das Dashboard und klicke auf „Bearbeiten“. Füge dann ein Widget „Uhr“ hinzu (den allgemeinen Ablauf der Bearbeitung findest du unter [Dashboard](/de/docs/dashboard/intro)). Der Editor bietet zwei Optionen:
