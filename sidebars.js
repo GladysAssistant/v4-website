@@ -111,6 +111,7 @@ module.exports = {
         "scenes/play-media-action",
         "scenes/send-a-sms-action",
         "scenes/send-a-message-action",
+        "scenes/send-camera-image-action",
         "scenes/send-a-zigbee2mqtt-message-action",
         "scenes/turn-on-off-the-lights-action",
         "scenes/http-request",
