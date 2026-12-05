@@ -47,6 +47,34 @@ Instalar Gladys en un dispositivo iOS (iPhone/iPad) es superfácil.
 
 ¡Listo! Ya tienes Gladys Plus en tu pantalla de inicio.
 
+## Usar Gladys en el teléfono
+
+Por debajo de 768 píxeles de ancho (o en un teléfono en horizontal), Gladys cambia a un diseño pensado para el dedo: zonas táctiles grandes, campos que no hacen que el iPhone amplíe la pantalla, nada que se desplace hacia los lados, nada que se elimine con un solo toque y una confirmación antes de perder cambios sin guardar, también con el gesto de volver atrás del teléfono. En el ordenador no cambia nada.
+
+### Panel
+
+Desde Gladys 5.3.6, el contenido de un panel se cambia desde el propio panel, y cada cambio se guarda al instante, con «Deshacer».
+
+- Una pulsación larga en un widget abre su menú: añadir dispositivos, renombrarlos y reordenarlos, mover o quitar el widget, editar el diseño.
+- El «+» en la parte inferior de la pantalla añade un dispositivo o un widget.
+- En la página de un dispositivo, «Añadir a un panel» te deja elegir el panel.
+
+El editor de diseño se queda para el diseño: un botón «Mover a…» mueve un widget a cualquier columna de cualquier sección, y «Reorganizar» pliega los widgets para recolocar rápidamente un panel largo (desde Gladys 5.3.3). Los paneles de edición suben desde la parte inferior de la pantalla. Consulta [Panel](/es/docs/dashboard/intro).
+
+### Escenas
+
+La lista de escenas tiene un buscador, etiquetas y una fila por escena con su última ejecución y un botón para iniciarla. Desliza una escena hacia la izquierda para desactivarla o duplicarla. El editor es una línea de tiempo numerada («Cuando», luego «Entonces»), y cada disparador, acción o condición se abre en un panel con el mismo formulario que en el ordenador. Consulta [Escenas](/es/docs/scenes/intro).
+
+### Dispositivos, viviendas y zonas
+
+- La página [Dispositivos](/es/docs/using-gladys/devices), las páginas de dispositivo y las pestañas «Dispositivos» y «Descubrimiento» de las integraciones muestran una fila por dispositivo. Un toque abre el dispositivo en un panel.
+- [Viviendas y habitaciones](/es/docs/using-gladys/houses-and-rooms): las habitaciones se añaden con sugerencias de habitaciones habituales, «Usar mi ubicación actual» coloca la vivienda y el código de alarma se escribe en un teclado numérico.
+- [Mapas y zonas](/es/docs/using-gladys/map): el mapa ocupa toda la pantalla. Toca para colocar una zona, arrástrala para moverla, arrastra su tirador para cambiar su tamaño. Dos botones la colocan en tu posición o en tu casa.
+
+### Configuración
+
+[Sesiones](/es/docs/using-gladys/sessions), [Copias de seguridad](/es/docs/using-gladys/backups), [Tareas en segundo plano](/es/docs/using-gladys/background-jobs), [Configuración del sistema](/es/docs/using-gladys/system-settings), servicios y claves de la Open API son listas de filas. Revocar una sesión, restaurar una copia, reiniciar o apagar el host pide antes una confirmación. La primera configuración también está pensada para el teléfono: cinco pasos a pantalla completa con una barra de progreso.
+
 ## Preguntas frecuentes
 
 ### ¿Existe una app móvil de Gladys para iPhone y Android?
