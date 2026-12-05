@@ -9,7 +9,7 @@ sidebar_label: Windows
 Diese Anleitung ist dafür gedacht, am Code von Gladys mitzuarbeiten. Um Gladys für dein Smart Home zu betreiben, raten wir von Windows ab: Siehe [Gladys Assistant unter Windows](/de/docs/installation/windows).
 :::
 
-Hier findest du die Anleitung, wie du eine Entwicklungsumgebung für Gladys 4 einrichtest.
+Hier findest du die Anleitung, wie du eine Entwicklungsumgebung für Gladys einrichtest.
 
 ## Systemvoraussetzungen
 

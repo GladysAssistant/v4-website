@@ -19,9 +19,9 @@ Vous pouvez les télécharger en un clic depuis **Paramètres > Système > Tél�
 
 Consultez la [page de dépannage](/fr/docs/installation/troubleshooting) : elle couvre les problèmes les plus fréquents, du mini-PC qui ne démarre pas sur la clé USB au mot de passe oublié, en passant par la mise à jour qui échoue ou le dongle Zigbee non détecté.
 
-## Qui utilise Gladys Assistant 4 ?
+## Qui utilise Gladys Assistant ?
 
-La version 4 de Gladys Assistant est sortie en [novembre 2020](/fr/blog/lancement-gladys-assistant-4/), et est développée activement depuis, avec une nouvelle version toutes les quelques semaines.
+Le Gladys Assistant actuel est né avec la version 4, sortie en [novembre 2020](/fr/blog/lancement-gladys-assistant-4/), et est développé activement depuis, avec une nouvelle version toutes les quelques semaines. [Gladys Assistant 5](/fr/blog/gladys-assistant-5) est sorti en août 2026.
 
 Gladys Assistant est utilisé par une grande variété d'utilisateurs :
 

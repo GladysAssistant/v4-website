@@ -9,7 +9,7 @@ sidebar_label: Windows
 Esta guía sirve para contribuir al código de Gladys. Para usar Gladys en tu hogar inteligente, no recomendamos Windows: consulta [Gladys Assistant en Windows](/es/docs/installation/windows).
 :::
 
-A continuación encontrarás las instrucciones para configurar un entorno de desarrollo para Gladys 4.
+A continuación encontrarás las instrucciones para configurar un entorno de desarrollo para Gladys.
 
 ## Requisitos del sistema
 

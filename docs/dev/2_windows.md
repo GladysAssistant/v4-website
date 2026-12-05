@@ -9,7 +9,7 @@ sidebar_label: Windows
 This guide is for contributing to the code of Gladys. To run Gladys for your smart home, we do not recommend Windows: see [Gladys Assistant on Windows](/docs/installation/windows).
 :::
 
-You'll find below the instructions on how to setup a development environment for Gladys 4.
+You'll find below the instructions on how to setup a development environment for Gladys.
 
 ## System prerequisites
 
