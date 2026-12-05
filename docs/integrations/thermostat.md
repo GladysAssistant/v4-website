@@ -116,5 +116,5 @@ The same features are visible to the AI, to MQTT, to Gladys Plus and to the voic
 
 - Gladys regulates every minute. The window opening sensor acts immediately.
 - A thermostat cannot drive another thermostat of this integration: the feature pickers only offer the devices of other integrations.
-- **Pilot wire** heaters are not supported as an actuator yet: the switch of a virtual thermostat is an on/off switch. To control pilot wire heaters, see [the pilot wire page](/docs/integrations/pilot-wire).
+- **Pilot wire** heaters are supported since Gladys 5.3.1. Choose the "Pilot-wire heater (the heater regulates itself)" type: Gladys only sends the heater the order of each preset (eco, comfort, frost protection...). Or pick the pilot wire module as the actuator of a "Virtual thermostat (Gladys regulates)": Gladys sends comfort below the setpoint and frost protection above it, so set the comfort setpoint of the heater itself high enough (24 °C for example). In both cases, turn the module's own programme off first. To pair a module, see [the pilot wire page](/docs/integrations/pilot-wire).
 - A reversible thermostat (heating and cooling) is driven on one setpoint: create two thermostats if you want to programme both.

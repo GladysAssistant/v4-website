@@ -116,5 +116,5 @@ Dieselben Funktionen sehen auch die KI, MQTT, Gladys Plus und die Sprachassisten
 
 - Gladys regelt jede Minute. Der Fensterkontakt wirkt sofort.
 - Ein Thermostat kann kein anderes Thermostat dieser Integration steuern: Die Funktionsauswahl bietet nur Geräte anderer Integrationen an.
-- Heizkörper mit **Steuerdraht** (fil pilote) werden als Aktor noch nicht unterstützt: Der Schalter eines virtuellen Thermostats ist ein Ein/Aus-Schalter. Zur Steuerung solcher Heizkörper siehe [die Seite zum Steuerdraht](/de/docs/integrations/pilot-wire).
+- Heizkörper mit **Steuerdraht** (fil pilote) werden seit Gladys 5.3.1 unterstützt. Wähle den Typ „Heizkörper mit Steuerleitung (der Heizkörper regelt selbst)“: Gladys sendet dem Heizkörper nur den Befehl jeder Voreinstellung (Eco, Komfort, Frostschutz...). Oder wähle das Steuerdraht-Modul als Aktor eines „Virtuelles Thermostat (Gladys regelt)“: Gladys sendet Komfort unterhalb des Sollwerts und Frostschutz darüber, stell also den Komfort-Sollwert des Heizkörpers selbst hoch genug ein (zum Beispiel 24 °C). Schalte in beiden Fällen zuerst das eigene Programm des Moduls aus. Zum Anlernen eines Moduls siehe [die Seite zum Steuerdraht](/de/docs/integrations/pilot-wire).
 - Ein umkehrbares Thermostat (Heizen und Kühlen) wird über einen einzigen Sollwert gesteuert: Lege zwei Thermostate an, wenn du beides programmieren willst.
