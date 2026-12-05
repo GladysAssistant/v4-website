@@ -25,7 +25,7 @@ You must have configured at least one sensor sending data to Gladys.
 
 ## Configuration
 
-Go to the dashboard, and click "Edit".
+Open the dashboard and [add a widget](/docs/dashboard/intro#edit-the-dashboard).
 
 Add a "Gauge" widget:
 

@@ -11,7 +11,7 @@ Vous devez avoir configuré au moins un capteur envoyant des données dans Glady
 
 ## Configuration
 
-Allez sur le tableau de bord de Gladys et cliquez sur le bouton "Éditer".
+Ouvrez le tableau de bord et [ajoutez un widget](/fr/docs/dashboard/intro#modifier-le-tableau-de-bord).
 
 Ajoutez un widget "Graphique" :
 

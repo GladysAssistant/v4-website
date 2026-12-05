@@ -25,7 +25,7 @@ Vous devez avoir configuré au moins un capteur envoyant des données dans Glady
 
 ## Configuration
 
-Rendez-vous sur le tableau de bord, et cliquez sur "Éditer".
+Ouvrez le tableau de bord et [ajoutez un widget](/fr/docs/dashboard/intro#modifier-le-tableau-de-bord).
 
 Ajoutez un widget "Jauge" :
 

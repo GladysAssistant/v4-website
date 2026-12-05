@@ -21,7 +21,7 @@ Algunos sensores informan de una "temperatura del dispositivo"; por ejemplo, un 
 
 ## Configuración
 
-Ve al panel y haz clic en "Editar".
+Abre el panel de control y [añade un widget](/es/docs/dashboard/intro#editar-el-panel).
 
 Selecciona el widget "Temperatura de la habitación" y haz clic en el botón +.
 

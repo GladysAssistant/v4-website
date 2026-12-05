@@ -32,7 +32,7 @@ Ohne Gladys Plus wird das Widget zwar angezeigt, das Mikrofon bleibt aber deakti
 
 ## Das Widget zu deinem Dashboard hinzufügen
 
-Öffne das Dashboard und klicke auf **Bearbeiten**.
+Öffne das Dashboard und [füge ein Widget hinzu](/de/docs/dashboard/intro#das-dashboard-bearbeiten).
 
 Füge ein Widget **Sprachassistent** hinzu und klicke dann auf **Speichern**.
 

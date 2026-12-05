@@ -11,7 +11,7 @@ You must have configured at least one sensor sending data to Gladys.
 
 ## Configuration
 
-Go to the Gladys dashboard and click on the "Edit" button.
+Open the dashboard and [add a widget](/docs/dashboard/intro#edit-the-dashboard).
 
 Add a "Chart" widget:
 

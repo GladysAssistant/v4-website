@@ -25,7 +25,7 @@ Du musst mindestens einen Sensor konfiguriert haben, der Daten an Gladys sendet.
 
 ## Konfiguration
 
-Öffne das Dashboard und klicke auf „Bearbeiten“.
+Öffne das Dashboard und [füge ein Widget hinzu](/de/docs/dashboard/intro#das-dashboard-bearbeiten).
 
 Füge ein Widget „Messanzeige“ hinzu:
 

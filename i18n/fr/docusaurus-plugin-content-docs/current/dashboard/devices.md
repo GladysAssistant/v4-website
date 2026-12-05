@@ -13,7 +13,7 @@ Vous devez avoir ajouté au moins quelques appareils à Gladys, sinon cela a peu
 
 ## Configuration
 
-Rendez-vous sur le tableau de bord de Gladys, et cliquez sur "Editer".
+Ouvrez le tableau de bord et [ajoutez un widget](/fr/docs/dashboard/intro#modifier-le-tableau-de-bord).
 
 Sélectionnez le widget "Appareils", et cliquez sur le bouton +.
 

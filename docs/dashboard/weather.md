@@ -14,7 +14,7 @@ You can display the weather related to your location on the dashboard.
 
 ## Configuration
 
-Go to the dashboard, then click "Edit".
+Open the dashboard and [add a widget](/docs/dashboard/intro#edit-the-dashboard).
 
 Add a "Weather" widget:
 

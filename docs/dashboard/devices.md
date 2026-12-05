@@ -13,7 +13,7 @@ You must have added at least a few devices to Gladys (it's much less exciting wi
 
 ## Configuration
 
-Go to the Gladys dashboard and click on "Edit".
+Open the dashboard and [add a widget](/docs/dashboard/intro#edit-the-dashboard).
 
 Select the "Devices" widget:
 

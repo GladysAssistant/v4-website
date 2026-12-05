@@ -14,7 +14,7 @@ Vous pouvez afficher la météo liée à votre localisation sur le tableau de bo
 
 ## Configuration
 
-Rendez-vous sur le tableau de bord, puis cliquez sur "Éditer".
+Ouvrez le tableau de bord et [ajoutez un widget](/fr/docs/dashboard/intro#modifier-le-tableau-de-bord).
 
 Ajoutez un widget "Météo" :
 

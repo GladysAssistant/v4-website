@@ -17,7 +17,7 @@ Puede ser un sensor de cualquier protocolo (Zigbee, Matter, MQTT, da igual), y d
 
 ## Configuración
 
-Ve al panel de control y haz clic en "Editar".
+Abre el panel de control y [añade un widget](/es/docs/dashboard/intro#editar-el-panel).
 
 Selecciona el widget "Humedad de la habitación" y haz clic en el botón +.
 

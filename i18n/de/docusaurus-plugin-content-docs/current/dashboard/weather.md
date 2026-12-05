@@ -14,7 +14,7 @@ Du kannst das Wetter für deinen Standort auf dem Dashboard anzeigen.
 
 ## Konfiguration
 
-Öffne das Dashboard und klicke auf „Bearbeiten“.
+Öffne das Dashboard und [füge ein Widget hinzu](/de/docs/dashboard/intro#das-dashboard-bearbeiten).
 
 Füge ein Widget „Wetter“ hinzu:
 

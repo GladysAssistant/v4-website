@@ -13,7 +13,7 @@ Debes haber añadido al menos algunos dispositivos a Gladys (sin ellos es mucho 
 
 ## Configuración
 
-Ve al panel de Gladys y haz clic en "Editar".
+Abre el panel de control y [añade un widget](/es/docs/dashboard/intro#editar-el-panel).
 
 Selecciona el widget "Dispositivos":
 

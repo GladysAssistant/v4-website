@@ -11,7 +11,7 @@ Du musst mindestens einen Sensor konfiguriert haben, der Daten an Gladys sendet.
 
 ## Konfiguration
 
-Öffne das Gladys-Dashboard und klicke auf die Schaltfläche „Bearbeiten“.
+Öffne das Dashboard und [füge ein Widget hinzu](/de/docs/dashboard/intro#das-dashboard-bearbeiten).
 
 Füge ein Widget „Diagramm“ hinzu:
 

@@ -13,7 +13,7 @@ Du musst mindestens ein paar Geräte zu Gladys hinzugefügt haben (ohne Geräte 
 
 ## Konfiguration
 
-Öffne das Gladys-Dashboard und klicke auf „Bearbeiten“.
+Öffne das Dashboard und [füge ein Widget hinzu](/de/docs/dashboard/intro#das-dashboard-bearbeiten).
 
 Wähle das Widget „Geräte“:
 
