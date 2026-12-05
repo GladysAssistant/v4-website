@@ -88,6 +88,7 @@ module.exports = {
         "using-gladys/calendar",
         "using-gladys/map",
         "using-gladys/houses-and-rooms",
+        "using-gladys/users",
       ],
     },
     {
