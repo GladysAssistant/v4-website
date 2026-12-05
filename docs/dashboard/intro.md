@@ -66,7 +66,7 @@ When you add a widget, Gladys shows the widget picker:
 Pick a widget, then fill in its settings. Each widget has its own page:
 
 - Devices: [Devices](/docs/dashboard/devices), [Chart](/docs/dashboard/chart), [Gauge](/docs/dashboard/gauge), [Temperature in a room](/docs/dashboard/temperature-in-room), [Humidity in a room](/docs/dashboard/humidity-in-room), [Thermostat](/docs/dashboard/thermostat), [Camera](/docs/dashboard/camera).
-- Home: [Alarm](/docs/dashboard/alarm), [House view](/docs/dashboard/house-view), [Scene](/docs/dashboard/scene), [Quick actions](/docs/dashboard/actions), [Chips](/docs/dashboard/chips).
+- Home: [Alarm](/docs/dashboard/alarm), [User presence](/docs/dashboard/user-presence), [House view](/docs/dashboard/house-view), [Scene](/docs/dashboard/scene), [Quick actions](/docs/dashboard/actions), [Chips](/docs/dashboard/chips).
 - Information: [Weather](/docs/dashboard/weather), [Clock](/docs/dashboard/clock), [Sun](/docs/dashboard/sun), [EDF Tempo](/docs/dashboard/edf-tempo), [Ecowatt](/docs/dashboard/ecowatt), [Energy consumption](/docs/dashboard/energy-consumption), [Energy price](/docs/dashboard/energy-price).
 - Media and links: [Music](/docs/dashboard/music), [Photo](/docs/dashboard/photo), [Link](/docs/dashboard/link), [Voice assistant](/docs/dashboard/voice-assistant).
 - Widgets provided by an integration: [Integration widgets](/docs/dashboard/integration-widgets).

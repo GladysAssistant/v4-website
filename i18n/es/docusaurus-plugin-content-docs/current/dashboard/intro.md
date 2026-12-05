@@ -66,7 +66,7 @@ Al añadir un widget, Gladys muestra el selector de widgets:
 Elige un widget y rellena sus ajustes. Cada widget tiene su propia página:
 
 - Dispositivos: [Dispositivos](/es/docs/dashboard/devices), [Gráfico](/es/docs/dashboard/chart), [Indicador](/es/docs/dashboard/gauge), [Temperatura de una habitación](/es/docs/dashboard/temperature-in-room), [Humedad de una habitación](/es/docs/dashboard/humidity-in-room), [Termostato](/es/docs/dashboard/thermostat), [Cámara](/es/docs/dashboard/camera).
-- Hogar: [Alarma](/es/docs/dashboard/alarm), [Vista de la casa](/es/docs/dashboard/house-view), [Escena](/es/docs/dashboard/scene), [Acciones rápidas](/es/docs/dashboard/actions), [Chips](/es/docs/dashboard/chips).
+- Hogar: [Alarma](/es/docs/dashboard/alarm), [Presencia del usuario](/es/docs/dashboard/user-presence), [Vista de la casa](/es/docs/dashboard/house-view), [Escena](/es/docs/dashboard/scene), [Acciones rápidas](/es/docs/dashboard/actions), [Chips](/es/docs/dashboard/chips).
 - Información: [Tiempo](/es/docs/dashboard/weather), [Reloj](/es/docs/dashboard/clock), [Sol](/es/docs/dashboard/sun), [EDF Tempo](/es/docs/dashboard/edf-tempo), [Ecowatt](/es/docs/dashboard/ecowatt), [Consumo de energía](/es/docs/dashboard/energy-consumption), [Precio de la energía](/es/docs/dashboard/energy-price).
 - Medios y enlaces: [Música](/es/docs/dashboard/music), [Foto](/es/docs/dashboard/photo), [Enlace](/es/docs/dashboard/link), [Asistente de voz](/es/docs/dashboard/voice-assistant).
 - Widgets aportados por una integración: [Widgets de integraciones](/es/docs/dashboard/integration-widgets).
