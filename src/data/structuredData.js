@@ -150,7 +150,7 @@ const plusFaqEn = [
   {
     question: "What's the difference between the Lite and Plus plans?",
     answer:
-      "Lite covers encrypted remote access, an email alert when your Gladys goes offline, Google Home/Alexa, open REST API, and family accounts. Plus adds daily encrypted backups, remote camera streaming, Open-Weight AI models, Enedis integration, and an MCP server. See the pricing section for current rates in your region.",
+      "Lite covers encrypted remote access, an email alert when your Gladys goes offline, Google Home/Alexa, open REST API, an MCP server, and family accounts. Plus adds daily encrypted backups, remote camera streaming, Open-Weight AI models, and Enedis integration. See the pricing section for current rates in your region.",
   },
   {
     question: "How do I activate Gladys Plus on my existing Gladys instance?",
@@ -193,7 +193,7 @@ const plusFaqFr = [
   {
     question: "Quelle différence entre la formule Lite et la formule Plus ?",
     answer:
-      "Lite couvre l'accès distant chiffré, l'alerte email quand votre Gladys est hors ligne, Google Home/Alexa, l'API REST ouverte et les comptes famille. Plus ajoute les sauvegardes chiffrées, le streaming caméra, l'IA Open-Weight, Enedis et le serveur MCP. Voir la section tarifs pour les prix actuels dans votre région.",
+      "Lite couvre l'accès distant chiffré, l'alerte email quand votre Gladys est hors ligne, Google Home/Alexa, l'API REST ouverte, le serveur MCP et les comptes famille. Plus ajoute les sauvegardes chiffrées, le streaming caméra, l'IA Open-Weight et Enedis. Voir la section tarifs pour les prix actuels dans votre région.",
   },
   {
     question:
@@ -243,7 +243,7 @@ const plusFaqDe = [
   {
     question: "Was ist der Unterschied zwischen den Tarifen Lite und Plus?",
     answer:
-      "Lite umfasst verschlüsselten Fernzugriff, eine E-Mail-Warnung, wenn deine Gladys offline geht, Google Home/Alexa, offene REST-API und Familienkonten. Plus bietet zusätzlich tägliche verschlüsselte Backups, Kamera-Streaming von unterwegs, Open-Weight-KI-Modelle, die Enedis-Integration und einen MCP-Server. Die aktuellen Preise für deine Region findest du im Preisbereich.",
+      "Lite umfasst verschlüsselten Fernzugriff, eine E-Mail-Warnung, wenn deine Gladys offline geht, Google Home/Alexa, offene REST-API, einen MCP-Server und Familienkonten. Plus bietet zusätzlich tägliche verschlüsselte Backups, Kamera-Streaming von unterwegs, Open-Weight-KI-Modelle und die Enedis-Integration. Die aktuellen Preise für deine Region findest du im Preisbereich.",
   },
   {
     question:
@@ -287,7 +287,7 @@ const plusFaqEs = [
   {
     question: "¿Qué diferencia hay entre el plan Lite y el plan Plus?",
     answer:
-      "Lite incluye acceso remoto cifrado, una alerta por correo electrónico cuando tu Gladys se desconecta, Google Home/Alexa, API REST abierta y cuentas familiares. Plus añade copias de seguridad diarias cifradas, streaming de cámaras a distancia, modelos de IA Open-Weight, la integración con Enedis y un servidor MCP. Consulta la sección de precios para ver las tarifas actuales en tu región.",
+      "Lite incluye acceso remoto cifrado, una alerta por correo electrónico cuando tu Gladys se desconecta, Google Home/Alexa, API REST abierta, un servidor MCP y cuentas familiares. Plus añade copias de seguridad diarias cifradas, streaming de cámaras a distancia, modelos de IA Open-Weight y la integración con Enedis. Consulta la sección de precios para ver las tarifas actuales en tu región.",
   },
   {
     question: "¿Cómo activo Gladys Plus en mi instancia de Gladys actual?",
