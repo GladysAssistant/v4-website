@@ -184,6 +184,7 @@ module.exports = {
       label: "Gladys Plus",
       items: [
         "plus/intro",
+        "plus/plans",
         "plus/connect-gladys-plus",
         "plus/two-factor-authentication",
         "plus/open-api",
