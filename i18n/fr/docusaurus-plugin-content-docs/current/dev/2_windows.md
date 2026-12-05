@@ -48,11 +48,11 @@ sudo apt update && sudo apt upgrade -y && sudo apt autoremove -y
 sudo apt install sqlite3 make g++ git coreutils tzdata nmap openssl gzip udev -y
 ```
 
-- Installation de Node.js 22:
+- Installation de Node.js 24:
 
 ```bash
 curl -sLO https://deb.nodesource.com/nsolid_setup_deb.sh
-sudo bash nsolid_setup_deb.sh 22
+sudo bash nsolid_setup_deb.sh 24
 sudo apt install nodejs -y
 ```
 

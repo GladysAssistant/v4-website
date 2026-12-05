@@ -15,12 +15,12 @@ Der Server ist ein Node.js-Backend.
 
 Du brauchst:
 
-- Node.js 22 LTS ([Download](https://nodejs.org/en/download/) unter macOS).
-- Node.js 22 LTS unter Ubuntu/Debian:
+- Node.js 24 LTS ([Download](https://nodejs.org/en/download/) unter macOS).
+- Node.js 24 LTS unter Ubuntu/Debian:
 
   ```bash
   curl -sLO https://deb.nodesource.com/nsolid_setup_deb.sh
-  sudo bash nsolid_setup_deb.sh 22
+  sudo bash nsolid_setup_deb.sh 24
   sudo apt install nodejs -y
   ```
 Alternativ kannst du [nvm](https://github.com/nvm-sh/nvm) verwenden, um Node.js-Versionen zu installieren und zu verwalten.
