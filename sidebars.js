@@ -186,6 +186,7 @@ module.exports = {
         "plus/intro",
         "plus/plans",
         "plus/connect-gladys-plus",
+        "plus/account",
         "plus/backups",
         "plus/two-factor-authentication",
         "plus/open-api",
