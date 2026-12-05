@@ -23,7 +23,7 @@ Wir bieten einen vollständig automatisierten, verschlüsselten Backup-Dienst, d
 
 - **Open API für die Außenwelt**: Manchmal möchten wir API-Anfragen an unser Zuhause senden, etwa um neue Sensordaten oder Standortdaten von Owntracks zu übermitteln.
 
-- **Open-Weight-KI-Modelle**: Sprich in natürlicher Sprache mit Gladys – über den Chat, Telegram oder das Dashboard-Widget [Sprachassistent](/de/docs/dashboard/voice-assistant). Betrieben mit LLMs, die von Scaleway in französischen Rechenzentren gehostet werden, und ohne feste Liste von Befehlen. Siehe die [Dokumentation der KI-Integration](/de/docs/integrations/openai).
+- **Open-Weight-KI-Modelle**: Sprich in natürlicher Sprache mit Gladys – über den Chat, Telegram oder das Dashboard-Widget [Sprachassistent](/de/docs/dashboard/voice-assistant). Betrieben mit LLMs, die von Scaleway in französischen Rechenzentren gehostet werden, und ohne feste Liste von Befehlen. Seit Gladys 5.3 kann der Assistent auch einen anderen KI-Anbieter nutzen, ohne Gladys Plus. Siehe die [Dokumentation der KI-Integration](/de/docs/integrations/openai).
 
 - **MCP-Server**: Verbinde kompatible KI-Agenten (Claude Desktop, Perplexity usw.) mit deinem Smart Home. Siehe die [MCP-Dokumentation](/de/docs/integrations/mcp).
 

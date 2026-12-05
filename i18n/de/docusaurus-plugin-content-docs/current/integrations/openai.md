@@ -2,22 +2,31 @@
 id: openai
 title: Dein vernetztes Zuhause mit KI steuern
 sidebar_label: KI
-description: "Steuere dein Gladys-Smart-Home in natürlicher Sprache mit Open-Weight-KI-Modellen, die in Frankreich (Scaleway) gehostet werden. Sprich per Chat, Telegram oder über das Sprachassistent-Widget. In Gladys Plus enthalten."
+description: "Steuere dein Gladys-Smart-Home in natürlicher Sprache mit Open-Weight-KI-Modellen, die in Frankreich (Scaleway) gehostet werden. Sprich per Chat, Telegram oder über das Sprachassistent-Widget. In Gladys Plus enthalten, oder mit dem KI-Anbieter deiner Wahl."
 ---
 
 Gladys kann dein Smart Home in natürlicher Sprache steuern. Es gibt keine feste Liste von Befehlen: Sprich mit Gladys wie mit einem Menschen, und die KI findet heraus, was zu tun ist.
 
-Diese Funktion basiert auf **Open-Weight-KI-Modellen**, die über [Gladys Plus](/de/plus/) in einer **souveränen europäischen Cloud** (Scaleway, Frankreich) gehostet werden. Die KI-Inferenz bleibt in Europa, auf einer Infrastruktur, die DSGVO-konform betrieben wird.
+Standardmäßig basiert diese Funktion auf **Open-Weight-KI-Modellen**, die über [Gladys Plus](/de/plus/) in einer **souveränen europäischen Cloud** (Scaleway, Frankreich) gehostet werden. Die KI-Inferenz bleibt in Europa, auf einer Infrastruktur, die DSGVO-konform betrieben wird. Seit Gladys 5.3 kannst du auch einen anderen KI-Anbieter wählen, mit oder ohne Gladys Plus.
 
 ## Voraussetzungen
 
-Die KI-Integration ist im **Gladys Plus**-Abonnement (Plus-Tarif) enthalten. Sie wird automatisch aktiviert, sobald deine Instanz mit Gladys Plus verbunden ist. [Erstelle dein Konto](/de/plus/), falls du noch keines hast.
+Gladys braucht einen KI-Anbieter. Du hast zwei Möglichkeiten:
+
+- **Gladys Plus** (Standard): Die KI ist im **Gladys Plus**-Abonnement (Plus-Tarif) enthalten. Sie wird automatisch aktiviert, sobald deine Instanz mit Gladys Plus verbunden ist. [Erstelle dein Konto](/de/plus/), falls du noch keines hast.
+- **Eine Integration vom Typ „KI-Anbieter“** (seit Gladys 5.3): Installiere eine aus dem [Katalog der Sprachassistenten- und KI-Integrationen](/de/docs/integrations/?category=assistants), zum Beispiel [Claude](/de/docs/integrations/external/claude-ai/), [Mistral AI](/de/docs/integrations/external/mistral-ai/), [OpenAI](/de/docs/integrations/external/openai/) oder ein Modell, das mit [LocalAI](/de/docs/integrations/external/local-ai/) auf deinem eigenen Rechner läuft. Trag ihren API-Schlüssel und ihr Modell auf ihrer Integrationsseite ein, öffne dann `Integrationen / Künstliche Intelligenz` und wähle sie unter „Für KI-Anfragen verwendeter Anbieter“ aus. Der Chat, die Aktion „Frage die KI“ in Szenen und der wöchentliche Hausbericht laufen dann über diesen Anbieter, **ohne Gladys-Plus-Abonnement**.
+
+:::warning
+Ein KI-Anbieter erhält jede Unterhaltung mit dem Assistenten (Nachrichten, Verlauf, Gerätezustände, Bilder aus dem Chat), und seine Antworten lösen Aktionen in deinem Zuhause aus. Ist er nicht erreichbar, schlagen die KI-Anfragen fehl: Sie werden nie an Gladys Plus umgeleitet.
+:::
+
+Ansagen von Szenen auf deinen Lautsprechern funktionieren genauso: Behalte unter „Stimme (Sprachsynthese-Anbieter)“ Gladys Plus oder wähle eine Sprachsynthese-Integration aus dem Katalog, die die Stimme in deinem lokalen Netzwerk erzeugt.
 
 Du kannst mit Gladys sprechen über:
 
 - den Tab **Chat**
 - die [Telegram-Integration](/de/docs/integrations/external/telegram/)
-- das Dashboard-Widget [Sprachassistent](/de/docs/dashboard/voice-assistant)
+- das Dashboard-Widget [Sprachassistent](/de/docs/dashboard/voice-assistant) (es erfordert Gladys Plus)
 
 ## Wie funktioniert das?
 
@@ -39,5 +48,7 @@ Das sind nur Beispiele für den Einstieg. In der Praxis kannst du fast alles fra
 ## Wo werden meine Daten verarbeitet?
 
 Die von Gladys Plus genutzten Open-Weight-Modelle werden von Scaleway in französischen Rechenzentren gehostet. Deine Anfragen werden in Europa verarbeitet.
+
+Wenn du einen anderen KI-Anbieter gewählt hast, werden deine Unterhaltungen an diesen Anbieter gesendet und nach seinen eigenen Bedingungen verarbeitet. Mit einem Modell auf deinem eigenen Rechner bleiben sie bei dir zu Hause.
 
 Mehr dazu erfährst du auf der [Gladys-Plus-Seite](/de/plus/) und in der [Gladys-Plus-Dokumentation](/de/docs/plus/intro).

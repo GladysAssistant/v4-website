@@ -23,7 +23,7 @@ Ofrecemos un servicio de copias de seguridad cifradas, totalmente automatizado, 
 
 - **Open API hacia el exterior**: A veces queremos enviar peticiones de API a nuestra casa, por ejemplo para enviar nuevos datos de sensores o datos de ubicación de Owntracks.
 
-- **Modelos de IA de pesos abiertos**: Habla con Gladys en lenguaje natural desde el chat, Telegram o el widget [asistente de voz](/es/docs/dashboard/voice-assistant) del panel de control. Funciona con LLM alojados por Scaleway en centros de datos franceses, sin una lista fija de comandos. Consulta la [documentación de la integración de IA](/es/docs/integrations/openai).
+- **Modelos de IA de pesos abiertos**: Habla con Gladys en lenguaje natural desde el chat, Telegram o el widget [asistente de voz](/es/docs/dashboard/voice-assistant) del panel de control. Funciona con LLM alojados por Scaleway en centros de datos franceses, sin una lista fija de comandos. Desde Gladys 5.3, el asistente también puede usar otro proveedor de IA, sin Gladys Plus. Consulta la [documentación de la integración de IA](/es/docs/integrations/openai).
 
 - **Servidor MCP**: Conecta agentes de IA compatibles (Claude Desktop, Perplexity, etc.) a tu hogar inteligente. Consulta la [documentación de MCP](/es/docs/integrations/mcp).
 
