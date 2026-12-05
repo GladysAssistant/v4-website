@@ -182,7 +182,7 @@ const TEXTS = {
       `You can also install it directly from its repository URL: [${repoUrl}](${repoUrl}).`,
     ],
     installRequirement: (name, gladysVersion) =>
-      `${name} requires Gladys \`${gladysVersion}\`. The catalog inside Gladys refreshes every hour, so a new version becomes available at most one hour after its release.`,
+      `${name} requires Gladys \`${gladysVersion}\`. The catalog inside Gladys is rebuilt every hour and cached for up to 30 minutes, so a new version becomes available at most 1h30 after its release.`,
     installNoGladys:
       "Not running Gladys yet? It is free and open source: [follow the installation guide](/docs/) to get started.",
     relatedTitle: "Related guides",
@@ -220,7 +220,7 @@ const TEXTS = {
       `Vous pouvez aussi l'installer directement depuis l'URL de son dépôt : [${repoUrl}](${repoUrl}).`,
     ],
     installRequirement: (name, gladysVersion) =>
-      `${name} nécessite Gladys \`${gladysVersion}\`. Le catalogue dans Gladys se rafraîchit toutes les heures : une nouvelle version est donc disponible au plus tard une heure après sa sortie.`,
+      `${name} nécessite Gladys \`${gladysVersion}\`. Le catalogue dans Gladys est reconstruit toutes les heures puis mis en cache jusqu'à 30 minutes : une nouvelle version est donc disponible au plus tard 1 h 30 après sa sortie.`,
     installNoGladys:
       "Vous n'utilisez pas encore Gladys ? C'est gratuit et open source : [suivez le guide d'installation](/fr/docs/) pour démarrer.",
     relatedTitle: "Guides associés",
@@ -260,7 +260,7 @@ const TEXTS = {
       `Du kannst sie auch direkt über die URL ihres Repositorys installieren: [${repoUrl}](${repoUrl}).`,
     ],
     installRequirement: (name, gladysVersion) =>
-      `${name} benötigt Gladys \`${gladysVersion}\`. Der Katalog in Gladys wird stündlich aktualisiert, eine neue Version ist also spätestens eine Stunde nach ihrer Veröffentlichung verfügbar.`,
+      `${name} benötigt Gladys \`${gladysVersion}\`. Der Katalog in Gladys wird stündlich neu erstellt und bis zu 30 Minuten zwischengespeichert, eine neue Version ist also spätestens 1 Std. 30 Min. nach ihrer Veröffentlichung verfügbar.`,
     installNoGladys:
       "Du nutzt Gladys noch nicht? Es ist kostenlos und Open Source: [folge der Installationsanleitung](/de/docs/), um loszulegen.",
     relatedTitle: "Passende Ratgeber",
@@ -301,7 +301,7 @@ const TEXTS = {
       `También puedes instalarla directamente desde la URL de su repositorio: [${repoUrl}](${repoUrl}).`,
     ],
     installRequirement: (name, gladysVersion) =>
-      `${name} requiere Gladys \`${gladysVersion}\`. El catálogo de Gladys se actualiza cada hora, así que una nueva versión está disponible como máximo una hora después de publicarse.`,
+      `${name} requiere Gladys \`${gladysVersion}\`. El catálogo de Gladys se reconstruye cada hora y se guarda en caché hasta 30 minutos, así que una nueva versión está disponible como máximo 1 h 30 después de publicarse.`,
     installNoGladys:
       "¿Todavía no usas Gladys? Es gratuito y de código abierto: [sigue la guía de instalación](/es/docs/) para empezar.",
     relatedTitle: "Guías relacionadas",
