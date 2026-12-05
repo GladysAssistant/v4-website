@@ -81,6 +81,16 @@ If you want your tablet to be full-screen (and the rest), you can add a paramete
 
 This "forced fullscreen" has nothing to do with the tablet mode; both are entirely independent.
 
+To set up a wall tablet in one step, open the "Tablet Mode" menu and choose the house of the tablet: Gladys displays a ready-to-use URL, which you can copy. Use it as the start page of the tablet (in Fully Kiosk, for example):
+
+```
+/dashboard/<dashboard>?tablet_mode_house=<house>&fullscreen=force
+```
+
+When the page opens, Gladys turns on tablet mode for that house, as if you had saved the menu yourself. You can keep the parameter in the URL forever: opening the page again changes nothing if the tablet is already in tablet mode. The parameter is ignored on a screen narrower than 768px and when you use Gladys through Gladys Plus. If the house is unknown, an error is displayed on the dashboard.
+
+To turn tablet mode off, open the "Tablet Mode" menu on that tablet and choose "Tablet Mode Disabled". Remove the parameter from the URL too, otherwise it will turn tablet mode back on.
+
 When the alarm is armed, Gladys will automatically fetch all the tablets in the house, and lock them.
 
 These tablets will display a numeric keypad that will enable you to unlock the alarm:

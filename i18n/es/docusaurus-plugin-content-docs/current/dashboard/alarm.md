@@ -81,6 +81,16 @@ Si quieres que tu tableta se muestre a pantalla completa, puedes añadir un par�
 
 Esta "pantalla completa forzada" no tiene nada que ver con el modo tableta; ambos son totalmente independientes.
 
+Para configurar una tableta mural en un solo paso, abre el menú «Modo tableta» y elige la casa de la tableta: Gladys muestra una URL lista para usar, que puedes copiar. Úsala como página de inicio de la tableta (en Fully Kiosk, por ejemplo):
+
+```
+/dashboard/<panel>?tablet_mode_house=<casa>&fullscreen=force
+```
+
+Al abrir la página, Gladys activa el modo tableta para esa casa, como si hubieras guardado tú mismo el menú. Puedes dejar el parámetro en la URL para siempre: volver a abrir la página no cambia nada si la tableta ya está en modo tableta. El parámetro se ignora en pantallas de menos de 768px y cuando usas Gladys a través de Gladys Plus. Si la casa es desconocida, se muestra un error en el panel.
+
+Para desactivar el modo tableta, abre el menú «Modo tableta» en esa tableta y elige «Modo tableta desactivado». Quita también el parámetro de la URL, si no volverá a activar el modo tableta.
+
 Cuando la alarma se arme, Gladys buscará automáticamente todas las tabletas de la casa y las bloqueará.
 
 Estas tabletas mostrarán un teclado numérico que te permitirá desactivar la alarma:

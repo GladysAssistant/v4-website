@@ -81,6 +81,16 @@ Je le précise sur cet écran, si vous voulez que votre tablette soit en plein-�
 
 Ce "plein écran forcé" n'a pas de rapport avec le mode tablette, l'un et l'autre sont entièrement indépendant.
 
+Pour configurer une tablette murale en une étape, ouvrez le menu « Mode tablette » et choisissez la maison de la tablette : Gladys affiche une URL prête à l'emploi, que vous pouvez copier. Utilisez-la comme page de démarrage de la tablette (dans Fully Kiosk, par exemple) :
+
+```
+/dashboard/<tableau>?tablet_mode_house=<maison>&fullscreen=force
+```
+
+À l'ouverture de la page, Gladys active le mode tablette pour cette maison, comme si vous aviez sauvegardé le menu vous-même. Vous pouvez laisser le paramètre dans l'URL indéfiniment : rouvrir la page ne change rien si la tablette est déjà en mode tablette. Le paramètre est ignoré sur un écran de moins de 768px et quand vous utilisez Gladys via Gladys Plus. Si la maison est inconnue, une erreur s'affiche sur le tableau de bord.
+
+Pour désactiver le mode tablette, ouvrez le menu « Mode tablette » sur cette tablette et choisissez « Mode tablette désactivé ». Retirez aussi le paramètre de l'URL, sinon il réactivera le mode tablette.
+
 Quand l'alarme sera armée, automatiquement Gladys ira chercher toutes les tablettes de la maison, et les verrouillera.
 
 Ces tablettes afficherons un clavier numérique qui vous permettra de déverrouiller l'alarme :
