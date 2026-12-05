@@ -96,6 +96,7 @@ module.exports = {
         "scenes/calendar-event-is-running-condition",
         "scenes/edf-tempo",
         "scenes/turn-on-off-the-switches-action",
+        "scenes/set-device-value-action",
         "scenes/thermostat-schedule-action",
         "scenes/get-last-device-state-action",
         "scenes/wait-action",
