@@ -13,7 +13,7 @@ También puedes usarlo dentro de una escena para continuar solo si la casa no es
 
 ![La casa ya no está vacía](../../../../../static/img/docs/en/scenes/house-no-longer-empty/house-no-longer-empty.png)
 
-Para registrar la presencia de un usuario en casa, puedes leer nuestro tutorial sobre la [presencia por Bluetooth](/es/docs/integrations/bluetooth) o establecer la presencia [en una escena](/es/docs/scenes/user-presence).
+Para registrar la presencia de un usuario en casa, puedes leer nuestro tutorial sobre la [presencia por Bluetooth](/es/docs/integrations/bluetooth) o establecer la presencia [en una escena](/es/docs/dashboard/user-presence).
 
 ## En una escena
 

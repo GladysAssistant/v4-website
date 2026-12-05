@@ -11,4 +11,4 @@ This trigger is triggered when the selected user comes back home, regardless of 
 
 ![Back at home](../../static/img/docs/en/scenes/back-at-home/back-at-home.png)
 
-To set user presence at home, you can read our tutorial on [Bluetooth presence](/docs/integrations/bluetooth) or set presence [in scene](/docs/scenes/user-presence).
+To set user presence at home, you can read our tutorial on [Bluetooth presence](/docs/integrations/bluetooth) or set presence [in scene](/docs/dashboard/user-presence).

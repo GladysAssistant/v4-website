@@ -13,7 +13,7 @@ Du kannst ihn auch innerhalb einer Szene verwenden, um nur fortzufahren, wenn da
 
 ![Haus ist leer](../../../../../static/img/docs/en/scenes/house-empty/house-empty.png)
 
-Wie du die Anwesenheit eines Benutzers zu Hause festlegst, erfährst du in unserem Tutorial zur [Bluetooth-Anwesenheit](/de/docs/integrations/bluetooth). Alternativ kannst du die Anwesenheit auch [in einer Szene](/de/docs/scenes/user-presence) setzen.
+Wie du die Anwesenheit eines Benutzers zu Hause festlegst, erfährst du in unserem Tutorial zur [Bluetooth-Anwesenheit](/de/docs/integrations/bluetooth). Alternativ kannst du die Anwesenheit auch [in einer Szene](/de/docs/dashboard/user-presence) setzen.
 
 ## In einer Szene
 

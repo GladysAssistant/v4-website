@@ -11,4 +11,4 @@ Este desencadenador se activa cuando el usuario seleccionado vuelve a casa, inde
 
 ![Vuelta a casa](../../../../../static/img/docs/en/scenes/back-at-home/back-at-home.png)
 
-Para establecer la presencia de un usuario en casa, puedes leer nuestro tutorial sobre la [presencia por Bluetooth](/es/docs/integrations/bluetooth) o establecer la presencia [en una escena](/es/docs/scenes/user-presence).
+Para establecer la presencia de un usuario en casa, puedes leer nuestro tutorial sobre la [presencia por Bluetooth](/es/docs/integrations/bluetooth) o establecer la presencia [en una escena](/es/docs/dashboard/user-presence).

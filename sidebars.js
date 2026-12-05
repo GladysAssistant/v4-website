@@ -104,7 +104,6 @@ module.exports = {
         "scenes/send-a-zigbee2mqtt-message-action",
         "scenes/turn-on-off-the-lights-action",
         "scenes/http-request",
-        "scenes/user-presence",
         "scenes/chain-action",
         "scenes/house-empty",
         "scenes/house-no-longer-empty",
@@ -121,6 +120,7 @@ module.exports = {
       items: [
         "dashboard/intro",
         "dashboard/alarm",
+        "dashboard/user-presence",
         "dashboard/weather",
         "dashboard/clock",
         "dashboard/sun",
