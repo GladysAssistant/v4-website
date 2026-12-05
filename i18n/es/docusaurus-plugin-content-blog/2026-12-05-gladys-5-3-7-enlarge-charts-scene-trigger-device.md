@@ -68,7 +68,7 @@ Las respuestas también llegan antes: el pequeño retraso aleatorio que imitaba 
 
 - **Un banner rojo** en estas integraciones lo indica, con un botón **Instalar la nueva integración** y un enlace a su documentación.
 - **Ya no se pueden añadir dispositivos** en las 13 integraciones de dispositivos obsoletas: las pestañas de descubrimiento explican ahora por qué y remiten a la nueva integración. Tus dispositivos existentes siguen funcionando y se pueden seguir editando.
-- **Una vez instalada la nueva integración** y añadidos tus dispositivos en ella, haz clic en **Migrar** en cada dispositivo antiguo: su historial, sus escenas y sus paneles pasan al nuevo dispositivo.
+- **Una vez instalada la nueva integración** y añadidos tus dispositivos en ella, haz clic en **Migrar** en cada dispositivo antiguo y comprueba el emparejamiento de sus funciones: una función emparejada conserva su historial, sus escenas y sus paneles, pero una función sin emparejar pierde su historial y hay que editar sus escenas. Algunas funciones se emparejan a mano: sigue la guía de migración en la documentación de la nueva integración.
 - **Xiaomi** no tiene sustituta externa: su página remite a Zigbee2MQTT y Matter.
 
 ![El banner rojo y la pestaña de descubrimiento cerrada de la integración Tuya obsoleta](../../../static/img/articles/gladys-assistant-5-3-7/04-deprecated-es.webp)
@@ -85,7 +85,7 @@ Si un dispositivo no es compatible con la nueva integración, ahora es el moment
 - **Ajustes de las casas**: lo que escribías en la búsqueda podía borrarse mientras se cargaba la lista. Corregido.
 - **Seguridad**: dependencias actualizadas (`cross-spawn`, `ws`, `dompurify`).
 
-Son 24 pull requests desde la versión 5.3.6.
+Son 21 pull requests desde la versión 5.3.6.
 
 ## Gracias a los colaboradores
 

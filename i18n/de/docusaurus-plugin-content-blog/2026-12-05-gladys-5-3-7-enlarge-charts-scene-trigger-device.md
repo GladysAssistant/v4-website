@@ -67,8 +67,8 @@ Die Antworten kommen auch schneller: die kleine zufällige Verzögerung, die das
 19 native Integrationen (Tuya, Philips Hue, TP-Link, eWeLink, Tasmota, Broadlink, Netatmo, Sonos, Z-Wave JS UI, Nuki, MELCloud, Google Cast, Telegram, OpenWeather…) werden durch externe Integrationen ersetzt, die von der Community gepflegt werden. Sie **werden Anfang 2027 aus Gladys entfernt**.
 
 - **Ein rotes Banner** auf diesen Integrationen sagt es, mit einem Button **Neue Integration installieren** und einem Link zu ihrer Dokumentation.
-- **Neue Geräte lassen sich nicht mehr hinzufügen** bei den 13 veralteten Geräte-Integrationen: die Tabs zur Gerätesuche erklären jetzt, warum, und verweisen auf die neue Integration. Deine bestehenden Geräte funktionieren weiter und lassen sich weiterhin bearbeiten.
-- **Sobald die neue Integration installiert ist** und deine Geräte dort hinzugefügt sind, klicke bei jedem alten Gerät auf **Migrieren**: Verlauf, Szenen und Dashboards wandern zum neuen Gerät.
+- **Keine neuen Geräte mehr hinzufügbar** bei den 13 veralteten Geräte-Integrationen: die Tabs zur Gerätesuche erklären jetzt, warum, und verweisen auf die neue Integration. Deine bestehenden Geräte funktionieren weiter und lassen sich weiterhin bearbeiten.
+- **Sobald die neue Integration installiert ist** und deine Geräte dort hinzugefügt sind, klicke bei jedem alten Gerät auf **Migrieren** und prüfe die Zuordnung seiner Funktionen: eine zugeordnete Funktion behält ihren Verlauf, ihre Szenen und Dashboards, aber eine nicht zugeordnete Funktion verliert ihren Verlauf, und ihre Szenen müssen angepasst werden. Manche Funktionen werden von Hand zugeordnet: folge der Migrationsanleitung in der Dokumentation der neuen Integration.
 - **Xiaomi** hat keinen externen Ersatz: seine Seite verweist auf Zigbee2MQTT und Matter.
 
 ![Das rote Banner und der geschlossene Tab „Geräte in der Nähe“ der veralteten Tuya-Integration](../../../static/img/articles/gladys-assistant-5-3-7/04-deprecated-de.webp)
@@ -85,7 +85,7 @@ Wenn ein Gerät von der neuen Integration nicht unterstützt wird, ist jetzt der
 - **Haus-Einstellungen**: was du in die Suche getippt hast, konnte gelöscht werden, während die Liste lud. Behoben.
 - **Sicherheit**: Abhängigkeiten aktualisiert (`cross-spawn`, `ws`, `dompurify`).
 
-Das sind 24 Pull-Requests seit Version 5.3.6.
+Das sind 21 Pull-Requests seit Version 5.3.6.
 
 ## Danke an die Mitwirkenden
 

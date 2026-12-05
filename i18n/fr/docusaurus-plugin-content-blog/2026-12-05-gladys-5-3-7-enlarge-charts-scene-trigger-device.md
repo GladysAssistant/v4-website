@@ -68,7 +68,7 @@ Les réponses arrivent aussi plus vite : le petit délai aléatoire qui imitait 
 
 - **Un bandeau rouge** sur ces intégrations le dit, avec un bouton **Installer la nouvelle intégration** et un lien vers sa documentation.
 - **L'ajout de nouveaux appareils est fermé** sur les 13 intégrations d'appareils dépréciées : les onglets de découverte expliquent maintenant pourquoi et renvoient vers la nouvelle intégration. Vos appareils existants continuent de fonctionner, et restent modifiables.
-- **Une fois la nouvelle intégration installée** et vos appareils ajoutés dedans, cliquez sur **Migrer** sur chaque ancien appareil : son historique, ses scènes et ses tableaux de bord passent sur le nouvel appareil.
+- **Une fois la nouvelle intégration installée** et vos appareils ajoutés dedans, cliquez sur **Migrer** sur chaque ancien appareil et vérifiez l'appairage de ses fonctionnalités : une fonctionnalité appairée garde son historique, ses scènes et ses tableaux de bord, mais une fonctionnalité laissée sans correspondance perd son historique et ses scènes sont à modifier. Certaines fonctionnalités s'appairent à la main : suivez le guide de migration dans la documentation de la nouvelle intégration.
 - **Xiaomi** n'a pas de remplaçante externe : sa page renvoie vers Zigbee2MQTT et Matter.
 
 ![Le bandeau rouge et l'onglet de découverte fermé de l'intégration Tuya dépréciée](../../../static/img/articles/gladys-assistant-5-3-7/04-deprecated-fr.webp)
@@ -85,7 +85,7 @@ Si un appareil n'est pas pris en charge par la nouvelle intégration, c'est le b
 - **Réglages des maisons** : ce que vous tapiez dans la recherche pouvait être effacé pendant le chargement de la liste. Corrigé.
 - **Sécurité** : dépendances mises à jour (`cross-spawn`, `ws`, `dompurify`).
 
-Ça fait 24 pull requests depuis la version 5.3.6.
+Ça fait 21 pull requests depuis la version 5.3.6.
 
 ## Merci aux contributeurs
 

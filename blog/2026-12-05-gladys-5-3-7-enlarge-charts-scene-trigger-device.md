@@ -20,7 +20,7 @@ The AI chat also **shows when Gladys is thinking**, and the deprecated built-in 
 
 ## Dashboard: enlarge a chart
 
-A chart on a dashboard is made for a glance: a few centimetres wide, often without axes. Chart widgets now have an **Enlarge** button, which opens the same chart in a large view over the dashboard.
+A chart on a dashboard is made for a glance: a few centimetres wide, often without axes. Chart widgets now have an **Enlarge the chart** button, which opens the same chart in a large view over the dashboard.
 
 - **The same period as the widget**: change it in the large view, and the widget keeps it once closed. Opening it costs no new request.
 - **The axes are always drawn**, and the chart takes all the height left.
@@ -68,7 +68,7 @@ Answers also show up sooner: the small random delay that imitated typing is gone
 
 - **A red banner** on these integrations says so, with an **Install the new integration** button and a link to its documentation.
 - **Adding new devices is closed** on the 13 deprecated device integrations: the discovery tabs now explain why and point to the new integration. Your existing devices keep working, and can still be edited.
-- **Once the new integration is installed** and your devices are added to it, click **Migrate** on each old device: its history, scenes and dashboards move to the new device.
+- **Once the new integration is installed** and your devices are added to it, click **Migrate** on each old device and check how its features are paired: a paired feature keeps its history, scenes and dashboards, but a feature left unpaired loses its history and its scenes must be edited. Some features are paired by hand: follow the migration guide in the documentation of the new integration.
 - **Xiaomi** has no external replacement: its page points to Zigbee2MQTT and Matter.
 
 ![The red banner and the closed discovery tab of the deprecated Tuya integration](../static/img/articles/gladys-assistant-5-3-7/04-deprecated-en.webp)
@@ -85,7 +85,7 @@ If a device is not supported by the new integration, now is the right time to te
 - **Houses settings**: what you typed in the search could be erased while the list was loading. Fixed.
 - **Security**: dependencies updated (`cross-spawn`, `ws`, `dompurify`).
 
-That's 24 pull requests since version 5.3.6.
+That's 21 pull requests since version 5.3.6.
 
 ## Thanks to the contributors
 
