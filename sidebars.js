@@ -82,7 +82,7 @@ module.exports = {
       type: "category",
       label: "Integrations",
       link: { type: "doc", id: "integrations/intro" },
-      items: integrationItems,
+      items: [...integrationItems, "integrations/deprecated-integrations"],
     },
     {
       type: "category",
