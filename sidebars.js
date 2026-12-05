@@ -117,6 +117,7 @@ module.exports = {
         "scenes/turn-on-off-the-lights-action",
         "scenes/http-request",
         "scenes/chain-action",
+        "scenes/integration-actions",
         "scenes/house-empty",
         "scenes/house-no-longer-empty",
         "scenes/back-at-home",
