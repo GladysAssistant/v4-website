@@ -130,6 +130,7 @@ module.exports = {
         "dashboard/camera",
         "dashboard/music",
         "dashboard/devices",
+        "dashboard/energy-consumption",
         "dashboard/edf-tempo",
       ],
     },
