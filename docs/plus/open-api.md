@@ -11,7 +11,7 @@ Let's imagine I want to send data from my phone: my location, an event when I co
 
 ## Prerequisites
 
-You need to be a paid Gladys Plus user to use the Open API.
+You need to be a paid Gladys Plus user to use the Open API. It is included in both the Lite and Plus plans, see [Lite and Plus plans](/docs/plus/plans).
 
 You can subscribe [here](/plus).
 
@@ -127,3 +127,16 @@ You can also add the shortcut to your home screen if you want to trigger it manu
 It's also possible to send your phone location to Gladys using the Open API and Owntracks:
 
 [Read the tutorial in the documentation](/docs/integrations/owntracks)
+
+## Other routes
+
+The same API key opens a few other routes. Replace `YOUR_OPEN_API_KEY` with your key.
+
+| Route | Use |
+| --- | --- |
+| `POST /v1/api/device/state/YOUR_OPEN_API_KEY` | Send a sensor value, described above. |
+| `POST /v1/api/owntracks/YOUR_OPEN_API_KEY` | Receive the locations sent by the OwnTracks app. See the [OwnTracks tutorial](/docs/integrations/owntracks). |
+| `POST`, `GET` or `DELETE /v1/api/mcp/YOUR_OPEN_API_KEY` | The address of the MCP server, used by AI agents. See the [MCP documentation](/docs/integrations/mcp). |
+| `POST` or `GET /v1/api/external-integration/YOUR_OPEN_API_KEY/SELECTOR/WEBHOOK_KEY` | Incoming webhooks of an [external integration](/docs/dev/external-integrations): a third-party service calls this URL, and Gladys relays the request to the integration. |
+
+You normally don't build the webhook URLs yourself: Gladys shows them in the integration that uses them. For a webhook, the instance answers the call: if your Gladys is offline or does not answer in time, Gladys Plus replies with an empty 200.
