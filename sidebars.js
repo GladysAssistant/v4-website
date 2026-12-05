@@ -80,6 +80,13 @@ module.exports = {
     },
     {
       type: "category",
+      label: "Using Gladys",
+      items: [
+        "using-gladys/chat",
+      ],
+    },
+    {
+      type: "category",
       label: "Integrations",
       link: { type: "doc", id: "integrations/intro" },
       items: [
