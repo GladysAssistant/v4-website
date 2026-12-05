@@ -102,6 +102,8 @@ Le widget affiche la température de la pièce (et l'humidité), la consigne en 
 - choisir un **préréglage** dans la barre du bas : Arrêt, Hors-gel, Absence, Éco, Nuit ou Confort. Sur un thermostat qui suit un planning, le préréglage s'applique jusqu'au prochain créneau, puis le planning reprend la main ;
 - lire ce que fait le thermostat dans le bandeau : « Confort jusqu'à 22:30 » quand il suit son planning, « Mode manuel » pour une température réglée à la main, « Fenêtre ouverte — chauffage suspendu » quand une fenêtre est ouverte. Le ✕ du bandeau annule le mode manuel.
 
+Le widget d'un thermostat « Radiateur à fil pilote » n'a pas de molette, car un tel radiateur ne prend pas de consigne en degrés : il affiche la température de la pièce et l'ordre envoyé (« Ordre : Confort »).
+
 ## Dans vos scènes
 
 Un thermostat créé par cette intégration est un appareil comme les autres, avec une **consigne**, un **préréglage** et un **mode**. Avec l'action « Contrôler un appareil », une scène peut :
@@ -116,5 +118,5 @@ Les mêmes fonctionnalités sont visibles par l'IA, MQTT, Gladys Plus et les ass
 
 - Gladys régule toutes les minutes. Le capteur d'ouverture de fenêtre agit immédiatement.
 - Un thermostat ne peut pas piloter un autre thermostat de cette intégration : les sélecteurs de fonctionnalités ne proposent que les appareils des autres intégrations.
-- Les radiateurs à **fil pilote** sont pris en charge depuis Gladys 5.3.1. Choisissez le type « Radiateur à fil pilote (le radiateur régule lui-même) » : Gladys envoie seulement au radiateur l'ordre de chaque préréglage (éco, confort, hors-gel...). Ou choisissez le module fil pilote comme actionneur d'un « Thermostat virtuel (Gladys régule) » : Gladys envoie confort sous la consigne et hors-gel au-dessus, réglez donc la consigne confort du radiateur lui-même assez haut (24 °C par exemple). Dans les deux cas, désactivez d'abord le programme du module. Pour appairer un module, voir [la page fil pilote](/fr/docs/integrations/pilot-wire).
+- Les radiateurs à **fil pilote** sont pris en charge depuis Gladys 5.3.1. Choisissez le type « Radiateur à fil pilote (le radiateur régule lui-même) » : Gladys envoie seulement au radiateur l'ordre de chaque préréglage (éco, confort, hors-gel...). Ou choisissez le module fil pilote comme actionneur d'un « Thermostat virtuel (Gladys régule) » : Gladys utilise le fil pilote comme interrupteur : confort pour chauffer et, au lieu de couper, hors-gel (ou un autre ordre, avec « Forcer un autre ordre que hors-gel au repos »). Réglez la consigne confort du radiateur lui-même assez haut (24 °C par exemple). Dans les deux cas, désactivez d'abord le programme du module. Pour appairer un module, voir [la page fil pilote](/fr/docs/integrations/pilot-wire).
 - Un thermostat réversible (chauffage et climatisation) est piloté sur une seule consigne : créez deux thermostats si vous voulez programmer les deux.

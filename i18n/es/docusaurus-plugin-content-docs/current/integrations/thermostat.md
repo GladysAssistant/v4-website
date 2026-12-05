@@ -102,6 +102,8 @@ El widget muestra la temperatura de la habitación (y la humedad), la consigna e
 - elegir un **preajuste** en la barra inferior: Apagado, Antihielo, Ausencia, Eco, Noche o Confort. En un termostato que sigue una programación, el preajuste se aplica hasta el siguiente tramo y después la programación vuelve a tomar el control;
 - leer lo que hace el termostato en el banner: «Confort hasta 22:30» cuando sigue su programación, «Modo manual» para una temperatura ajustada a mano, «Ventana abierta — calefacción suspendida» cuando hay una ventana abierta. La ✕ del banner cancela el modo manual.
 
+El widget de un termostato «Radiador con hilo piloto» no tiene rueda, porque un radiador así no acepta una consigna en grados: muestra la temperatura de la habitación y la orden enviada («Orden: Confort»).
+
 ## En tus escenas
 
 Un termostato creado por esta integración es un dispositivo como cualquier otro, con una **consigna**, un **preajuste** y un **modo**. Con la acción «Establecer valor del dispositivo», una escena puede:
@@ -116,5 +118,5 @@ Las mismas funciones son visibles para la IA, MQTT, Gladys Plus y los asistentes
 
 - Gladys regula cada minuto. El sensor de apertura de ventana actúa de inmediato.
 - Un termostato no puede controlar otro termostato de esta integración: los selectores de funciones solo ofrecen los dispositivos de otras integraciones.
-- Los radiadores con **hilo piloto** se admiten desde Gladys 5.3.1. Elige el tipo «Radiador con hilo piloto (el radiador regula por sí mismo)»: Gladys solo envía al radiador la orden de cada preajuste (eco, confort, antihielo...). O elige el módulo de hilo piloto como actuador de un «Termostato virtual (Gladys regula)»: Gladys envía confort por debajo de la consigna y antihielo por encima, así que ajusta la consigna de confort del propio radiador lo bastante alta (24 °C, por ejemplo). En ambos casos, desactiva primero el programa propio del módulo. Para emparejar un módulo, consulta [la página del hilo piloto](/es/docs/integrations/pilot-wire).
+- Los radiadores con **hilo piloto** se admiten desde Gladys 5.3.1. Elige el tipo «Radiador con hilo piloto (el radiador regula por sí mismo)»: Gladys solo envía al radiador la orden de cada preajuste (eco, confort, antihielo...). O elige el módulo de hilo piloto como actuador de un «Termostato virtual (Gladys regula)»: Gladys usa el hilo piloto como interruptor: confort para calentar y, en lugar de apagar, antihielo (u otra orden, con «Forzar otra orden que antihielo en reposo»). Ajusta la consigna de confort del propio radiador lo bastante alta (24 °C, por ejemplo). En ambos casos, desactiva primero el programa propio del módulo. Para emparejar un módulo, consulta [la página del hilo piloto](/es/docs/integrations/pilot-wire).
 - Un termostato reversible (calefacción y refrigeración) se controla con una sola consigna: crea dos termostatos si quieres programar ambos.

@@ -102,6 +102,8 @@ Das Widget zeigt die Raumtemperatur (und die Luftfeuchtigkeit), groß den Sollwe
 - in der Leiste unten eine **Voreinstellung** wählen: Aus, Frostschutz, Abwesend, Eco, Nacht oder Komfort. Bei einem Thermostat mit Zeitplan gilt die Voreinstellung bis zum nächsten Zeitfenster, danach übernimmt wieder der Zeitplan;
 - im Banner lesen, was das Thermostat gerade tut: „Komfort bis 22:30“, wenn es seinem Zeitplan folgt, „Manueller Modus“ bei einer von Hand eingestellten Temperatur, „Fenster offen — Heizung ausgesetzt“, wenn ein Fenster offen ist. Das ✕ im Banner hebt den manuellen Modus auf.
 
+Das Widget eines Thermostats vom Typ „Heizkörper mit Steuerleitung“ hat keinen Drehregler, denn ein solcher Heizkörper nimmt keinen Sollwert in Grad an: Es zeigt die Raumtemperatur und den gesendeten Befehl („Befehl: Komfort“).
+
 ## In deinen Szenen
 
 Ein Thermostat dieser Integration ist ein Gerät wie jedes andere, mit einem **Sollwert**, einer **Voreinstellung** und einem **Modus**. Mit der Aktion „Gerätewert setzen“ kann eine Szene:
@@ -116,5 +118,5 @@ Dieselben Funktionen sehen auch die KI, MQTT, Gladys Plus und die Sprachassisten
 
 - Gladys regelt jede Minute. Der Fensterkontakt wirkt sofort.
 - Ein Thermostat kann kein anderes Thermostat dieser Integration steuern: Die Funktionsauswahl bietet nur Geräte anderer Integrationen an.
-- Heizkörper mit **Steuerdraht** (fil pilote) werden seit Gladys 5.3.1 unterstützt. Wähle den Typ „Heizkörper mit Steuerleitung (der Heizkörper regelt selbst)“: Gladys sendet dem Heizkörper nur den Befehl jeder Voreinstellung (Eco, Komfort, Frostschutz...). Oder wähle das Steuerdraht-Modul als Aktor eines „Virtuelles Thermostat (Gladys regelt)“: Gladys sendet Komfort unterhalb des Sollwerts und Frostschutz darüber, stell also den Komfort-Sollwert des Heizkörpers selbst hoch genug ein (zum Beispiel 24 °C). Schalte in beiden Fällen zuerst das eigene Programm des Moduls aus. Zum Anlernen eines Moduls siehe [die Seite zum Steuerdraht](/de/docs/integrations/pilot-wire).
+- Heizkörper mit **Steuerdraht** (fil pilote) werden seit Gladys 5.3.1 unterstützt. Wähle den Typ „Heizkörper mit Steuerleitung (der Heizkörper regelt selbst)“: Gladys sendet dem Heizkörper nur den Befehl jeder Voreinstellung (Eco, Komfort, Frostschutz...). Oder wähle das Steuerdraht-Modul als Aktor eines „Virtuelles Thermostat (Gladys regelt)“: Gladys nutzt den Steuerdraht als Schalter: Komfort zum Heizen und statt Ausschalten Frostschutz (oder einen anderen Befehl, mit „Einen anderen Ruhebefehl als Frostschutz erzwingen“). Stell den Komfort-Sollwert des Heizkörpers selbst hoch genug ein (zum Beispiel 24 °C). Schalte in beiden Fällen zuerst das eigene Programm des Moduls aus. Zum Anlernen eines Moduls siehe [die Seite zum Steuerdraht](/de/docs/integrations/pilot-wire).
 - Ein umkehrbares Thermostat (Heizen und Kühlen) wird über einen einzigen Sollwert gesteuert: Lege zwei Thermostate an, wenn du beides programmieren willst.

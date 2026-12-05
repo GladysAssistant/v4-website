@@ -102,6 +102,8 @@ The widget shows the room temperature (and the humidity), the setpoint in large,
 - pick a **preset** in the bar at the bottom: Off, Frost protection, Away, Eco, Night or Comfort. On a thermostat following a schedule, the preset applies until the next slot, then the schedule takes over again;
 - read what the thermostat is doing in the banner: "Comfort until 22:30" when it follows its schedule, "Manual mode" for a temperature set by hand, "Window open — heating suspended" when a window is open. The ✕ of the banner cancels the manual mode.
 
+The widget of a "Pilot-wire heater" thermostat has no dial, since such a heater does not take a setpoint in degrees: it shows the room temperature and the order being sent ("Order: Comfort").
+
 ## In your scenes
 
 A thermostat created by this integration is a device like any other, with a **setpoint**, a **preset** and a **mode**. With the "Set device value" action, a scene can:
@@ -116,5 +118,5 @@ The same features are visible to the AI, to MQTT, to Gladys Plus and to the voic
 
 - Gladys regulates every minute. The window opening sensor acts immediately.
 - A thermostat cannot drive another thermostat of this integration: the feature pickers only offer the devices of other integrations.
-- **Pilot wire** heaters are supported since Gladys 5.3.1. Choose the "Pilot-wire heater (the heater regulates itself)" type: Gladys only sends the heater the order of each preset (eco, comfort, frost protection...). Or pick the pilot wire module as the actuator of a "Virtual thermostat (Gladys regulates)": Gladys sends comfort below the setpoint and frost protection above it, so set the comfort setpoint of the heater itself high enough (24 °C for example). In both cases, turn the module's own programme off first. To pair a module, see [the pilot wire page](/docs/integrations/pilot-wire).
+- **Pilot wire** heaters are supported since Gladys 5.3.1. Choose the "Pilot-wire heater (the heater regulates itself)" type: Gladys only sends the heater the order of each preset (eco, comfort, frost protection...). Or pick the pilot wire module as the actuator of a "Virtual thermostat (Gladys regulates)": Gladys uses the pilot wire as its switch: comfort to heat and, instead of turning it off, frost protection (or another order, with "Force another order than frost protection at rest"). Set the comfort setpoint of the heater itself high enough (24 °C for example). In both cases, turn the module's own programme off first. To pair a module, see [the pilot wire page](/docs/integrations/pilot-wire).
 - A reversible thermostat (heating and cooling) is driven on one setpoint: create two thermostats if you want to programme both.
