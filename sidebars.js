@@ -122,6 +122,7 @@ module.exports = {
         "scenes/left-home",
         "scenes/time-condition",
         "scenes/ecowatt-condition",
+        "scenes/energy-price-condition",
         "scenes/sunset-sunrise",
         "scenes/zone",
       ],
