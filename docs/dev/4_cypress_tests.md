@@ -47,7 +47,7 @@ npm run cypress:run
 
 ## Shortcuts from the root of the repository
 
-From the root of the Gladys repository, you don't need two terminals:
+From the root of the Gladys repository, you don't need two terminals. These shortcuts use `run-p`: run `npm install` once at the root of the repository first.
 
 - `npm run start:cypress` starts the test backend and the frontend together;
 - `npm run cypress` does the same, and opens the Cypress app;

@@ -47,7 +47,7 @@ npm run cypress:run
 
 ## Atajos desde la raíz del repositorio
 
-Desde la raíz del repositorio de Gladys, no necesitas dos terminales:
+Desde la raíz del repositorio de Gladys, no necesitas dos terminales. Estos atajos usan `run-p`: ejecuta primero una vez `npm install` en la raíz del repositorio.
 
 - `npm run start:cypress` arranca juntos el backend de pruebas y el frontend;
 - `npm run cypress` hace lo mismo y abre la aplicación de Cypress;

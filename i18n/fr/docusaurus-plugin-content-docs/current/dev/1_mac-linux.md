@@ -83,7 +83,7 @@ Le serveur devrait être accessible à `http://localhost:1443`.
 
 ## Démarrer le serveur et le frontend ensemble
 
-Une fois les dépendances de `server` et de `front` installées, vous pouvez démarrer les deux depuis la racine du dépôt git :
+Une fois les dépendances de `server` et de `front` installées, vous pouvez démarrer les deux depuis la racine du dépôt git. Cela utilise `run-p` : lancez d'abord une fois `npm install` à la racine, puis :
 
 ```
 npm start

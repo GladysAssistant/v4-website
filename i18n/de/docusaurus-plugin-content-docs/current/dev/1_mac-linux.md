@@ -80,7 +80,7 @@ Der Server sollte nun unter `http://localhost:1443` erreichbar sein.
 
 ## Server und Frontend zusammen starten
 
-Sobald die Abhängigkeiten von `server` und `front` installiert sind, kannst du beide vom Stammverzeichnis des Git-Repositorys aus starten:
+Sobald die Abhängigkeiten von `server` und `front` installiert sind, kannst du beide vom Stammverzeichnis des Git-Repositorys aus starten. Das verwendet `run-p`: Führe zuerst einmal `npm install` im Stammverzeichnis aus, dann:
 
 ```
 npm start

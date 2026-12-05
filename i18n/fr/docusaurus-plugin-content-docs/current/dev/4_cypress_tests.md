@@ -47,7 +47,7 @@ npm run cypress:run
 
 ## Raccourcis depuis la racine du dépôt
 
-Depuis la racine du dépôt Gladys, pas besoin de deux terminaux :
+Depuis la racine du dépôt Gladys, pas besoin de deux terminaux. Ces raccourcis utilisent `run-p` : lancez d'abord une fois `npm install` à la racine du dépôt.
 
 - `npm run start:cypress` lance ensemble le backend de test et le frontend ;
 - `npm run cypress` fait la même chose, et ouvre l'application Cypress ;

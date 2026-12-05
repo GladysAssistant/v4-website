@@ -80,7 +80,7 @@ El servidor debería estar accesible en `http://localhost:1443`.
 
 ## Iniciar el servidor y el frontend juntos
 
-Una vez instaladas las dependencias de `server` y de `front`, puedes iniciar ambos desde la raíz del repositorio git:
+Una vez instaladas las dependencias de `server` y de `front`, puedes iniciar ambos desde la raíz del repositorio git. Esto usa `run-p`: ejecuta primero una vez `npm install` en la raíz y luego:
 
 ```
 npm start

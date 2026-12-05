@@ -47,7 +47,7 @@ npm run cypress:run
 
 ## Abkürzungen im Hauptverzeichnis des Repositorys
 
-Im Hauptverzeichnis des Gladys-Repositorys brauchst du keine zwei Terminals:
+Im Hauptverzeichnis des Gladys-Repositorys brauchst du keine zwei Terminals. Diese Abkürzungen verwenden `run-p`: Führe zuerst einmal `npm install` im Hauptverzeichnis des Repositorys aus.
 
 - `npm run start:cypress` startet das Test-Backend und das Frontend zusammen;
 - `npm run cypress` macht dasselbe und öffnet die Cypress-App;
