@@ -131,6 +131,7 @@ module.exports = {
         "dashboard/music",
         "dashboard/devices",
         "dashboard/energy-consumption",
+        "dashboard/energy-price",
         "dashboard/edf-tempo",
       ],
     },
