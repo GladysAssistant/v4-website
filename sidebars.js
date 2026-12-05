@@ -121,6 +121,7 @@ module.exports = {
         "scenes/back-at-home",
         "scenes/left-home",
         "scenes/time-condition",
+        "scenes/time-range-condition",
         "scenes/ecowatt-condition",
         "scenes/energy-price-condition",
         "scenes/sunset-sunrise",
