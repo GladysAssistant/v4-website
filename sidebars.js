@@ -131,6 +131,7 @@ module.exports = {
         "dashboard/humidity-in-room",
         "dashboard/camera",
         "dashboard/music",
+        "dashboard/photo",
         "dashboard/devices",
         "dashboard/energy-consumption",
         "dashboard/energy-price",
