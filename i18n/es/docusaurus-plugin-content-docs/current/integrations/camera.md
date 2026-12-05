@@ -113,6 +113,32 @@ Selecciona tu cámara y haz clic en "Guardar".
 
 ![Añadir una cámara a Gladys Assistant](../../../../../static/img/docs/en/configuration/camera/camera-step-8.jpg)
 
+## Mover una cámara motorizada (PTZ)
+
+Una cámara motorizada (giro, inclinación, zoom) se puede mover desde Gladys desde Gladys 4.86. Gladys no controla el motor por sí sola: el dispositivo de cámara debe exponer funciones de movimiento, algo que viene de un [dispositivo MQTT](/es/docs/integrations/mqtt) configurado para una cámara que las tenga, o de una integración que las publique. Una cámara añadida solo con su URL RTSP no tiene PTZ.
+
+Cuando el dispositivo de cámara tiene estas funciones:
+
+- en la vista en directo del [widget de cámara](/es/docs/dashboard/camera), aparece arriba a la derecha una cruceta direccional, con un botón de parada, botones de zoom y una lista «Preajustes...». Mantén pulsada una flecha para mover la cámara y suéltala para detenerla. Solo se muestran durante la transmisión, y puedes ocultarlos con la opción «Mostrar controles de la cámara (PTZ)» del widget;
+- en el widget «Dispositivos» de una habitación, la función «Movimiento de la cámara (PTZ)» muestra los mismos botones, y «Posición predefinida de la cámara» una lista de posiciones;
+- una escena puede llamar a una posición con la acción «Establecer valor del dispositivo», por ejemplo para apuntar la cámara a la puerta cuando sales de casa.
+
+Solo se muestran los movimientos que admite la cámara. Los preajustes son posiciones guardadas a las que has puesto nombre («Entrada», «Jardín»): se crean en la cámara o en la integración, no en Gladys.
+
+## Desactivar una cámara (modo privado)
+
+En lugar de eliminar una cámara, puedes desactivarla y conservar su configuración, su widget del panel y su historial. Una cámara desactivada deja de consultarse, así que una cámara de temporada desenchufada deja de llenar los registros de errores, y Gladys no muestra ni guarda ninguna imagen suya ni inicia ninguna transmisión en directo. La última imagen conocida tampoco se muestra.
+
+- Una cámara añadida con la integración RTSP tiene una función «Cámara activada»: un interruptor que encuentras en el widget «Dispositivos» de su habitación y en la página de su dispositivo.
+- Una escena puede desactivarla y activarla con la acción «Establecer valor del dispositivo», por ejemplo para pasar a modo privado cuando todos llegan a casa y volver a activarla cuando la casa se queda vacía.
+- En el panel, el widget de una cámara desactivada muestra un aviso en lugar de la imagen.
+
+El estado es del lado de Gladys: no corta la alimentación de la cámara. Para cortar la corriente, usa el enchufe inteligente que la alimenta. Una cámara MQTT o de una integración solo tiene este interruptor si su dispositivo declara la función «Cámara activada».
+
+## Ver tus cámaras a distancia
+
+Cuando abres Gladys a través de [Gladys Plus](/es/plus/), fuera de casa, la transmisión en directo pasa por Gladys Plus, cifrada de extremo a extremo. La transmisión remota de cámaras solo está incluida en el plan Plus, consulta [los planes](/es/docs/plus/plans): con otro plan, el widget te propone cambiar de plan. El ancho de banda de vídeo está limitado por mes, y la transmisión en directo se detiene cuando se alcanza el límite. En casa, en tu red local, la transmisión se queda local, sea cual sea tu plan.
+
 ## Enviar un mensaje a Gladys Assistant para ver la imagen de una cámara
 
 Ve a la pestaña "Chat" y pídele a Gladys: "Muéstrame la cámara del XXXX" (donde XXXX es la habitación en la que está la cámara).

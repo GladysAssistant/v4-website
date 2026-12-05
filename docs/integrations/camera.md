@@ -112,6 +112,32 @@ Voilà ! Your camera should be visible.
 
 ![Add a camera to Gladys Assistant](../../static/img/docs/en/configuration/camera/camera-step-8.jpg)
 
+## Move a motorized camera (PTZ)
+
+A motorized camera (pan, tilt, zoom) can be moved from Gladys since Gladys 4.86. Gladys doesn't talk to the motor by itself: the camera device must expose movement features, which comes from an [MQTT device](/docs/integrations/mqtt) set up with a camera that has them, or from an integration that publishes them. A camera added only with its RTSP URL has no PTZ.
+
+When the camera device has these features:
+
+- on the live view of the [camera widget](/docs/dashboard/camera), a directional pad appears in the top-right corner, with a stop button, zoom buttons and a "Presets..." selector. Press and hold an arrow to move, release to stop. They only show during streaming, and you can hide them with the "Show camera controls (PTZ)" option of the widget;
+- in the "Devices" widget of a room, the "Camera movement (PTZ)" feature shows the same buttons, and the "Camera preset" feature a list of positions;
+- a scene can recall a preset with the "Set device value" action, for example to point the camera at the door when you leave.
+
+Only the movements the camera supports are displayed. Presets are saved positions you named ("Entrance", "Garden"): they are created on the camera or in the integration, not in Gladys.
+
+## Turn a camera off (private mode)
+
+Instead of deleting a camera, you can turn it off, and keep its configuration, its dashboard widget and its history. A disabled camera is no longer polled, so an unplugged seasonal camera stops filling the logs with errors, and Gladys neither shows nor stores any image from it, nor starts a live stream. The last known image is not shown either.
+
+- A camera added with the RTSP integration has a "Camera enabled" feature: a switch you find in the "Devices" widget of its room and on its device page.
+- A scene can turn it off and on with the "Set device value" action, for example to enter private mode when everyone gets home, and turn it on when the house becomes empty.
+- On the dashboard, the widget of a disabled camera shows a placeholder instead of the image.
+
+The state is on the Gladys side: it doesn't cut the camera's power. To cut the power, use the smart plug that feeds it. An MQTT camera or an integration only has this switch if its device declares the "Camera enabled" feature.
+
+## Watch your cameras remotely
+
+When you open Gladys through [Gladys Plus](/plus/), away from your home, the live stream goes through Gladys Plus, end-to-end encrypted. Remote camera streaming is included in the Plus plan only, see [the plans](/docs/plus/plans): with another plan, the widget offers to switch plan. The video bandwidth is limited per month, and the live stream stops when the limit is reached. At home, on your local network, the stream stays local, whatever your plan.
+
 ## Send a message to Gladys Assistant to see a camera image
 
 Go to the "Chat" tab, and ask Gladys "Show me the camera in the XXXX" (where XXXX is the room where the camera is)
