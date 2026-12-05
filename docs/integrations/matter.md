@@ -17,15 +17,24 @@ Gladys Assistant is compatible with Matter, so you can integrate Matter devices 
 
 Gladys supports the following features:
 
-- **On/Off**: plugs, lights, air conditioning, heating, fans, etc.
+- **On/Off**: plugs, lights, switches, etc.
 - **Lights**: brightness and color control.
 - **Roller shutters / curtains**: open, close, pause + position control.
-- **Thermostats**: target temperature setting.
-- **Air conditioners**: target temperature setting.
+- **Thermostats**: temperature reading and target temperature setting.
+- **Air conditioners**: target temperature and mode.
+- **Fans**: on/off, speed, swing, wind and airflow direction.
+- **Door locks**: lock, unlock and state.
+- **Robot vacuums**: state, dock, run mode and clean mode.
+- **Buttons and switches**: button presses.
+- **Contact, leak and rain sensors**
 - **Motion sensors**
 - **Light sensors**
 - **Temperature sensors**
 - **Humidity sensors**
+- **Air quality sensors**: PM2.5, PM10, carbon dioxide (CO2), nitrogen dioxide (NO2), volatile organic compounds (VOC) and formaldehyde.
+- **HEPA filters**: remaining filter life.
+- **Energy**: power, voltage, current and cumulated energy consumption.
+- **Battery**: battery level.
 
 If you have a device that is not yet supported, feel free to share it on the [forum](https://community.gladysassistant.com/), and we’ll work on adding support.
 
@@ -117,6 +126,14 @@ In this tab, you’ll see all paired Matter devices and those already added to G
 ![Save the Matter device in Gladys](../../static/img/docs/en/configuration/matter/save-matter-device-to-gladys.png)
 
 Once added, you can use the device on your dashboard and in scenes.
+
+## Back up and restore the controller
+
+The data of the Matter controller (the keys that let Gladys control your paired devices) is stored in a `matter` folder next to the Gladys database. If you lose it, you would have to pair all your devices again.
+
+To avoid this, Gladys backs up the controller **every day at 4:00 AM**: it briefly stops the Matter integration, compresses the folder, stores the backup in the Gladys database, then restarts the integration. As the backup is in the database, it is included in your [Gladys backups](/docs/using-gladys/backups/).
+
+When Gladys starts the Matter integration and finds the `matter` folder empty but a backup in its database, it restores the controller automatically. After restoring Gladys on a new machine, your Matter devices are back without being paired again.
 
 ## Example: Control your air conditioner from the dashboard
 
