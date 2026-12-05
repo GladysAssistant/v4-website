@@ -37,7 +37,7 @@ Ofrecemos un servicio de copias de seguridad cifradas, totalmente automatizado, 
 
 - **Integración con Enedis** (Plus): Obtén tu consumo eléctrico desde tu contador Linky, en Francia. Consulta la [documentación de Enedis](/es/docs/integrations/enedis).
 
-- **Voz de Gladys**: Gladys Plus ofrece síntesis de voz (la voz de los anuncios y de las respuestas del asistente de voz) y reconocimiento de voz (Plus). Una integración de síntesis de voz del catálogo también puede generar la voz en local, sin suscripción.
+- **Voz de Gladys** (Plus): Gladys Plus ofrece síntesis de voz (la voz de los anuncios y de las respuestas del asistente de voz) y reconocimiento de voz. Una integración de síntesis de voz del catálogo también puede generar la voz en local, sin suscripción.
 
 - **Alerta por correo cuando Gladys está desconectado** (Lite): Gladys Plus envía un correo a los administradores de tu cuenta cuando tu Gladys permanece inaccesible más tiempo del que elijas (corte de luz, router averiado...), y otro cuando vuelve a estar en línea.
 

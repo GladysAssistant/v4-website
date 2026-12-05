@@ -37,7 +37,7 @@ Wir bieten einen vollständig automatisierten, verschlüsselten Backup-Dienst, d
 
 - **Enedis-Integration** (Plus): Rufe deinen Stromverbrauch von deinem Linky-Zähler ab, in Frankreich. Siehe die [Enedis-Dokumentation](/de/docs/integrations/enedis).
 
-- **Stimme von Gladys**: Gladys Plus bietet Sprachausgabe (die Stimme der Ansagen und der Antworten des Sprachassistenten) und Spracherkennung (Plus). Eine Sprachausgabe-Integration aus dem Katalog kann die Stimme auch lokal erzeugen, ohne Abo.
+- **Stimme von Gladys** (Plus): Gladys Plus bietet Sprachausgabe (die Stimme der Ansagen und der Antworten des Sprachassistenten) und Spracherkennung. Eine Sprachausgabe-Integration aus dem Katalog kann die Stimme auch lokal erzeugen, ohne Abo.
 
 - **E-Mail-Benachrichtigung, wenn Gladys offline ist** (Lite): Gladys Plus schickt den Administratoren deines Kontos eine E-Mail, wenn dein Gladys länger als die von dir gewählte Zeit nicht erreichbar ist (Stromausfall, Router defekt...), und noch einmal, wenn es wieder online ist.
 

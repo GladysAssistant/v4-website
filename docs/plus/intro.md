@@ -37,7 +37,7 @@ We provide an encrypted backup service, fully automated, so you can restore your
 
 - **Enedis integration** (Plus): Get your electricity consumption from your Linky meter, in France. See the [Enedis documentation](/docs/integrations/enedis).
 
-- **Voice of Gladys**: Gladys Plus provides text-to-speech (the voice of announcements and voice assistant replies) and speech-to-text (Plus). A text-to-speech integration from the catalog can also generate the voice locally, without a subscription.
+- **Voice of Gladys** (Plus): Gladys Plus provides text-to-speech (the voice of announcements and voice assistant replies) and speech-to-text. A text-to-speech integration from the catalog can also generate the voice locally, without a subscription.
 
 - **Email alert when Gladys is offline** (Lite): Gladys Plus emails the admins of your account when your Gladys stays unreachable for longer than the delay you choose (power cut, internet box down...), then again when it is back online.
 

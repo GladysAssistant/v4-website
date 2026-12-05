@@ -73,9 +73,9 @@ Regardez vos caméras en direct depuis l'extérieur de chez vous, à travers le 
 
 Récupérez votre consommation électrique depuis votre compteur Linky, en France. Consultez la [documentation Enedis](/fr/docs/integrations/enedis).
 
-### Voix de Gladys
+### Voix de Gladys (Plus)
 
-Gladys Plus fournit la synthèse vocale (la voix des annonces et des réponses de l'assistant vocal) et la reconnaissance vocale (Plus). Une intégration de synthèse vocale du catalogue peut aussi générer la voix en local, sans abonnement.
+Gladys Plus fournit la synthèse vocale (la voix des annonces et des réponses de l'assistant vocal) et la reconnaissance vocale. Une intégration de synthèse vocale du catalogue peut aussi générer la voix en local, sans abonnement.
 
 ### Alerte par email quand Gladys est hors ligne (Lite)
 
