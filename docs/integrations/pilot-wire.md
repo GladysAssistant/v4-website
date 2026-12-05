@@ -66,6 +66,7 @@ Since Gladys 4.48, the **pilot wire mode** is a feature in its own right: the mo
 
 - On the **dashboard**, add the module to a "Devices" widget: you pick the order (comfort, eco, frost protection, off) from a drop-down.
 - In **scenes**, you can change the mode of one or several radiators, and this is where it gets interesting.
+- With a **pilot-wire thermostat**, you don't pick the order by hand: Gladys sends the order of each preset of a weekly schedule (eco at night, comfort in the morning...), and you control the heater from the "Thermostat" widget and from scenes. See [the "Pilot-wire heater" section of the thermostat page](/docs/integrations/thermostat#pilot-wire-heater).
 
 A few automations worth building:
 
