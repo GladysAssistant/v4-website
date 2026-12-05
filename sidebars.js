@@ -128,6 +128,7 @@ module.exports = {
         "dashboard/temperature-in-room",
         "dashboard/humidity-in-room",
         "dashboard/camera",
+        "dashboard/music",
         "dashboard/devices",
         "dashboard/edf-tempo",
       ],
