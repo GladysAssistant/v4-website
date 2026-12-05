@@ -35,6 +35,8 @@ Il y a 2 paramètres à définir dans les paramètres de la maison ("Paramètres
 
 Maintenant, il va falloir dire à Gladys ce que le mode alarme va faire.
 
+Les six déclencheurs d'alarme sont décrits dans [Déclencheurs de l'alarme](/fr/docs/scenes/alarm-trigger).
+
 La première scène à créer, c'est une scène qui se déclenchera quand l'armement de l'alarme est en cours.
 
 Par exemple, vous pouvez vous envoyer un message Telegram quand l'alarme est en cours d'armement, ou faire un signal sonore dans la maison, faire clignoter les lumières, tout est possible !

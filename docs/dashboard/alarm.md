@@ -35,6 +35,8 @@ There are 2 parameters to set in the house parameters ("Parameters" -> "Houses")
 
 Now we need to tell Gladys what the alarm mode will do.
 
+The six alarm triggers are described in [Alarm triggers](/docs/scenes/alarm-trigger).
+
 The first scene to create is one that will be triggered when the alarm is armed.
 
 For example, you can send yourself a Telegram message when the alarm is arming, or make a sound signal in the house, make the lights flash - anything is possible!

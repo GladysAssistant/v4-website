@@ -35,6 +35,8 @@ Hay 2 parámetros que configurar en los ajustes de la casa ("Ajustes" -> "Casas"
 
 Ahora tenemos que decirle a Gladys qué hará cada modo de alarma.
 
+Los seis activadores de alarma se describen en [Activadores de la alarma](/es/docs/scenes/alarm-trigger).
+
 La primera escena que debes crear es la que se activará cuando la alarma se esté armando.
 
 Por ejemplo, puedes enviarte un mensaje de Telegram cuando la alarma se esté armando, emitir una señal sonora en casa, hacer parpadear las luces... ¡todo es posible!

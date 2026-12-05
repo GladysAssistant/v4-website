@@ -35,6 +35,8 @@ In den Einstellungen des Hauses („Einstellungen“ -> „Häuser“) gibt es 2
 
 Jetzt müssen wir Gladys mitteilen, was im jeweiligen Alarmmodus passieren soll.
 
+Die sechs Alarm-Auslöser sind unter [Alarm-Auslöser](/de/docs/scenes/alarm-trigger) beschrieben.
+
 Die erste Szene, die du erstellst, wird ausgelöst, wenn der Alarm scharf geschaltet wird.
 
 Du kannst dir zum Beispiel eine Telegram-Nachricht senden, wenn der Alarm scharf geschaltet wird, ein akustisches Signal im Haus abspielen oder die Lichter blinken lassen – alles ist möglich!

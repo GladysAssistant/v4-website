@@ -98,6 +98,7 @@ module.exports = {
         "scenes/scheduled-trigger",
         "scenes/weather-alert-trigger",
         "scenes/energy-price-trigger",
+        "scenes/alarm-trigger",
         "scenes/gladys-started-trigger",
         "scenes/mqtt-message-trigger",
         "scenes/integration-triggers",
