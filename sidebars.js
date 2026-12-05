@@ -122,6 +122,7 @@ module.exports = {
         "scenes/house-no-longer-empty",
         "scenes/back-at-home",
         "scenes/left-home",
+        "scenes/alarm-actions",
         "scenes/time-condition",
         "scenes/time-range-condition",
         "scenes/ecowatt-condition",
