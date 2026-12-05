@@ -320,7 +320,9 @@ const TEXTS = {
 // Keep only what the website needs. `categories` (browse categories of the
 // in-app catalog, from the store index entry rather than the manifest, so the
 // store's fallback mapping applies), `transports` and `first_seen_at` feed the
-// filters and the sorting of the integrations catalog.
+// filters and the sorting of the integrations catalog. `keywords` (search-only
+// terms of the manifest, when declared) feed its search, and `countries` (entry
+// level, empty = worldwide) are kept for the country of the integration.
 const trimIntegration = (integration, slug) => ({
   slug,
   store_slug: integration.store_slug,
@@ -339,6 +341,8 @@ const trimIntegration = (integration, slug) => ({
   config_schema: integration.manifest.config_schema || [],
   categories: integration.categories || [],
   transports: integration.manifest.transports || [],
+  keywords: integration.manifest.keywords || [],
+  countries: integration.countries || [],
   stars: integration.github ? integration.github.stars : 0,
   first_seen_at: integration.first_seen_at || null,
   pushed_at: integration.github ? integration.github.pushed_at : null,
@@ -361,6 +365,8 @@ const catalogEntry = ({
   cover_url,
   categories,
   transports,
+  keywords,
+  countries,
   stars,
   first_seen_at,
   pushed_at,
@@ -375,6 +381,8 @@ const catalogEntry = ({
   cover_url,
   categories,
   transports,
+  keywords,
+  countries,
   stars,
   first_seen_at,
   pushed_at,
