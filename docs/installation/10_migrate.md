@@ -30,7 +30,7 @@ There are just a few precautions to take. Here is the procedure, step by step.
 
 In your current instance, go to **Settings > Gladys Plus**, **"Backup Key"** section, and click the eye icon to show it. Copy it somewhere safe, outside of Gladys (in a password manager, for example).
 
-Your backups are **encrypted with this key**: without it, they cannot be restored.
+Your backups are **encrypted with this key**: without it, they cannot be restored. How backups work: see [Gladys Plus backups](/docs/plus/backups).
 
 :::danger
 Don't disconnect Gladys Plus on the old instance before you have written the key down: disconnecting **erases the key from the instance**.

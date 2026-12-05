@@ -30,7 +30,7 @@ Il y a juste quelques précautions à prendre. Voici la procédure, dans l'ordre
 
 Dans votre instance actuelle, allez dans **Paramètres > Gladys Plus**, section **« Clé de sauvegarde »**, et cliquez sur l'œil pour l'afficher. Copiez-la en lieu sûr, en dehors de Gladys (dans un gestionnaire de mots de passe, par exemple).
 
-Vos sauvegardes sont **chiffrées avec cette clé** : sans elle, il est impossible de les restaurer.
+Vos sauvegardes sont **chiffrées avec cette clé** : sans elle, il est impossible de les restaurer. Pour tout savoir sur les sauvegardes : [Les sauvegardes Gladys Plus](/fr/docs/plus/backups).
 
 :::danger
 Ne déconnectez pas Gladys Plus sur l'ancienne instance avant d'avoir noté la clé : la déconnexion **efface la clé de l'instance**.
