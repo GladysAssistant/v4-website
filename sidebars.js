@@ -138,6 +138,7 @@ module.exports = {
         "dashboard/photo",
         "dashboard/link",
         "dashboard/devices",
+        "dashboard/thermostat",
         "dashboard/energy-consumption",
         "dashboard/energy-price",
         "dashboard/edf-tempo",
