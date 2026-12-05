@@ -9,6 +9,8 @@ The **Backups** page of the settings is where you see the backups of your instan
 
 You find it in `Settings / Backups`. Only administrators can open it.
 
+![The list of backups in the settings](../../static/img/docs/en/using-gladys/backups/backups-settings.webp)
+
 ## Before you start
 
 - Gladys Plus must be configured on your instance (see [Connect Gladys Plus](/docs/plus/connect-gladys-plus)). Otherwise, the page tells you to configure it in the "Gladys Plus" tab.

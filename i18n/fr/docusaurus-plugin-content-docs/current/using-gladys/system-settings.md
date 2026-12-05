@@ -9,6 +9,8 @@ La page **Système** montre l'état de la machine qui fait tourner Gladys et reg
 
 Vous la trouvez dans `Paramètres / Système`.
 
+![L'onglet Système des paramètres](../../../../../static/img/docs/fr/using-gladys/system-settings/system-settings.webp)
+
 ## État et mises à jour
 
 Le haut de la page montre la connexion à Gladys, l'utilisation du disque, l'adresse IP de l'hôte, le temps de fonctionnement, la version de Gladys et, quand la machine l'expose, la température du CPU.

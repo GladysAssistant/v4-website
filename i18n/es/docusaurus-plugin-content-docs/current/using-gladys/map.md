@@ -9,6 +9,8 @@ La página **Mapas** muestra dónde están las personas y las viviendas de tu in
 
 La encuentras en el menú principal: `Mapas`.
 
+![La página Mapas, con dos zonas y las personas que están en ellas](../../../../../static/img/docs/es/using-gladys/map/maps-page.webp)
+
 ## Qué muestra el mapa
 
 - **Usuarios**: una imagen redonda en la última posición conocida de cada usuario. La posición viene de una integración que sigue los teléfonos, como [Owntracks](/es/docs/integrations/owntracks). Un usuario sin posición conocida no aparece.

@@ -9,6 +9,8 @@ La page **Calendrier** affiche dans Gladys les événements de vos calendriers (
 
 Vous la trouvez dans le menu principal : `Calendrier`.
 
+![La page Calendrier, en vue semaine](../../../../../static/img/docs/fr/using-gladys/calendar/calendar-page.webp)
+
 ## Connecter un calendrier
 
 Gladys ne détient pas de calendriers par elle-même : ils arrivent par des intégrations de type « calendrier », comme l'[intégration CalDAV](/fr/docs/integrations/external/caldav) (Google, iCloud, Nextcloud, Fastmail...) ou un flux ICS. Pour voir vos événements :

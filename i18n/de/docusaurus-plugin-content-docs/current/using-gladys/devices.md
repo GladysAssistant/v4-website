@@ -9,6 +9,8 @@ Die Seite **Geräte** listet **alle Geräte deiner Instanz** an einem Ort, unabh
 
 Du findest sie im Hauptmenü: `Geräte`.
 
+![Die Seite Geräte mit der Geräteliste](../../../../../static/img/docs/de/using-gladys/devices/devices-page.webp)
+
 ## Ein Gerät finden
 
 Jede Zeile zeigt den Gerätenamen und seinen Selektor, seinen Raum, seine Integration und ein Symbol pro Funktion. Die Anzahl der angezeigten Geräte steht unter dem Titel.

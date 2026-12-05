@@ -9,6 +9,8 @@ The **Activity** page shows a timeline of everything happening in your home, in 
 
 You find it in the main menu: `Activity`.
 
+![The Activity page and its timeline](../../static/img/docs/en/using-gladys/activity/activity-page.webp)
+
 ## Read the timeline
 
 - Events are grouped by day: "Today", "Yesterday", then the full date.

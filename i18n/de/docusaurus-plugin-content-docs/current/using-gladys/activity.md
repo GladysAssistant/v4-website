@@ -9,6 +9,8 @@ Die Seite **Aktivität** zeigt eine Zeitleiste von allem, was in deinem Zuhause 
 
 Du findest sie im Hauptmenü: `Aktivität`.
 
+![Die Seite Aktivität mit ihrer Zeitleiste](../../../../../static/img/docs/de/using-gladys/activity/activity-page.webp)
+
 ## Die Zeitleiste lesen
 
 - Die Ereignisse sind nach Tag gruppiert: „Heute“, „Gestern“, danach das volle Datum.

@@ -9,6 +9,8 @@ Auf der Seite **Chat** sprichst du schriftlich mit Gladys. Du bittest in deinen 
 
 Du findest sie im Hauptmenü: `Chat`.
 
+![Die Chat-Seite mit einer Unterhaltung mit Gladys](../../../../../static/img/docs/de/using-gladys/chat/chat-page.webp)
+
 ## Bevor du anfängst
 
 Der Chat braucht eine KI, um zu antworten. Zwei Möglichkeiten:

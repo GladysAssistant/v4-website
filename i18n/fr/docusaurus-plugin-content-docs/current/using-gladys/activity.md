@@ -9,6 +9,8 @@ La page **Activité** affiche une chronologie de tout ce qui se passe dans votre
 
 Vous la trouvez dans le menu principal : `Activité`.
 
+![La page Activité et sa chronologie](../../../../../static/img/docs/fr/using-gladys/activity/activity-page.webp)
+
 ## Lire la chronologie
 
 - Les événements sont regroupés par jour : « Aujourd'hui », « Hier », puis la date complète.

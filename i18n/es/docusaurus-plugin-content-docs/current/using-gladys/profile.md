@@ -9,6 +9,8 @@ La página **Perfil** sirve para que cada usuario edite su propia información. 
 
 La encuentras en el menú del perfil, al final del menú lateral (en el móvil, en el menú): `Perfil`. El mismo menú lleva a la configuración, al foro de ayuda y a «Cerrar sesión».
 
+![La página de perfil](../../../../../static/img/docs/es/using-gladys/profile/profile-page.webp)
+
 ## Editar tu perfil
 
 Arriba ves tu foto, tu nombre y tu rol («Administrador» o «Usuario»). Debajo, «Editar su perfil»:

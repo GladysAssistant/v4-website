@@ -9,6 +9,8 @@ La página **Copias de seguridad** de la configuración sirve para ver las copia
 
 La encuentras en `Configuración / Copias de seguridad`. Solo los administradores pueden abrirla.
 
+![La lista de copias de seguridad en la configuración](../../../../../static/img/docs/es/using-gladys/backups/backups-settings.webp)
+
 ## Antes de empezar
 
 - Gladys Plus debe estar configurado en tu instancia (consulta [Conectar Gladys Plus](/es/docs/plus/connect-gladys-plus)). Si no, la página te invita a configurarlo en la pestaña «Gladys Plus».

@@ -9,6 +9,8 @@ The **Sessions** page lists everything that is signed in to your Gladys account:
 
 You find it in `Settings / Sessions`.
 
+![The list of sessions in the settings](../../static/img/docs/en/using-gladys/sessions/sessions-settings.webp)
+
 ## The list
 
 Each line shows:

@@ -9,6 +9,8 @@ La page **Sessions** liste tout ce qui est connecté à votre compte Gladys : le
 
 Vous la trouvez dans `Paramètres / Sessions`.
 
+![La liste des sessions dans les paramètres](../../../../../static/img/docs/fr/using-gladys/sessions/sessions-settings.webp)
+
 ## La liste
 
 Chaque ligne indique :

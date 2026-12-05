@@ -9,6 +9,8 @@ Auf der Seite **Profil** bearbeitet jeder Benutzer seine eigenen Angaben. Jeder 
 
 Du findest sie im Profilmenü am unteren Rand des Seitenmenüs (auf dem Handy im Menü): `Profil`. Dasselbe Menü führt zu den Einstellungen, zum Hilfe-Forum und zu „Abmelden“.
 
+![Die Profilseite](../../../../../static/img/docs/de/using-gladys/profile/profile-page.webp)
+
 ## Dein Profil bearbeiten
 
 Oben siehst du dein Bild, deinen Namen und deine Rolle („Administrator“ oder „Benutzer“). Darunter „Dein Profil bearbeiten“:

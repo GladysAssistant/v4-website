@@ -9,6 +9,8 @@ Die Seite **Karten** zeigt, wo sich die Personen und Häuser deiner Gladys-Insta
 
 Du findest sie im Hauptmenü: `Karten`.
 
+![Die Seite Karten mit zwei Zonen und den Personen darin](../../../../../static/img/docs/de/using-gladys/map/maps-page.webp)
+
 ## Was die Karte zeigt
 
 - **Benutzer**: ein rundes Bild an der zuletzt bekannten Position jedes Benutzers. Die Position kommt von einer Integration, die Handys verfolgt, etwa [Owntracks](/de/docs/integrations/owntracks). Ein Benutzer ohne bekannte Position erscheint nicht.

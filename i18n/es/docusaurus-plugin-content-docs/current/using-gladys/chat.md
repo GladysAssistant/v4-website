@@ -9,6 +9,8 @@ La página **Chat** sirve para hablar con Gladys por escrito. Pides algo con tus
 
 La encuentras en el menú principal: `Chat`.
 
+![La página Chat, con una conversación con Gladys](../../../../../static/img/docs/es/using-gladys/chat/chat-page.webp)
+
 ## Antes de empezar
 
 El chat necesita una IA para responder. Hay dos opciones:

@@ -9,6 +9,8 @@ The **Profile** page is where each user edits their own information. Every user,
 
 You find it in the profile menu at the bottom of the side menu (on a phone, in the menu): `Profile`. The same menu leads to the settings, to the help forum and to "Sign Out".
 
+![The Profile page](../../static/img/docs/en/using-gladys/profile/profile-page.webp)
+
 ## Edit your profile
 
 At the top, your picture, your name and your role ("Administrator" or "User"). Below, "Edit your profile":

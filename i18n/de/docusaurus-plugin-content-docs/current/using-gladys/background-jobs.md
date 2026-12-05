@@ -9,6 +9,8 @@ Die Seite **Hintergrundaufgaben** listet, was Gladys selbst im Hintergrund ausf�
 
 Du findest sie unter `Einstellungen / Aufgaben`. Nur Administratoren können sie öffnen.
 
+![Die Hintergrundaufgaben in den Einstellungen](../../../../../static/img/docs/de/using-gladys/background-jobs/background-tasks-settings.webp)
+
 ## Die Liste
 
 Die Aufgaben sind nach Aktualität sortiert, die neueste zuerst, 15 pro Seite: Mit „Zurück“ und „Weiter“ blätterst du. Jede Zeile zeigt:

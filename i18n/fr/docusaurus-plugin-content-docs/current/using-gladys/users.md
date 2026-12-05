@@ -9,6 +9,8 @@ La page **Utilisateurs** liste les personnes qui peuvent se connecter à votre G
 
 Vous la trouvez dans `Paramètres / Utilisateurs`.
 
+![Les utilisateurs dans les paramètres, avec l'accès à distance Gladys Plus](../../../../../static/img/docs/fr/using-gladys/users/users-settings.webp)
+
 ## Les rôles
 
 Chaque utilisateur est soit **Administrateur**, soit **Utilisateur**.

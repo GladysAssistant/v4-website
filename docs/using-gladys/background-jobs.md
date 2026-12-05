@@ -9,6 +9,8 @@ The **Background tasks** page lists what Gladys runs by itself in the background
 
 You find it in `Settings / Tasks`. Only administrators can open it.
 
+![The background tasks in the settings](../../static/img/docs/en/using-gladys/background-jobs/background-tasks-settings.webp)
+
 ## The list
 
 Tasks are listed with the most recent first, 15 at a time: use "Previous" and "Next" to browse. Each line shows:

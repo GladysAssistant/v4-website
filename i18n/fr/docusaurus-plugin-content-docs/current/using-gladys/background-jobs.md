@@ -9,6 +9,8 @@ La page **Tâches en arrière-plan** liste ce que Gladys exécute toute seule en
 
 Vous la trouvez dans `Paramètres / Tâches`. Seuls les administrateurs peuvent l'ouvrir.
 
+![Les tâches en arrière-plan dans les paramètres](../../../../../static/img/docs/fr/using-gladys/background-jobs/background-tasks-settings.webp)
+
 ## La liste
 
 Les tâches sont listées de la plus récente à la plus ancienne, 15 par page : utilisez « Précédent » et « Suivant » pour parcourir. Chaque ligne indique :

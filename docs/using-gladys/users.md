@@ -9,6 +9,8 @@ The **Users** page lists the people who can sign in to your Gladys, and, if you 
 
 You find it in `Settings / Users`.
 
+![The users in the settings, with Gladys Plus remote access](../../static/img/docs/en/using-gladys/users/users-settings.webp)
+
 ## Roles
 
 Each user is either an **Administrator** or a **User**.

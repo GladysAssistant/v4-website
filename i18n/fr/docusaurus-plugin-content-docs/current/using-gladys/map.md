@@ -9,6 +9,8 @@ La page **Plans** montre où se trouvent les personnes et les maisons de votre i
 
 Vous la trouvez dans le menu principal : `Plans`.
 
+![La page Plans, avec deux zones et les personnes qui s'y trouvent](../../../../../static/img/docs/fr/using-gladys/map/maps-page.webp)
+
 ## Ce que la carte affiche
 
 - **Utilisateurs** : une photo ronde à la dernière position connue de chaque utilisateur. La position vient d'une intégration qui suit les téléphones, comme [Owntracks](/fr/docs/integrations/owntracks). Un utilisateur sans position connue n'apparaît pas.

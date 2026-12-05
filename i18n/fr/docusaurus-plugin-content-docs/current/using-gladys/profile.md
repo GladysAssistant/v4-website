@@ -9,6 +9,8 @@ La page **Profil** sert à chaque utilisateur à modifier ses propres informatio
 
 Vous la trouvez dans le menu du profil en bas du menu latéral (sur mobile, dans le menu) : `Profil`. Le même menu mène aux paramètres, au forum d'aide et à « Déconnexion ».
 
+![La page Profil](../../../../../static/img/docs/fr/using-gladys/profile/profile-page.webp)
+
 ## Modifier votre profil
 
 En haut, votre photo, votre nom et votre rôle (« Administrateur » ou « Utilisateur »). En dessous, « Editez votre profil » :

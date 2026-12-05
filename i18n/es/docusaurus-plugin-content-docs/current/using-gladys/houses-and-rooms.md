@@ -9,6 +9,8 @@ Una **vivienda** contiene **habitaciones**, y cada dispositivo pertenece a una h
 
 Las encuentras en `Configuración / Viviendas`.
 
+![Las viviendas en la configuración, con una vivienda abierta](../../../../../static/img/docs/es/using-gladys/houses-and-rooms/houses-settings.webp)
+
 ## La lista de viviendas
 
 La página lista tus viviendas, con el número de habitaciones de cada una, si tiene ubicación y si hay un código de alarma definido. Usa «Buscar viviendas» para filtrar la lista. Haz clic en «Nueva» («Crear una vivienda») para añadir una. Haz clic en una vivienda para abrirla.

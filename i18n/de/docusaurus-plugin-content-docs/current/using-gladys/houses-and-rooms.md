@@ -9,6 +9,8 @@ Ein **Zuhause** enthält **Räume**, und jedes Gerät gehört zu einem Raum. Zuh
 
 Du findest sie unter `Einstellungen / Zuhause`.
 
+![Die Zuhause in den Einstellungen, mit einem geöffneten Zuhause](../../../../../static/img/docs/de/using-gladys/houses-and-rooms/houses-settings.webp)
+
 ## Die Liste der Zuhause
 
 Die Seite listet deine Zuhause, mit der Anzahl der Räume, ob ein Standort gesetzt ist und ob ein Alarmcode festgelegt ist. Mit „Zuhause durchsuchen“ filterst du die Liste. Klicke auf „Neu“ („Zuhause erstellen“), um eines hinzuzufügen. Klicke auf ein Zuhause, um es zu öffnen.

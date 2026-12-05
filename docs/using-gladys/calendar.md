@@ -9,6 +9,8 @@ The **Calendar** page shows the events of your calendars (family agenda, school 
 
 You find it in the main menu: `Calendar`.
 
+![The Calendar page, in the week view](../../static/img/docs/en/using-gladys/calendar/calendar-page.webp)
+
 ## Connect a calendar
 
 Gladys does not hold calendars by itself: they come from integrations of the "calendar" type, such as the [CalDAV integration](/docs/integrations/external/caldav) (Google, iCloud, Nextcloud, Fastmail...) or an ICS feed. To see your events:

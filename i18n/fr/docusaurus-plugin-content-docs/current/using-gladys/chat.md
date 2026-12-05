@@ -9,6 +9,8 @@ La page **Discussion** sert à parler à Gladys par écrit. Vous demandez quelqu
 
 Vous la trouvez dans le menu principal : `Discussion`.
 
+![La page Discussion, avec une conversation avec Gladys](../../../../../static/img/docs/fr/using-gladys/chat/chat-page.webp)
+
 ## Avant de commencer
 
 Le chat a besoin d'une IA pour répondre. Deux possibilités :

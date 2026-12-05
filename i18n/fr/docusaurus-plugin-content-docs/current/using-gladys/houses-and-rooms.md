@@ -9,6 +9,8 @@ Une **maison** contient des **pièces**, et chaque appareil appartient à une pi
 
 Vous les trouvez dans `Paramètres / Maisons`.
 
+![Les maisons dans les paramètres, avec une maison ouverte](../../../../../static/img/docs/fr/using-gladys/houses-and-rooms/houses-settings.webp)
+
 ## La liste des maisons
 
 La page liste vos maisons, avec pour chacune le nombre de pièces, si elle a une position et si un code d'alarme est défini. Utilisez « Chercher une maison » pour filtrer la liste. Cliquez sur « Nouveau » (« Créer une maison ») pour en ajouter une. Cliquez sur une maison pour l'ouvrir.

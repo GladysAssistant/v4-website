@@ -9,6 +9,8 @@ La página **Dispositivos** lista **todos los dispositivos de tu instancia** en 
 
 La encuentras en el menú principal: `Dispositivos`.
 
+![La página Dispositivos, con la lista de dispositivos](../../../../../static/img/docs/es/using-gladys/devices/devices-page.webp)
+
 ## Encontrar un dispositivo
 
 Cada fila muestra el nombre del dispositivo y su selector, su habitación, su integración y un icono por función. El número de dispositivos mostrados aparece bajo el título.

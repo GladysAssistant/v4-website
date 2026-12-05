@@ -9,6 +9,8 @@ The **Devices** page lists **all the devices of your instance** in one place, wh
 
 You find it in the main menu: `Devices`.
 
+![The Devices page, with the list of devices](../../static/img/docs/en/using-gladys/devices/devices-page.webp)
+
 ## Find a device
 
 Each row shows the device name and its selector, its room, its integration and an icon per feature. The number of devices shown is displayed under the title.

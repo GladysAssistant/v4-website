@@ -9,6 +9,8 @@ La page **Sauvegardes** des paramètres sert à voir les sauvegardes de votre in
 
 Vous la trouvez dans `Paramètres / Sauvegardes`. Seuls les administrateurs peuvent l'ouvrir.
 
+![La liste des sauvegardes dans les paramètres](../../../../../static/img/docs/fr/using-gladys/backups/backups-settings.webp)
+
 ## Avant de commencer
 
 - Gladys Plus doit être configuré sur votre instance (voir [Connecter Gladys Plus](/fr/docs/plus/connect-gladys-plus)). Sinon, la page vous invite à le configurer dans l'onglet « Gladys Plus ».

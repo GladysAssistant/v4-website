@@ -9,6 +9,8 @@ Die Seite **Benutzer** listet die Personen, die sich bei deinem Gladys anmelden 
 
 Du findest sie unter `Einstellungen / Benutzer`.
 
+![Die Benutzer in den Einstellungen, mit dem Fernzugriff über Gladys Plus](../../../../../static/img/docs/de/using-gladys/users/users-settings.webp)
+
 ## Rollen
 
 Jeder Benutzer ist entweder **Administrator** oder **Benutzer**.

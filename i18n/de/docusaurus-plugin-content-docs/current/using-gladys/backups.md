@@ -9,6 +9,8 @@ Auf der Seite **Backups** der Einstellungen siehst du die Backups deiner Instanz
 
 Du findest sie unter `Einstellungen / Backups`. Nur Administratoren können sie öffnen.
 
+![Die Liste der Backups in den Einstellungen](../../../../../static/img/docs/de/using-gladys/backups/backups-settings.webp)
+
 ## Bevor du anfängst
 
 - Gladys Plus muss auf deiner Instanz eingerichtet sein (siehe [Gladys Plus verbinden](/de/docs/plus/connect-gladys-plus)). Sonst fordert dich die Seite auf, es im Tab „Gladys Plus“ einzurichten.

@@ -9,6 +9,8 @@ Die Seite **Sitzungen** listet alles, was bei deinem Gladys-Konto angemeldet ist
 
 Du findest sie unter `Einstellungen / Sitzungen`.
 
+![Die Liste der Sitzungen in den Einstellungen](../../../../../static/img/docs/de/using-gladys/sessions/sessions-settings.webp)
+
 ## Die Liste
 
 Jede Zeile zeigt:

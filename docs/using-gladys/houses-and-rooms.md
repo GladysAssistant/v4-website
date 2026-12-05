@@ -9,6 +9,8 @@ A **house** contains **rooms**, and every device belongs to a room. Houses and r
 
 You find them in `Settings / Houses`.
 
+![The houses in the settings, with a house open](../../static/img/docs/en/using-gladys/houses-and-rooms/houses-settings.webp)
+
 ## The list of houses
 
 The page lists your houses, with for each one the number of rooms, whether it has a location and whether an alarm code is set. Use "Search houses" to filter the list. Click "New" ("Create a house") to add one. Click a house to open it.

@@ -9,6 +9,8 @@ The **Chat** page is where you talk to Gladys in writing. You ask for something 
 
 You find it in the main menu: `Chat`.
 
+![The Chat page, with a conversation with Gladys](../../static/img/docs/en/using-gladys/chat/chat-page.webp)
+
 ## Before you start
 
 The chat needs an AI to answer. Two options:

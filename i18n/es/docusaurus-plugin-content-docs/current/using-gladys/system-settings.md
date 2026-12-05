@@ -9,6 +9,8 @@ La página **Sistema** muestra el estado de la máquina que ejecuta Gladys y re�
 
 La encuentras en `Configuración / Sistema`.
 
+![La pestaña Sistema de la configuración](../../../../../static/img/docs/es/using-gladys/system-settings/system-settings.webp)
+
 ## Estado y actualizaciones
 
 La parte superior de la página muestra la conexión con Gladys, el uso del disco, la dirección IP del host, el tiempo de actividad, la versión de Gladys y, cuando la máquina la expone, la temperatura de la CPU.

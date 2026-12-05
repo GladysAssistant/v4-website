@@ -9,6 +9,8 @@ The **Maps** page shows where the people and the houses of your Gladys instance 
 
 You find it in the main menu: `Maps`.
 
+![The Maps page, with two zones and the people in them](../../static/img/docs/en/using-gladys/map/maps-page.webp)
+
 ## What the map shows
 
 - **Users**: a round picture at the last position known for each user. The position comes from an integration that tracks phones, such as [Owntracks](/docs/integrations/owntracks). A user with no known position does not appear.

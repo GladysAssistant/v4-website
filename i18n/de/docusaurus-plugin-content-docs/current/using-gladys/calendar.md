@@ -9,6 +9,8 @@ Die Seite **Kalender** zeigt in Gladys die Ereignisse deiner Kalender (Familienk
 
 Du findest sie im Hauptmenü: `Kalender`.
 
+![Die Seite Kalender in der Wochenansicht](../../../../../static/img/docs/de/using-gladys/calendar/calendar-page.webp)
+
 ## Einen Kalender verbinden
 
 Gladys hat keine eigenen Kalender: Sie kommen über Integrationen vom Typ „Kalender“, etwa die [CalDAV-Integration](/de/docs/integrations/external/caldav) (Google, iCloud, Nextcloud, Fastmail ...) oder einen ICS-Feed. So siehst du deine Ereignisse:

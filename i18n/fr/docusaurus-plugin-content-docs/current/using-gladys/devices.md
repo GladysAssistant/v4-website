@@ -9,6 +9,8 @@ La page **Appareils** liste **tous les appareils de votre instance** au même en
 
 Vous la trouvez dans le menu principal : `Appareils`.
 
+![La page Appareils et la liste des appareils](../../../../../static/img/docs/fr/using-gladys/devices/devices-page.webp)
+
 ## Trouver un appareil
 
 Chaque ligne affiche le nom de l'appareil et son sélecteur, sa pièce, son intégration et une icône par fonctionnalité. Le nombre d'appareils affichés est indiqué sous le titre.

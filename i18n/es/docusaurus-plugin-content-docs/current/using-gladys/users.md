@@ -9,6 +9,8 @@ La página **Usuarios** lista las personas que pueden iniciar sesión en tu Glad
 
 La encuentras en `Configuración / Usuarios`.
 
+![Los usuarios en la configuración, con el acceso remoto de Gladys Plus](../../../../../static/img/docs/es/using-gladys/users/users-settings.webp)
+
 ## Los roles
 
 Cada usuario es **Administrador** o **Usuario**.

@@ -9,6 +9,8 @@ La página **Tareas en segundo plano** lista lo que Gladys ejecuta por sí sola 
 
 La encuentras en `Configuración / Tareas`. Solo los administradores pueden abrirla.
 
+![Las tareas en segundo plano en la configuración](../../../../../static/img/docs/es/using-gladys/background-jobs/background-tasks-settings.webp)
+
 ## La lista
 
 Las tareas se listan de la más reciente a la más antigua, 15 por página: usa «Anterior» y «Siguiente» para recorrerlas. Cada línea indica:

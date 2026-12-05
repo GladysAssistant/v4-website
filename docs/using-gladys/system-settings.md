@@ -9,6 +9,8 @@ The **System** page shows the state of the machine running Gladys and groups the
 
 You find it in `Settings / System`.
 
+![The System tab of the settings](../../static/img/docs/en/using-gladys/system-settings/system-settings.webp)
+
 ## Status and updates
 
 The top of the page shows the connection to Gladys, the disk usage, the IP address of the host, the uptime, the Gladys version and, when the machine exposes it, the CPU temperature.
