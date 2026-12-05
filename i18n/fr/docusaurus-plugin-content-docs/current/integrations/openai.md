@@ -45,6 +45,31 @@ Le LLM comprend un large éventail de demandes : piloter des appareils, lire des
 
 Ce ne sont que des exemples pour vous lancer. En pratique, vous pouvez demander presque tout ce qui touche à votre maison ou au quotidien. N'hésitez pas à expérimenter.
 
+## Dans vos scènes
+
+L'action « Demander à l'IA » envoie votre question à l'IA, avec une image de caméra si vous le souhaitez, et Gladys répond à l'utilisateur de votre choix. Voir [l'action « Demander à l'IA »](/fr/docs/scenes/ask-ai-action).
+
+Son champ « Envoyer via » décide où va la réponse :
+
+- « Tous les services configurés » (par défaut) : la réponse reste dans la conversation Gladys et est aussi envoyée à chaque service de messagerie de l'utilisateur, Telegram par exemple ;
+- « Conversation Gladys uniquement » (depuis Gladys 5.1) : la réponse reste dans Gladys et nulle part ailleurs. Pratique si vous installez Telegram plus tard et ne voulez pas que vos anciennes scènes se mettent à notifier votre téléphone. Cela fonctionne même sans service de messagerie ;
+- un seul service de messagerie.
+
+## Bilan hebdomadaire de la maison
+
+Chaque semaine, l'IA rédige un résumé de votre maison et Gladys vous l'envoie : la température et l'humidité des pièces, l'énergie consommée sur les sept derniers jours comparée à la semaine précédente (avec son coût si votre contrat d'énergie est configuré), les batteries faibles, les capteurs qui ont cessé de remonter des données, les scènes lancées récemment, et un ou deux conseils.
+
+Dans `Intégrations / Intelligence Artificielle`, la carte « Bilan hebdomadaire de la maison » a un interrupteur pour l'activer ou le désactiver, ainsi que le « Jour » et l'« Heure » d'envoi. Il est activé par défaut, tous les dimanches à 18:00. « Envoyer le bilan maintenant » l'envoie immédiatement, pour voir à quoi il ressemble.
+
+- La carte apparaît dès que Gladys Plus est connecté ou qu'un fournisseur d'IA est sélectionné, et seuls les administrateurs la voient. Avec Gladys Plus, le bilan nécessite le plan Plus (voir [les plans](/fr/docs/plus/plans)).
+- Chaque administrateur reçoit le bilan, dans sa propre langue. Il arrive dans la conversation Gladys et sur le canal choisi dans « Canal des messages système », dans [les réglages système](/fr/docs/using-gladys/system-settings).
+
+## Quotas de l'IA
+
+Avec Gladys Plus, les requêtes d'IA de votre compte sont limitées, avec un compteur pour les requêtes textuelles et un pour les images. La carte « Utilisation des quotas IA » de `Intégrations / Intelligence Artificielle` indique, pour « Requêtes textuelles à l'IA » et « Analyse d'image par l'IA dans les scènes », combien de requêtes restent et quand le compteur est réinitialisé.
+
+Quand un quota est atteint, les requêtes d'IA sont refusées jusqu'à la réinitialisation du compteur : l'assistant répond « Vous avez fait trop de requêtes ce mois-ci vers l'API d'Intelligence Artificielle ! », et le bilan hebdomadaire est ignoré. Avec une intégration fournisseur d'IA, les requêtes ne passent pas par Gladys Plus : ce quota ne s'applique pas, et la carte est masquée.
+
 ## Où sont traitées mes données ?
 
 Les modèles open-weight utilisés par Gladys Plus sont hébergés par Scaleway dans des data centers français. Vos requêtes sont traitées en Europe.

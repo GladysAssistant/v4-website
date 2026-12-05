@@ -45,6 +45,31 @@ El LLM entiende una gran variedad de peticiones: controlar dispositivos, leer se
 
 Estos son solo algunos ejemplos para empezar. En la práctica, puedes preguntar casi cualquier cosa relacionada con tu casa o tu día a día. Experimenta sin miedo.
 
+## En tus escenas
+
+La acción «Preguntar a la IA» envía tu pregunta a la IA, con una imagen de cámara si quieres, y Gladys responde al usuario que elijas. Consulta [la acción «Preguntar a la IA»](/es/docs/scenes/ask-ai-action).
+
+Su campo «Enviar mediante» decide adónde va la respuesta:
+
+- «Todos los servicios configurados» (por defecto): la respuesta se queda en la conversación de Gladys y se envía además a cada servicio de mensajería del usuario, Telegram por ejemplo;
+- «Solo la conversación de Gladys» (desde Gladys 5.1): la respuesta se queda en Gladys y no va a ningún otro sitio. Útil si instalas Telegram más tarde y no quieres que tus escenas antiguas empiecen a notificar a tu móvil. Funciona incluso sin ningún servicio de mensajería;
+- un único servicio de mensajería.
+
+## Resumen semanal del hogar
+
+Cada semana, la IA redacta un resumen de tu hogar y Gladys te lo envía: la temperatura y la humedad de las habitaciones, la energía consumida en los últimos siete días comparada con la semana anterior (con su coste si tu contrato de energía está configurado), las pilas bajas, los sensores que han dejado de enviar datos, las escenas ejecutadas recientemente y uno o dos consejos.
+
+En `Integraciones / Inteligencia artificial`, la tarjeta «Resumen semanal del hogar» tiene un interruptor para activarlo o desactivarlo, y el «Día» y la «Hora» de envío. Está activado por defecto, todos los domingos a las 18:00. «Enviar resumen ahora» lo envía de inmediato, para ver qué aspecto tiene.
+
+- La tarjeta aparece cuando Gladys Plus está conectado o hay un proveedor de IA seleccionado, y solo la ven los administradores. Con Gladys Plus, el resumen requiere el plan Plus (consulta [los planes](/es/docs/plus/plans)).
+- Cada administrador recibe el resumen en su propio idioma. Llega a la conversación de Gladys y al canal elegido en «Canal de los mensajes del sistema», en [los ajustes del sistema](/es/docs/using-gladys/system-settings).
+
+## Cuotas de la IA
+
+Con Gladys Plus, las solicitudes de IA de tu cuenta están limitadas, con un contador para las solicitudes de texto y otro para las imágenes. La tarjeta «Uso de la cuota de IA» de `Integraciones / Inteligencia artificial` muestra, para «Solicitudes de texto a la IA» y «Análisis de imágenes por IA en escenas», cuántas solicitudes quedan y cuándo se restablece el contador.
+
+Cuando se alcanza una cuota, las solicitudes de IA se rechazan hasta que se restablece el contador: el asistente responde «¡Usted ha realizado demasiadas solicitudes este mes a la API de Inteligencia Artificial!», y el resumen semanal se omite. Con una integración de proveedor de IA, las solicitudes no pasan por Gladys Plus: esta cuota no se aplica y la tarjeta se oculta.
+
 ## ¿Dónde se procesan mis datos?
 
 Los modelos de pesos abiertos que utiliza Gladys Plus están alojados por Scaleway en centros de datos franceses. Tus peticiones se procesan en Europa.

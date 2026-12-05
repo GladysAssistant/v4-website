@@ -45,6 +45,31 @@ Das LLM versteht eine Vielzahl von Anfragen: Geräte steuern, Sensoren auslesen,
 
 Das sind nur Beispiele für den Einstieg. In der Praxis kannst du fast alles fragen, was mit deinem Zuhause oder deinem Alltag zu tun hat. Probier es einfach aus.
 
+## In deinen Szenen
+
+Die Aktion „KI fragen“ schickt deine Frage an die KI, auf Wunsch mit einem Kamerabild, und Gladys antwortet dem Benutzer, den du auswählst. Siehe [die Aktion „KI fragen“](/de/docs/scenes/ask-ai-action).
+
+Das Feld „Senden über“ legt fest, wohin die Antwort geht:
+
+- „Alle konfigurierten Dienste“ (Standard): Die Antwort bleibt in der Gladys-Konversation und wird zusätzlich an jeden Messaging-Dienst des Benutzers gesendet, zum Beispiel Telegram;
+- „Nur Gladys-Konversation“ (seit Gladys 5.1): Die Antwort bleibt in Gladys und geht nirgendwohin sonst. Praktisch, wenn du Telegram später installierst und nicht möchtest, dass deine alten Szenen plötzlich dein Handy benachrichtigen. Das funktioniert auch ohne Messaging-Dienst;
+- ein einzelner Messaging-Dienst.
+
+## Wöchentlicher Hausbericht
+
+Jede Woche schreibt die KI eine Zusammenfassung deines Zuhauses und Gladys sendet sie dir: Temperatur und Luftfeuchtigkeit der Räume, der Energieverbrauch der letzten sieben Tage im Vergleich zur Vorwoche (mit den Kosten, wenn dein Energievertrag eingerichtet ist), schwache Batterien, Sensoren, die keine Daten mehr melden, die zuletzt ausgeführten Szenen und ein oder zwei Tipps.
+
+Unter `Integrationen / Künstliche Intelligenz` hat die Karte „Wöchentlicher Hausbericht“ einen Schalter zum Ein- und Ausschalten sowie den „Tag“ und die „Uhrzeit“ des Versands. Er ist standardmäßig aktiv, jeden Sonntag um 18:00 Uhr. Mit „Bericht jetzt senden“ wird er sofort verschickt, damit du siehst, wie er aussieht.
+
+- Die Karte erscheint, sobald Gladys Plus verbunden oder ein KI-Anbieter ausgewählt ist, und nur Administratoren sehen sie. Mit Gladys Plus benötigt der Bericht den Plus-Tarif (siehe [die Tarife](/de/docs/plus/plans)).
+- Jeder Administrator erhält den Bericht in seiner eigenen Sprache. Er kommt in der Gladys-Konversation an und auf dem Kanal, der unter „Kanal für Systemnachrichten“ in [den Systemeinstellungen](/de/docs/using-gladys/system-settings) gewählt ist.
+
+## KI-Kontingente
+
+Mit Gladys Plus sind die KI-Anfragen deines Kontos begrenzt, mit einem Zähler für Textanfragen und einem für Bilder. Die Karte „KI-Kontingentnutzung“ unter `Integrationen / Künstliche Intelligenz` zeigt für „Textanfragen an die KI“ und „KI-Bildanalyse in Szenen“, wie viele Anfragen übrig sind und wann der Zähler zurückgesetzt wird.
+
+Ist ein Kontingent erreicht, werden KI-Anfragen bis zur Zurücksetzung des Zählers abgelehnt: Der Assistent antwortet mit einer Meldung, dass du diesen Monat zu viele Anfragen an die KI gestellt hast, und der wöchentliche Hausbericht wird übersprungen. Mit einer KI-Anbieter-Integration laufen die Anfragen nicht über Gladys Plus: Dieses Kontingent gilt dann nicht, und die Karte ist ausgeblendet.
+
 ## Wo werden meine Daten verarbeitet?
 
 Die von Gladys Plus genutzten Open-Weight-Modelle werden von Scaleway in französischen Rechenzentren gehostet. Deine Anfragen werden in Europa verarbeitet.
