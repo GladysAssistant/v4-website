@@ -42,7 +42,7 @@ Klicke auf „Löschen“ und dann auf „Löschen bestätigen“. Das Löschen 
 
 ## Fernzugriff mit Gladys Plus
 
-Ist deine Instanz mit Gladys Plus verbunden, zeigt die Karte jedes Benutzers zusätzlich einen Block „Fernzugriff · Gladys Plus“. Um Gladys von außerhalb zu steuern, braucht eine Person ein Gladys-Plus-Konto, das mit ihrem Gladys-Benutzer verknüpft ist, und ein Administrator muss ihre Verschlüsselungsschlüssel autorisieren, hier, bei dir zu Hause. Jeder Gladys-Plus-Benutzer hat eigene Verschlüsselungsschlüssel: Sie lokal zu bestätigen schützt dein Zuhause vor Man-in-the-Middle-Angriffen. Niemand, auch nicht die Gladys-Plus-Server, kann ohne diese Bestätigung Zugriff auf deine Instanz gewähren.
+Ist deine Instanz mit Gladys Plus verbunden, zeigt die Karte jedes Benutzers zusätzlich einen Block „Fernzugriff · Gladys Plus“. Um Gladys von außerhalb zu steuern, braucht eine Person ein Gladys-Plus-Konto, das mit ihrem Gladys-Benutzer verknüpft ist (in deinem Abonnement enthalten, ohne Zusatzkosten pro Person), und ein Administrator muss ihre Verschlüsselungsschlüssel autorisieren, hier, bei dir zu Hause. Jeder Gladys-Plus-Benutzer hat eigene Verschlüsselungsschlüssel: Sie lokal zu bestätigen schützt dein Zuhause vor Man-in-the-Middle-Angriffen. Niemand, auch nicht die Gladys-Plus-Server, kann ohne diese Bestätigung Zugriff auf deine Instanz gewähren.
 
 Die Status sind:
 

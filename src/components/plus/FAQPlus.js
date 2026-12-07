@@ -119,6 +119,20 @@ const buildDataFr = (prices, currency) => [
     ),
   },
   {
+    title: "Le prix est-il par utilisateur ou par maison ?",
+    description: (
+      <>
+        Par maison. Un abonnement couvre ton instance Gladys et toutes les
+        personnes de ton foyer : invite toute ta famille, sans aucun
+        surcoût. Chacun a son propre identifiant et ses propres clés de
+        chiffrement, mais tous partagent ton abonnement. Invite-les depuis
+        ta Gladys, dans <em>Paramètres → Utilisateurs</em> : ils doivent créer
+        leur compte depuis le lien de l'email d'invitation, pas en s'inscrivant
+        sur cette page, ce qui démarrerait un abonnement séparé.
+      </>
+    ),
+  },
+  {
     title: "Comment activer Gladys Plus depuis mon instance Gladys existante ?",
     description: (
       <>
@@ -225,6 +239,20 @@ const buildDataEn = (prices, currency) => [
     ),
   },
   {
+    title: "Is the price per user or per home?",
+    description: (
+      <>
+        Per home. One subscription covers your Gladys instance and everyone
+        in your household: invite your partner, your children… at no extra
+        cost. Each person gets their own login and their own encryption keys,
+        but they all share your subscription. Invite them from your Gladys,
+        in <em>Settings → Users</em>: they must create their account from the
+        link in the invitation email, not by signing up on this page, which
+        would start a separate subscription.
+      </>
+    ),
+  },
+  {
     title: "How do I activate Gladys Plus on my existing Gladys instance?",
     description: (
       <>
@@ -313,6 +341,21 @@ const buildDataDe = (prices, currency) => [
         tägliche verschlüsselte Backups, Kamera-Streaming von unterwegs,
         Open-Weight-KI-Modelle und die Enedis-Integration. Du
         kannst jederzeit zwischen den beiden Tarifen wechseln.
+      </>
+    ),
+  },
+  {
+    title: "Gilt der Preis pro Benutzer oder pro Zuhause?",
+    description: (
+      <>
+        Pro Zuhause. Ein Abonnement deckt deine Gladys-Instanz und alle
+        Menschen in deinem Haushalt ab: Lade deine Partnerin oder deinen
+        Partner und deine Kinder ein, ohne Zusatzkosten. Jede Person hat ihre
+        eigenen Zugangsdaten und Verschlüsselungsschlüssel, aber alle teilen
+        sich dein Abonnement. Lade sie in deiner Gladys unter{" "}
+        <em>Einstellungen → Benutzer</em> ein: Sie müssen ihr Konto über den
+        Link in der Einladungs-E-Mail erstellen, nicht über eine Anmeldung auf
+        dieser Seite, die ein separates Abonnement starten würde.
       </>
     ),
   },
@@ -411,6 +454,20 @@ const buildDataEs = (prices, currency) => [
         seguridad diarias cifradas, streaming de cámaras a distancia, modelos
         de IA Open-Weight y la integración con Enedis. Puedes
         cambiar de un plan a otro en cualquier momento.
+      </>
+    ),
+  },
+  {
+    title: "¿El precio es por usuario o por hogar?",
+    description: (
+      <>
+        Por hogar. Una suscripción cubre tu instancia de Gladys y a todas las
+        personas de tu hogar: invita a tu pareja, a tus hijos… sin ningún
+        coste adicional. Cada persona tiene su propio acceso y sus propias
+        claves de cifrado, pero todos comparten tu suscripción. Invítalos desde
+        tu Gladys, en <em>Configuración → Usuarios</em>: deben crear su cuenta desde
+        el enlace del correo de invitación, no registrándose en esta página, lo
+        que iniciaría una suscripción aparte.
       </>
     ),
   },

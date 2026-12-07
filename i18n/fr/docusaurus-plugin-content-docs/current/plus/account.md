@@ -5,7 +5,7 @@ description: "Gérez votre compte Gladys Plus : inviter la famille, donner les d
 sidebar_label: Compte et abonnement
 ---
 
-Un compte Gladys Plus est partagé par les personnes d'un foyer. Il a un ou plusieurs **utilisateurs**, et un **abonnement** (voir [Les offres Lite et Plus](/fr/docs/plus/plans)).
+Un compte Gladys Plus est partagé par les personnes d'un foyer. Il a un ou plusieurs **utilisateurs**, et un **abonnement** (voir [Les offres Lite et Plus](/fr/docs/plus/plans)). Le prix est par maison, pas par personne : inviter les personnes de votre foyer ne coûte rien de plus.
 
 Chaque utilisateur a un rôle sur Gladys Plus :
 
@@ -24,7 +24,7 @@ Seul un administrateur Gladys Plus peut inviter. Le plus simple est de le faire 
 2. Sur la carte de l'utilisateur Gladys à inviter, dans la section **« Accès à distance · Gladys Plus »**, cliquez sur **« Inviter sur Gladys Plus »**.
 3. Saisissez l'adresse e-mail, choisissez le **« Rôle sur Gladys Plus »** (administrateur ou utilisateur) et cliquez sur **« Envoyer l'invitation »**.
 
-La personne reçoit un e-mail avec un lien pour créer son compte Gladys Plus. Ce compte est rattaché automatiquement à l'utilisateur Gladys.
+La personne reçoit un e-mail avec un lien pour créer son compte Gladys Plus. Ce compte est rattaché automatiquement à l'utilisateur Gladys. La personne doit créer son compte depuis ce lien : s'inscrire plutôt sur la [page Gladys Plus](/fr/plus/) créerait un compte séparé, avec son propre abonnement.
 
 Une fois le compte créé, un administrateur de votre Gladys doit **autoriser** ses clés de chiffrement, à la maison : dans **Paramètres > Utilisateurs**, vérifiez que les empreintes des clés correspondent à celles affichées sur la page Gladys Plus de la personne, puis activez l'interrupteur **« Autorisé »**. Tant que ce n'est pas fait, la personne ne peut pas contrôler votre Gladys à distance.
 

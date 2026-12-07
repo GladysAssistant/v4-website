@@ -42,7 +42,7 @@ Haz clic en «Eliminar» y después en «¿Confirmar eliminación?». Eliminar u
 
 ## Acceso remoto con Gladys Plus
 
-Cuando tu instancia está conectada a Gladys Plus, la tarjeta de cada usuario muestra además un bloque «Acceso remoto · Gladys Plus». Para controlar Gladys desde fuera de casa, una persona necesita una cuenta de Gladys Plus vinculada a su usuario de Gladys, y un administrador debe autorizar sus claves de cifrado, aquí, en casa. Cada usuario de Gladys Plus tiene sus propias claves de cifrado: validarlas localmente protege tu casa frente a ataques de intermediario. Nadie, ni siquiera los servidores de Gladys Plus, puede dar acceso a tu instancia sin esta validación.
+Cuando tu instancia está conectada a Gladys Plus, la tarjeta de cada usuario muestra además un bloque «Acceso remoto · Gladys Plus». Para controlar Gladys desde fuera de casa, una persona necesita una cuenta de Gladys Plus vinculada a su usuario de Gladys (incluida en tu suscripción, sin coste adicional por persona), y un administrador debe autorizar sus claves de cifrado, aquí, en casa. Cada usuario de Gladys Plus tiene sus propias claves de cifrado: validarlas localmente protege tu casa frente a ataques de intermediario. Nadie, ni siquiera los servidores de Gladys Plus, puede dar acceso a tu instancia sin esta validación.
 
 Los estados son:
 

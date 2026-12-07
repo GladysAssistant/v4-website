@@ -42,7 +42,7 @@ Click "Delete", then "Confirm delete?". Deleting a user also deletes all data as
 
 ## Remote access with Gladys Plus
 
-When your instance is connected to Gladys Plus, each user's card also shows a "Remote access · Gladys Plus" block. To control Gladys from outside the home, a person needs a Gladys Plus account linked to their Gladys user, and an administrator must authorize their encryption keys, here, at home. Each Gladys Plus user has their own encryption keys: validating them locally protects your home against man-in-the-middle attacks. Nobody, not even the Gladys Plus servers, can grant access to your instance without this validation.
+When your instance is connected to Gladys Plus, each user's card also shows a "Remote access · Gladys Plus" block. To control Gladys from outside the home, a person needs a Gladys Plus account linked to their Gladys user (included in your subscription, at no extra cost per person), and an administrator must authorize their encryption keys, here, at home. Each Gladys Plus user has their own encryption keys: validating them locally protects your home against man-in-the-middle attacks. Nobody, not even the Gladys Plus servers, can grant access to your instance without this validation.
 
 The statuses are:
 

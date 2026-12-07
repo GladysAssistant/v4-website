@@ -5,7 +5,7 @@ description: "Verwalte dein Gladys-Plus-Konto: Familie einladen, Admin-Rechte ve
 sidebar_label: Konto und Abonnement
 ---
 
-Ein Gladys-Plus-Konto wird von den Menschen eines Zuhauses gemeinsam genutzt. Es hat einen oder mehrere **Benutzer** und ein **Abonnement** (siehe [Gladys-Plus-Tarife](/de/docs/plus/plans)).
+Ein Gladys-Plus-Konto wird von den Menschen eines Zuhauses gemeinsam genutzt. Es hat einen oder mehrere **Benutzer** und ein **Abonnement** (siehe [Gladys-Plus-Tarife](/de/docs/plus/plans)). Der Preis gilt pro Zuhause, nicht pro Person: Die Menschen in deinem Zuhause einzuladen kostet nichts extra.
 
 Jeder Benutzer hat eine Rolle bei Gladys Plus:
 
@@ -24,7 +24,7 @@ Nur ein Gladys-Plus-Administrator kann einladen. Am einfachsten geht das über d
 2. Klicke auf der Karte des einzuladenden Gladys-Benutzers im Abschnitt **„Fernzugriff · Gladys Plus“** auf **„Zu Gladys Plus einladen“**.
 3. Gib die E-Mail-Adresse ein, wähle die **„Rolle bei Gladys Plus“** (Administrator oder Benutzer) und klicke auf **„Einladung senden“**.
 
-Die Person erhält eine E-Mail mit einem Link, um ihr Gladys-Plus-Konto zu erstellen. Dieses Konto wird automatisch mit dem Gladys-Benutzer verknüpft.
+Die Person erhält eine E-Mail mit einem Link, um ihr Gladys-Plus-Konto zu erstellen. Dieses Konto wird automatisch mit dem Gladys-Benutzer verknüpft. Die Person muss ihr Konto über diesen Link erstellen: Eine Anmeldung auf der [Gladys-Plus-Seite](/de/plus/) würde stattdessen ein separates Konto mit eigenem Abonnement erstellen.
 
 Sobald das Konto erstellt ist, muss ein Administrator deines Gladys ihre Verschlüsselungsschlüssel **autorisieren**, zu Hause: Prüfe unter **Einstellungen > Benutzer**, ob die Fingerabdrücke der Schlüssel mit denen auf der Gladys-Plus-Seite der Person übereinstimmen, und schalte dann den Schalter **„Autorisiert“** ein. Bis dahin kann die Person dein Gladys nicht aus der Ferne steuern.
 

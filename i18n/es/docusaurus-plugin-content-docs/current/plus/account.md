@@ -5,7 +5,7 @@ description: "Gestiona tu cuenta de Gladys Plus: invitar a la familia, dar derec
 sidebar_label: Cuenta y suscripción
 ---
 
-Una cuenta de Gladys Plus la comparten las personas de un hogar. Tiene uno o varios **usuarios** y una **suscripción** (consulta [Planes de Gladys Plus](/es/docs/plus/plans)).
+Una cuenta de Gladys Plus la comparten las personas de un hogar. Tiene uno o varios **usuarios** y una **suscripción** (consulta [Planes de Gladys Plus](/es/docs/plus/plans)). El precio es por hogar, no por persona: invitar a las personas de tu hogar no cuesta nada más.
 
 Cada usuario tiene un rol en Gladys Plus:
 
@@ -24,7 +24,7 @@ Solo un administrador de Gladys Plus puede invitar. Lo más sencillo es hacerlo 
 2. En la tarjeta del usuario de Gladys que quieras invitar, en la sección **«Acceso remoto · Gladys Plus»**, haz clic en **«Invitar a Gladys Plus»**.
 3. Introduce el correo electrónico, elige el **«Rol en Gladys Plus»** (administrador o usuario) y haz clic en **«Enviar invitación»**.
 
-La persona recibe un correo con un enlace para crear su cuenta de Gladys Plus. Esta cuenta se vincula automáticamente al usuario de Gladys.
+La persona recibe un correo con un enlace para crear su cuenta de Gladys Plus. Esta cuenta se vincula automáticamente al usuario de Gladys. La persona debe crear su cuenta desde este enlace: registrarse en la [página de Gladys Plus](/es/plus/) crearía en su lugar una cuenta separada, con su propia suscripción.
 
 Una vez creada la cuenta, un administrador de tu Gladys debe **autorizar** sus claves de cifrado, en casa: en **Configuración > Usuarios**, comprueba que las huellas de las claves coinciden con las que se muestran en la página de Gladys Plus de la persona y activa el interruptor **«Autorizado»**. Hasta entonces, la persona no puede controlar tu Gladys a distancia.
 
