@@ -21,7 +21,7 @@ Some sensors report a "Device Temperature", for example, a computer might report
 
 ## Configuration
 
-Go to the dashboard, and click "Edit".
+Open the dashboard and [add a widget](/docs/dashboard/intro#edit-the-dashboard).
 
 Select the "Room Temperature" widget, and click the + button.
 

@@ -25,7 +25,7 @@ Debes tener configurado al menos un sensor que envíe datos a Gladys.
 
 ## Configuración
 
-Ve al panel de control y haz clic en "Editar".
+Abre el panel de control y [añade un widget](/es/docs/dashboard/intro#editar-el-panel).
 
 Añade un widget "Indicador":
 

@@ -67,6 +67,7 @@ Desde Gladys 4.48, el **modo de hilo piloto** es una función propia: el módulo
 
 - En el **panel de control**, añade el módulo a un widget "Dispositivos": eliges la orden (confort, eco, antihielo, apagado) en una lista desplegable.
 - En las **escenas**, puedes cambiar el modo de uno o varios radiadores, y aquí es donde se pone interesante.
+- Con un **termostato de hilo piloto**, no eliges la orden a mano: Gladys envía la orden de cada preajuste de una programación semanal (eco por la noche, confort por la mañana...), y controlas el radiador desde el widget «Termostato» y desde las escenas. Consulta [la sección «Radiador con hilo piloto» de la página del termostato](/es/docs/integrations/thermostat#pilot-wire-heater).
 
 Algunas automatizaciones que merece la pena crear:
 

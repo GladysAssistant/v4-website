@@ -47,6 +47,34 @@ Gladys auf einem iOS-Gerät (iPhone/iPad) zu installieren ist super einfach.
 
 Geschafft! Gladys Plus befindet sich jetzt auf deinem Home-Bildschirm.
 
+## Gladys auf dem Handy nutzen
+
+Unter 768 Pixel Breite (oder auf einem Handy im Querformat) wechselt Gladys zu einem Layout für den Finger: große Touch-Flächen, Felder, bei denen das iPhone nicht hineinzoomt, nichts, was seitlich scrollt, nichts, was mit einem einzigen Tipp gelöscht wird, und eine Rückfrage, bevor du ungespeicherte Änderungen verlierst, auch bei der Zurück-Geste des Handys. Am Computer ändert sich nichts.
+
+### Dashboard
+
+Seit Gladys 5.3.6 ändert sich der Inhalt eines Dashboards direkt auf dem Dashboard, und jede Änderung wird sofort gespeichert, mit „Rückgängig“.
+
+- Ein langer Druck auf ein Widget öffnet sein Menü: Geräte hinzufügen, umbenennen und neu ordnen, das Widget verschieben oder entfernen, das Layout bearbeiten.
+- Das „+“ am unteren Bildschirmrand fügt ein Gerät oder ein Widget hinzu.
+- Auf der Seite eines Geräts lässt dich „Zu einem Dashboard hinzufügen“ das Dashboard wählen.
+
+Der Layout-Editor bleibt für das Layout: Eine Schaltfläche „Verschieben nach …“ verschiebt ein Widget in eine beliebige Spalte eines beliebigen Abschnitts, und „Neu ordnen“ klappt die Widgets zusammen, um ein langes Dashboard schnell umzubauen (seit Gladys 5.3.3). Bedienfelder fahren vom unteren Bildschirmrand hoch. Siehe [Dashboard](/de/docs/dashboard/intro).
+
+### Szenen
+
+Die Szenenliste hat eine Suche, Tag-Chips und eine Zeile pro Szene mit ihrem letzten Lauf und einer Schaltfläche zum Starten. Wische eine Szene nach links, um sie zu deaktivieren oder zu duplizieren. Der Editor ist eine nummerierte Zeitleiste („Wenn“, dann „Dann“), und jeder Auslöser, jede Aktion und jede Bedingung öffnet sich in einem Bedienfeld mit demselben Formular wie am Computer. Siehe [Szenen](/de/docs/scenes/intro).
+
+### Geräte, Zuhause und Zonen
+
+- Die Seite [Geräte](/de/docs/using-gladys/devices), die Geräteseiten und die Tabs „Geräte“ und „Erkennung“ der Integrationen zeigen eine Zeile pro Gerät. Ein Tipp öffnet das Gerät in einem Bedienfeld.
+- [Zuhause und Räume](/de/docs/using-gladys/houses-and-rooms): Räume fügst du mit Vorschlägen üblicher Räume hinzu, „Meinen aktuellen Standort verwenden“ setzt das Zuhause, und den Alarmcode tippst du auf einem Ziffernblock.
+- [Karten und Zonen](/de/docs/using-gladys/map): Die Karte füllt den Bildschirm. Tippe, um eine Zone zu setzen, ziehe sie zum Verschieben, ziehe ihren Griff zum Ändern der Größe. Zwei Schaltflächen setzen sie an deine Position oder auf dein Haus.
+
+### Einstellungen
+
+[Sitzungen](/de/docs/using-gladys/sessions), [Backups](/de/docs/using-gladys/backups), [Hintergrundaufgaben](/de/docs/using-gladys/background-jobs), [Systemeinstellungen](/de/docs/using-gladys/system-settings), Dienste und Open-API-Schlüssel sind Listen aus Zeilen. Eine Sitzung widerrufen, ein Backup wiederherstellen, den Host neu starten oder herunterfahren fragt vorher nach einer Bestätigung. Auch die Ersteinrichtung ist fürs Handy gemacht: fünf Vollbild-Schritte mit Fortschrittsbalken.
+
 ## Häufig gestellte Fragen
 
 ### Gibt es eine Gladys-App für iPhone und Android?

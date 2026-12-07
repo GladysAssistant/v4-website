@@ -109,13 +109,12 @@ const buildDataFr = (prices, currency) => [
         <strong>Lite</strong> ({formatPrice(prices.lite.monthly, currency)}/mois
         ou {formatPrice(prices.lite.yearly, currency)}/an) couvre l'essentiel :
         accès à distance chiffré, alerte email si ta Gladys est hors ligne,
-        Google Home/Alexa, API REST ouverte, comptes famille.{" "}
+        Google Home/Alexa, API REST ouverte, serveur MCP, comptes famille.{" "}
         <strong>Plus</strong> ({formatPrice(prices.plus.monthly, currency)}/mois
         ou {formatPrice(prices.plus.yearly, currency)}/an) ajoute les
         sauvegardes chiffrées quotidiennes, le streaming caméra à distance,
-        des modèles d'IA Open-Weight (hébergés en France chez Scaleway),
-        l'intégration Enedis et
-        le serveur MCP. Tu peux passer de l'un à l'autre à tout moment.
+        des modèles d'IA Open-Weight (hébergés en France chez Scaleway) et
+        l'intégration Enedis. Tu peux passer de l'un à l'autre à tout moment.
       </>
     ),
   },
@@ -215,11 +214,11 @@ const buildDataEn = (prices, currency) => [
         <strong>Lite</strong> ({formatPrice(prices.lite.monthly, currency)}/month
         or {formatPrice(prices.lite.yearly, currency)}/year) covers the basics:
         encrypted remote access, an email alert when your Gladys goes
-        offline, Google Home/Alexa, open REST API, family accounts.{" "}
+        offline, Google Home/Alexa, open REST API, MCP server, family accounts.{" "}
         <strong>Plus</strong> ({formatPrice(prices.plus.monthly, currency)}/month
         or {formatPrice(prices.plus.yearly, currency)}/year) adds daily
         encrypted backups, remote camera streaming, Open-Weight AI models,
-        Enedis integration, and an MCP server.
+        and Enedis integration.
         You can switch
         between the two at any time.
       </>
@@ -307,12 +306,12 @@ const buildDataDe = (prices, currency) => [
         <strong>Lite</strong> ({formatPrice(prices.lite.monthly, currency)}
         /Monat oder {formatPrice(prices.lite.yearly, currency)}/Jahr) deckt
         das Wichtigste ab: verschlüsselter Fernzugriff, eine E-Mail-Warnung,
-        wenn deine Gladys offline geht, Google Home/Alexa, offene REST-API und
-        Familienkonten. <strong>Plus</strong> (
+        wenn deine Gladys offline geht, Google Home/Alexa, offene REST-API,
+        MCP-Server und Familienkonten. <strong>Plus</strong> (
         {formatPrice(prices.plus.monthly, currency)}/Monat oder{" "}
         {formatPrice(prices.plus.yearly, currency)}/Jahr) bietet zusätzlich
         tägliche verschlüsselte Backups, Kamera-Streaming von unterwegs,
-        Open-Weight-KI-Modelle, die Enedis-Integration und einen MCP-Server. Du
+        Open-Weight-KI-Modelle und die Enedis-Integration. Du
         kannst jederzeit zwischen den beiden Tarifen wechseln.
       </>
     ),
@@ -405,12 +404,12 @@ const buildDataEs = (prices, currency) => [
         <strong>Lite</strong> ({formatPrice(prices.lite.monthly, currency)}/mes
         o {formatPrice(prices.lite.yearly, currency)}/año) cubre lo esencial:
         acceso remoto cifrado, una alerta por correo electrónico cuando tu
-        Gladys se desconecta, Google Home/Alexa, API REST abierta y cuentas
-        familiares. <strong>Plus</strong> (
+        Gladys se desconecta, Google Home/Alexa, API REST abierta, servidor MCP
+        y cuentas familiares. <strong>Plus</strong> (
         {formatPrice(prices.plus.monthly, currency)}/mes o{" "}
         {formatPrice(prices.plus.yearly, currency)}/año) añade copias de
         seguridad diarias cifradas, streaming de cámaras a distancia, modelos
-        de IA Open-Weight, la integración con Enedis y un servidor MCP. Puedes
+        de IA Open-Weight y la integración con Enedis. Puedes
         cambiar de un plan a otro en cualquier momento.
       </>
     ),

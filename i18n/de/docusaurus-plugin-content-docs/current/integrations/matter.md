@@ -15,19 +15,28 @@ Gladys Assistant ist Matter-kompatibel, du kannst also Matter-Geräte in dein Se
 
 ## Kompatibilität
 
-Gladys unterstützt folgende Funktionen:
+Gladys unterstützt die folgenden Funktionen:
 
-- **Ein/Aus**: Steckdosen, Lampen, Klimaanlagen, Heizungen, Ventilatoren usw.
-- **Lampen**: Helligkeit und Farbsteuerung.
-- **Rollläden / Vorhänge**: Öffnen, Schließen, Anhalten + Positionssteuerung.
-- **Thermostate**: Einstellung der Solltemperatur.
-- **Klimaanlagen**: Einstellung der Solltemperatur.
-- **Bewegungsmelder**
+- **Ein/Aus**: Steckdosen, Lampen, Schalter usw.
+- **Lampen**: Steuerung von Helligkeit und Farbe.
+- **Rollläden / Vorhänge**: öffnen, schließen, pausieren + Positionssteuerung.
+- **Thermostate**: Temperaturanzeige und Einstellung der Zieltemperatur.
+- **Klimaanlagen**: Zieltemperatur und Modus.
+- **Ventilatoren**: Ein/Aus, Geschwindigkeit, Schwenken, Wind und Luftstromrichtung.
+- **Türschlösser**: verriegeln, entriegeln und Zustand.
+- **Saugroboter**: Zustand, Rückkehr zur Station, Betriebsmodus und Reinigungsmodus.
+- **Tasten und Schalter**: Tastendrücke.
+- **Kontakt-, Leckage- und Regensensoren**
+- **Bewegungssensoren**
 - **Helligkeitssensoren**
 - **Temperatursensoren**
 - **Feuchtigkeitssensoren**
+- **Luftqualitätssensoren**: PM2.5, PM10, Kohlendioxid (CO2), Stickstoffdioxid (NO2), flüchtige organische Verbindungen (VOC) und Formaldehyd.
+- **HEPA-Filter**: verbleibende Filterlebensdauer.
+- **Energie**: Leistung, Spannung, Strom und kumulierter Energieverbrauch.
+- **Batterie**: Batteriestand.
 
-Wenn du ein Gerät hast, das noch nicht unterstützt wird, teile es gerne im [Forum](https://community.gladysassistant.com/) – wir kümmern uns darum, es zu unterstützen.
+Wenn du ein Gerät hast, das noch nicht unterstützt wird, teile es gerne im [Forum](https://community.gladysassistant.com/), dann arbeiten wir an der Unterstützung.
 
 ## Matter vs. Thread
 
@@ -117,6 +126,14 @@ In diesem Tab siehst du alle gekoppelten Matter-Geräte sowie die, die bereits z
 ![Das Matter-Gerät in Gladys speichern](../../../../../static/img/docs/en/configuration/matter/save-matter-device-to-gladys.png)
 
 Nach dem Hinzufügen kannst du das Gerät in deinem Dashboard und in Szenen verwenden.
+
+## Den Controller sichern und wiederherstellen
+
+Die Daten des Matter-Controllers (die Schlüssel, mit denen Gladys deine gekoppelten Geräte steuert) liegen in einem Ordner `matter` neben der Gladys-Datenbank. Gehen sie verloren, musst du alle Geräte erneut koppeln.
+
+Um das zu vermeiden, sichert Gladys den Controller **jeden Tag um 4:00 Uhr**: Sie stoppt die Matter-Integration kurz, komprimiert den Ordner, speichert die Sicherung in der Gladys-Datenbank und startet die Integration neu. Da die Sicherung in der Datenbank liegt, ist sie in deinen [Gladys-Backups](/de/docs/using-gladys/backups/) enthalten.
+
+Startet Gladys die Matter-Integration und findet den Ordner `matter` leer, aber eine Sicherung in der Datenbank, stellt sie den Controller automatisch wieder her. Nach einer Wiederherstellung von Gladys auf einem neuen Rechner sind deine Matter-Geräte wieder da, ohne erneut gekoppelt zu werden.
 
 ## Beispiel: Deine Klimaanlage über das Dashboard steuern
 

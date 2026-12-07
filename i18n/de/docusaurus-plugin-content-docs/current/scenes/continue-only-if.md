@@ -26,3 +26,5 @@ Mit der Bedingung `kitchen temperature sensor <20°C` sieht das so aus:
 In dieser Aktion kannst du Variablen einfügen und mathematische Funktionen verwenden.
 
 Siehe [Verfügbare mathematische Funktionen](/de/docs/scenes/math-functions).
+
+Du kannst auch den Wert des Geräts vergleichen, das die Szene ausgelöst hat, siehe [Szenenvariablen](/de/docs/scenes/variables).

@@ -13,7 +13,7 @@ You must have configured a camera, see [the documentation](/docs/integrations/ca
 
 ## Configuration
 
-Go to the Gladys Assistant dashboard, then click on the "Edit" button.
+Open the dashboard and [add a widget](/docs/dashboard/intro#edit-the-dashboard).
 
 Select the "Camera" widget:
 

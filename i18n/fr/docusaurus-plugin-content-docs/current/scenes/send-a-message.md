@@ -35,3 +35,5 @@ Ensuite, plus loin dans la scène, vous pouvez ajouter une action "Envoyer un me
 </div>
 
 Lorsque la scène s'exécutera, vous devriez récupérer la valeur dans votre message 🥳
+
+Voir les [variables de scène](/fr/docs/scenes/variables) pour tout ce que vous pouvez insérer, dont l'appareil qui a déclenché la scène.

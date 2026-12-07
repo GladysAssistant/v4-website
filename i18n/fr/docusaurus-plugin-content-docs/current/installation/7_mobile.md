@@ -37,3 +37,31 @@ Il est très simple d'installer Gladys sur un appareil iOS (autant un iPhone qu'
 4. Donnez un nom à l'application, et appuyez sur "Ajouter".
 
 C'est bon, vous avez installé Gladys sur votre téléphone !
+
+## Utiliser Gladys sur votre téléphone
+
+En dessous de 768 pixels de large (ou sur un téléphone tenu en paysage), Gladys passe à une mise en page pensée pour le doigt : grandes zones tactiles, champs qui ne font pas zoomer l'iPhone, rien qui défile sur le côté, rien de supprimé en un seul appui, et une confirmation avant de perdre des changements non enregistrés, geste « retour » du téléphone compris. Sur ordinateur, rien ne change.
+
+### Tableau de bord
+
+Depuis Gladys 5.3.6, le contenu d'un tableau de bord se modifie depuis le tableau de bord lui-même, et chaque changement est enregistré tout de suite, avec « Annuler ».
+
+- Un appui long sur un widget ouvre son menu : ajouter des appareils, les renommer et les réordonner, déplacer ou retirer le widget, modifier la disposition.
+- Le « + » en bas de l'écran ajoute un appareil ou un widget.
+- Sur la page d'un appareil, « Ajouter à un tableau de bord » vous laisse choisir le tableau de bord.
+
+L'éditeur de disposition reste pour la disposition : un bouton « Déplacer vers… » déplace un widget vers n'importe quelle colonne de n'importe quelle section, et « Réorganiser » replie les widgets pour réarranger vite un long tableau de bord (depuis Gladys 5.3.3). Les panneaux de modification montent depuis le bas de l'écran. Voir [Tableau de bord](/fr/docs/dashboard/intro).
+
+### Scènes
+
+La liste des scènes a une recherche, des pastilles d'étiquettes, et une ligne par scène avec sa dernière exécution et un bouton pour la lancer. Glissez une scène vers la gauche pour la désactiver ou la dupliquer. L'éditeur est une chronologie numérotée (« Quand », puis « Alors »), et chaque déclencheur, action ou condition s'ouvre dans un panneau avec le même formulaire que sur ordinateur. Voir [Scènes](/fr/docs/scenes/intro).
+
+### Appareils, maisons et zones
+
+- La page [Appareils](/fr/docs/using-gladys/devices), les pages d'appareil et les onglets « Appareils » et « Découverte » des intégrations montrent une ligne par appareil. Un appui ouvre l'appareil dans un panneau.
+- [Maisons et pièces](/fr/docs/using-gladys/houses-and-rooms) : les pièces s'ajoutent avec des suggestions de pièces courantes, « Utiliser ma position actuelle » place la maison, et le code d'alarme se tape sur un pavé numérique.
+- [Plans et zones](/fr/docs/using-gladys/map) : la carte occupe tout l'écran. Touchez pour placer une zone, faites-la glisser pour la déplacer, faites glisser sa poignée pour la redimensionner. Deux boutons la placent à votre position ou sur votre maison.
+
+### Paramètres
+
+[Sessions](/fr/docs/using-gladys/sessions), [Sauvegardes](/fr/docs/using-gladys/backups), [Tâches en arrière-plan](/fr/docs/using-gladys/background-jobs), [Paramètres système](/fr/docs/using-gladys/system-settings), services et clés Open API sont des listes de lignes. Révoquer une session, restaurer une sauvegarde, redémarrer ou éteindre l'hôte demande d'abord une confirmation. La première configuration est aussi pensée pour le téléphone : cinq étapes en plein écran avec une barre de progression.

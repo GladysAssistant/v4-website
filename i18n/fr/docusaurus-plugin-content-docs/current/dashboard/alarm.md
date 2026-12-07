@@ -35,6 +35,8 @@ Il y a 2 paramètres à définir dans les paramètres de la maison ("Paramètres
 
 Maintenant, il va falloir dire à Gladys ce que le mode alarme va faire.
 
+Les six déclencheurs d'alarme sont décrits dans [Déclencheurs de l'alarme](/fr/docs/scenes/alarm-trigger).
+
 La première scène à créer, c'est une scène qui se déclenchera quand l'armement de l'alarme est en cours.
 
 Par exemple, vous pouvez vous envoyer un message Telegram quand l'alarme est en cours d'armement, ou faire un signal sonore dans la maison, faire clignoter les lumières, tout est possible !
@@ -80,6 +82,16 @@ Gladys vous demande cette information pour savoir quand elle devra "verrouiller"
 Je le précise sur cet écran, si vous voulez que votre tablette soit en plein-écran (et le reste), vous pouvez ajouter un paramètre à l'URL: `?fullscreen=force`.
 
 Ce "plein écran forcé" n'a pas de rapport avec le mode tablette, l'un et l'autre sont entièrement indépendant.
+
+Pour configurer une tablette murale en une étape, ouvrez le menu « Mode tablette » et choisissez la maison de la tablette : Gladys affiche une URL prête à l'emploi, que vous pouvez copier. Utilisez-la comme page de démarrage de la tablette (dans Fully Kiosk, par exemple) :
+
+```
+/dashboard/<tableau>?tablet_mode_house=<maison>&fullscreen=force
+```
+
+À l'ouverture de la page, Gladys active le mode tablette pour cette maison, comme si vous aviez sauvegardé le menu vous-même. Vous pouvez laisser le paramètre dans l'URL indéfiniment : rouvrir la page ne change rien si la tablette est déjà en mode tablette. Le paramètre est ignoré sur un écran de moins de 768px et quand vous utilisez Gladys via Gladys Plus. Si la maison est inconnue, une erreur s'affiche sur le tableau de bord.
+
+Pour désactiver le mode tablette, ouvrez le menu « Mode tablette » sur cette tablette et choisissez « Mode tablette désactivé ». Retirez aussi le paramètre de l'URL, sinon il réactivera le mode tablette.
 
 Quand l'alarme sera armée, automatiquement Gladys ira chercher toutes les tablettes de la maison, et les verrouillera.
 

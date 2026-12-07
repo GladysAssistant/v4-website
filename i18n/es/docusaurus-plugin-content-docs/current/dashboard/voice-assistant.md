@@ -32,7 +32,7 @@ Sin Gladys Plus, el widget se muestra, pero el micrófono permanece desactivado.
 
 ## Añadir el widget a tu panel
 
-Ve al panel y haz clic en **Editar**.
+Abre el panel de control y [añade un widget](/es/docs/dashboard/intro#editar-el-panel).
 
 Añade un widget **Asistente de voz** y luego haz clic en **Guardar**.
 

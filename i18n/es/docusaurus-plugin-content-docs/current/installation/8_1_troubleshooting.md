@@ -101,7 +101,7 @@ Gladys guarda el historial de cada sensor. En **Configuración > Sistema**, redu
 
 ### ¿Cómo restauro una copia de seguridad?
 
-Con [Gladys Plus](/es/docs/plus/intro), Gladys se respalda cada día de forma cifrada. Para restaurar una copia, abre **Configuración > Copias de seguridad** y haz clic en **Restaurar copia de seguridad**. En una instalación nueva, elige **Restaurar copia de seguridad de Gladys Plus** en la pantalla de bienvenida. En ambos casos necesitas tu clave de copia de seguridad: aparece en **Configuración > Gladys Plus** de tu instancia actual, así que apúntala antes de necesitarla.
+Con [Gladys Plus](/es/docs/plus/intro), Gladys se respalda cada día de forma cifrada. Para restaurar una copia, abre **Configuración > Copias de seguridad** y haz clic en **Restaurar copia de seguridad**. En una instalación nueva, elige **Restaurar copia de seguridad de Gladys Plus** en la pantalla de bienvenida. En ambos casos necesitas tu clave de copia de seguridad: aparece en **Configuración > Gladys Plus** de tu instancia actual, así que apúntala antes de necesitarla. Más información: [Copias de seguridad de Gladys Plus](/es/docs/plus/backups).
 
 ¿Vas a sustituir la máquina en la que se ejecuta Gladys? Sigue la [guía para cambiar de máquina](/es/docs/installation/migrate): enumera lo que debes apuntar antes del cambio y recupera tus dispositivos Zigbee y Matter sin volver a emparejarlos.
 

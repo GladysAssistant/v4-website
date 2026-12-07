@@ -14,7 +14,7 @@ Puedes mostrar el tiempo de tu ubicación en el panel de control.
 
 ## Configuración
 
-Ve al panel de control y haz clic en "Editar".
+Abre el panel de control y [añade un widget](/es/docs/dashboard/intro#editar-el-panel).
 
 Añade un widget "Tiempo":
 

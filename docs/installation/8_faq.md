@@ -19,9 +19,9 @@ You can download them in one click from **Settings > System > Download logs**, w
 
 See the [troubleshooting page](/docs/installation/troubleshooting): it covers the most common problems, from a mini-PC that does not start from the USB drive to a forgotten password, a failed update or a Zigbee dongle that is not detected.
 
-### Who uses Gladys Assistant 4?
+### Who uses Gladys Assistant?
 
-Gladys Assistant v4 was released in [November 2020](/blog/lancement-gladys-assistant-4) and has been actively developed ever since, with a new release every few weeks.
+The current Gladys Assistant was born with version 4, released in [November 2020](/blog/lancement-gladys-assistant-4), and has been actively developed ever since, with a new release every few weeks. [Gladys Assistant 5](/blog/gladys-assistant-5) was released in August 2026.
 
 Gladys Assistant is installed by all types of users:
 

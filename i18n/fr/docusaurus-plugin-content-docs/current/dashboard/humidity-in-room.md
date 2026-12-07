@@ -17,7 +17,7 @@ Cela peut être un capteur de n'importe quel protocole (Zigbee, Matter, MQTT, pe
 
 ## Configuration
 
-Rendez-vous sur le tableau de bord, et cliquez sur "Éditer".
+Ouvrez le tableau de bord et [ajoutez un widget](/fr/docs/dashboard/intro#modifier-le-tableau-de-bord).
 
 Sélectionnez le widget "Humidité de la pièce", et cliquez sur le bouton +.
 

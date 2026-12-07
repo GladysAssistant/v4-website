@@ -17,15 +17,24 @@ Gladys Assistant est compatible avec Matter, et vous pouvez donc intégrer des a
 
 Gladys supporte les fonctionnalités suivantes :
 
-- **On/Off** : prises, lumières, climatisation, chauffage, ventilateurs, etc.
+- **On/Off** : prises, lumières, interrupteurs, etc.
 - **Lumières** : gestion de la luminosité et des couleurs.
 - **Volets roulants / rideaux** : monter, descendre, pause + réglage de la position.
-- **Thermostats** : réglage de la température cible.
-- **Climatisations** : réglage de la température cible.
+- **Thermostats** : lecture de la température et réglage de la température cible.
+- **Climatisations** : température cible et mode.
+- **Ventilateurs** : marche/arrêt, vitesse, oscillation, vent et sens du flux d'air.
+- **Serrures** : verrouiller, déverrouiller et état.
+- **Aspirateurs robots** : état, retour à la base, mode de fonctionnement et mode de nettoyage.
+- **Boutons et interrupteurs** : appuis sur les boutons.
+- **Capteurs d'ouverture, de fuite et de pluie**
 - **Capteurs de mouvement**
 - **Capteurs de luminosité**
 - **Capteurs de température**
 - **Capteurs d’humidité**
+- **Capteurs de qualité de l'air** : PM2.5, PM10, dioxyde de carbone (CO2), dioxyde d'azote (NO2), composés organiques volatils (COV) et formaldéhyde.
+- **Filtres HEPA** : durée de vie restante du filtre.
+- **Énergie** : puissance, tension, courant et consommation d'énergie cumulée.
+- **Batterie** : niveau de batterie.
 
 Si vous avez un appareil qui n'est pas encore géré, n'hésitez pas à venir en parler sur le [forum](https://community.gladysassistant.com/) et nous ajouterons la compatibilité.
 
@@ -117,6 +126,14 @@ Sur cet onglet, vous retrouvez tous les appareils Matter appairés, et ceux que 
 ![Enregistrer l'appareil Matter dans Gladys](../../../../../static/img/docs/fr/configuration/matter/save-matter-device-to-gladys.png)
 
 Une fois l'appareil ajouté, vous pouvez l'utiliser sur votre tableau de bord et dans les scènes.
+
+## Sauvegarder et restaurer le contrôleur
+
+Les données du contrôleur Matter (les clés qui permettent à Gladys de piloter vos appareils appairés) sont stockées dans un dossier `matter` à côté de la base de données de Gladys. Si vous les perdez, vous devrez appairer de nouveau tous vos appareils.
+
+Pour l'éviter, Gladys sauvegarde le contrôleur **tous les jours à 4 h du matin** : elle arrête brièvement l'intégration Matter, compresse le dossier, stocke la sauvegarde dans la base de données de Gladys, puis redémarre l'intégration. Comme la sauvegarde est dans la base de données, elle est incluse dans vos [sauvegardes Gladys](/fr/docs/using-gladys/backups/).
+
+Quand Gladys démarre l'intégration Matter et trouve le dossier `matter` vide mais une sauvegarde dans sa base de données, elle restaure automatiquement le contrôleur. Après une restauration de Gladys sur une nouvelle machine, vos appareils Matter reviennent sans être appairés de nouveau.
 
 ## Exemple : Contrôler votre climatisation sur le tableau de bord
 

@@ -11,4 +11,4 @@ Le scénario sera déclenché quand l'utilisateur sélectionné part de la maiso
 
 ![Left home](../../../../../static/img/docs/fr/scenes/left-home/left-home.png)
 
-Par rapport à la gestion de la présence, il est possible de définir la présence [en Bluetooth](/fr/docs/integrations/bluetooth) ou [dans une scène](/fr/docs/scenes/user-presence).
+Par rapport à la gestion de la présence, il est possible de définir la présence [en Bluetooth](/fr/docs/integrations/bluetooth) ou [dans une scène](/fr/docs/dashboard/user-presence).

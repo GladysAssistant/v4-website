@@ -680,6 +680,26 @@ function PaymentSuccessContent() {
               </Translate>
             </Feature>
             <Feature
+              icon="link"
+              title={translate({
+                id: "paymentSuccess.features.mcp.title",
+                message: "MCP server",
+              })}
+              links={[
+                {
+                  to: "/docs/integrations/mcp/",
+                  label: translate({
+                    id: "paymentSuccess.features.mcp.link",
+                    message: "MCP guide",
+                  }),
+                },
+              ]}
+            >
+              <Translate id="paymentSuccess.features.mcp.text">
+                Connect your favorite AI assistant to your smart home.
+              </Translate>
+            </Feature>
+            <Feature
               icon="database"
               plusOnly
               title={translate({
@@ -733,27 +753,6 @@ function PaymentSuccessContent() {
               <Translate id="paymentSuccess.features.ai.text">
                 Talk to your home in plain language, with open-weight AI models
                 hosted in France.
-              </Translate>
-            </Feature>
-            <Feature
-              icon="link"
-              plusOnly
-              title={translate({
-                id: "paymentSuccess.features.mcp.title",
-                message: "MCP server",
-              })}
-              links={[
-                {
-                  to: "/docs/integrations/mcp/",
-                  label: translate({
-                    id: "paymentSuccess.features.mcp.link",
-                    message: "MCP guide",
-                  }),
-                },
-              ]}
-            >
-              <Translate id="paymentSuccess.features.mcp.text">
-                Connect your favorite AI assistant to your smart home.
               </Translate>
             </Feature>
             {language === "fr" && (

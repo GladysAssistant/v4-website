@@ -113,6 +113,32 @@ Voilà! Deine Kamera sollte jetzt sichtbar sein.
 
 ![Eine Kamera zu Gladys Assistant hinzufügen](../../../../../static/img/docs/en/configuration/camera/camera-step-8.jpg)
 
+## Eine motorisierte Kamera bewegen (PTZ)
+
+Eine motorisierte Kamera (Schwenken, Neigen, Zoom) kann seit Gladys 4.86 von Gladys aus bewegt werden. Gladys steuert den Motor nicht von allein: Das Kamera-Gerät muss Bewegungsfunktionen bereitstellen, was von einem [MQTT-Gerät](/de/docs/integrations/mqtt) kommt, das für eine Kamera mit diesen Funktionen eingerichtet ist, oder von einer Integration, die sie veröffentlicht. Eine Kamera, die nur mit ihrer RTSP-URL hinzugefügt wurde, hat kein PTZ.
+
+Wenn das Kamera-Gerät diese Funktionen hat:
+
+- erscheint in der Live-Ansicht des [Kamera-Widgets](/de/docs/dashboard/camera) oben rechts ein Steuerkreuz mit einer Stopp-Taste, Zoom-Tasten und einer Auswahl „Presets...“. Halte einen Pfeil gedrückt, um die Kamera zu bewegen, und lass los, um sie zu stoppen. Sie werden nur während des Streamings angezeigt, und du kannst sie mit der Option „Kamerasteuerung anzeigen (PTZ)“ des Widgets ausblenden;
+- zeigt im Widget „Geräte“ eines Raums die Funktion „Kamerabewegung (PTZ)“ dieselben Tasten, und die Funktion „Kamera-Preset“ eine Liste von Positionen;
+- kann eine Szene mit der Aktion „Gerätewert setzen“ ein Preset aufrufen, zum Beispiel um die Kamera auf die Tür zu richten, wenn du das Haus verlässt.
+
+Es werden nur die Bewegungen angezeigt, die die Kamera unterstützt. Presets sind gespeicherte Positionen, die du benannt hast („Eingang“, „Garten“): Sie werden an der Kamera oder in der Integration angelegt, nicht in Gladys.
+
+## Eine Kamera ausschalten (privater Modus)
+
+Statt eine Kamera zu löschen, kannst du sie ausschalten und ihre Konfiguration, ihr Dashboard-Widget und ihren Verlauf behalten. Eine ausgeschaltete Kamera wird nicht mehr abgefragt, sodass eine abgesteckte Saisonkamera die Logs nicht mehr mit Fehlern füllt, und Gladys zeigt und speichert kein Bild von ihr und startet keinen Live-Stream. Das zuletzt bekannte Bild wird ebenfalls nicht mehr angezeigt.
+
+- Eine mit der RTSP-Integration hinzugefügte Kamera hat die Funktion „Kamera aktiviert“: einen Schalter, den du im Widget „Geräte“ ihres Raums und auf der Geräteseite findest.
+- Eine Szene kann sie mit der Aktion „Gerätewert setzen“ aus- und einschalten, zum Beispiel für den privaten Modus, wenn alle nach Hause kommen, und zum Wiedereinschalten, wenn das Haus leer wird.
+- Auf dem Dashboard zeigt das Widget einer ausgeschalteten Kamera statt des Bildes einen Hinweis.
+
+Der Zustand gilt auf Seiten von Gladys: Er schaltet nicht die Stromversorgung der Kamera ab. Um den Strom zu kappen, nutze die smarte Steckdose, die sie versorgt. Eine MQTT-Kamera oder die Kamera einer Integration hat diesen Schalter nur, wenn ihr Gerät die Funktion „Kamera aktiviert“ deklariert.
+
+## Deine Kameras aus der Ferne ansehen
+
+Wenn du Gladys über [Gladys Plus](/de/plus/) außerhalb deines Zuhauses öffnest, läuft der Live-Stream über Gladys Plus, Ende-zu-Ende-verschlüsselt. Das Kamera-Streaming aus der Ferne ist nur im Plus-Tarif enthalten, siehe [die Tarife](/de/docs/plus/plans): Mit einem anderen Tarif bietet das Widget an, den Tarif zu wechseln. Die Video-Bandbreite ist pro Monat begrenzt, und der Live-Stream stoppt, wenn das Limit erreicht ist. Zu Hause im lokalen Netzwerk bleibt der Stream lokal, egal welchen Tarif du hast.
+
 ## Gladys Assistant per Nachricht um ein Kamerabild bitten
 
 Gehe zum Tab „Chat“ und frag Gladys: „Zeig mir die Kamera im XXXX“ (wobei XXXX der Raum ist, in dem sich die Kamera befindet).

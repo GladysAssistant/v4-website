@@ -61,6 +61,8 @@ export function snapshotFromStoreIndex(index) {
       cover_url: integration.cover_url,
       categories: integration.categories || [],
       transports: integration.manifest.transports || [],
+      keywords: integration.manifest.keywords || [],
+      countries: integration.countries || [],
       stars: integration.github ? integration.github.stars : 0,
       first_seen_at: integration.first_seen_at || null,
       pushed_at: integration.github ? integration.github.pushed_at : null,
@@ -98,6 +100,7 @@ export function buildCatalog(locale, community = snapshot) {
     categories: item.categories,
     transports: item.transports,
     gladysPlus: Boolean(item.gladysPlus),
+    keywords: [],
     author: null,
     firstSeenAt: null,
     pushedAt: null,
@@ -117,6 +120,9 @@ export function buildCatalog(locale, community = snapshot) {
         : item.repo_url,
       categories: item.categories || [],
       transports: item.transports || [],
+      // Search-only terms declared by the author (brands, models, synonyms),
+      // absent from snapshots written before the field was kept.
+      keywords: item.keywords || [],
       gladysPlus: false,
       author: {
         login: item.store_slug.split("/")[0],
@@ -132,7 +138,11 @@ export function buildCatalog(locale, community = snapshot) {
     ...item,
     searchName: normalize(item.name),
     searchText: normalize(
-      [item.description, item.author ? item.author.login : "Gladys"].join(" ")
+      [
+        item.description,
+        item.author ? item.author.login : "Gladys",
+        ...item.keywords,
+      ].join(" ")
     ),
   }));
 }

@@ -11,4 +11,4 @@ Dieser Auslöser wird aktiviert, wenn der ausgewählte Benutzer nach Hause kommt
 
 ![Zurück zu Hause](../../../../../static/img/docs/en/scenes/back-at-home/back-at-home.png)
 
-Wie du die Anwesenheit eines Benutzers zu Hause festlegst, erfährst du in unserem Tutorial zur [Bluetooth-Anwesenheit](/de/docs/integrations/bluetooth). Alternativ kannst du die Anwesenheit auch [in einer Szene](/de/docs/scenes/user-presence) setzen.
+Wie du die Anwesenheit eines Benutzers zu Hause festlegst, erfährst du in unserem Tutorial zur [Bluetooth-Anwesenheit](/de/docs/integrations/bluetooth). Alternativ kannst du die Anwesenheit auch [in einer Szene](/de/docs/dashboard/user-presence) setzen.

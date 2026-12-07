@@ -28,3 +28,17 @@ Dans notre cas, nous voulons que la scène soit exécutée si "La température s
 Suivant le type d'appareil que vous sélectionnez dans ce déclencheur, l'interface s'adapte. Par exemple, si vous voulez exécuter une scène "quand la lumière de la cuisine s'allume", votre interface ressemblera à ça :
 
 ![Déclencher une scène lorsque l'état d'un appareil change](../../../../../static/img/docs/fr/scenes/device-state-changed-trigger/device-state-changed-trigger-4.jpg)
+
+## Surveiller plusieurs appareils
+
+Vous pouvez sélectionner plusieurs fonctionnalités du même type dans un même déclencheur : la scène démarre dès que l'une d'elles remplit la condition. Par exemple, un seul déclencheur peut surveiller tous les capteurs d'ouverture de la maison.
+
+Pour savoir quel appareil a lancé la scène, utilisez les variables du déclencheur (nom de l'appareil, nom de la fonctionnalité, nouvelle valeur, valeur précédente) : voir les [variables de scène](/fr/docs/scenes/variables).
+
+## Réagir à n'importe quel changement
+
+Au lieu d'une condition sur la valeur, vous pouvez cocher « Démarrer la scène à chaque changement d'état, quelle que soit la valeur ». La scène démarre alors quand l'appareil envoie sa première valeur, ou une valeur différente de la précédente, y compris les petites variations d'un capteur. Cette option n'est pas proposée pour les fonctionnalités qui se comportent déjà comme un évènement, comme un clic de bouton ou une sonnette.
+
+## Attendre avant de lancer la scène
+
+Cochez « Exécuter la scène après que la condition ait été valide pendant : » et saisissez une durée en secondes ou en minutes. La scène ne se lance que si la condition reste valide pendant toute la durée. Par exemple : lancer la scène si la porte est restée ouverte 30 secondes. Cette option n'est pas disponible avec « à chaque changement d'état ».

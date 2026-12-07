@@ -157,8 +157,6 @@ Deine alte App und deine alten Wiederherstellungscodes funktionieren nicht mehr,
 
 Um deinen Zugriff zurückzubekommen, öffnet ein Administrator deiner Gladys deine Instanz **lokal** und geht zu **Einstellungen > Benutzer**. Unter deinem Benutzer prüft er im Abschnitt **„Fernzugriff · Gladys Plus“**, ob die Fingerabdrücke deiner neuen Schlüssel mit denen auf deiner Gladys-Plus-Seite übereinstimmen, und aktiviert dann den Schalter **„Autorisiert“**.
 
-## Kontakt
+## Immer noch nicht gelöst?
 
-Keine der Lösungen oben hat funktioniert? Schreib uns an [hello@gladysassistant.com](mailto:hello@gladysassistant.com) **von der E-Mail-Adresse deines Gladys-Plus-Kontos**, damit wir dein Konto zuordnen können, und sag uns, was du bereits versucht hast.
-
-Du kannst deine Frage auch im [Community-Forum](https://community.gladysassistant.com/) stellen.
+Keine der Lösungen oben hat funktioniert? Stell deine Frage im [Community-Forum](https://community.gladysassistant.com/) und sag uns, was du bereits versucht hast. Veröffentliche dort niemals dein Passwort, deine Wiederherstellungscodes oder einen 2FA-Code.

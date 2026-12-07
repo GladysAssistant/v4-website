@@ -9,7 +9,7 @@ Nous proposons l'Open API Gladys Plus pour permettre aux utilisateurs Gladys Plu
 
 ## Pré-requis
 
-Il faut être utilisateur Gladys Plus pour pouvoir utiliser l'Open API
+Il faut être utilisateur Gladys Plus pour pouvoir utiliser l'Open API. Elle est incluse dans les offres Lite et Plus, voir [Les offres Lite et Plus](/fr/docs/plus/plans).
 
 Vous pouvez souscrire à Gladys Plus [ici](/fr/plus).
 
@@ -121,3 +121,16 @@ Il est aussi possible d'ajouter le shortcut à votre écran d'accueil pour lance
 Sinon, il est possible d'utiliser l'Open API pour envoyer des valeurs de capteur avec Owntracks.
 
 [Lire le tutoriel sur Owntracks dans la documentation](/fr/docs/integrations/owntracks)
+
+## Autres routes
+
+La même clé d'API ouvre quelques autres routes. Remplacez `YOUR_OPEN_API_KEY` par votre clé.
+
+| Route | Usage |
+| --- | --- |
+| `POST /v1/api/device/state/YOUR_OPEN_API_KEY` | Envoyer une valeur de capteur, décrit plus haut. |
+| `POST /v1/api/owntracks/YOUR_OPEN_API_KEY` | Recevoir les positions envoyées par l'application OwnTracks. Voir le [tutoriel OwnTracks](/fr/docs/integrations/owntracks). |
+| `POST`, `GET` ou `DELETE /v1/api/mcp/YOUR_OPEN_API_KEY` | L'adresse du serveur MCP, utilisée par les agents IA. Voir la [documentation MCP](/fr/docs/integrations/mcp). |
+| `POST` ou `GET /v1/api/external-integration/YOUR_OPEN_API_KEY/SELECTOR/WEBHOOK_KEY` | Webhooks entrants d'une [intégration externe](/fr/docs/dev/external-integrations) : un service tiers appelle cette URL, et Gladys relaie la requête à l'intégration. |
+
+Vous ne construisez normalement pas vous-même les URL des webhooks : Gladys les affiche dans l'intégration qui les utilise. Pour un webhook, c'est l'instance qui répond à l'appel : si votre Gladys est hors ligne ou ne répond pas à temps, Gladys Plus répond par un 200 vide.

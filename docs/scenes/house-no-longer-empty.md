@@ -13,7 +13,7 @@ You can also use it in a scene to continue only if the house is not empty.
 
 ![House is no longer empty](../../static/img/docs/en/scenes/house-no-longer-empty/house-no-longer-empty.png)
 
-To set user presence at home, you can read our tutorial on [Bluetooth presence](/docs/integrations/bluetooth) or set presence [in scene](/docs/scenes/user-presence).
+To set user presence at home, you can read our tutorial on [Bluetooth presence](/docs/integrations/bluetooth) or set presence [in scene](/docs/dashboard/user-presence).
 
 ## In a scene
 

@@ -17,7 +17,7 @@ This can be a sensor of any protocol (Zigbee, Matter, MQTT, whatever), and have 
 
 ## Configuration
 
-Go to the dashboard, and click "Edit".
+Open the dashboard and [add a widget](/docs/dashboard/intro#edit-the-dashboard).
 
 Select the "Room humidity" widget, and click the + button.
 

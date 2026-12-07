@@ -51,6 +51,8 @@ docker run -d \
 -v /etc/TZ:/etc/timezone:ro \
 -v /etc/localtime:/etc/localtime:ro \
 -v /dev:/dev \
+-v /run/udev:/run/udev:ro \
+-v /run/dbus:/run/dbus:ro \
 gladysassistant/gladys:v5
 ```
 

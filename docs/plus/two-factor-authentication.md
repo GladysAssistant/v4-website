@@ -157,8 +157,6 @@ Your old app and your old recovery codes don't work anymore, and you are notifie
 
 To get your access back, an admin of your Gladys opens your instance **locally** and goes to **Settings > Users**. Under your user, in the **"Remote access · Gladys Plus"** section, they check that the fingerprints of your new keys match the ones displayed on your Gladys Plus page, then turn on the **"Authorized"** switch.
 
-## Contact us
+## Still stuck?
 
-None of the solutions above worked? Write to us at [hello@gladysassistant.com](mailto:hello@gladysassistant.com) **from the email address of your Gladys Plus account**, so that we can identify your account, and tell us what you already tried.
-
-You can also ask your question on the [community forum](https://community.gladysassistant.com/).
+None of the solutions above worked? Ask your question on the [community forum](https://community.gladysassistant.com/) and tell us what you already tried. Never post your password, your recovery codes or a 2FA code there.

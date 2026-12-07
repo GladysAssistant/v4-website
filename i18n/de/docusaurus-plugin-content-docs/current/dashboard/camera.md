@@ -13,7 +13,7 @@ Du musst eine Kamera konfiguriert haben, siehe [die Dokumentation](/de/docs/inte
 
 ## Konfiguration
 
-Öffne das Dashboard von Gladys Assistant und klicke auf die Schaltfläche „Bearbeiten“.
+Öffne das Dashboard und [füge ein Widget hinzu](/de/docs/dashboard/intro#das-dashboard-bearbeiten).
 
 Wähle das Widget „Kamera“:
 

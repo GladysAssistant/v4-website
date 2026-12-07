@@ -205,7 +205,7 @@ Primero haz clic en el primer botón para calcular el consumo a partir de los í
 
 ### Paso 7: Mostrar tu consumo en el panel
 
-En tu panel, ahora puedes añadir un nuevo widget "Consumo de energía":
+En tu panel, ahora puedes añadir un nuevo widget "Consumo de energía" (consulta [la página del widget](/es/docs/dashboard/energy-consumption) para ver todas sus opciones):
 
 ![Widget de energía en el panel](../../../../../static/img/docs/en/configuration/energy-monitoring/dashboard-energy-widget.png)
 
@@ -227,14 +227,14 @@ El widget «Precio de la electricidad» muestra, para el contrato que elijas, el
 
 ![El widget de precio de la electricidad en el panel](../../../../../static/img/docs/en/configuration/energy-monitoring/energy-price-widget.webp)
 
-Funciona con cualquier contrato, sea cual sea su proveedor o su país, y se actualiza cada 5 minutos.
+Funciona con cualquier contrato, sea cual sea su proveedor o su país, y se actualiza cada 5 minutos. Consulta [la página del widget «Precio de la electricidad»](/es/docs/dashboard/energy-price).
 
 ### Paso 9: Usar el precio en tus escenas
 
 Dos bloques de escena usan tu contrato:
 
-- el disparador **«Cambio de precio de la electricidad»** inicia una escena en cuanto cambia el precio del kWh (o el tramo tarifario) del contrato, por ejemplo al pasar de horas valle a horas punta;
-- la acción **«Condición sobre el precio de la electricidad»** solo deja continuar la escena si el precio actual es inferior, superior o igual al umbral elegido.
+- el [disparador](/es/docs/scenes/energy-price-trigger) **«Cambio de precio de la electricidad»** inicia una escena en cuanto cambia el precio del kWh (o el tramo tarifario) del contrato, por ejemplo al pasar de horas valle a horas punta;
+- la [acción](/es/docs/scenes/energy-price-condition) **«Condición sobre el precio de la electricidad»** solo deja continuar la escena si el precio actual es inferior, superior o igual al umbral elegido.
 
 Por ejemplo, para poner en marcha el lavavajillas en cuanto la electricidad se abarata:
 

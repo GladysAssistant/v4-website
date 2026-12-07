@@ -42,9 +42,35 @@ Gladys Assistant integrates an MCP server that enables your compatible AI agents
   - VOC (volatile organic compounds)
   - volume
 - 📷 View your cameras and describe what it sees (if your client is compatible)
-- 💡 Turn lights on/off
+- 💡 Turn lights on/off, and set their brightness, color and color temperature
 - 🔌 Control switches and outlets
-- 🎬 Launch scenes
+- 🪟 Open, close, stop or set the position of shutters and curtains
+- 🎬 Launch scenes, and create new ones (they get the "AI" tag so you can find them)
+- 🔋 Get the battery level of your battery-powered devices
+- ⚡ Get the energy consumption (kWh) or its cost over a period, with a daily, monthly or yearly breakdown
+- 🌤️ Get the weather at home: current conditions, forecast and weather alerts
+- 🧪 Write a value to an MQTT virtual sensor
+- 🌐 Read a public web page (opening hours, schedules...)
+- 🕐 Compare times (is it between 8:00 and 18:00?) instead of guessing them
+
+### The tools exposed to the agent
+
+| Tool | What it does |
+| --- | --- |
+| `device.get-state` | Last state of a type of device, or of a room |
+| `device.get-history` | History of the states of a device |
+| `device.turn-on-off` | Turn devices on or off |
+| `device.set-light` | Set the brightness, color and color temperature of lights, by device or by room |
+| `device.set-shutter` | Open, close, stop shutters and curtains, or set their position (0-100%) |
+| `device.get-battery-levels` | Battery level, in percent, of the battery-powered devices |
+| `device.get-energy-consumption` | Consumption or cost of an energy monitoring device over a date range |
+| `sensor.set-state` | Write a value to an MQTT virtual sensor (only MQTT virtual devices) |
+| `camera.get-image` | Image of a camera |
+| `scene.start` | Start a scene |
+| `scene.create` | Create a scene from triggers and actions |
+| `weather.get` | Weather at the home location |
+| `web.fetch` | Text of a public web page (HTTP/HTTPS URLs only) |
+| `time.compare-times` | Compare the current time (or another time) with time ranges |
 
 ## System Architecture
 
@@ -87,6 +113,12 @@ You can revoke this key at any time if needed.
 ### Internet Access with Gladys Plus
 
 If you want to use agents that require a public URL (Mistral Le Chat), you can go through Gladys Plus.
+
+:::note
+
+The remote MCP access through Gladys Plus is included in the Lite plan of Gladys Plus: see [the Gladys Plus plans](/docs/plus/plans/).
+
+:::
 
 #### URL
 

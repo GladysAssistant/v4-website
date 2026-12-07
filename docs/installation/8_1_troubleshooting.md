@@ -101,7 +101,7 @@ Gladys keeps the history of every sensor. In **Settings > System**, lower **Keep
 
 ### How do I restore a backup?
 
-With [Gladys Plus](/docs/plus/intro), Gladys is backed up every day, encrypted. To restore a backup, open **Settings > Backups** and click on **Restore backup**. On a new installation, choose **Gladys Plus backup restore** on the welcome screen. In both cases you need your backup key: it is shown in **Settings > Gladys Plus** of your current instance, so write it down before you need it.
+With [Gladys Plus](/docs/plus/intro), Gladys is backed up every day, encrypted. To restore a backup, open **Settings > Backups** and click on **Restore backup**. On a new installation, choose **Gladys Plus backup restore** on the welcome screen. In both cases you need your backup key: it is shown in **Settings > Gladys Plus** of your current instance, so write it down before you need it. How backups work: [Gladys Plus backups](/docs/plus/backups).
 
 Replacing the machine that runs Gladys? Follow the [move to a new machine guide](/docs/installation/migrate): it lists what to write down before the switch, and brings back your Zigbee and Matter devices without pairing them again.
 
