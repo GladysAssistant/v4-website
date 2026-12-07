@@ -203,7 +203,7 @@ function PricingTable({ language }) {
     }),
     translate({
       id: "gladysPlusPage.v2.feature.family",
-      message: "Accounts for the whole family",
+      message: "Accounts for the whole family, at no extra cost",
     }),
   ];
 

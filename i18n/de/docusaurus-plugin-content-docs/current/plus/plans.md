@@ -16,7 +16,7 @@ Gladys Plus gibt es in zwei Tarifen: **Lite** und **Plus**. Plus enthält alles 
 - [Google Home](/de/docs/integrations/google-home) und Amazon Alexa.
 - Die [Open API](/de/docs/plus/open-api).
 - Der [MCP-Server](/de/docs/integrations/mcp).
-- Konten für die ganze Familie: [lade die Menschen in deinem Zuhause ein](/de/docs/plus/account).
+- Konten für die ganze Familie, ohne Zusatzkosten: [lade die Menschen in deinem Zuhause ein](/de/docs/plus/account).
 
 ### Plus
 

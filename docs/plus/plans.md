@@ -16,7 +16,7 @@ Gladys Plus comes in two plans: **Lite** and **Plus**. Plus includes everything 
 - [Google Home](/docs/integrations/google-home) and Amazon Alexa.
 - The [Open API](/docs/plus/open-api).
 - The [MCP server](/docs/integrations/mcp).
-- Accounts for the whole family: [invite the people of your home](/docs/plus/account).
+- Accounts for the whole family, at no extra cost: [invite the people of your home](/docs/plus/account).
 
 ### Plus
 

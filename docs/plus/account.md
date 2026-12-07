@@ -5,7 +5,7 @@ description: "Manage your Gladys Plus account: invite family members, give admin
 sidebar_label: Account and subscription
 ---
 
-A Gladys Plus account is shared by the people of a home. It has one or more **users**, and one **subscription** (see [Lite and Plus plans](/docs/plus/plans)).
+A Gladys Plus account is shared by the people of a home. It has one or more **users**, and one **subscription** (see [Lite and Plus plans](/docs/plus/plans)). The price is per home, not per person: inviting the people of your home costs nothing more.
 
 Each user has a role on Gladys Plus:
 
@@ -24,7 +24,7 @@ Only a Gladys Plus administrator can invite. The easiest way is from your local 
 2. On the card of the Gladys user to invite, in the **"Remote access · Gladys Plus"** section, click on **"Invite to Gladys Plus"**.
 3. Enter the email address, choose the **"Role on Gladys Plus"** (administrator or user) and click on **"Send invitation"**.
 
-The person receives an email with a link to create their Gladys Plus account. This account is linked to the Gladys user automatically.
+The person receives an email with a link to create their Gladys Plus account. This account is linked to the Gladys user automatically. The person must create their account from this link: signing up on the [Gladys Plus page](/plus/) instead would create a separate account, with its own subscription.
 
 Once the person has created their account, an administrator of your Gladys must **authorize** their encryption keys, at home: in **Settings > Users**, check that the key fingerprints match the ones displayed on the person's Gladys Plus page, then turn on the **"Authorized"** switch. Until then, the person cannot control your Gladys remotely.
 

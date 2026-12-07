@@ -42,7 +42,7 @@ Cliquez sur « Supprimer », puis sur « Confirmer ». Supprimer un utilisateur 
 
 ## Accès à distance avec Gladys Plus
 
-Quand votre instance est connectée à Gladys Plus, la carte de chaque utilisateur affiche aussi un bloc « Accès à distance · Gladys Plus ». Pour contrôler Gladys depuis l'extérieur, une personne a besoin d'un compte Gladys Plus rattaché à son utilisateur Gladys, et un administrateur doit autoriser ses clés de chiffrement, ici, chez vous. Chaque utilisateur Gladys Plus a ses propres clés de chiffrement : les valider localement protège votre maison contre les attaques de l'homme du milieu. Personne, pas même les serveurs Gladys Plus, ne peut donner accès à votre instance sans cette validation.
+Quand votre instance est connectée à Gladys Plus, la carte de chaque utilisateur affiche aussi un bloc « Accès à distance · Gladys Plus ». Pour contrôler Gladys depuis l'extérieur, une personne a besoin d'un compte Gladys Plus rattaché à son utilisateur Gladys (inclus dans votre abonnement, sans surcoût par personne), et un administrateur doit autoriser ses clés de chiffrement, ici, chez vous. Chaque utilisateur Gladys Plus a ses propres clés de chiffrement : les valider localement protège votre maison contre les attaques de l'homme du milieu. Personne, pas même les serveurs Gladys Plus, ne peut donner accès à votre instance sans cette validation.
 
 Les statuts sont :
 

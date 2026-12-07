@@ -16,7 +16,7 @@ Gladys Plus existe en deux offres : **Lite** et **Plus**. L'offre Plus inclut to
 - [Google Home](/fr/docs/integrations/google-home) et Amazon Alexa.
 - L'[Open API](/fr/docs/plus/open-api).
 - Le [serveur MCP](/fr/docs/integrations/mcp).
-- Des comptes pour toute la famille : [invitez les personnes de votre foyer](/fr/docs/plus/account).
+- Des comptes pour toute la famille, sans surcoût : [invitez les personnes de votre foyer](/fr/docs/plus/account).
 
 ### Plus
 

@@ -153,6 +153,11 @@ const plusFaqEn = [
       "Lite covers encrypted remote access, an email alert when your Gladys goes offline, Google Home/Alexa, open REST API, an MCP server, and family accounts. Plus adds daily encrypted backups, remote camera streaming, Open-Weight AI models, and Enedis integration. See the pricing section for current rates in your region.",
   },
   {
+    question: "Is the price per user or per home?",
+    answer:
+      "Per home. One subscription covers your Gladys instance and everyone in your household, at no extra cost. Each person gets their own login and encryption keys, but they all share your subscription. Invite them from Settings → Users in your Gladys: they must create their account from the link in the invitation email, not by signing up on the Gladys Plus page, which would start a separate subscription.",
+  },
+  {
     question: "How do I activate Gladys Plus on my existing Gladys instance?",
     answer:
       "After subscribing, you receive an email with your activation link. Open your local Gladys instance, go to Settings → Gladys Plus, sign in with your email and password. No reset, no configuration lost.",
@@ -194,6 +199,11 @@ const plusFaqFr = [
     question: "Quelle différence entre la formule Lite et la formule Plus ?",
     answer:
       "Lite couvre l'accès distant chiffré, l'alerte email quand votre Gladys est hors ligne, Google Home/Alexa, l'API REST ouverte, le serveur MCP et les comptes famille. Plus ajoute les sauvegardes chiffrées, le streaming caméra, l'IA Open-Weight et Enedis. Voir la section tarifs pour les prix actuels dans votre région.",
+  },
+  {
+    question: "Le prix est-il par utilisateur ou par maison ?",
+    answer:
+      "Par maison. Un abonnement couvre votre instance Gladys et toutes les personnes de votre foyer, sans surcoût. Chacun a son propre identifiant et ses propres clés de chiffrement, mais tous partagent votre abonnement. Invitez-les depuis Paramètres → Utilisateurs dans votre Gladys : ils doivent créer leur compte depuis le lien de l'email d'invitation, pas en s'inscrivant sur la page Gladys Plus, ce qui démarrerait un abonnement séparé.",
   },
   {
     question:
@@ -246,6 +256,11 @@ const plusFaqDe = [
       "Lite umfasst verschlüsselten Fernzugriff, eine E-Mail-Warnung, wenn deine Gladys offline geht, Google Home/Alexa, offene REST-API, einen MCP-Server und Familienkonten. Plus bietet zusätzlich tägliche verschlüsselte Backups, Kamera-Streaming von unterwegs, Open-Weight-KI-Modelle und die Enedis-Integration. Die aktuellen Preise für deine Region findest du im Preisbereich.",
   },
   {
+    question: "Gilt der Preis pro Benutzer oder pro Zuhause?",
+    answer:
+      "Pro Zuhause. Ein Abonnement deckt deine Gladys-Instanz und alle Menschen in deinem Haushalt ab, ohne Zusatzkosten. Jede Person hat eigene Zugangsdaten und Verschlüsselungsschlüssel, aber alle teilen sich dein Abonnement. Lade sie in deiner Gladys unter Einstellungen → Benutzer ein: Sie müssen ihr Konto über den Link in der Einladungs-E-Mail erstellen, nicht über eine Anmeldung auf der Gladys-Plus-Seite, die ein separates Abonnement starten würde.",
+  },
+  {
     question:
       "Wie aktiviere ich Gladys Plus auf meiner bestehenden Gladys-Instanz?",
     answer:
@@ -288,6 +303,11 @@ const plusFaqEs = [
     question: "¿Qué diferencia hay entre el plan Lite y el plan Plus?",
     answer:
       "Lite incluye acceso remoto cifrado, una alerta por correo electrónico cuando tu Gladys se desconecta, Google Home/Alexa, API REST abierta, un servidor MCP y cuentas familiares. Plus añade copias de seguridad diarias cifradas, streaming de cámaras a distancia, modelos de IA Open-Weight y la integración con Enedis. Consulta la sección de precios para ver las tarifas actuales en tu región.",
+  },
+  {
+    question: "¿El precio es por usuario o por hogar?",
+    answer:
+      "Por hogar. Una suscripción cubre tu instancia de Gladys y a todas las personas de tu hogar, sin coste adicional. Cada persona tiene su propio acceso y sus propias claves de cifrado, pero todos comparten tu suscripción. Invítalos desde Configuración → Usuarios en tu Gladys: deben crear su cuenta desde el enlace del correo de invitación, no registrándose en la página de Gladys Plus, lo que iniciaría una suscripción aparte.",
   },
   {
     question: "¿Cómo activo Gladys Plus en mi instancia de Gladys actual?",
