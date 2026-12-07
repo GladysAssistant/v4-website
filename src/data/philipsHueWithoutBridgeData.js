@@ -9,7 +9,7 @@
 const philipsHueWithoutBridgeContent = {
   en: {
     meta: {
-      title: "Philips Hue Without the Bridge: Pair Hue Bulbs via Zigbee",
+      title: "Philips Hue Without a Bridge or Hub: Pair Hue Bulbs via Zigbee",
       description:
         "Use Philips Hue bulbs without a Hue Bridge: pair them directly with a Zigbee USB dongle through Zigbee2MQTT and control them locally with Gladys Assistant. What works, what you lose, and how to reset a Hue bulb.",
     },

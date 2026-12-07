@@ -5,21 +5,28 @@
 // The page combines a live widget (today's & tomorrow's Tempo colour, fetched
 // from our API) with evergreen explanatory content for SEO, and ties back to
 // Gladys' Tempo automation.
-
-export const TEMPO_API_URL =
-  "https://edf-tempo-api.gladysassistant.workers.dev/";
+//
+// December 2026: ~20k impressions in three months at position 10 but a 0.2%
+// CTR on "couleur tempo demain", "tempo edf couleur du jour", "tempo demain".
+// The colour of the day now goes into the served title and description (see
+// worker/edfTempo.js), the static title leads with "demain", and the page
+// answers "jours tempo restants" and "calendrier tempo" with the season's
+// counts and calendar (api-couleur-tempo.fr, RTE data).
+// Publication time checked in December 2026: RTE publishes tomorrow's colour
+// at 10:30 the day before (sometimes an early signal from 8am that doesn't
+// commit RTE); suppliers relay it at a time of their own.
 
 const edfTempoContent = {
   en: {
     meta: {
-      title: "EDF Tempo: today's colour (and tomorrow's), live",
+      title: "EDF Tempo colour today and tomorrow, live",
       description:
-        "Is today an EDF Tempo blue, white or red day? See the live Tempo colour of the day and tomorrow's colour, learn what each colour costs, and how to automate Tempo at home with Gladys.",
+        "Is tomorrow an EDF Tempo blue, white or red day? The live Tempo colour of today and tomorrow, the red and white days left this season, the season calendar, and how to automate Tempo with Gladys.",
     },
     hero: {
-      title: "EDF Tempo: what's the colour of the day?",
+      title: "EDF Tempo colour today and tomorrow",
       subtitle:
-        "The live Tempo colour for today and tomorrow, plus what each colour means for your electricity bill.",
+        "The live Tempo colour for today and tomorrow, the days left this season, and what each colour means for your electricity bill.",
     },
     widget: {
       todayLabel: "Today",
@@ -27,14 +34,33 @@ const edfTempoContent = {
       live: "Live",
       loading: "Loading…",
       error: "Tempo data is momentarily unavailable. Please try again later.",
-      tomorrowUnknownHint: "Published around 11am",
-      source: "Source: EDF, updated automatically",
+      tomorrowUnknownHint: "Published by RTE around 10:30am",
+      source: "Source: RTE, updated automatically",
       colors: {
         blue: { name: "Blue", hint: "Cheapest rate" },
         white: { name: "White", hint: "Intermediate rate" },
         red: { name: "Red", hint: "Most expensive rate" },
         unknown: { name: "Coming soon", hint: "Not published yet" },
       },
+    },
+    season: {
+      leftTitle: "EDF Tempo days left this season",
+      leftIntro: (season) =>
+        `How many red, white and blue days are left in the ${season} Tempo season (1 September to 31 August), today included in the days used:`,
+      leftIntroStatic:
+        "How many red, white and blue days are left in the current Tempo season (1 September to 31 August).",
+      colorDays: { red: "Red days", white: "White days", blue: "Blue days" },
+      colorNames: { red: "red", white: "white", blue: "blue" },
+      left: "left",
+      usedOf: (used, total) => `${used} used out of ${total}`,
+      calendarTitle: (season) => `Tempo calendar ${season}`,
+      calendarTitleStatic: "The Tempo calendar of the season",
+      calendarIntro:
+        "The colour of every day of the season so far, tomorrow included once RTE has published it. Today is outlined.",
+      weekdays: ["M", "T", "W", "T", "F", "S", "S"],
+      dayLabel: (d, name) => `${d}: ${name}`,
+      notYet: "not known yet",
+      source: "Source: api-couleur-tempo.fr, from the RTE data",
     },
     whatIs: {
       title: "What is the EDF Tempo option?",
@@ -75,7 +101,7 @@ const edfTempoContent = {
         "There are a maximum of 22 red days per year.",
         "They can only fall between 1 November and 31 March.",
         "They are weekdays only (never Saturdays, Sundays or public holidays).",
-        "Tomorrow's colour is published by EDF around 11am the day before, so you always know a red day is coming in advance.",
+        "Tomorrow's colour is published by RTE at 10:30am (Paris time) the day before, and relayed by EDF and the other suppliers, so you always know a red day is coming in advance.",
       ],
       outro:
         "On a red day, the smart move is to pre-heat earlier, avoid running heavy appliances during peak hours, and lean on any battery or water tank you've already heated on cheaper days.",
@@ -123,14 +149,14 @@ const edfTempoContent = {
 
   fr: {
     meta: {
-      title: "Tempo EDF : la couleur du jour (et de demain) en direct",
+      title: "Couleur Tempo demain et aujourd'hui (EDF), en direct",
       description:
-        "Aujourd'hui, jour Tempo bleu, blanc ou rouge ? Découvrez la couleur du jour EDF Tempo et celle de demain en direct, ce que coûte chaque couleur, et comment automatiser Tempo chez vous avec Gladys.",
+        "Demain, jour Tempo bleu, blanc ou rouge ? La couleur EDF Tempo du jour et de demain en direct, les jours rouges et blancs restants, le calendrier Tempo de la saison, et comment automatiser Tempo avec Gladys.",
     },
     hero: {
-      title: "Tempo EDF : quelle est la couleur du jour ?",
+      title: "Couleur Tempo demain et aujourd'hui",
       subtitle:
-        "La couleur Tempo du jour et de demain en direct, et ce que chaque couleur change sur votre facture d'électricité.",
+        "La couleur Tempo du jour et de demain en direct, les jours restants de la saison, et ce que chaque couleur change sur votre facture d'électricité.",
     },
     widget: {
       todayLabel: "Aujourd'hui",
@@ -138,14 +164,33 @@ const edfTempoContent = {
       live: "En direct",
       loading: "Chargement…",
       error: "Les données Tempo sont momentanément indisponibles. Réessayez plus tard.",
-      tomorrowUnknownHint: "Publiée vers 11h",
-      source: "Source : EDF, mis à jour automatiquement",
+      tomorrowUnknownHint: "Publiée par RTE vers 10h30",
+      source: "Source : RTE, mis à jour automatiquement",
       colors: {
         blue: { name: "Bleu", hint: "Tarif le plus bas" },
         white: { name: "Blanc", hint: "Tarif intermédiaire" },
         red: { name: "Rouge", hint: "Tarif le plus élevé" },
         unknown: { name: "Bientôt connue", hint: "Pas encore publiée" },
       },
+    },
+    season: {
+      leftTitle: "Jours Tempo restants cette saison",
+      leftIntro: (season) =>
+        `Combien de jours rouges, blancs et bleus reste-t-il sur la saison Tempo ${season} (du 1er septembre au 31 août) ? Aujourd'hui est compté dans les jours passés :`,
+      leftIntroStatic:
+        "Combien de jours rouges, blancs et bleus reste-t-il sur la saison Tempo en cours (du 1er septembre au 31 août) ?",
+      colorDays: { red: "Jours rouges", white: "Jours blancs", blue: "Jours bleus" },
+      colorNames: { red: "rouge", white: "blanc", blue: "bleu" },
+      left: "restants",
+      usedOf: (used, total) => `${used} passé${used > 1 ? "s" : ""} sur ${total}`,
+      calendarTitle: (season) => `Calendrier Tempo ${season}`,
+      calendarTitleStatic: "Le calendrier Tempo de la saison",
+      calendarIntro:
+        "La couleur de chaque jour de la saison jusqu'ici, demain compris dès que RTE l'a publiée. Le jour même est entouré.",
+      weekdays: ["L", "M", "M", "J", "V", "S", "D"],
+      dayLabel: (d, name) => `${d} : ${name}`,
+      notYet: "pas encore connue",
+      source: "Source : api-couleur-tempo.fr, d'après les données RTE",
     },
     whatIs: {
       title: "C'est quoi l'option Tempo d'EDF ?",
@@ -186,7 +231,7 @@ const edfTempoContent = {
         "Il y a au maximum 22 jours rouges par an.",
         "Ils ne peuvent tomber qu'entre le 1er novembre et le 31 mars.",
         "Ce sont uniquement des jours ouvrés (jamais les samedis, dimanches ni jours fériés).",
-        "La couleur du lendemain est publiée par EDF vers 11h la veille : vous savez donc toujours à l'avance qu'un jour rouge arrive.",
+        "La couleur du lendemain est publiée par RTE à 10h30 la veille, puis relayée par EDF et les autres fournisseurs : vous savez donc toujours à l'avance qu'un jour rouge arrive.",
       ],
       outro:
         "Un jour rouge, le bon réflexe est de préchauffer plus tôt, d'éviter les gros appareils en heures pleines, et de profiter d'un ballon d'eau chaude ou d'une batterie déjà chargés les jours moins chers.",
@@ -242,7 +287,7 @@ export const edfTempoFaqEn = [
   {
     question: "What colour is tomorrow on Tempo?",
     answer:
-      "Tomorrow's Tempo colour is published by EDF around 11am the day before. Before that, it isn't known yet. The widget at the top of this page shows tomorrow's colour as soon as it's available.",
+      "Tomorrow's Tempo colour is published by RTE, the French grid operator, at 10:30am (Paris time) the day before, then relayed by EDF and the other suppliers. RTE sometimes gives an early signal from 8am, but only the 10:30am publication counts. The widget at the top of this page shows tomorrow's colour as soon as it's available.",
   },
   {
     question: "When are EDF Tempo red days?",
@@ -253,6 +298,11 @@ export const edfTempoFaqEn = [
     question: "How many blue, white and red days are there per year?",
     answer:
       "An EDF Tempo year has about 300 blue days, 43 white days and 22 red days, for a total of 365. The vast majority of the year is therefore at the cheapest blue rate.",
+  },
+  {
+    question: "How many red and white Tempo days are left?",
+    answer:
+      "A Tempo season runs from 1 September to 31 August and has 22 red days and 43 white days. The counter higher up on this page shows, live, how many of each are left in the current season, and the calendar shows the colour of every day so far. Red days can only fall between 1 November and 31 March.",
   },
   {
     question: "How can I automate EDF Tempo at home?",
@@ -270,7 +320,7 @@ export const edfTempoFaqFr = [
   {
     question: "Quelle couleur Tempo demain ?",
     answer:
-      "La couleur Tempo du lendemain est publiée par EDF vers 11h la veille. Avant cela, elle n'est pas encore connue. Le widget en haut de cette page affiche la couleur de demain dès qu'elle est disponible.",
+      "La couleur Tempo du lendemain est publiée par RTE, le gestionnaire du réseau électrique, à 10h30 la veille, puis relayée par EDF et les autres fournisseurs. RTE donne parfois un pré-signalement dès 8h, mais seule la publication de 10h30 fait foi. Le widget en haut de cette page affiche la couleur de demain dès qu'elle est disponible.",
   },
   {
     question: "Quand sont les jours rouges EDF Tempo ?",
@@ -281,6 +331,11 @@ export const edfTempoFaqFr = [
     question: "Combien de jours bleus, blancs et rouges par an ?",
     answer:
       "Une année EDF Tempo compte environ 300 jours bleus, 43 jours blancs et 22 jours rouges, soit 365 au total. La grande majorité de l'année est donc au tarif bleu, le moins cher.",
+  },
+  {
+    question: "Combien reste-t-il de jours rouges et blancs Tempo ?",
+    answer:
+      "Une saison Tempo va du 1er septembre au 31 août et compte 22 jours rouges et 43 jours blancs. Le compteur plus haut sur cette page affiche en direct combien il en reste sur la saison en cours, et le calendrier montre la couleur de chaque jour passé. Les jours rouges ne peuvent tomber qu'entre le 1er novembre et le 31 mars.",
   },
   {
     question: "Comment automatiser EDF Tempo chez soi ?",

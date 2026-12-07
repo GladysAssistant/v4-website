@@ -9,9 +9,9 @@
 const reolinkRtspContent = {
   en: {
     meta: {
-      title: "Reolink RTSP URL: Enable RTSP and Find Your Stream",
+      title: "Reolink RTSP URL Format (Main, Sub, NVR) & How to Enable RTSP",
       description:
-        "The Reolink RTSP URL format for main and sub streams, cameras and NVR channels, how to enable RTSP on recent firmware, fixes for common errors, and how to view your Reolink cameras locally in Gladys.",
+        "rtsp://USER:PASSWORD@IP:554/Preview_01_main for the main stream, Preview_01_sub for the sub stream, Preview_02_main for NVR channel 2. How to enable RTSP on recent firmware, and fixes for common errors.",
     },
     screenshotCaption:
       "Reolink cameras streamed locally on a Gladys dashboard, next to the rest of your home.",

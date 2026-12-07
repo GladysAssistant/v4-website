@@ -768,6 +768,11 @@ export const homeAssistantGreenAlternativeFaqEn = [
       "Yes. Nabu Casa ended production of the Home Assistant Yellow in October 2025, citing the availability and price of the Raspberry Pi Compute Module 4 it is built on. Units already sold keep working, and the Green remains the official plug-and-play box.",
   },
   {
+    question: "Home Assistant Green or Yellow: which one to choose?",
+    answer:
+      "Since the Yellow is no longer produced (October 2025), the Green is the only official box still sold new. The Yellow had a Zigbee/Thread radio built in and took a Raspberry Pi Compute Module; the Green has no radio, so you add a USB Zigbee dongle. If you're comparing the two because you want room to grow, a small mini-PC gives you more power than either, and runs Home Assistant or Gladys.",
+  },
+  {
     question: "Can I use a mini-PC instead of a Home Assistant box?",
     answer:
       "Yes. Any small x86 computer that stays on 24/7 works well, and it can run Gladys Assistant or Home Assistant. A mini-PC is usually more powerful and more upgradable than a dedicated box, and it can run other services next to your smart home.",
@@ -799,6 +804,11 @@ export const homeAssistantGreenAlternativeFaqFr = [
     question: "Le Home Assistant Yellow est-il arrêté ?",
     answer:
       "Oui. Nabu Casa a arrêté la production du Home Assistant Yellow en octobre 2025, en invoquant la disponibilité et le prix du Raspberry Pi Compute Module 4 sur lequel il repose. Les exemplaires déjà vendus continuent de fonctionner, et le Green reste la box officielle prête à l'emploi.",
+  },
+  {
+    question: "Home Assistant Green ou Yellow : lequel choisir ?",
+    answer:
+      "Le Yellow n'étant plus produit depuis octobre 2025, le Green est la seule box officielle encore vendue neuve. Le Yellow intégrait une radio Zigbee/Thread et accueillait un Raspberry Pi Compute Module ; le Green n'a pas de radio, il faut donc lui ajouter une clé Zigbee USB. Si vous hésitez entre les deux pour avoir de la marge, un petit mini-PC offre plus de puissance que l'un comme l'autre, et fait tourner Home Assistant comme Gladys.",
   },
   {
     question: "Puis-je utiliser un mini-PC plutôt qu'une box Home Assistant ?",

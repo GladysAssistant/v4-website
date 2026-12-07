@@ -193,7 +193,7 @@ const bestZigbeeDongleContent = {
 
   fr: {
     meta: {
-      title: "Quelle clé Zigbee USB choisir pour le Raspberry Pi et Zigbee2MQTT (2026)",
+      title: "Meilleure clé Zigbee (dongle USB) en 2026 : 5 modèles comparés",
       description:
         "Quelle clé Zigbee USB acheter ? Un guide d'achat 2026 des meilleurs coordinateurs Zigbee pour Raspberry Pi, Zigbee2MQTT et Gladys Assistant : Sonoff, SMLIGHT, ConBee et plus.",
     },

@@ -85,7 +85,8 @@ from `packageManager` in `package.json` (through Corepack): update them there.
 ## Deploying on Cloudflare Workers
 
 The site is served by `gladys-website`, a Cloudflare Worker with static assets
-and no script, on the Workers Paid plan. It moved there from Cloudflare Pages in
+on the Workers Paid plan, whose script only runs for a couple of paths (see
+"The script" below). It moved there from Cloudflare Pages in
 November 2026: Pages refuses a deployment of more than 20,000 files, and every
 external integration adds eight of them (an HTML page and a JavaScript chunk in
 each of the four languages), so the site would have reached that limit at about
@@ -113,6 +114,20 @@ are spelled out there:
 One difference remains: a URL without its trailing slash (`/docs`) is
 redirected to the slashed one with a 307, where Pages answered 308. The pages
 and the sitemap only use slashed URLs.
+
+### The script
+
+`worker/index.js` only runs for the paths listed in `assets.run_worker_first`
+of `wrangler.jsonc`: every other request is answered by the static assets
+directly, without invoking it. Today these are the EDF Tempo pages
+(`/edf-tempo/` and `/fr/edf-tempo/`): the build cannot know the colour of the
+day, so the Worker writes today's and tomorrow's colours, and the days left in
+the season, into the `<title>`, the meta description and the sentence under the
+heading as it serves the page, from the same text the page writes in the
+browser (`worker/edfTempo.js`). When the colour APIs don't answer within two
+seconds, the page is served as built.
+
+`npx wrangler dev` (see "Serving the build locally") runs the script too.
 
 ### The domain
 
@@ -164,8 +179,8 @@ Limits:
 - Pull requests from forks get no preview, and neither do the pull requests
   of the `Refresh external integrations` workflow: GitHub starts no workflow
   on a pull request opened with its automatic token.
-- A preview is served with the `wrangler.jsonc` of master: a pull request that
-  changes it only shows the change once merged.
+- A preview is served with the `wrangler.jsonc` and the `worker/` script of
+  master: a pull request that changes them only shows the change once merged.
 - Every preview is a version of the Worker. Cloudflare always keeps the 100
   most recent versions and the older ones for 30 days, and a preview link
   stops working once its version is deleted. Production can only be rolled
