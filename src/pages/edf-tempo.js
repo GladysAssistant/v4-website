@@ -269,7 +269,7 @@ function TempoPage({ content, faq, lang }) {
       ? tempoLiveText(lang, { today: colors.today, tomorrow: colors.tomorrow, stats })
       : null;
   // The Worker writes the live sentence into the served HTML (worker/index.js).
-  // React leaves the inner HTML of this paragraph alone while it hydrates, as
+  // React leaves the inner HTML of this element alone while it hydrates, as
   // long as the first render asks for the same HTML as the build, and replaces
   // it with its own once the colours are in.
   const subtitle = escapeHtml(live ? live.summary : content.hero.subtitle);
@@ -286,7 +286,9 @@ function TempoPage({ content, faq, lang }) {
         {/* HERO + LIVE WIDGET */}
         <header className={styles.hero}>
           <h1 className={styles.heroTitle}>{content.hero.title}</h1>
-          <p
+          {/* A div, not a p: the minified HTML drops the optional </p>, and
+              the Worker needs the end tag to replace the content. */}
+          <div
             className={styles.heroSubtitle}
             data-tempo-summary=""
             suppressHydrationWarning
