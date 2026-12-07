@@ -178,7 +178,7 @@ const openSourceHomeAutomationContent = {
 
   fr: {
     meta: {
-      title: "Meilleurs logiciels domotiques open source : 6 comparés (2026)",
+      title: "Logiciel domotique open source et gratuit : 6 comparés (2026)",
       description:
         "Comparez les meilleures plateformes domotiques open source (Gladys Assistant, Home Assistant, openHAB, Jeedom, Domoticz, Node-RED) : interface, facilité et licence, pour choisir le bon logiciel domotique libre et auto-hébergé.",
     },

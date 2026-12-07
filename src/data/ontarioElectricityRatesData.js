@@ -13,11 +13,14 @@
 // browser knows today's date, shows RATE_PERIODS[0]) and drop expired ones.
 export const RATE_PERIODS = [
   {
-    from: "2025-11-01",
-    to: "2026-10-31",
-    tou: { off: 9.8, mid: 15.7, on: 20.3 },
-    ulo: { ultraLow: 3.9, weekendOff: 9.8, mid: 15.7, on: 39.1 },
-    tiered: { tier1: 12.0, tier2: 14.2 },
+    // Checked on oeb.ca in December 2026. The Ontario Electricity Rebate
+    // (15.7% from November 1, 2026) comes from the OEB release of October 16,
+    // 2026.
+    from: "2026-11-01",
+    to: "2027-10-31",
+    tou: { off: 9.1, mid: 14.6, on: 18.9 },
+    ulo: { ultraLow: 3.7, weekendOff: 9.1, mid: 14.6, on: 37.7 },
+    tiered: { tier1: 11.2, tier2: 13.2 },
   },
 ];
 
@@ -36,9 +39,9 @@ export const OEB_RATES_URL =
 const ontarioElectricityRatesContent = {
   en: {
     meta: {
-      title: "Ontario Electricity Rates Now: TOU & Ultra-Low Overnight",
+      title: "Ontario Electricity Rates 2026-2027: TOU & ULO Prices Now",
       description:
-        "What does electricity cost in Ontario right now? The current Time-of-Use and Ultra-Low Overnight period and price, today's schedule, all OEB rates, and how to shift your consumption automatically.",
+        "Ontario electricity rates since November 1, 2026: Time-of-Use 9.1¢ off-peak, 14.6¢ mid-peak, 18.9¢ on-peak; Ultra-Low Overnight 3.7¢. The current period live, today's schedule, and how to shift your consumption automatically.",
     },
     hero: {
       title: "Ontario electricity rates right now",
@@ -151,7 +154,7 @@ const ontarioElectricityRatesContent = {
 
   fr: {
     meta: {
-      title: "Tarifs d'électricité en Ontario en ce moment",
+      title: "Tarifs d'électricité en Ontario 2026-2027, en ce moment",
       description:
         "Combien coûte l'électricité en Ontario en ce moment ? La période et le prix en cours pour les tarifs selon l'heure de consommation et ultra-bas de nuit, la grille du jour, tous les tarifs de la CEO, et comment décaler sa consommation automatiquement.",
     },
@@ -269,7 +272,7 @@ export const ontarioElectricityRatesFaqEn = [
   {
     question: "What is the electricity rate in Ontario right now?",
     answer:
-      "It depends on your plan and the time. On Time-of-Use, prices from November 1, 2025 to October 31, 2026 are 9.8¢/kWh off-peak, 15.7¢ mid-peak and 20.3¢ on-peak. On Ultra-Low Overnight, they are 3.9¢ overnight, 9.8¢ weekend off-peak, 15.7¢ mid-peak and 39.1¢ on-peak. The widget at the top of this page shows the current period in Ontario time.",
+      "It depends on your plan and the time. On Time-of-Use, prices from November 1, 2026 to October 31, 2027 are 9.1¢/kWh off-peak, 14.6¢ mid-peak and 18.9¢ on-peak. On Ultra-Low Overnight, they are 3.7¢ overnight, 9.1¢ weekend off-peak, 14.6¢ mid-peak and 37.7¢ on-peak. The widget at the top of this page shows the current period in Ontario time.",
   },
   {
     question: "What are the Time-of-Use hours in Ontario?",
@@ -289,7 +292,7 @@ export const ontarioElectricityRatesFaqEn = [
   {
     question: "When do Ontario electricity prices change?",
     answer:
-      "The Ontario Energy Board sets Regulated Price Plan prices once a year, effective November 1, and usually announces them in mid-October. The Ontario Electricity Rebate (23.5% of the bill subtotal since November 1, 2025) is then applied on your bill.",
+      "The Ontario Energy Board sets Regulated Price Plan prices once a year, effective November 1, and usually announces them in mid-October. The Ontario Electricity Rebate (15.7% of the bill subtotal since November 1, 2026) is then applied on your bill.",
   },
   {
     question: "Is Ultra-Low Overnight worth it?",
@@ -302,7 +305,7 @@ export const ontarioElectricityRatesFaqFr = [
   {
     question: "Quel est le tarif d'électricité en Ontario en ce moment ?",
     answer:
-      "Cela dépend de votre grille et de l'heure. Avec la grille selon l'heure de consommation, les prix du 1er novembre 2025 au 31 octobre 2026 sont de 9,8 ¢/kWh en heures creuses, 15,7 ¢ en heures intermédiaires et 20,3 ¢ en heures de pointe. Avec la grille ultra-basse de nuit : 3,9 ¢ la nuit, 9,8 ¢ en creuses de fin de semaine, 15,7 ¢ en intermédiaires et 39,1 ¢ en pointe. Le module en haut de cette page affiche la période en cours, à l'heure de l'Ontario.",
+      "Cela dépend de votre grille et de l'heure. Avec la grille selon l'heure de consommation, les prix du 1er novembre 2026 au 31 octobre 2027 sont de 9,1 ¢/kWh en heures creuses, 14,6 ¢ en heures intermédiaires et 18,9 ¢ en heures de pointe. Avec la grille ultra-basse de nuit : 3,7 ¢ la nuit, 9,1 ¢ en creuses de fin de semaine, 14,6 ¢ en intermédiaires et 37,7 ¢ en pointe. Le module en haut de cette page affiche la période en cours, à l'heure de l'Ontario.",
   },
   {
     question: "Quelles sont les heures de la grille selon l'heure de consommation ?",
@@ -322,7 +325,7 @@ export const ontarioElectricityRatesFaqFr = [
   {
     question: "Quand les prix de l'électricité changent-ils en Ontario ?",
     answer:
-      "La Commission de l'énergie de l'Ontario fixe les prix de la grille réglementée une fois par an, en vigueur le 1er novembre, et les annonce généralement mi-octobre. La remise de l'Ontario pour l'électricité (23,5 % du sous-total de la facture depuis le 1er novembre 2025) s'applique ensuite sur votre facture.",
+      "La Commission de l'énergie de l'Ontario fixe les prix de la grille réglementée une fois par an, en vigueur le 1er novembre, et les annonce généralement mi-octobre. La remise de l'Ontario pour l'électricité (15,7 % du sous-total de la facture depuis le 1er novembre 2026) s'applique ensuite sur votre facture.",
   },
   {
     question: "La grille ultra-basse de nuit vaut-elle le coup ?",

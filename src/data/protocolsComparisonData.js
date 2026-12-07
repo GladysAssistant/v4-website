@@ -466,7 +466,7 @@ const protocolsContent = {
 
   de: {
     meta: {
-      title: "Zigbee vs. Z-Wave vs. Matter vs. Thread (Ratgeber 2026)",
+      title: "Zigbee oder Matter? Zigbee vs. Matter vs. Z-Wave vs. Thread (2026)",
       description:
         "Zigbee, Matter oder Z-Wave? Neutraler Vergleich der Smart-Home-Standards: Unterschiede, Stärken, Grenzen – und warum du dich nicht festlegen musst.",
     },

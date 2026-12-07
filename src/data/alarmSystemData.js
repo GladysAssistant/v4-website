@@ -3,20 +3,30 @@
 // Leans on Gladys' native alarm mode (armed / partial / panic), arming delay and
 // code, and scene-based intrusion strategies. Angle: ownership, privacy and
 // flexibility, you own a local system that behaves exactly how you design it.
+//
+// December 2026: the English page had ~4,900 impressions in three months at
+// position 19 ("home alarm systems diy" at 26). The searches are about cost
+// and the monthly fee ("diy home security systems no monthly fee", "home
+// alarm system without subscription", "self monitored home security
+// systems"; FR "alarme maison sans abonnement", "fabriquer son alarme
+// maison"). The page now answers them with practical sections (budget, where
+// to put the sensors, power and internet cuts, the three kinds of alarm) in
+// `guides`, rendered by UseCasePage. Prices are rough street prices of
+// December 2026: keep them as ranges.
 
 const alarmContent = {
   en: {
     meta: {
-      title: "DIY Self-Monitored Home Alarm System, No Contract",
+      title: "DIY Home Alarm System With No Monthly Fee (Self-Monitored)",
       description:
-        "Build a self-monitored DIY home alarm with no monitoring contract: you own the hardware, it runs locally, with armed, partial and panic modes, affordable sensors and instant alerts on your phone. A local alternative to ADT.",
+        "Build a self-monitored home alarm with no monthly fee: what it costs (about $150 to $300 of sensors), where to put them, what happens in a power or internet cut, and how it compares to SimpliSafe-style kits and monitored alarms.",
     },
     screenshotCaption:
       "Arm, disarm and monitor your home from Gladys, locally and on your own terms.",
     hero: {
-      title: "Build your own home alarm system, local and private",
+      title: "Build a DIY home alarm system with no monthly fee",
       subtitle:
-        "A real DIY alarm with motion sensors, door contacts, cameras and instant alerts, running locally on hardware you own and control.",
+        "A real self-monitored alarm with motion sensors, door contacts, a siren and instant alerts on your phone, running locally on hardware you own, without a subscription.",
       intro: [
         "Traditional alarm systems lock you into proprietary hardware, a company's cloud, and rules you can't change. Your home security shouldn't be a black box you rent from someone else.",
         "With Gladys Assistant you build a real alarm system from affordable, off-the-shelf sensors. It runs locally on your own machine, alerts you instantly, and behaves exactly the way you decide.",
@@ -89,6 +99,70 @@ const alarmContent = {
       outro:
         "Both can involve a subscription. The difference is what you get for it: with Gladys you own your hardware and your installation, everything runs locally, and your data stays home, instead of renting a system you never control.",
     },
+    guides: [
+      {
+        id: "cost",
+        title: "What a DIY alarm costs, with no monthly fee",
+        intro:
+          "A typical apartment or small house needs a handful of battery-powered Zigbee sensors, a siren and a USB Zigbee adapter. Rough street prices in December 2026:",
+        table: {
+          columns: ["Part", "What it's for", "How many", "Approximate price"],
+          rows: [
+            ["Zigbee USB adapter", "Lets Gladys talk to the sensors", "1", "$25 to $40"],
+            ["Door / window contact", "Detects an opening", "1 per outside door, plus accessible windows", "$10 to $20 each"],
+            ["Motion sensor", "Detects someone inside", "1 to 3, in rooms an intruder must cross", "$15 to $30 each"],
+            ["Indoor siren", "Scares the intruder off, warns the neighbours", "1 (2 for a large house)", "$25 to $50"],
+            ["Camera (optional)", "Shows you what happened", "1 at the entrance", "$50 to $100"],
+            ["Computer running Gladys", "The brain of the alarm", "1 mini-PC or Raspberry Pi, if you don't have one", "$100 to $250"],
+          ],
+        },
+        outro:
+          "Without the computer and the camera, that's about $150 to $300 for 4 contacts, 2 motion sensors and a siren. Gladys itself is free, and alerts through Telegram cost nothing: there is no monthly fee unless you choose Gladys Plus for remote access and camera streaming.",
+      },
+      {
+        id: "plan",
+        title: "Where to put the sensors",
+        intro: "An intruder has to open something and then cross a room. Cover both:",
+        points: [
+          "A contact on every door to the outside, garage door included.",
+          "A contact on the windows that can be reached from the ground or a balcony.",
+          "A motion sensor in the hallway or the living room, the rooms an intruder has to cross, pointed away from windows and heaters.",
+          "The siren inside, high up and out of reach; an outdoor siren with a light is a visible deterrent.",
+          "A keypad or a wall tablet near the entrance, with an arming delay long enough to leave. To come back in, add a pause to the intrusion scene of the entrance door (wait 30 seconds, then check that the alarm is still armed), so you have time to disarm before the siren.",
+          "For the night, partial mode: only the contacts are watched, so you can walk around the house.",
+        ],
+      },
+      {
+        id: "outages",
+        title: "What happens in a power cut, an internet cut or a jamming attempt",
+        intro: "The questions to ask of any alarm, and how a Gladys alarm answers them:",
+        points: [
+          "Power cut: Zigbee sensors run on batteries for a year or more. Put the computer running Gladys and your router on a small UPS: a mini-PC draws about 10 W, so a basic UPS keeps it running for hours. Choose a siren with a backup battery.",
+          "Internet cut: detection, the siren and your scenes keep working, because everything runs locally. Only notifications to your phone need a connection: a 4G router or a 4G backup on your box keeps them going.",
+          "Batteries: Gladys shows the battery level of each sensor, and a scene can warn you when one gets low.",
+          "Jamming: like any wireless alarm, Zigbee can be jammed. Certified professional alarms detect jamming; a DIY alarm generally doesn't. If that's in your threat model, add wired contacts or a monitored service.",
+        ],
+      },
+      {
+        id: "kinds",
+        title: "DIY, self-monitored kit or professional monitoring?",
+        intro: "Three ways to secure a home, and what each one costs you:",
+        table: {
+          highlightFirst: true,
+          columns: ["", "DIY alarm with Gladys", "Self-monitored kit (SimpliSafe, Ring Alarm…)", "Professional monitoring (ADT, Verisure…)"],
+          rows: [
+            ["Monthly fee", "None required", "Optional plan, often needed for some features", "Mandatory contract"],
+            ["Who reacts to an alarm", "You, alerted on your phone", "You, or a monitoring centre with a paid plan", "A monitoring centre, which can send someone"],
+            ["Hardware", "Any Zigbee or Matter sensor, from any brand", "The vendor's own sensors", "The provider's, often leased"],
+            ["Works without the internet", "Yes, detection and siren are local", "Partly, depending on the base station", "Usually with a cellular backup"],
+            ["Your data", "Stays at home", "In the vendor's cloud", "In the provider's systems"],
+            ["Effort", "You install and maintain it", "Quick to set up", "Installed for you"],
+          ],
+        },
+        outro:
+          "A DIY alarm is the right choice when you want no fee and full control, and are happy to react yourself. If you need someone to respond when you can't, or your insurer asks for a certified, monitored system, a professional service is the better fit, and you can still run Gladys alongside it for everything else.",
+      },
+    ],
     features: {
       title: "What your Gladys alarm can do",
       intro: "You get a real alarm system, assembled from simple, affordable parts:",
@@ -190,14 +264,14 @@ const alarmContent = {
 
   fr: {
     meta: {
-      title: "Alarme maison locale : l'alternative à Homiris et Verisure",
+      title: "Alarme maison sans abonnement : fabriquer son alarme DIY",
       description:
-        "Créez une vraie alarme maison DIY avec Gladys Assistant, l'alternative locale aux alarmes télésurveillées type Homiris ou Verisure : vous restez propriétaire de votre matériel et de votre installation, tout tourne en local, avec des capteurs abordables et des alertes instantanées.",
+        "Fabriquez votre alarme maison sans abonnement : ce qu'elle coûte (150 à 300 € de capteurs), où placer les détecteurs, ce qui se passe en cas de coupure, et comment elle se compare à Verisure ou Homiris.",
     },
     screenshotCaption:
       "Armez, désarmez et surveillez votre maison depuis Gladys, en local et selon vos règles.",
     hero: {
-      title: "Créez votre propre alarme maison, locale et privée",
+      title: "Fabriquer son alarme maison sans abonnement",
       subtitle:
         "Une vraie alarme DIY avec détecteurs de mouvement, contacts d'ouverture, caméras et alertes instantanées, qui tourne en local sur du matériel qui vous appartient et que vous contrôlez de bout en bout.",
       intro: [
@@ -273,6 +347,70 @@ const alarmContent = {
       outro:
         "Les deux peuvent impliquer un abonnement. La différence, c'est ce qu'il recouvre : avec Gladys, vous possédez votre matériel et votre installation, tout tourne en local et vos données restent chez vous, au lieu de louer un système que vous ne contrôlez jamais.",
     },
+    guides: [
+      {
+        id: "cost",
+        title: "Combien coûte une alarme maison sans abonnement",
+        intro:
+          "Un appartement ou une petite maison demande une poignée de capteurs Zigbee sur pile, une sirène et une clé Zigbee USB. Prix constatés, à peu près, en décembre 2026 :",
+        table: {
+          columns: ["Élément", "À quoi il sert", "Combien", "Prix approximatif"],
+          rows: [
+            ["Clé Zigbee USB", "Permet à Gladys de parler aux capteurs", "1", "25 à 40 €"],
+            ["Détecteur d'ouverture", "Détecte une porte ou une fenêtre qui s'ouvre", "1 par porte extérieure, plus les fenêtres accessibles", "10 à 20 € pièce"],
+            ["Détecteur de mouvement", "Détecte une présence à l'intérieur", "1 à 3, dans les pièces de passage", "15 à 30 € pièce"],
+            ["Sirène intérieure", "Fait fuir l'intrus, alerte le voisinage", "1 (2 pour une grande maison)", "25 à 50 €"],
+            ["Caméra (optionnelle)", "Vous montre ce qui se passe", "1 à l'entrée", "50 à 100 €"],
+            ["Ordinateur qui fait tourner Gladys", "Le cerveau de l'alarme", "1 mini-PC ou Raspberry Pi, si vous n'en avez pas", "100 à 250 €"],
+          ],
+        },
+        outro:
+          "Sans l'ordinateur ni la caméra, comptez environ 150 à 300 € pour 4 détecteurs d'ouverture, 2 détecteurs de mouvement et une sirène. Gladys est gratuite et les alertes Telegram ne coûtent rien : aucun abonnement, sauf si vous choisissez Gladys Plus pour l'accès à distance et le flux des caméras.",
+      },
+      {
+        id: "plan",
+        title: "Où placer les capteurs",
+        intro: "Un intrus doit ouvrir quelque chose, puis traverser une pièce. Couvrez les deux :",
+        points: [
+          "Un détecteur d'ouverture sur chaque porte donnant sur l'extérieur, porte de garage comprise.",
+          "Un détecteur sur les fenêtres accessibles depuis le sol ou un balcon.",
+          "Un détecteur de mouvement dans le couloir ou le séjour, les pièces de passage obligé, orienté loin des fenêtres et des radiateurs.",
+          "La sirène à l'intérieur, en hauteur et hors de portée ; une sirène extérieure avec flash est dissuasive.",
+          "Un clavier ou une tablette murale près de l'entrée, avec un délai d'armement suffisant pour sortir. Pour rentrer, ajoutez une pause à la scène d'intrusion de la porte d'entrée (attendre 30 secondes, puis vérifier que l'alarme est toujours armée) : vous avez le temps de désarmer avant la sirène.",
+          "La nuit, le mode partiel : seuls les détecteurs d'ouverture sont surveillés, vous pouvez circuler dans la maison.",
+        ],
+      },
+      {
+        id: "outages",
+        title: "Coupure de courant, coupure d'internet, brouillage : que se passe-t-il ?",
+        intro: "Les questions à poser à toute alarme, et les réponses d'une alarme Gladys :",
+        points: [
+          "Coupure de courant : les capteurs Zigbee fonctionnent sur pile pendant un an ou plus. Branchez l'ordinateur qui fait tourner Gladys et votre box sur un petit onduleur : un mini-PC consomme environ 10 W, un onduleur d'entrée de gamme le maintient des heures. Choisissez une sirène avec batterie de secours.",
+          "Coupure d'internet : la détection, la sirène et vos scènes continuent de fonctionner, tout est local. Seules les notifications sur votre téléphone ont besoin d'une connexion : un routeur 4G, ou le secours 4G de votre box, les maintient.",
+          "Piles : Gladys affiche le niveau de batterie de chaque capteur, et une scène peut vous prévenir quand l'une faiblit.",
+          "Brouillage : comme toute alarme sans fil, le Zigbee peut être brouillé. Les alarmes certifiées détectent le brouillage ; une alarme DIY en général non. Si c'est un risque pour vous, ajoutez des contacts filaires ou une télésurveillance.",
+        ],
+      },
+      {
+        id: "kinds",
+        title: "Alarme DIY, kit autosurveillé ou télésurveillance ?",
+        intro: "Trois façons de protéger un logement, et ce que chacune vous coûte :",
+        table: {
+          highlightFirst: true,
+          columns: ["", "Alarme DIY avec Gladys", "Kit autosurveillé (Somfy, Ring…)", "Télésurveillance (Verisure, Homiris…)"],
+          rows: [
+            ["Abonnement", "Aucun obligatoire", "Optionnel, parfois nécessaire pour certaines fonctions", "Contrat obligatoire"],
+            ["Qui réagit en cas d'alarme", "Vous, alerté sur votre téléphone", "Vous, ou un centre de surveillance avec une offre payante", "Un centre de télésurveillance, qui peut envoyer un agent"],
+            ["Matériel", "N'importe quel capteur Zigbee ou Matter, toutes marques", "Les capteurs de la marque", "Ceux du prestataire, souvent loués"],
+            ["Fonctionne sans internet", "Oui, détection et sirène en local", "En partie, selon la centrale", "En général avec un secours GSM"],
+            ["Vos données", "Restent chez vous", "Dans le cloud du fabricant", "Chez le prestataire"],
+            ["Effort", "Vous l'installez et l'entretenez", "Rapide à poser", "Installée pour vous"],
+          ],
+        },
+        outro:
+          "Une alarme DIY est le bon choix si vous voulez zéro abonnement et le contrôle total, et que réagir vous-même vous convient. Si vous avez besoin que quelqu'un intervienne quand vous ne pouvez pas, ou si votre assureur exige une alarme certifiée NF&A2P ou télésurveillée, un professionnel est plus adapté, et Gladys peut tourner à côté pour tout le reste.",
+      },
+    ],
     features: {
       title: "Ce que votre alarme Gladys peut faire",
       intro: "Vous obtenez une vraie alarme, assemblée à partir de pièces simples et abordables :",
@@ -374,9 +512,9 @@ const alarmContent = {
 
   de: {
     meta: {
-      title: "Alarmanlage selber bauen: lokal und ohne Vertrag",
+      title: "Alarmanlage selber bauen: ohne Abo, lokal, ab ca. 150 €",
       description:
-        "Bau dir eine DIY-Alarmanlage ohne Überwachungsvertrag: eigene Hardware, lokal, mit Scharf-, Teil- und Panikmodus und Sofortalarm aufs Handy.",
+        "Alarmanlage selber bauen, ohne Abo: was sie kostet (ca. 150 bis 300 € Sensoren), wo die Sensoren hingehören, was bei Strom- oder Internetausfall passiert, und der Vergleich mit Profi-Anlagen.",
     },
     screenshotCaption:
       "Schalte dein Zuhause in Gladys scharf oder unscharf und behalte es im Blick, lokal und nach deinen Regeln.",
@@ -456,6 +594,70 @@ const alarmContent = {
       outro:
         "Bei beiden kann ein Abo dazugehören. Der Unterschied liegt darin, was du dafür bekommst: Mit Gladys gehören dir Hardware und Installation, alles läuft lokal und deine Daten bleiben zu Hause, statt ein System zu mieten, über das du nie die Kontrolle hast.",
     },
+    guides: [
+      {
+        id: "cost",
+        title: "Was eine DIY-Alarmanlage ohne Abo kostet",
+        intro:
+          "Eine Wohnung oder ein kleines Haus braucht ein paar batteriebetriebene Zigbee-Sensoren, eine Sirene und einen Zigbee-USB-Stick. Ungefähre Straßenpreise im Dezember 2026:",
+        table: {
+          columns: ["Teil", "Wofür", "Wie viele", "Ungefährer Preis"],
+          rows: [
+            ["Zigbee-USB-Stick", "Damit Gladys mit den Sensoren spricht", "1", "25 bis 40 €"],
+            ["Tür-/Fensterkontakt", "Erkennt ein Öffnen", "1 pro Außentür, plus erreichbare Fenster", "10 bis 20 € pro Stück"],
+            ["Bewegungsmelder", "Erkennt jemanden im Haus", "1 bis 3, in Durchgangsräumen", "15 bis 30 € pro Stück"],
+            ["Innensirene", "Vertreibt Einbrecher, warnt die Nachbarn", "1 (2 für ein großes Haus)", "25 bis 50 €"],
+            ["Kamera (optional)", "Zeigt dir, was passiert ist", "1 am Eingang", "50 bis 100 €"],
+            ["Rechner mit Gladys", "Das Gehirn der Anlage", "1 Mini-PC oder Raspberry Pi, falls noch keiner da ist", "100 bis 250 €"],
+          ],
+        },
+        outro:
+          "Ohne Rechner und Kamera sind das etwa 150 bis 300 € für 4 Kontakte, 2 Bewegungsmelder und eine Sirene. Gladys selbst ist kostenlos, Benachrichtigungen per Telegram auch: keine monatlichen Kosten, außer du wählst Gladys Plus für Fernzugriff und Kamera-Streaming.",
+      },
+      {
+        id: "plan",
+        title: "Wo die Sensoren hingehören",
+        intro: "Ein Einbrecher muss etwas öffnen und dann einen Raum durchqueren. Decke beides ab:",
+        points: [
+          "Ein Kontakt an jeder Außentür, das Garagentor eingeschlossen.",
+          "Ein Kontakt an den Fenstern, die vom Boden oder Balkon aus erreichbar sind.",
+          "Ein Bewegungsmelder im Flur oder Wohnzimmer, also in den Räumen, die man durchqueren muss, weg von Fenstern und Heizkörpern.",
+          "Die Sirene innen, hoch und außer Reichweite; eine Außensirene mit Blitzlicht schreckt sichtbar ab.",
+          "Ein Tastenfeld oder ein Wandtablet am Eingang, mit einer Scharfschaltverzögerung, die zum Gehen reicht. Für das Heimkommen fügst du der Einbruchsszene der Eingangstür eine Pause hinzu (30 Sekunden warten, dann prüfen, ob die Alarmanlage noch scharf ist): So bleibt Zeit zum Unscharfschalten vor der Sirene.",
+          "Nachts der Teilmodus: Nur die Kontakte werden überwacht, du kannst dich im Haus bewegen.",
+        ],
+      },
+      {
+        id: "outages",
+        title: "Stromausfall, Internetausfall, Störsender: was passiert?",
+        intro: "Die Fragen, die man jeder Alarmanlage stellen sollte, und wie eine Gladys-Anlage sie beantwortet:",
+        points: [
+          "Stromausfall: Zigbee-Sensoren laufen ein Jahr oder länger mit ihrer Batterie. Hänge den Gladys-Rechner und den Router an eine kleine USV: Ein Mini-PC braucht etwa 10 W, eine einfache USV hält ihn stundenlang am Laufen. Wähle eine Sirene mit Notstrom-Akku.",
+          "Internetausfall: Erkennung, Sirene und Szenen laufen weiter, weil alles lokal läuft. Nur die Benachrichtigungen aufs Handy brauchen eine Verbindung: Ein LTE-Router oder ein LTE-Backup am Router hält sie am Laufen.",
+          "Batterien: Gladys zeigt den Ladestand jedes Sensors, und eine Szene kann dich warnen, wenn einer schwach wird.",
+          "Störsender: Wie jede Funk-Alarmanlage kann Zigbee gestört werden. Zertifizierte Profi-Anlagen erkennen das; eine DIY-Anlage in der Regel nicht. Wenn das für dich ein Risiko ist, ergänze verkabelte Kontakte oder einen Wachdienst.",
+        ],
+      },
+      {
+        id: "kinds",
+        title: "DIY, Selbstüberwachungs-Set oder Profi-Überwachung?",
+        intro: "Drei Wege, ein Zuhause abzusichern, und was jeder kostet:",
+        table: {
+          highlightFirst: true,
+          columns: ["", "DIY-Alarmanlage mit Gladys", "Selbstüberwachungs-Set (Ring, Abus…)", "Profi-Überwachung (Verisure…)"],
+          rows: [
+            ["Monatliche Kosten", "Keine nötig", "Optionales Abo, für manche Funktionen nötig", "Pflichtvertrag"],
+            ["Wer reagiert", "Du, per Benachrichtigung aufs Handy", "Du, oder eine Leitstelle mit Bezahl-Abo", "Eine Leitstelle, die jemanden schicken kann"],
+            ["Hardware", "Jeder Zigbee- oder Matter-Sensor, jede Marke", "Die Sensoren des Herstellers", "Die des Anbieters, oft gemietet"],
+            ["Ohne Internet", "Ja, Erkennung und Sirene lokal", "Teilweise, je nach Zentrale", "Meist mit Mobilfunk-Backup"],
+            ["Deine Daten", "Bleiben zu Hause", "In der Cloud des Herstellers", "Beim Anbieter"],
+            ["Aufwand", "Du installierst und wartest selbst", "Schnell eingerichtet", "Wird für dich installiert"],
+          ],
+        },
+        outro:
+          "Eine DIY-Anlage passt, wenn du keine Abokosten und volle Kontrolle willst und selbst reagierst. Wenn jemand eingreifen soll, wenn du es nicht kannst, oder deine Versicherung eine VdS-zertifizierte oder überwachte Anlage verlangt, ist ein Profi die bessere Wahl, und Gladys kann für alles andere daneben laufen.",
+      },
+    ],
     features: {
       title: "Was deine Gladys-Alarmanlage kann",
       intro: "Du bekommst eine echte Alarmanlage, zusammengesetzt aus einfachen, günstigen Komponenten:",
@@ -556,9 +758,9 @@ const alarmContent = {
   },
   es: {
     meta: {
-      title: "Alarma casera DIY autovigilada, sin contrato",
+      title: "Alarma casera DIY sin cuotas: cuánto cuesta y cómo montarla",
       description:
-        "Crea una alarma para casa DIY autovigilada y sin contrato de vigilancia: el hardware es tuyo, funciona en local, con modos armado, parcial y pánico, sensores asequibles y alertas instantáneas en tu móvil. Una alternativa local a Verisure.",
+        "Monta una alarma casera sin cuota mensual: cuánto cuesta (150 a 300 € en sensores), dónde colocar los sensores, qué pasa en un apagón o sin internet, y cómo se compara con una alarma con central receptora.",
     },
     screenshotCaption:
       "Arma, desarma y vigila tu casa desde Gladys, en local y según tus propias reglas.",
@@ -638,6 +840,70 @@ const alarmContent = {
       outro:
         "Ambas pueden implicar una suscripción. La diferencia está en lo que obtienes a cambio: con Gladys el hardware y la instalación son tuyos, todo funciona en local y tus datos se quedan en casa, en lugar de alquilar un sistema que nunca controlas.",
     },
+    guides: [
+      {
+        id: "cost",
+        title: "Cuánto cuesta una alarma casera sin cuota mensual",
+        intro:
+          "Un piso o una casa pequeña necesita unos pocos sensores Zigbee a pilas, una sirena y un adaptador Zigbee USB. Precios aproximados en diciembre de 2026:",
+        table: {
+          columns: ["Elemento", "Para qué sirve", "Cuántos", "Precio aproximado"],
+          rows: [
+            ["Adaptador Zigbee USB", "Permite a Gladys hablar con los sensores", "1", "25 a 40 €"],
+            ["Sensor de apertura", "Detecta una puerta o ventana que se abre", "1 por puerta exterior, más las ventanas accesibles", "10 a 20 € cada uno"],
+            ["Sensor de movimiento", "Detecta a alguien dentro", "1 a 3, en las zonas de paso", "15 a 30 € cada uno"],
+            ["Sirena interior", "Ahuyenta al intruso y avisa a los vecinos", "1 (2 para una casa grande)", "25 a 50 €"],
+            ["Cámara (opcional)", "Te muestra lo que ha pasado", "1 en la entrada", "50 a 100 €"],
+            ["Ordenador con Gladys", "El cerebro de la alarma", "1 mini-PC o Raspberry Pi, si no tienes", "100 a 250 €"],
+          ],
+        },
+        outro:
+          "Sin el ordenador ni la cámara, son unos 150 a 300 € para 4 sensores de apertura, 2 de movimiento y una sirena. Gladys es gratis y los avisos por Telegram no cuestan nada: sin cuota mensual, salvo que elijas Gladys Plus para el acceso remoto y el vídeo de las cámaras.",
+      },
+      {
+        id: "plan",
+        title: "Dónde colocar los sensores",
+        intro: "Un intruso tiene que abrir algo y luego cruzar una habitación. Cubre las dos cosas:",
+        points: [
+          "Un sensor de apertura en cada puerta exterior, incluida la del garaje.",
+          "Un sensor en las ventanas accesibles desde el suelo o un balcón.",
+          "Un sensor de movimiento en el pasillo o el salón, las zonas de paso obligado, lejos de ventanas y radiadores.",
+          "La sirena dentro, en alto y fuera de alcance; una sirena exterior con luz disuade a simple vista.",
+          "Un teclado o una tableta de pared junto a la entrada, con un retardo de armado suficiente para salir. Para volver a entrar, añade una pausa a la escena de intrusión de la puerta de entrada (esperar 30 segundos y comprobar que la alarma sigue armada): así tienes tiempo de desarmarla antes de la sirena.",
+          "Por la noche, el modo parcial: solo se vigilan los sensores de apertura y puedes moverte por casa.",
+        ],
+      },
+      {
+        id: "outages",
+        title: "Apagón, caída de internet o inhibidor: ¿qué pasa?",
+        intro: "Las preguntas que hay que hacerle a cualquier alarma, y cómo responde una alarma con Gladys:",
+        points: [
+          "Apagón: los sensores Zigbee funcionan con pilas un año o más. Conecta el ordenador con Gladys y el router a un pequeño SAI: un mini-PC consume unos 10 W, así que un SAI básico lo mantiene horas. Elige una sirena con batería de respaldo.",
+          "Caída de internet: la detección, la sirena y tus escenas siguen funcionando, porque todo es local. Solo los avisos al móvil necesitan conexión: un router 4G o un respaldo 4G los mantiene.",
+          "Pilas: Gladys muestra el nivel de batería de cada sensor, y una escena puede avisarte cuando una se agota.",
+          "Inhibidores: como cualquier alarma inalámbrica, el Zigbee puede inhibirse. Las alarmas profesionales certificadas lo detectan; una alarma DIY normalmente no. Si es un riesgo para ti, añade contactos cableados o un servicio de vigilancia.",
+        ],
+      },
+      {
+        id: "kinds",
+        title: "¿Alarma DIY, kit autovigilado o central receptora?",
+        intro: "Tres formas de proteger una casa, y lo que cuesta cada una:",
+        table: {
+          highlightFirst: true,
+          columns: ["", "Alarma DIY con Gladys", "Kit autovigilado (Ring, Ezviz…)", "Alarma con central receptora (Securitas Direct, Prosegur…)"],
+          rows: [
+            ["Cuota mensual", "Ninguna obligatoria", "Opcional, a veces necesaria para algunas funciones", "Contrato obligatorio"],
+            ["Quién reacciona", "Tú, avisado en el móvil", "Tú, o una central con un plan de pago", "Una central receptora, que puede enviar a alguien"],
+            ["Hardware", "Cualquier sensor Zigbee o Matter, de cualquier marca", "Los sensores de la marca", "Los del proveedor, a menudo en alquiler"],
+            ["Funciona sin internet", "Sí, detección y sirena en local", "En parte, según la central", "Normalmente con respaldo móvil"],
+            ["Tus datos", "Se quedan en casa", "En la nube del fabricante", "En los sistemas del proveedor"],
+            ["Esfuerzo", "La instalas y mantienes tú", "Rápido de montar", "Te la instalan"],
+          ],
+        },
+        outro:
+          "Una alarma DIY es la buena elección si quieres cero cuotas y control total, y te parece bien reaccionar tú. Si necesitas que alguien intervenga cuando tú no puedes, o tu seguro exige un sistema conectado a central, un profesional encaja mejor, y Gladys puede funcionar al lado para todo lo demás.",
+      },
+    ],
     features: {
       title: "Lo que puede hacer tu alarma Gladys",
       intro: "Consigues un sistema de alarma de verdad, montado con piezas sencillas y asequibles:",
@@ -740,6 +1006,21 @@ const alarmContent = {
 
 export const alarmFaqEn = [
   {
+    question: "Can I have a home alarm system with no monthly fee?",
+    answer:
+      "Yes. A DIY alarm with Gladys has no mandatory subscription: Gladys is free, the sensors are yours, and alerts through Telegram cost nothing. Budget about $150 to $300 of sensors for a typical home, plus a mini-PC or Raspberry Pi if you don't have one. Gladys Plus is optional, for remote access and camera streaming.",
+  },
+  {
+    question: "Does a DIY alarm work during a power cut?",
+    answer:
+      "Zigbee sensors run on batteries, so they keep working. Put the computer running Gladys and your router on a small UPS, and choose a siren with a backup battery: detection, the siren and your scenes then keep running through the cut.",
+  },
+  {
+    question: "Will my home insurance accept a DIY alarm?",
+    answer:
+      "It depends on your insurer and your policy. Some only give a discount, or only cover certain risks, with a certified or professionally monitored alarm. Check with them before relying on a DIY system for that.",
+  },
+  {
     question: "Can I build my own home alarm system?",
     answer:
       "Yes. With Gladys Assistant you build a real alarm system, with armed, partial and panic modes, from off-the-shelf sensors. It runs locally on your own machine, on hardware you own, with no proprietary lock-in.",
@@ -777,6 +1058,21 @@ export const alarmFaqEn = [
 ];
 
 export const alarmFaqFr = [
+  {
+    question: "Peut-on avoir une alarme maison sans abonnement ?",
+    answer:
+      "Oui. Une alarme DIY avec Gladys n'impose aucun abonnement : Gladys est gratuite, les capteurs vous appartiennent et les alertes Telegram sont gratuites. Comptez environ 150 à 300 € de capteurs pour un logement courant, plus un mini-PC ou un Raspberry Pi si vous n'en avez pas. Gladys Plus est optionnel, pour l'accès à distance et le flux des caméras.",
+  },
+  {
+    question: "Une alarme DIY fonctionne-t-elle pendant une coupure de courant ?",
+    answer:
+      "Les capteurs Zigbee sont sur pile : ils continuent de fonctionner. Branchez l'ordinateur qui fait tourner Gladys et votre box sur un petit onduleur, et choisissez une sirène avec batterie de secours : la détection, la sirène et vos scènes tiennent pendant la coupure.",
+  },
+  {
+    question: "Mon assurance acceptera-t-elle une alarme DIY ?",
+    answer:
+      "Cela dépend de votre assureur et de votre contrat. Certains n'accordent une réduction, ou ne couvrent certains risques, qu'avec une alarme certifiée NF&A2P ou télésurveillée. Vérifiez avec lui avant de compter sur une alarme DIY pour cela.",
+  },
   {
     question: "Puis-je créer ma propre alarme maison ?",
     answer:
@@ -816,6 +1112,21 @@ export const alarmFaqFr = [
 
 export const alarmFaqDe = [
   {
+    question: "Gibt es eine Alarmanlage ohne monatliche Kosten?",
+    answer:
+      "Ja. Eine DIY-Alarmanlage mit Gladys braucht kein Abo: Gladys ist kostenlos, die Sensoren gehören dir, und Benachrichtigungen per Telegram kosten nichts. Rechne mit etwa 150 bis 300 € für die Sensoren, plus einen Mini-PC oder Raspberry Pi, falls du keinen hast. Gladys Plus ist optional, für Fernzugriff und Kamera-Streaming.",
+  },
+  {
+    question: "Funktioniert eine DIY-Alarmanlage bei Stromausfall?",
+    answer:
+      "Zigbee-Sensoren laufen mit Batterie weiter. Hänge den Gladys-Rechner und den Router an eine kleine USV und wähle eine Sirene mit Notstrom-Akku: Erkennung, Sirene und Szenen laufen dann während des Ausfalls weiter.",
+  },
+  {
+    question: "Akzeptiert meine Hausratversicherung eine DIY-Alarmanlage?",
+    answer:
+      "Das hängt von Versicherung und Vertrag ab. Manche gewähren Rabatte oder decken bestimmte Risiken nur mit einer VdS-zertifizierten oder überwachten Anlage. Frag nach, bevor du dich dafür auf eine DIY-Anlage verlässt.",
+  },
+  {
     question: "Kann ich meine eigene Alarmanlage bauen?",
     answer:
       "Ja. Mit Gladys Assistant baust du aus handelsüblichen Sensoren eine echte Alarmanlage mit Scharf-, Teil- und Panikmodus. Sie läuft lokal auf deinem eigenen Rechner, auf Hardware, die dir gehört, ohne Bindung an einen Hersteller.",
@@ -853,6 +1164,21 @@ export const alarmFaqDe = [
 ];
 
 export const alarmFaqEs = [
+  {
+    question: "¿Se puede tener una alarma casera sin cuota mensual?",
+    answer:
+      "Sí. Una alarma DIY con Gladys no tiene cuota obligatoria: Gladys es gratis, los sensores son tuyos y los avisos por Telegram no cuestan nada. Calcula unos 150 a 300 € en sensores para una vivienda normal, más un mini-PC o una Raspberry Pi si no tienes. Gladys Plus es opcional, para el acceso remoto y el vídeo de las cámaras.",
+  },
+  {
+    question: "¿Funciona una alarma DIY durante un apagón?",
+    answer:
+      "Los sensores Zigbee van a pilas, así que siguen funcionando. Conecta el ordenador con Gladys y el router a un pequeño SAI y elige una sirena con batería de respaldo: la detección, la sirena y tus escenas siguen funcionando durante el corte.",
+  },
+  {
+    question: "¿Aceptará mi seguro una alarma DIY?",
+    answer:
+      "Depende de tu aseguradora y de tu póliza. Algunas solo hacen descuento, o solo cubren ciertos riesgos, con una alarma conectada a central receptora. Consúltalo antes de contar con una alarma DIY para eso.",
+  },
   {
     question: "¿Puedo crear mi propio sistema de alarma para casa?",
     answer:

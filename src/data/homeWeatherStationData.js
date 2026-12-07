@@ -21,7 +21,7 @@ const amazonDE = (query) =>
 const homeWeatherStationContent = {
   en: {
     meta: {
-      title: "Best home weather station for a smart home (Zigbee, Matter, Netatmo)",
+      title: "Smart Home Weather Station: Best Zigbee, Matter & Netatmo Picks (2026)",
       description:
         "Which weather station works with a local smart home? A practical guide to wireless weather sensors for Gladys Assistant: local Zigbee and Matter sensors, the Netatmo station, and OpenWeather for forecast data.",
     },

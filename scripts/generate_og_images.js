@@ -61,7 +61,8 @@ const readPage = (slug, locale) => {
   const html = fs.readFileSync(file, "utf8");
   const h1 = html.match(/<h1[^>]*>([\s\S]*?)<\/h1>/);
   // The HTML minifier drops optional </p> tags: stop at the next tag instead.
-  const subtitle = html.match(/<p class="?heroSubtitle[^>]*>([^<]*)/);
+  // A p on most pages, a div on the EDF Tempo page (the Worker rewrites it).
+  const subtitle = html.match(/<(?:p|div) class="?heroSubtitle[^>]*>([^<]*)/);
   const strip = (s) => decode(s.replace(/<[^>]+>/g, "")).trim();
   if (!h1) return null;
   return { title: strip(h1[1]), subtitle: shorten(subtitle ? strip(subtitle[1]) : "") };

@@ -249,6 +249,11 @@ module.exports = function createConfig() {
               className: "footer__link-item footer__link--fr-only",
             },
             {
+              label: "Ecowatt, the French grid alert",
+              to: "ecowatt/",
+              className: "footer__link-item footer__link--fr-only",
+            },
+            {
               label: "Dynamic electricity tariffs (Germany)",
               to: "dynamischer-stromtarif/",
               className: "footer__link-item footer__link--de-only",
@@ -449,6 +454,7 @@ module.exports = function createConfig() {
                   path === "/best-zigbee-dongle/" ||
                   path === "/matter-hub/" ||
                   path === "/edf-tempo/" ||
+                  path === "/ecowatt/" ||
                   path === "/dynamischer-stromtarif/" ||
                   path === "/balkonkraftwerk/" ||
                   path === "/pv-ueberschussladen/" ||

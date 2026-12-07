@@ -21,12 +21,12 @@ export function getEdfTempoPageSchema(lang) {
         "@id": `${pageUrl}#article`,
         headline:
           lang === "fr"
-            ? "Tempo EDF : la couleur du jour (et de demain)"
-            : "EDF Tempo: today's colour (and tomorrow's)",
+            ? "Couleur Tempo demain et aujourd'hui (EDF)"
+            : "EDF Tempo colour today and tomorrow",
         description:
           lang === "fr"
-            ? "La couleur du jour EDF Tempo et celle de demain en direct, ce que coûte chaque couleur, et comment automatiser Tempo chez soi avec Gladys."
-            : "The live EDF Tempo colour for today and tomorrow, what each colour costs, and how to automate Tempo at home with Gladys.",
+            ? "La couleur EDF Tempo du jour et de demain en direct, les jours restants, le calendrier de la saison, et comment automatiser Tempo chez soi avec Gladys."
+            : "The live EDF Tempo colour for today and tomorrow, the days left this season, the season calendar, and how to automate Tempo at home with Gladys.",
         image: getOgImageUrl(pageUrl, lang),
         url: pageUrl,
         inLanguage: lang === "fr" ? "fr" : "en",
@@ -39,6 +39,7 @@ export function getEdfTempoPageSchema(lang) {
         about: [
           { "@type": "Thing", name: "EDF Tempo" },
           { "@type": "Thing", name: "Tempo colour of the day" },
+          { "@type": "Thing", name: "Tempo calendar" },
           { "@type": "SoftwareApplication", name: "Gladys Assistant" },
         ],
       },

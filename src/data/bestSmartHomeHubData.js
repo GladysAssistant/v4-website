@@ -2,7 +2,10 @@
 // The English version targets the US market ("best smart home hub 2026"),
 // the French version the French "box domotique" market ("quelle box
 // domotique choisir", "meilleure box domotique 2026") and is the one page that
-// can sell the French starter kit. Prices and facts were checked in October
+// can sell the French starter kit. December 2026: the French FAQ also answers
+// "box domotique sans internet / sans cloud", "box domotique universelle" and
+// "box domotique open source" from the autocomplete, from the facts of the
+// table below. Prices and facts were checked in October
 // 2026 (see the comments next to each row); street prices move, so keep the
 // wording "about" / "from" and update them when they change.
 
@@ -145,9 +148,9 @@ const bestSmartHomeHubContent = {
 
   fr: {
     meta: {
-      title: "Quelle box domotique choisir en 2026 ? Le comparatif honnête",
+      title: "Comparatif box domotique 2026 : laquelle choisir ?",
       description:
-        "Jeedom, Homey Pro, Home Assistant Green, Somfy TaHoma, Aqara M3 ou un mini-PC avec Gladys : prix, protocoles, fonctionnement en local et abonnements, comparés honnêtement.",
+        "Meilleure box domotique 2026 ? Jeedom, Homey Pro, Home Assistant Green, Somfy TaHoma, eedomus, Aqara M3 ou un mini-PC avec Gladys : prix, protocoles, fonctionnement sans internet et abonnements, comparés honnêtement.",
     },
     hero: {
       title: "Quelle box domotique choisir en 2026 ?",
@@ -602,6 +605,23 @@ export const bestSmartHomeHubFaqFr = [
     question: "Existe-t-il une box domotique sans abonnement ?",
     answer:
       "Oui, la plupart fonctionnent sans abonnement ; les abonnements ajoutent en général l'accès à distance, les sauvegardes ou des services. Gladys, Home Assistant, Homey, Jeedom et la TaHoma Switch fonctionnent sans abonnement obligatoire.",
+  },
+  {
+    question: "Quelle box domotique fonctionne sans internet ni cloud ?",
+    answer:
+      "Gladys, Home Assistant, Jeedom, Homey Pro et l'Aqara M3 exécutent leurs automatisations en local : celles qui pilotent des appareils locaux (Zigbee, Z-Wave, Matter, réseau local) continuent de tourner pendant une coupure d'internet. Celles qui passent par un service cloud (une marque pilotée par son API en ligne, une notification par messagerie) s'arrêtent jusqu'au retour de la connexion. La TaHoma Switch exécute ses scénarios programmés en local mais passe par le cloud pour le pilotage à distance, et l'interface de l'eedomus+ passe en partie par les serveurs eedomus. Avec des appareils locaux, une coupure d'internet ne coupe que l'accès depuis l'extérieur de la maison.",
+  },
+  {
+    question: "Existe-t-il une box domotique universelle, compatible avec toutes les marques ?",
+    answer:
+      "Aucune box ne parle tous les protocoles. Le Homey Pro intègre le plus de radios (Zigbee, Z-Wave, Matter, Thread) ; la Jeedom Luna intègre le Zigbee et le Z-Wave ; Gladys et Home Assistant les ajoutent avec des clés USB. Les protocoles propriétaires, comme l'io-homecontrol de Somfy, restent liés à leur box : Gladys pilote alors cette box elle-même, avec ses intégrations Somfy TaHoma et Delta Dore Tydom, pour tout réunir dans une seule interface.",
+    link: { label: "L'intégration Somfy TaHoma →", href: "/fr/docs/integrations/external/somfy-tahoma/" },
+  },
+  {
+    question: "Quelle box domotique open source choisir ?",
+    answer:
+      "Gladys Assistant et Home Assistant sont entièrement open source (licence Apache 2.0) et s'installent sur un mini-PC ou un Raspberry Pi ; le cœur de Jeedom est open source, avec des plugins payants. Gladys mise sur la simplicité et une interface en français, avec un kit prêt à l'emploi pour ceux qui ne veulent rien installer.",
+    link: { label: "La domotique open source comparée →", href: "/open-source-home-automation/" },
   },
   {
     question: "Existe-t-il une box domotique prête à l'emploi avec Gladys ?",

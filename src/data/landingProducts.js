@@ -239,6 +239,7 @@ module.exports = {
 
   // Electricity rates
   "heures-creuses": [NODON_RELAY, ENERGY_PLUG_FR, NODON_PILOT_WIRE],
+  ecowatt: [NODON_PILOT_WIRE, NODON_RELAY, ENERGY_PLUG_FR],
   "edf-tempo": [NODON_PILOT_WIRE, NODON_RELAY, ENERGY_PLUG_FR],
   "hydro-quebec-flex-d": [
     SINOPE_THERMOSTAT,
