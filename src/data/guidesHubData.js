@@ -200,7 +200,7 @@ export const guidesSections = [
       card(
         "/edf-tempo/",
         { label: "EDF Tempo colour of the day", text: "Today's and tomorrow's Tempo colour, live (France)." },
-        { label: "Tempo EDF : couleur du jour", text: "La couleur Tempo du jour et de demain, en direct." },
+        { label: "Couleur Tempo demain", text: "La couleur Tempo du jour et de demain en direct, et les jours restants." },
         { label: "EDF Tempo: Farbe des Tages", text: "Die Tempo-Farbe von heute und morgen, live (Frankreich)." },
         { label: "EDF Tempo: color del día", text: "El color Tempo de hoy y de mañana, en directo (Francia)." }
       ),
@@ -210,6 +210,13 @@ export const guidesSections = [
         { label: "Heures creuses : ce qui change", text: "Ce que change la réforme des heures creuses, et comment s'adapter." },
         { label: "Frankreichs neue Nebenzeiten", text: "Was die Reform der heures creuses 2025–2027 ändert und wie du dich anpasst (Frankreich)." },
         { label: "Las nuevas horas valle en Francia", text: "Qué cambia la reforma de las heures creuses 2025–2027 y cómo adaptarte (Francia)." }
+      ),
+      card(
+        "/ecowatt/",
+        { label: "Ecowatt, the French grid alert", text: "What the green, orange and red signals mean, and how often alerts happen (France)." },
+        { label: "Ecowatt : l'alerte du réseau", text: "Ce que veulent dire les signaux vert, orange et rouge, et la fréquence réelle des alertes." },
+        { label: "Ecowatt: Frankreichs Netzsignal", text: "Was die grünen, orangen und roten Signale bedeuten und wie oft es Alarm gibt (Frankreich)." },
+        { label: "Ecowatt: la alerta de la red francesa", text: "Qué significan las señales verde, naranja y roja, y con qué frecuencia hay alertas (Francia)." }
       ),
       card(
         "/hydro-quebec-peak-events/",

@@ -43,6 +43,54 @@ function Card({ icon, title, text, href }) {
   return <div className={styles.card}>{body}</div>;
 }
 
+// Optional practical sections a page can add after "How it works": a title,
+// then an intro, a table ({ columns, rows: [[...cells]] }, first cell of each
+// row as its header), a bullet list and an outro, each optional.
+function GuideSection({ section }) {
+  const titleId = `${section.id}-title`;
+  return (
+    <section className={styles.section} aria-labelledby={titleId}>
+      <h2 id={titleId} className={styles.sectionTitle}>
+        {section.title}
+      </h2>
+      {section.intro && <p className={styles.blockIntro}>{section.intro}</p>}
+      {section.table && (
+        <div className={styles.tableWrapper}>
+          <table className={styles.table}>
+            <thead>
+              <tr>
+                {section.table.columns.map((col, i) => (
+                  <th key={i} scope="col" className={i === 1 && section.table.highlightFirst ? styles.gladysCol : undefined}>
+                    {col}
+                  </th>
+                ))}
+              </tr>
+            </thead>
+            <tbody>
+              {section.table.rows.map((row, i) => (
+                <tr key={i}>
+                  <th scope="row">{row[0]}</th>
+                  {row.slice(1).map((cell, j) => (
+                    <td key={j}>{cell}</td>
+                  ))}
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      )}
+      {section.points && (
+        <ul className={styles.bulletList}>
+          {section.points.map((point, i) => (
+            <li key={i}>{point}</li>
+          ))}
+        </ul>
+      )}
+      {section.outro && <p className={styles.blockOutro}>{section.outro}</p>}
+    </section>
+  );
+}
+
 function LinkCard({ label, href, text }) {
   return (
     <Link to={href} className={styles.card}>
@@ -54,12 +102,15 @@ function LinkCard({ label, href, text }) {
 
 // `productsPage`, when given, is the key of the page in
 // src/data/landingProducts.js: its hardware is shown after "How it works".
+// `afterHero`, when given, is shown between the hero and the screenshot (a
+// live widget, for instance).
 export default function UseCasePage({
   content,
   faq,
   schemaData,
   lang,
   productsPage,
+  afterHero,
 }) {
   return (
     <HorizonPage title={content.meta.title} description={content.meta.description}>
@@ -90,6 +141,8 @@ export default function UseCasePage({
               </Link>
             </div>
           </header>
+
+          {afterHero}
 
           {/* SCREENSHOT */}
           <GladysScreenshot lang={lang} caption={content.screenshotCaption} />
@@ -171,6 +224,12 @@ export default function UseCasePage({
             </ul>
             <p className={styles.blockOutro}>{content.how.outro}</p>
           </section>
+
+          {/* OPTIONAL PRACTICAL SECTIONS (only pages that define them) */}
+          {content.guides &&
+            content.guides.map((section) => (
+              <GuideSection key={section.id} section={section} />
+            ))}
 
           {/* HARDWARE TO BUY (only pages listed in landingProducts.js) */}
           {productsPage && <AmazonProducts page={productsPage} lang={lang} />}

@@ -119,6 +119,7 @@ const heuresCreusesContent = {
       links: [
         { label: "EDF Tempo colour of the day", href: "/edf-tempo/", text: "Today's and tomorrow's Tempo colour, live." },
         { label: "Reduce your electricity bill", href: "/home-energy-monitoring/", text: "Track your consumption and act on the data." },
+        { label: "Ecowatt, the French grid alert", href: "/ecowatt/", text: "What the Ecowatt signals mean, and how to react automatically." },
         { label: "All guides", href: "/guides/", text: "Every guide, tool and comparison in one place." },
       ],
     },
@@ -237,6 +238,7 @@ const heuresCreusesContent = {
       links: [
         { label: "Tempo EDF : couleur du jour", href: "/edf-tempo/", text: "La couleur Tempo du jour et de demain, en direct." },
         { label: "Réduire sa facture d'électricité", href: "/home-energy-monitoring/", text: "Suivez votre consommation et agissez sur les données." },
+        { label: "Ecowatt : l'alerte du réseau", href: "/ecowatt/", text: "Ce que veulent dire les signaux Ecowatt, et comment réagir automatiquement." },
         { label: "Tous les guides", href: "/guides/", text: "Tous les guides, outils et comparatifs au même endroit." },
       ],
     },
