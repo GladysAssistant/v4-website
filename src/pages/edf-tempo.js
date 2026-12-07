@@ -33,6 +33,9 @@ const getJson = (url) =>
 
 // Today's and tomorrow's colours, then the season's counts and calendar. Each
 // part fails on its own: the widget doesn't wait for api-couleur-tempo.fr.
+// The colours keep the time they were fetched at, so the live text always
+// gives them the dates they were published for, even if a later render
+// happens after midnight in Paris.
 function useTempoData() {
   const [colors, setColors] = useState({ status: "loading" });
   const [stats, setStats] = useState(null);
@@ -41,7 +44,11 @@ function useTempoData() {
   useEffect(() => {
     let alive = true;
     getJson(TEMPO_COLORS_URL)
-      .then((d) => alive && setColors({ status: "ok", today: d.today, tomorrow: d.tomorrow }))
+      .then(
+        (d) =>
+          alive &&
+          setColors({ status: "ok", today: d.today, tomorrow: d.tomorrow, fetchedAt: new Date() })
+      )
       .catch(() => alive && setColors({ status: "error" }));
     getJson(TEMPO_STATS_URL)
       .then((d) => {
@@ -264,14 +271,23 @@ const SWATCH_CLASS = {
 
 function TempoPage({ content, faq, lang }) {
   const { colors, stats, days } = useTempoData();
+  // Only once both the colours and the season counts are in: the sentence the
+  // Worker served already has the days left, and a slow or failed request to
+  // api-couleur-tempo.fr must not replace it with a shorter one.
   const live =
-    colors.status === "ok"
-      ? tempoLiveText(lang, { today: colors.today, tomorrow: colors.tomorrow, stats })
+    colors.status === "ok" && stats
+      ? tempoLiveText(
+          lang,
+          { today: colors.today, tomorrow: colors.tomorrow, stats },
+          colors.fetchedAt
+        )
       : null;
   // The Worker writes the live sentence into the served HTML (worker/index.js).
-  // React leaves the inner HTML of this element alone while it hydrates, as
-  // long as the first render asks for the same HTML as the build, and replaces
-  // it with its own once the colours are in.
+  // The first render asks for the static sentence of the build, not for the
+  // Worker's: React doesn't patch the inner HTML of this element while it
+  // hydrates (suppressHydrationWarning only silences the development warning),
+  // so the served sentence stays until `live` is ready and replaces it with
+  // the same text. If `live` never comes, the served HTML is left as it is.
   const subtitle = escapeHtml(live ? live.summary : content.hero.subtitle);
 
   return (

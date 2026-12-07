@@ -13,7 +13,9 @@
 // browser knows today's date, shows RATE_PERIODS[0]) and drop expired ones.
 export const RATE_PERIODS = [
   {
-    // Checked on oeb.ca in December 2026.
+    // Checked on oeb.ca in December 2026. The Ontario Electricity Rebate
+    // (15.7% from November 1, 2026) comes from the OEB release of October 16,
+    // 2026.
     from: "2026-11-01",
     to: "2027-10-31",
     tou: { off: 9.1, mid: 14.6, on: 18.9 },
@@ -290,7 +292,7 @@ export const ontarioElectricityRatesFaqEn = [
   {
     question: "When do Ontario electricity prices change?",
     answer:
-      "The Ontario Energy Board sets Regulated Price Plan prices once a year, effective November 1, and usually announces them in mid-October. The Ontario Electricity Rebate, a percentage of the bill subtotal, is then applied on your bill.",
+      "The Ontario Energy Board sets Regulated Price Plan prices once a year, effective November 1, and usually announces them in mid-October. The Ontario Electricity Rebate (15.7% of the bill subtotal since November 1, 2026) is then applied on your bill.",
   },
   {
     question: "Is Ultra-Low Overnight worth it?",
@@ -323,7 +325,7 @@ export const ontarioElectricityRatesFaqFr = [
   {
     question: "Quand les prix de l'électricité changent-ils en Ontario ?",
     answer:
-      "La Commission de l'énergie de l'Ontario fixe les prix de la grille réglementée une fois par an, en vigueur le 1er novembre, et les annonce généralement mi-octobre. La remise de l'Ontario pour l'électricité, un pourcentage du sous-total de la facture, s'applique ensuite sur votre facture.",
+      "La Commission de l'énergie de l'Ontario fixe les prix de la grille réglementée une fois par an, en vigueur le 1er novembre, et les annonce généralement mi-octobre. La remise de l'Ontario pour l'électricité (15,7 % du sous-total de la facture depuis le 1er novembre 2026) s'applique ensuite sur votre facture.",
   },
   {
     question: "La grille ultra-basse de nuit vaut-elle le coup ?",

@@ -29,6 +29,10 @@ async function getJson(url) {
 }
 
 async function serveTempoPage(request, env, lang) {
+  // The colour requests start first and run while the page is read, so a cold
+  // cache adds at most their two-second timeout, not that plus the asset.
+  const data = Promise.allSettled([getJson(TEMPO_COLORS_URL), getJson(TEMPO_STATS_URL)]);
+
   // The full page, not a 304: the browser would otherwise keep showing the
   // colours of the day it first loaded the page.
   const headers = new Headers(request.headers);
@@ -38,10 +42,7 @@ async function serveTempoPage(request, env, lang) {
   const type = page.headers.get("Content-Type") || "";
   if (page.status !== 200 || !type.startsWith("text/html")) return page;
 
-  const [colors, stats] = await Promise.allSettled([
-    getJson(TEMPO_COLORS_URL),
-    getJson(TEMPO_STATS_URL),
-  ]);
+  const [colors, stats] = await data;
   if (colors.status !== "fulfilled") return page;
   const text = tempoLiveText(lang, {
     today: colors.value.today,
