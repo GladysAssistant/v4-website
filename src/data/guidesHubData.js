@@ -215,8 +215,8 @@ export const guidesSections = [
         "/ecowatt/",
         { label: "Ecowatt, the French grid alert", text: "What the green, orange and red signals mean, and how often alerts happen (France)." },
         { label: "Ecowatt : l'alerte du réseau", text: "Ce que veulent dire les signaux vert, orange et rouge, et la fréquence réelle des alertes." },
-        { label: "Ecowatt: Frankreichs Netzsignal", text: "Was die grünen, orangen und roten Signale bedeuten und wie oft es Alarm gibt (Frankreich)." },
-        { label: "Ecowatt: la alerta de la red francesa", text: "Qué significan las señales verde, naranja y roja, y con qué frecuencia hay alertas (Francia)." }
+        { label: "Ecowatt: Frankreichs Netzsignal", text: "Was die grünen, orangen und roten Signale bedeuten und wie oft es Alarm gibt (Frankreich, Seite auf Englisch)." },
+        { label: "Ecowatt: la alerta de la red francesa", text: "Qué significan las señales verde, naranja y roja, y con qué frecuencia hay alertas (Francia, página en inglés)." }
       ),
       card(
         "/hydro-quebec-peak-events/",

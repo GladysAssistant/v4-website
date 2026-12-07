@@ -32,7 +32,7 @@ const ecowattContent = {
     meta: {
       title: "Ecowatt (RTE): the French grid alert signal, explained",
       description:
-        "What the Ecowatt green, orange and red signals mean, how often RTE has issued an alert (none since September 2022), and how to cut your consumption automatically when the grid is tight.",
+        "What the Ecowatt green, orange and red signals mean, how often RTE has issued an alert (none from September 2022 to December 2026), and how to cut your consumption automatically when the grid is tight.",
     },
     screenshotCaption:
       "Gladys shows the Ecowatt forecast on your dashboard, and your scenes react to it.",
@@ -78,7 +78,7 @@ const ecowattContent = {
         table: {
           columns: ["Period", "Signal", "Alerts"],
           rows: [
-            ["Since 1 September 2022", "National signal, hour by hour, today and the next three days", "No orange or red day so far (the counter above updates live)"],
+            ["Since 1 September 2022", "National signal, hour by hour, today and the next three days", "No orange or red day up to December 2026 (the counter above updates live)"],
             ["November 2020 to August 2022", "Former regional signal, by part of the day", "A few orange or red mornings, for example 8 January 2021 and 4 April 2022 in every region"],
           ],
         },
@@ -138,7 +138,7 @@ const ecowattContent = {
     meta: {
       title: "Ecowatt (RTE) : le signal d'alerte du réseau électrique expliqué",
       description:
-        "Ce que veulent dire les signaux Ecowatt vert, orange et rouge, combien d'alertes RTE a émises (aucune depuis septembre 2022), et comment baisser sa consommation automatiquement quand le réseau est tendu.",
+        "Ce que veulent dire les signaux Ecowatt vert, orange et rouge, combien d'alertes RTE a émises (aucune de septembre 2022 à décembre 2026), et comment baisser sa consommation automatiquement quand le réseau est tendu.",
     },
     screenshotCaption:
       "Gladys affiche les prévisions Ecowatt sur votre tableau de bord, et vos scènes y réagissent.",
@@ -184,7 +184,7 @@ const ecowattContent = {
         table: {
           columns: ["Période", "Signal", "Alertes"],
           rows: [
-            ["Depuis le 1er septembre 2022", "Signal national, heure par heure, aujourd'hui et les trois jours suivants", "Aucun jour orange ou rouge à ce jour (le compteur plus haut se met à jour en direct)"],
+            ["Depuis le 1er septembre 2022", "Signal national, heure par heure, aujourd'hui et les trois jours suivants", "Aucun jour orange ou rouge jusqu'en décembre 2026 (le compteur plus haut se met à jour en direct)"],
             ["Novembre 2020 à août 2022", "Ancien signal régional, par moment de la journée", "Quelques matinées orange ou rouges, par exemple le 8 janvier 2021 et le 4 avril 2022 dans toutes les régions"],
           ],
         },
@@ -250,7 +250,7 @@ export const ecowattFaqEn = [
   {
     question: "Has there been an Ecowatt alert recently?",
     answer:
-      "No. According to RTE's open data, the national Ecowatt signal has not had a single orange or red day since it started on 1 September 2022. The counter at the top of this page updates from that data.",
+      "Not as of December 2026. According to RTE's open data, the national Ecowatt signal had not had a single orange or red day between its start on 1 September 2022 and 6 December 2026. The counter at the top of this page updates from that data.",
   },
   {
     question: "What happens on a red Ecowatt day?",
@@ -278,7 +278,7 @@ export const ecowattFaqFr = [
   {
     question: "Y a-t-il eu une alerte Ecowatt récemment ?",
     answer:
-      "Non. D'après les données ouvertes de RTE, le signal Ecowatt national n'a connu aucun jour orange ou rouge depuis son lancement le 1er septembre 2022. Le compteur en haut de cette page se met à jour à partir de ces données.",
+      "Pas en décembre 2026. D'après les données ouvertes de RTE, le signal Ecowatt national n'avait connu aucun jour orange ou rouge entre son lancement le 1er septembre 2022 et le 6 décembre 2026. Le compteur en haut de cette page se met à jour à partir de ces données.",
   },
   {
     question: "Que se passe-t-il un jour Ecowatt rouge ?",

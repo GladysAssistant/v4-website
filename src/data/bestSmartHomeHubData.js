@@ -609,7 +609,7 @@ export const bestSmartHomeHubFaqFr = [
   {
     question: "Quelle box domotique fonctionne sans internet ni cloud ?",
     answer:
-      "Gladys, Home Assistant, Jeedom, Homey Pro et l'Aqara M3 exécutent leurs automatisations en local : elles continuent de tourner pendant une coupure d'internet. La TaHoma Switch exécute ses scénarios programmés en local mais passe par le cloud pour le pilotage à distance, et l'interface de l'eedomus+ passe en partie par les serveurs eedomus. Sans internet, seul l'accès depuis l'extérieur de la maison s'arrête sur une box locale.",
+      "Gladys, Home Assistant, Jeedom, Homey Pro et l'Aqara M3 exécutent leurs automatisations en local : celles qui pilotent des appareils locaux (Zigbee, Z-Wave, Matter, réseau local) continuent de tourner pendant une coupure d'internet. Celles qui passent par un service cloud (une marque pilotée par son API en ligne, une notification par messagerie) s'arrêtent jusqu'au retour de la connexion. La TaHoma Switch exécute ses scénarios programmés en local mais passe par le cloud pour le pilotage à distance, et l'interface de l'eedomus+ passe en partie par les serveurs eedomus. Avec des appareils locaux, une coupure d'internet ne coupe que l'accès depuis l'extérieur de la maison.",
   },
   {
     question: "Existe-t-il une box domotique universelle, compatible avec toutes les marques ?",

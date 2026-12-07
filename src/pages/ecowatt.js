@@ -34,8 +34,12 @@ function EcowattStatus({ strings }) {
       getJson("limit=0"),
     ])
       .then(([latest, alerts, all]) => {
+        if (!alive) return;
         const day = latest.results && latest.results[0];
-        if (!alive || !day || !Number.isInteger(alerts.total_count)) return;
+        if (!day || !Number.isInteger(alerts.total_count)) {
+          setState({ status: "error" });
+          return;
+        }
         setState({
           status: "ok",
           date: day.date,
