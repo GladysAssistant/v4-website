@@ -11,10 +11,6 @@ Use it to cut non-essential loads when the grid is tense, or to send yourself a 
 
 In the action picker, it is in the "Conditions" category under the name "Condition on Ecowatt (France)".
 
-## What you need
-
-Ecowatt data comes through [Gladys Plus](/docs/plus/plans): your instance must be connected to it. If the data cannot be fetched, the scene stops at this action.
-
 ## Field
 
 **Continue scene if the network is**: the status the grid must have, for the current hour:
@@ -39,4 +35,5 @@ To act in both "warning" and "critical" cases, create one scene per status, or u
 
 - One status per condition: "Network warning" does not include "Network critical".
 - The status is read when the action runs, for the current hour only.
+- If the Ecowatt data cannot be fetched, the scene stops at this action.
 - This is a French service: it is only useful if you live in France.

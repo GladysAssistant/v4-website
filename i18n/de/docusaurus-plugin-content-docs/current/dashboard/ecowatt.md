@@ -26,7 +26,7 @@ Die Stundenzellen des ersten Blocks haben die Farbe der Stufe dieser Stunde. Ble
 
 ## Voraussetzungen
 
-Die Signale werden über Gladys Plus abgerufen: Dein Gladys muss mit einem [Gladys-Plus](/de/docs/plus/plans)-Konto verbunden sein. Das Widget betrifft nur Frankreich, da Ecowatt das Signal des französischen Netzes ist.
+Das Widget betrifft nur Frankreich, da Ecowatt das Signal des französischen Netzes ist.
 
 ## Konfiguration
 
@@ -37,6 +37,5 @@ Das Widget hat keine Option: Sein Editor zeigt nur eine kurze Beschreibung und e
 ## Einschränkungen
 
 - Können die Signale nicht abgerufen werden, zeigt das Widget „Das Abrufen der RTE API ist fehlgeschlagen. Bitte versuche es erneut.“
-- Ohne Gladys Plus sind die Signale nicht verfügbar.
 
 Um automatisch auf den Netzzustand zu reagieren, nutze die Ecowatt-Bedingung in den [Szenen](/de/docs/scenes/ecowatt-condition).

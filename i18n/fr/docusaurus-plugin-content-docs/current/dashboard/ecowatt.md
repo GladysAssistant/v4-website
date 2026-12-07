@@ -26,7 +26,7 @@ Les cases horaires du premier bloc prennent la couleur du niveau de cette heure.
 
 ## Prérequis
 
-Les signaux sont récupérés via Gladys Plus : votre Gladys doit être connectée à un compte [Gladys Plus](/fr/docs/plus/plans). Le widget ne concerne que la France, Ecowatt étant le signal du réseau français.
+Le widget ne concerne que la France, Ecowatt étant le signal du réseau français.
 
 ## Configuration
 
@@ -37,6 +37,5 @@ Le widget n'a aucune option : son éditeur n'affiche qu'une courte description e
 ## Limites
 
 - Si les signaux ne peuvent pas être récupérés, le widget affiche « Une erreur est survenue lors du rafraîchissement via l'API RTE, merci de réessayer. »
-- Sans Gladys Plus, les signaux ne sont pas disponibles.
 
 Pour réagir automatiquement à l'état du réseau, utilisez la condition Ecowatt dans [les scènes](/fr/docs/scenes/ecowatt-condition).

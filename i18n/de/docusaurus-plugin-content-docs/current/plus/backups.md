@@ -9,16 +9,15 @@ Mit dem Tarif **Plus** (siehe [Gladys-Plus-Tarife](/de/docs/plus/plans)) sichert
 
 ## Wann Backups laufen
 
-- Gladys erstellt **ein Backup pro Kalendertag**, in deiner Zeitzone. Jede Nacht läuft eine Prüfung (sie beginnt zwischen 2 und 4 Uhr) und startet das Backup nach einer zufälligen Verzögerung, damit nicht alle Instanzen gleichzeitig hochladen.
-- Die Prüfung läuft außerdem einmal tagsüber und einige Minuten nach jedem Start: Ein aus irgendeinem Grund verpasster Tag (Stromausfall, kein Internet) wird nachgeholt.
+- Gladys erstellt **ein Backup pro Tag** und holt einen verpassten Tag nach (Stromausfall, kein Internet...).
 - Du kannst selbst ein Backup starten: Gehe zu **Einstellungen > Backups** und klicke auf **„Jetzt sichern“**.
 
 Backups laufen nur, wenn deine Instanz [mit Gladys Plus verbunden](/de/docs/plus/connect-gladys-plus) und dein Abo aktiv ist. Ist es ausgesetzt, sind die Backups bis zur Zahlung pausiert, siehe [Gladys-Plus-Tarife](/de/docs/plus/plans).
 
 ## Was ein Backup enthält
 
-- **Die SQLite-Datenbank**: Benutzer, Häuser und Räume, Geräte, Szenen, Dashboards, Einstellungen der Integrationen...
-- **Der Sensorverlauf**, aus DuckDB als Parquet-Dateien exportiert (mit ZSTD komprimiert).
+- **Die Gladys-Datenbank**: Benutzer, Häuser und Räume, Geräte, Szenen, Dashboards, Einstellungen der Integrationen...
+- **Der Sensorverlauf**.
 
 Beides wird in einem einzigen Archiv zusammengefasst, das **mit deinem Backup-Schlüssel verschlüsselt** wird, bevor es dein Gladys verlässt. Gladys Plus speichert nur die verschlüsselte Datei: Es kann sie nicht lesen.
 
@@ -53,7 +52,5 @@ Das verschlüsselte Backup hat eine maximale Größe: Gladys Plus lehnt den Uplo
 Öffne in einer mit Gladys Plus verbundenen Instanz **Einstellungen > Backups**, klicke beim gewünschten Backup auf **„Backup wiederherstellen“** und auf **„Bestätigen“**. Gladys kehrt zum Stand dieses Backups zurück und startet neu: Alles, was sich seitdem geändert hat, geht verloren.
 
 Klicke bei einer Neuinstallation auf dem Startbildschirm auf **„Gladys-Plus-Backup wiederherstellen“**, melde dich mit deinem Gladys-Plus-Konto an, gib deinen Backup-Schlüssel ein und wähle ein Backup. Das vollständige Vorgehen steht unter [Gladys auf einen neuen Rechner umziehen](/de/docs/installation/migrate).
-
-Bei einer Wiederherstellung ersetzt Gladys die SQLite-Datenbank und baut dann den Sensorverlauf aus den Parquet-Dateien neu auf (die Wiederherstellung dieses Schritts wurde in Gladys 5.3.7 korrigiert).
 
 Wenn die Wiederherstellung fehlschlägt, prüfe, ob der Backup-Schlüssel der ist, der beim Erstellen des Backups verwendet wurde: Du kannst ihn unter **Einstellungen > Gladys Plus** ändern.

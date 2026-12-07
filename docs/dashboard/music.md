@@ -22,12 +22,11 @@ A control is displayed only when the player offers it: a player that only has pl
 
 ## Prerequisites
 
-You need a device in the music category, created by an integration:
+You need a device in the music category, created by an integration. Music players are published by the community: for example [Sonos](/docs/integrations/external/sonos/), [Google Cast](/docs/integrations/external/google-cast/), Spotify, Jellyfin, Plex, Volumio, MPD, Lyrion or Yamaha MusicCast. See the [community integrations](/docs/integrations/community-integrations).
 
-- the built-in Sonos integration: the widget keeps the same controls as before (no artwork or queue);
-- the music players published by the community (Sonos, Spotify, Jellyfin, Plex, Volumio, MPD, Lyrion, Yamaha MusicCast...): they provide the full player. See the [community integrations](/docs/integrations/community-integrations).
+The built-in Sonos and Google Cast integrations are deprecated: install their community replacement and migrate your speakers, see [deprecated integrations](/docs/integrations/deprecated-integrations).
 
-Only players that can be told to play are listed in the widget editor. A device that only plays notifications is not: this is the case of the built-in [AirPlay](/docs/integrations/airplay) and Google Cast integrations, which only play announcements (the "[Talk on a speaker](/docs/scenes/play-notification-action)" action of scenes).
+Only players that can be told to play are listed in the widget editor. A device that only plays notifications is not: this is the case of the built-in [AirPlay](/docs/integrations/airplay) integration, which only plays announcements (the "[Talk on a speaker](/docs/scenes/play-notification-action)" action of scenes).
 
 ## Configuration
 

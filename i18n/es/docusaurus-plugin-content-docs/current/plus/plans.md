@@ -30,21 +30,17 @@ Todo lo de Lite, y además:
 
 Una integración de IA o de síntesis de voz instalada desde el catálogo de integraciones funciona en local: no necesita una suscripción a Gladys Plus.
 
-## Cuando se llama a una función Plus
+## Cuando una función no está en tu plan
 
-Cada función Plus pasa por una comprobación en el lado de Gladys Plus. Hay dos rechazos distintos:
+Si tu cuenta está en el plan **Lite**, las funciones Plus simplemente no forman parte de tu plan: por ejemplo, la página Copias de seguridad de la configuración te propone pasar a un plan superior. No se suspende nada y tus funciones Lite siguen funcionando. Para tenerlas necesitas el plan Plus: consulta la [página de Gladys Plus](/es/plus/).
 
-- **Tu cuenta está en el plan Lite**: la función simplemente no forma parte de tu plan. Gladys Plus rechaza la petición con un error 403. No se suspende nada y tus funciones Lite siguen funcionando. Para tenerla necesitas el plan Plus: consulta la [página de Gladys Plus](/es/plus/).
-- **Tu suscripción Plus no está activa** (pago fallido, suscripción cancelada): Gladys Plus responde con un error 402, «pago requerido». Las cuentas en periodo de prueba se consideran activas.
+## Cuando tu suscripción está suspendida
 
-## Qué ocurre en Gladys cuando la suscripción está suspendida
+Si tu suscripción Plus ya no está activa (pago fallido, suscripción cancelada), Gladys la marca como suspendida. Las cuentas en periodo de prueba se consideran activas. A partir de ahí:
 
-Cuando Gladys Plus responde 402 a una función Plus, tu instancia marca la suscripción como suspendida y recuerda desde cuándo (la variable del sistema `GLADYS_GATEWAY_PAYMENT_REQUIRED_SINCE`). A partir de ahí:
-
-- Gladys rechaza localmente las llamadas Plus con un error 402, sin volver a contactar con Gladys Plus. Por ejemplo, la entrada de voz del chat y el widget del asistente de voz muestran «Su suscripción a Gladys Plus está suspendida: se requiere un pago. El asistente de voz está en pausa hasta que se pague.»
-- Las copias de seguridad, la sincronización de Enedis y las funciones de IA quedan en pausa. No se pierde nada.
+- Las funciones Plus quedan en pausa: las copias de seguridad, la sincronización de Enedis y las funciones de IA. No se pierde nada. Por ejemplo, la entrada de voz del chat y el widget del asistente de voz muestran «Su suscripción a Gladys Plus está suspendida: se requiere un pago. El asistente de voz está en pausa hasta que se pague.»
 - Se muestra un aviso «Gladys Plus suspendido», con los botones «Actualizar mi método de pago» y «Comprobar la suscripción». Los administradores de tu Gladys también reciben un mensaje.
 
-El bloqueo se levanta solo: tu instancia vuelve a comprobar una vez al día, y tú mismo puedes pulsar «Volver a comprobar» (o «Comprobar la suscripción»). Una vez recibido el pago, pueden pasar unos minutos hasta que se tenga en cuenta. Cuando la suscripción vuelve a estar activa, se avisa a los administradores y todo se reanuda.
+La suspensión se levanta sola: tu Gladys vuelve a comprobar una vez al día, y tú mismo puedes pulsar «Volver a comprobar» (o «Comprobar la suscripción»). Una vez recibido el pago, pueden pasar unos minutos hasta que se tenga en cuenta. Cuando la suscripción vuelve a estar activa, se avisa a los administradores y todo se reanuda.
 
 Para resolver un problema de pago, consulta [Cuenta y suscripción](/es/docs/plus/account).

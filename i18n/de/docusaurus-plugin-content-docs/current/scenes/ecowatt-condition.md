@@ -11,10 +11,6 @@ Nutze sie, um nicht notwendige Verbraucher abzuschalten, wenn das Netz angespann
 
 In der Aktionsauswahl findest du sie in der Kategorie „Bedingungen“ unter dem Namen „Bedingung für Ecowatt (Frankreich)“.
 
-## Voraussetzungen
-
-Die Ecowatt-Daten kommen über [Gladys Plus](/de/docs/plus/plans): Deine Instanz muss damit verbunden sein. Können die Daten nicht abgerufen werden, stoppt die Szene bei dieser Aktion.
-
 ## Feld
 
 **Fortsetzen der Szene, wenn das Netzwerk**: der Status, den das Netz in der aktuellen Stunde haben muss:
@@ -39,4 +35,5 @@ Um sowohl bei „Warnung“ als auch bei „kritisch“ zu handeln, lege eine Sz
 
 - Ein Status pro Bedingung: „Netzwarnung“ schließt „Netz kritisch“ nicht ein.
 - Der Status wird beim Ausführen der Aktion gelesen, nur für die aktuelle Stunde.
+- Können die Ecowatt-Daten nicht abgerufen werden, stoppt die Szene bei dieser Aktion.
 - Es ist ein französischer Dienst: Er ist nur nützlich, wenn du in Frankreich wohnst.

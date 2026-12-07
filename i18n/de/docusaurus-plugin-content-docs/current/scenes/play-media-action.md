@@ -13,9 +13,11 @@ Du findest sie in der Aktionsauswahl in der Kategorie „Nachrichten & Benachric
 
 ## Voraussetzungen
 
-Ein Musik-Player einer **externen Integration**, die einen Katalog bereitstellt (mit dem du seine Musik durchsuchen kannst), zum Beispiel eine Sonos- oder Spotify-Integration der Community. Siehe [Musik-Player-Widget](/de/docs/dashboard/music).
+Ein Musik-Player einer **externen Integration**, die einen Katalog bereitstellt (mit dem du seine Musik durchsuchen kannst), zum Beispiel die [Sonos](/de/docs/integrations/external/sonos/)-Integration der Community, deren Katalog deine Sonos-Favoriten und -Playlists auflistet, oder eine Spotify-Integration. Siehe [Musik-Player-Widget](/de/docs/dashboard/music).
 
-Die in Gladys eingebauten Integrationen Sonos, Google Cast und AirPlay haben keinen Katalog: Ihre Player sind mit dieser Aktion nicht nutzbar. Damit sie sprechen, verwende [Auf einem Lautsprecher sprechen](/de/docs/scenes/play-notification-action).
+Die [Google Cast](/de/docs/integrations/external/google-cast/)-Integration der Community hat keinen Katalog: Sie ist mit dieser Aktion nicht nutzbar. Um eine URL (ein Webradio, einen Ton...) auf einem Cast-Gerät abzuspielen, verwende ihre Aktion „Medium streamen“, siehe [von Integrationen bereitgestellte Aktionen](/de/docs/scenes/integration-actions).
+
+Die eingebaute AirPlay-Integration hat ebenfalls keinen Katalog. Die eingebauten Integrationen Sonos und Google Cast sind veraltet: siehe [veraltete Integrationen](/de/docs/integrations/deprecated-integrations). Damit ein Lautsprecher spricht, verwende [Auf einem Lautsprecher sprechen](/de/docs/scenes/play-notification-action).
 
 ## Felder
 

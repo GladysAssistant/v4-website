@@ -13,9 +13,11 @@ La encuentras en el selector de acciones, en la categoría «Mensajes y notifica
 
 ## Qué necesitas
 
-Un reproductor de música proporcionado por una **integración externa** que exponga un catálogo (que permita explorar o buscar su música), por ejemplo una integración de Sonos o Spotify de la comunidad. Consulta el [widget Reproductor de música](/es/docs/dashboard/music).
+Un reproductor de música proporcionado por una **integración externa** que exponga un catálogo (que permita explorar o buscar su música), por ejemplo la integración [Sonos](/es/docs/integrations/external/sonos/) de la comunidad, cuyo catálogo lista tus favoritos y listas de reproducción de Sonos, o una integración de Spotify. Consulta el [widget Reproductor de música](/es/docs/dashboard/music).
 
-Las integraciones Sonos, Google Cast y AirPlay incluidas en Gladys no tienen catálogo: sus reproductores no se pueden usar con esta acción. Para hacerlos hablar, usa [Hablar en un altavoz](/es/docs/scenes/play-notification-action).
+La integración [Google Cast](/es/docs/integrations/external/google-cast/) de la comunidad no tiene catálogo: no se puede usar con esta acción. Para reproducir una URL (una radio web, un sonido...) en un dispositivo Cast, usa su acción «Transmitir un medio», consulta las [acciones proporcionadas por integraciones](/es/docs/scenes/integration-actions).
+
+La integración AirPlay incluida en Gladys tampoco tiene catálogo. Las integraciones Sonos y Google Cast incluidas en Gladys están obsoletas: consulta las [integraciones obsoletas](/es/docs/integrations/deprecated-integrations). Para hacer hablar a un altavoz, usa [Hablar en un altavoz](/es/docs/scenes/play-notification-action).
 
 ## Campos
 

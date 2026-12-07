@@ -26,7 +26,7 @@ Las casillas horarias del primer bloque toman el color del nivel de esa hora. Cu
 
 ## Requisitos
 
-Las señales se obtienen a través de Gladys Plus: tu Gladys debe estar conectada a una cuenta de [Gladys Plus](/es/docs/plus/plans). El widget solo concierne a Francia, ya que Ecowatt es la señal de la red francesa.
+El widget solo concierne a Francia, ya que Ecowatt es la señal de la red francesa.
 
 ## Configuración
 
@@ -37,6 +37,5 @@ El widget no tiene ninguna opción: su editor solo muestra una breve descripció
 ## Límites
 
 - Si no se pueden obtener las señales, el widget muestra «Ocurrió un error al consultar la API de RTE. Vuelva a intentarlo.»
-- Sin Gladys Plus, las señales no están disponibles.
 
 Para reaccionar automáticamente al estado de la red, usa la condición Ecowatt en [las escenas](/es/docs/scenes/ecowatt-condition).

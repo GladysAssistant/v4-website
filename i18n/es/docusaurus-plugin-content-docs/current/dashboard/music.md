@@ -22,12 +22,11 @@ Un control solo se muestra si el reproductor lo ofrece: un reproductor que solo 
 
 ## Requisitos
 
-Necesitas un dispositivo de la categoría música, creado por una integración:
+Necesitas un dispositivo de la categoría música, creado por una integración. Los reproductores de música los publica la comunidad: por ejemplo [Sonos](/es/docs/integrations/external/sonos/), [Google Cast](/es/docs/integrations/external/google-cast/), Spotify, Jellyfin, Plex, Volumio, MPD, Lyrion o Yamaha MusicCast. Consulta las [integraciones de la comunidad](/es/docs/integrations/community-integrations).
 
-- la integración Sonos incluida: el widget conserva los mismos controles que antes (sin carátula ni cola);
-- los reproductores de música publicados por la comunidad (Sonos, Spotify, Jellyfin, Plex, Volumio, MPD, Lyrion, Yamaha MusicCast...): ofrecen el reproductor completo. Consulta las [integraciones de la comunidad](/es/docs/integrations/community-integrations).
+Las integraciones Sonos y Google Cast incluidas en Gladys están obsoletas: instala su sustituta de la comunidad y migra tus altavoces, consulta las [integraciones obsoletas](/es/docs/integrations/deprecated-integrations).
 
-En el editor del widget solo se ofrecen los reproductores a los que se puede ordenar reproducir. Un dispositivo que solo reproduce notificaciones no aparece: es el caso de las integraciones incluidas [AirPlay](/es/docs/integrations/airplay) y Google Cast, que solo reproducen anuncios (la acción «[Hablar en un altavoz](/es/docs/scenes/play-notification-action)» de las escenas).
+En el editor del widget solo se ofrecen los reproductores a los que se puede ordenar reproducir. Un dispositivo que solo reproduce notificaciones no aparece: es el caso de la integración incluida [AirPlay](/es/docs/integrations/airplay), que solo reproduce anuncios (la acción «[Hablar en un altavoz](/es/docs/scenes/play-notification-action)» de las escenas).
 
 ## Configuración
 

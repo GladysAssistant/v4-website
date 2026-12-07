@@ -11,10 +11,6 @@ Ecowatt es la señal que publica RTE, el gestor de la red eléctrica francesa, p
 
 En el selector de acciones está en la categoría «Condiciones» con el nombre «Condición sobre Ecowatt (Francia)».
 
-## Requisitos
-
-Los datos de Ecowatt llegan a través de [Gladys Plus](/es/docs/plus/plans): tu instancia debe estar conectada. Si no se pueden obtener los datos, la escena se detiene en esta acción.
-
 ## Campo
 
 **Continuar la escena si la red está**: el estado que debe tener la red en la hora actual:
@@ -39,4 +35,5 @@ Para actuar tanto con «alerta» como con «crítica», crea una escena por esta
 
 - Un solo estado por condición: «Red en alerta» no incluye «Red crítica».
 - El estado se lee cuando se ejecuta la acción, solo para la hora actual.
+- Si no se pueden obtener los datos de Ecowatt, la escena se detiene en esta acción.
 - Es un servicio francés: solo resulta útil si vives en Francia.

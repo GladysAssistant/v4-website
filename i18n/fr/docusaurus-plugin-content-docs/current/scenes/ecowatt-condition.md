@@ -11,10 +11,6 @@ Utilisez-la pour couper les consommations non essentielles quand le réseau est 
 
 Dans le sélecteur d'actions, elle se trouve dans la catégorie « Conditions » sous le nom « Condition sur Ecowatt ( France ) ».
 
-## Prérequis
-
-Les données Ecowatt passent par [Gladys Plus](/fr/docs/plus/plans) : votre instance doit y être connectée. Si les données ne peuvent pas être récupérées, la scène s'arrête à cette action.
-
 ## Champ
 
 **Continuer la scène si le réseau est** : l'état que doit avoir le réseau, pour l'heure en cours :
@@ -39,4 +35,5 @@ Pour agir à la fois en cas de « réseau tendu » et de « réseau très tendu 
 
 - Un seul état par condition : « Réseau tendu » n'inclut pas « Réseau très tendu ».
 - L'état est lu quand l'action s'exécute, pour l'heure en cours seulement.
+- Si les données Ecowatt ne peuvent pas être récupérées, la scène s'arrête à cette action.
 - C'est un service français : il n'est utile que si vous habitez en France.

@@ -30,21 +30,17 @@ Tout ce que contient Lite, et en plus :
 
 Une intégration d'IA ou de synthèse vocale installée depuis le catalogue d'intégrations fonctionne en local : elle n'a pas besoin d'abonnement Gladys Plus.
 
-## Quand une fonction Plus est appelée
+## Quand une fonction n'est pas dans votre offre
 
-Chaque fonction Plus passe par une vérification côté Gladys Plus. Il existe deux refus différents :
+Si votre compte est sur l'offre **Lite**, les fonctions Plus ne font simplement pas partie de votre offre : par exemple, la page Sauvegardes des paramètres vous propose de passer à une offre supérieure. Rien n'est suspendu, et vos fonctions Lite continuent de marcher. Pour les obtenir, il vous faut l'offre Plus : consultez la [page Gladys Plus](/fr/plus/).
 
-- **Votre compte est sur l'offre Lite** : la fonction ne fait simplement pas partie de votre offre. Gladys Plus refuse la requête avec une erreur 403. Rien n'est suspendu, et vos fonctions Lite continuent de marcher. Pour l'obtenir, il vous faut l'offre Plus : consultez la [page Gladys Plus](/fr/plus/).
-- **Votre abonnement Plus n'est pas actif** (paiement échoué, abonnement résilié) : Gladys Plus répond avec une erreur 402, « paiement requis ». Les comptes en période d'essai sont considérés comme actifs.
+## Quand votre abonnement est suspendu
 
-## Ce qui se passe dans Gladys quand l'abonnement est suspendu
+Si votre abonnement Plus n'est plus actif (paiement échoué, abonnement résilié), Gladys le marque comme suspendu. Les comptes en période d'essai sont considérés comme actifs. À partir de là :
 
-Quand Gladys Plus répond 402 à une fonction Plus, votre instance marque l'abonnement comme suspendu, et retient depuis quand (la variable système `GLADYS_GATEWAY_PAYMENT_REQUIRED_SINCE`). À partir de là :
-
-- Gladys refuse localement les appels Plus avec une erreur 402, sans recontacter Gladys Plus. Par exemple, la saisie vocale du chat et le widget assistant vocal affichent « Votre abonnement Gladys Plus est suspendu : un paiement est requis. L'assistant vocal est en pause jusqu'à régularisation. »
-- Les sauvegardes, la synchronisation Enedis et les fonctions d'IA sont en pause. Rien n'est perdu.
+- Les fonctions Plus sont en pause : les sauvegardes, la synchronisation Enedis et les fonctions d'IA. Rien n'est perdu. Par exemple, la saisie vocale du chat et le widget assistant vocal affichent « Votre abonnement Gladys Plus est suspendu : un paiement est requis. L'assistant vocal est en pause jusqu'à régularisation. »
 - Un message « Gladys Plus suspendu » s'affiche, avec les boutons « Mettre à jour mon moyen de paiement » et « Vérifier l'abonnement ». Les administrateurs de votre Gladys reçoivent aussi un message.
 
-Le verrou se lève automatiquement : votre instance revérifie une fois par jour, et vous pouvez cliquer vous-même sur « Revérifier » (ou « Vérifier l'abonnement »). Une fois le paiement reçu, il peut s'écouler quelques minutes avant qu'il soit pris en compte. Quand l'abonnement redevient actif, les administrateurs sont prévenus et tout reprend.
+La suspension se lève automatiquement : votre Gladys revérifie une fois par jour, et vous pouvez cliquer vous-même sur « Revérifier » (ou « Vérifier l'abonnement »). Une fois le paiement reçu, il peut s'écouler quelques minutes avant qu'il soit pris en compte. Quand l'abonnement redevient actif, les administrateurs sont prévenus et tout reprend.
 
 Pour régler un problème de paiement, consultez [Compte et abonnement](/fr/docs/plus/account).

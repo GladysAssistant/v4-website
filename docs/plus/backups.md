@@ -9,16 +9,15 @@ With the **Plus** plan (see [Lite and Plus plans](/docs/plus/plans)), Gladys bac
 
 ## When backups run
 
-- Gladys creates **one backup per calendar day**, in your timezone. A check runs every night (it starts between 2 AM and 4 AM) and starts the backup after a random delay, so that all the instances don't upload at the same moment.
-- The check also runs once in the daytime and a few minutes after each start-up: a day missed for any reason (power cut, no internet) is caught up.
+- Gladys makes **one backup per day**, and catches up on a missed day (power cut, no internet...).
 - You can start a backup yourself: go to **Settings > Backups** and click on **"Backup now"**.
 
 Backups only run if your instance is [connected to Gladys Plus](/docs/plus/connect-gladys-plus) and your subscription is active. When it is suspended, backups are paused until it is paid again, see [Lite and Plus plans](/docs/plus/plans).
 
 ## What a backup contains
 
-- **The SQLite database**: users, houses and rooms, devices, scenes, dashboards, integration settings...
-- **The sensor history**, exported from DuckDB as Parquet files (compressed with ZSTD).
+- **The Gladys database**: users, houses and rooms, devices, scenes, dashboards, integration settings...
+- **The sensor history**.
 
 Both are put in a single archive, which is **encrypted with your backup key** before leaving your Gladys. Gladys Plus only stores the encrypted file: it cannot read it.
 
@@ -53,7 +52,5 @@ The encrypted backup has a maximum size: Gladys Plus refuses the upload of a fil
 In an instance connected to Gladys Plus, open **Settings > Backups**, then click on **"Restore backup"** on the backup you want and on **"Confirm"**. Gladys goes back to the state of this backup and restarts: everything changed since then is lost.
 
 On a new installation, click on **"Gladys Plus backup restore"** on the welcome screen, log in with your Gladys Plus account, enter your backup key and choose a backup. The complete procedure is in [Move Gladys to a new machine](/docs/installation/migrate).
-
-During a restore, Gladys replaces the SQLite database, then rebuilds the sensor history from the Parquet files (the restore of this step was fixed in Gladys 5.3.7).
 
 If the restore fails, check that the backup key is the one used when the backup was made: you can change it in **Settings > Gladys Plus**.

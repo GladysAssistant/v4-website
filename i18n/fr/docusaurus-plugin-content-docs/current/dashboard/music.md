@@ -22,12 +22,11 @@ Un contrôle n'est affiché que si le lecteur le propose : un lecteur qui n'a qu
 
 ## Prérequis
 
-Il vous faut un appareil de la catégorie musique, créé par une intégration :
+Il vous faut un appareil de la catégorie musique, créé par une intégration. Les lecteurs de musique sont publiés par la communauté : par exemple [Sonos](/fr/docs/integrations/external/sonos/), [Google Cast](/fr/docs/integrations/external/google-cast/), Spotify, Jellyfin, Plex, Volumio, MPD, Lyrion ou Yamaha MusicCast. Voir les [intégrations de la communauté](/fr/docs/integrations/community-integrations).
 
-- l'intégration Sonos intégrée : le widget garde les mêmes contrôles qu'avant (sans pochette ni file d'attente) ;
-- les lecteurs de musique publiés par la communauté (Sonos, Spotify, Jellyfin, Plex, Volumio, MPD, Lyrion, Yamaha MusicCast...) : ils fournissent le lecteur complet. Voir les [intégrations de la communauté](/fr/docs/integrations/community-integrations).
+Les intégrations Sonos et Google Cast intégrées à Gladys sont dépréciées : installez leur remplaçante de la communauté et migrez vos enceintes, voir les [intégrations dépréciées](/fr/docs/integrations/deprecated-integrations).
 
-Seuls les lecteurs auxquels on peut demander de jouer sont proposés dans l'éditeur du widget. Un appareil qui ne sait que jouer des notifications n'y figure pas : c'est le cas des intégrations intégrées [AirPlay](/fr/docs/integrations/airplay) et Google Cast, qui ne jouent que des annonces (l'action « [Parler sur une enceinte](/fr/docs/scenes/play-notification-action) » des scènes).
+Seuls les lecteurs auxquels on peut demander de jouer sont proposés dans l'éditeur du widget. Un appareil qui ne sait que jouer des notifications n'y figure pas : c'est le cas de l'intégration [AirPlay](/fr/docs/integrations/airplay) intégrée à Gladys, qui ne joue que des annonces (l'action « [Parler sur une enceinte](/fr/docs/scenes/play-notification-action) » des scènes).
 
 ## Configuration
 

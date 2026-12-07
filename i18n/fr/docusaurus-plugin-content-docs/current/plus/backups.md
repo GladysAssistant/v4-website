@@ -9,16 +9,15 @@ Avec l'offre **Plus** (voir [Les offres Lite et Plus](/fr/docs/plus/plans)), Gla
 
 ## Quand les sauvegardes ont lieu
 
-- Gladys crée **une sauvegarde par jour calendaire**, dans votre fuseau horaire. Une vérification a lieu chaque nuit (elle démarre entre 2 h et 4 h du matin) et lance la sauvegarde après un délai aléatoire, pour que toutes les instances n'envoient pas leurs données au même moment.
-- La vérification a aussi lieu une fois en journée et quelques minutes après chaque démarrage : un jour manqué, pour une raison quelconque (coupure de courant, pas d'internet), est rattrapé.
+- Gladys fait **une sauvegarde par jour**, et rattrape un jour manqué (coupure de courant, pas d'internet...).
 - Vous pouvez lancer une sauvegarde vous-même : allez dans **Paramètres > Sauvegardes** et cliquez sur **« Sauvegarder maintenant »**.
 
 Les sauvegardes ne se font que si votre instance est [connectée à Gladys Plus](/fr/docs/plus/connect-gladys-plus) et que votre abonnement est actif. Quand il est suspendu, les sauvegardes sont en pause jusqu'au paiement, voir [Les offres Lite et Plus](/fr/docs/plus/plans).
 
 ## Ce que contient une sauvegarde
 
-- **La base de données SQLite** : utilisateurs, maisons et pièces, appareils, scènes, tableaux de bord, réglages des intégrations...
-- **L'historique des capteurs**, exporté depuis DuckDB en fichiers Parquet (compressés en ZSTD).
+- **La base de données de Gladys** : utilisateurs, maisons et pièces, appareils, scènes, tableaux de bord, réglages des intégrations...
+- **L'historique des capteurs**.
 
 Les deux sont rassemblés dans une seule archive, **chiffrée avec votre clé de sauvegarde** avant de quitter votre Gladys. Gladys Plus ne stocke que le fichier chiffré : il ne peut pas le lire.
 
@@ -53,7 +52,5 @@ La sauvegarde chiffrée a une taille maximale : Gladys Plus refuse l'envoi d'un 
 Dans une instance connectée à Gladys Plus, ouvrez **Paramètres > Sauvegardes**, puis cliquez sur **« Restaurer »** sur la sauvegarde voulue et sur **« Confirmer »**. Gladys revient à l'état de cette sauvegarde et redémarre : tout ce qui a changé depuis est perdu.
 
 Sur une nouvelle installation, cliquez sur **« Restauration Gladys Plus »** sur l'écran d'accueil, connectez-vous avec votre compte Gladys Plus, saisissez votre clé de sauvegarde et choisissez une sauvegarde. La procédure complète est dans [Changer de machine](/fr/docs/installation/migrate).
-
-Pendant une restauration, Gladys remplace la base SQLite, puis reconstruit l'historique des capteurs à partir des fichiers Parquet (la restauration de cette étape a été corrigée dans Gladys 5.3.7).
 
 Si la restauration échoue, vérifiez que la clé de sauvegarde est bien celle utilisée lors de la sauvegarde : vous pouvez la modifier dans **Paramètres > Gladys Plus**.

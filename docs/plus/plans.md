@@ -30,21 +30,17 @@ Everything in Lite, plus:
 
 An AI or text-to-speech integration installed from the integrations catalog works locally: it does not need a Gladys Plus subscription.
 
-## When a Plus feature is called
+## When a feature is not in your plan
 
-Every Plus feature goes through a check on the Gladys Plus side. There are two different refusals:
+If your account is on the **Lite** plan, the Plus features are simply not part of your plan: for example, the Backups page of the settings asks you to upgrade to a higher plan. Nothing is suspended, and your Lite features keep working. To get them, you need the Plus plan: see the [Gladys Plus page](/plus/).
 
-- **Your account is on the Lite plan**: the feature is simply not part of your plan. Gladys Plus refuses the request with a 403 error. Nothing is suspended, and your Lite features keep working. To get it, you need the Plus plan: see the [Gladys Plus page](/plus/).
-- **Your Plus subscription is not active** (payment failed, subscription cancelled): Gladys Plus answers with a 402 error, "payment required". Accounts in a trial period are treated as active.
+## When your subscription is suspended
 
-## What happens in Gladys when the subscription is suspended
+If your Plus subscription is no longer active (payment failed, subscription cancelled), Gladys marks it as suspended. Accounts in a trial period are treated as active. From then on:
 
-When Gladys Plus answers 402 to a Plus feature, your instance marks the subscription as suspended, and remembers since when (the `GLADYS_GATEWAY_PAYMENT_REQUIRED_SINCE` system variable). From then on:
-
-- Gladys refuses the Plus calls locally with a 402 error, without contacting Gladys Plus again. For example the chat voice input and the voice assistant widget show "Your Gladys Plus subscription is suspended: a payment is required. The voice assistant is paused until it is paid."
-- The backups, the Enedis synchronization and the AI features are paused. Nothing is lost.
+- The Plus features are paused: the backups, the Enedis synchronization and the AI features. Nothing is lost. For example, the chat voice input and the voice assistant widget show "Your Gladys Plus subscription is suspended: a payment is required. The voice assistant is paused until it is paid."
 - A notice "Gladys Plus suspended" is displayed, with the buttons "Update my payment method" and "Check the subscription". The administrators of your Gladys also receive a message.
 
-The lock is lifted automatically: your instance checks again once a day, and you can click on "Check again" (or "Check the subscription") yourself. Once the payment is received, it can take a few minutes before it is taken into account. When the subscription is active again, the administrators are notified and everything resumes.
+The suspension is lifted automatically: your Gladys checks again once a day, and you can click on "Check again" (or "Check the subscription") yourself. Once the payment is received, it can take a few minutes before it is taken into account. When the subscription is active again, the administrators are notified and everything resumes.
 
 To fix a payment problem, see [Account and subscription](/docs/plus/account).

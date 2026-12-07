@@ -22,12 +22,11 @@ Ein Bedienelement wird nur angezeigt, wenn der Player es anbietet: Ein Player, d
 
 ## Voraussetzungen
 
-Du brauchst ein Gerät der Kategorie Musik, das von einer Integration erstellt wurde:
+Du brauchst ein Gerät der Kategorie Musik, das von einer Integration erstellt wurde. Musik-Player werden von der Community veröffentlicht: zum Beispiel [Sonos](/de/docs/integrations/external/sonos/), [Google Cast](/de/docs/integrations/external/google-cast/), Spotify, Jellyfin, Plex, Volumio, MPD, Lyrion oder Yamaha MusicCast. Siehe die [Community-Integrationen](/de/docs/integrations/community-integrations).
 
-- die eingebaute Sonos-Integration: Das Widget behält die gleichen Bedienelemente wie zuvor (ohne Cover und Warteschlange);
-- die von der Community veröffentlichten Musik-Player (Sonos, Spotify, Jellyfin, Plex, Volumio, MPD, Lyrion, Yamaha MusicCast...): Sie liefern den vollständigen Player. Siehe die [Community-Integrationen](/de/docs/integrations/community-integrations).
+Die eingebauten Integrationen Sonos und Google Cast sind veraltet: Installiere ihren Ersatz aus der Community und migriere deine Lautsprecher, siehe [veraltete Integrationen](/de/docs/integrations/deprecated-integrations).
 
-Im Editor des Widgets werden nur Player angeboten, denen man das Abspielen befehlen kann. Ein Gerät, das nur Benachrichtigungen abspielt, erscheint dort nicht: Das gilt für die eingebauten Integrationen [AirPlay](/de/docs/integrations/airplay) und Google Cast, die nur Durchsagen abspielen (die Aktion „[Auf einem Lautsprecher sprechen](/de/docs/scenes/play-notification-action)“ der Szenen).
+Im Editor des Widgets werden nur Player angeboten, denen man das Abspielen befehlen kann. Ein Gerät, das nur Benachrichtigungen abspielt, erscheint dort nicht: Das gilt für die eingebaute Integration [AirPlay](/de/docs/integrations/airplay), die nur Durchsagen abspielt (die Aktion „[Auf einem Lautsprecher sprechen](/de/docs/scenes/play-notification-action)“ der Szenen).
 
 ## Konfiguration
 

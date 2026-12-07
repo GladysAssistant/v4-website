@@ -13,9 +13,11 @@ You can find it in the action picker, in the "Messages & notifications" category
 
 ## What you need
 
-A music player provided by an **external integration** that exposes a catalog (it lets you browse or search its music), for example a Sonos or Spotify integration from the community. See [Music player widget](/docs/dashboard/music).
+A music player provided by an **external integration** that exposes a catalog (it lets you browse or search its music), for example the community [Sonos](/docs/integrations/external/sonos/) integration, whose catalog lists your Sonos favorites and playlists, or a Spotify integration. See [Music player widget](/docs/dashboard/music).
 
-The built-in Sonos, Google Cast and AirPlay integrations have no catalog: their players are not usable with this action. To make them speak, use [Talk on a speaker](/docs/scenes/play-notification-action).
+The community [Google Cast](/docs/integrations/external/google-cast/) integration has no catalog: it cannot be used with this action. To play a URL (a web radio, a sound...) on a Cast device, use its "Cast a media" action, see [actions provided by integrations](/docs/scenes/integration-actions).
+
+The built-in AirPlay integration has no catalog either. The built-in Sonos and Google Cast integrations are deprecated: see [deprecated integrations](/docs/integrations/deprecated-integrations). To make a speaker talk, use [Talk on a speaker](/docs/scenes/play-notification-action).
 
 ## Fields
 

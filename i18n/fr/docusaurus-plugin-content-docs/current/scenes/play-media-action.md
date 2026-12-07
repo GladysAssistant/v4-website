@@ -13,9 +13,11 @@ Vous la trouverez dans le sélecteur d'actions, catégorie « Messages & notific
 
 ## Ce qu'il faut
 
-Un lecteur de musique fourni par une **intégration externe** qui expose un catalogue (qui permet de parcourir ou rechercher sa musique), par exemple une intégration Sonos ou Spotify de la communauté. Voir le [widget Lecteur de musique](/fr/docs/dashboard/music).
+Un lecteur de musique fourni par une **intégration externe** qui expose un catalogue (qui permet de parcourir ou rechercher sa musique), par exemple l'intégration [Sonos](/fr/docs/integrations/external/sonos/) de la communauté, dont le catalogue liste vos favoris et playlists Sonos, ou une intégration Spotify. Voir le [widget Lecteur de musique](/fr/docs/dashboard/music).
 
-Les intégrations Sonos, Google Cast et AirPlay intégrées à Gladys n'ont pas de catalogue : leurs lecteurs ne sont pas utilisables avec cette action. Pour les faire parler, utilisez [Parler sur une enceinte](/fr/docs/scenes/play-notification-action).
+L'intégration [Google Cast](/fr/docs/integrations/external/google-cast/) de la communauté n'a pas de catalogue : elle n'est pas utilisable avec cette action. Pour lire une URL (une webradio, un son...) sur un appareil Cast, utilisez son action « Diffuser un média », voir les [actions fournies par les intégrations](/fr/docs/scenes/integration-actions).
+
+L'intégration AirPlay intégrée à Gladys n'a pas non plus de catalogue. Les intégrations Sonos et Google Cast intégrées à Gladys sont dépréciées : voir les [intégrations dépréciées](/fr/docs/integrations/deprecated-integrations). Pour faire parler une enceinte, utilisez [Parler sur une enceinte](/fr/docs/scenes/play-notification-action).
 
 ## Champs
 

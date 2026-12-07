@@ -26,7 +26,7 @@ The hourly cells of the first block take the color of the level of that hour. Wh
 
 ## Prerequisites
 
-The signals are fetched through Gladys Plus: your Gladys must be connected to a [Gladys Plus](/docs/plus/plans) account. The widget is meant for France only, as Ecowatt is the French network signal.
+The widget is meant for France only, as Ecowatt is the French network signal.
 
 ## Configuration
 
@@ -37,6 +37,5 @@ The widget has no option: its editor only shows a short description and a "Read 
 ## Limits
 
 - If the signals cannot be fetched, the widget shows "An error occurred while fetching the RTE API. Please retry."
-- Without Gladys Plus, the signals are not available.
 
 To react to the state of the network automatically, use the Ecowatt condition in [the scenes](/docs/scenes/ecowatt-condition).
