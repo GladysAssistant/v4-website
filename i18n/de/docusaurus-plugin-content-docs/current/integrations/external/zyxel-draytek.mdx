@@ -1,0 +1,123 @@
+---
+title: "Zyxel / DrayTek Smart-Home-Integration, kostenlos und Open Source"
+sidebar_label: "Zyxel / DrayTek"
+description: "Zyxel- und DrayTek-Router per lokalem SNMP überwachen: verbundene Geräte, Anwesenheit, WAN. Kostenlos, Open Source, mit einem Klick installiert."
+image: "https://integration-store-storage.gladysassistant.com/covers/prohand--gladys-zyxel-draytek.png"
+keywords:
+  - "zyxel / draytek"
+  - "zyxel / draytek smart home"
+  - "gladys zyxel / draytek"
+  - "zyxel / draytek gladys assistant"
+  - "externe Integration"
+  - "Open-Source-Hausautomation"
+custom_edit_url: null
+---
+
+{/* GENERATED FILE: built by `yarn load-external-integrations` from the
+integration store. Do not edit by hand, edit docs/de.md in
+https://github.com/prohand/gladys-zyxel-draytek instead. */}
+
+import ExternalIntegrationHeader from "@site/src/components/ExternalIntegrationHeader";
+
+<ExternalIntegrationHeader integration={{"name":"Zyxel / DrayTek","description":"Zyxel- und DrayTek-Router per lokalem SNMP überwachen: verbundene Geräte, Anwesenheit, WAN.","owner":"prohand","owner_avatar_url":"https://avatars.githubusercontent.com/u/20227162?v=4","repo_url":"https://github.com/prohand/gladys-zyxel-draytek","cover_url":"https://integration-store-storage.gladysassistant.com/covers/prohand--gladys-zyxel-draytek.png","type":"device","version":"1.1.0","gladys_version":">=5.1.0","stars":0,"pushed_at":"2026-12-10T17:53:49Z"}} />
+
+Überwachen Sie Ihren Zyxel- oder DrayTek-Router in Gladys: Router-Status, Internetverbindung (WAN) und Datenraten, Laufzeit sowie die Anwesenheit jedes mit dem Netzwerk verbundenen Geräts (Smartphones, Computer, Fernseher…), wie die Geräteverfolgung von Home Assistant.
+
+Alles läuft über **SNMP im lokalen Netzwerk**: keine Cloud, kein Router-Passwort. Die Integration liest den Router nur aus und ändert nie seine Konfiguration.
+
+## Installation
+
+1. Öffnen Sie in Gladys **Integrationen** und dann den Store der externen Integrationen.
+2. Suchen Sie **Zyxel / DrayTek** und klicken Sie auf **Installieren**.
+3. Warten Sie, bis der Container gestartet ist: Die Integration erscheint in der Liste.
+
+## SNMP am Router aktivieren
+
+- **DrayTek Vigor**: **System Maintenance > SNMP**, **Enable SNMP Agent** aktivieren, die **Get Community** notieren (standardmäßig `public`) und, falls vorhanden, die Adresse des Gladys-Rechners als Manager-Host erlauben.
+- **Zyxel** (VMG, EX, NR, USG/ATP…): **Maintenance > Remote Management** (oder je nach Modell **System > SNMP**), den SNMP-Dienst für das **LAN** aktivieren und die Lese-Community notieren.
+
+Verwenden Sie SNMP **v2c**, wenn der Router es anbietet (64-Bit-Zähler), sonst v1.
+
+## Konfiguration
+
+Im Tab **Konfiguration** der Integration:
+
+| Feld                         | Zweck                                                                                    |
+| ---------------------------- | ---------------------------------------------------------------------------------------- |
+| Adresse des Routers          | IP oder Hostname des Routers im LAN, zum Beispiel `192.168.1.1`.                         |
+| SNMP-Community               | Lese-Community. Leer: `public`.                                                          |
+| SNMP-Version                 | `v2c` (empfohlen) oder `v1`.                                                             |
+| SNMP-Port                    | `161`, sofern nicht anders eingestellt.                                                  |
+| WAN-Schnittstelle            | Name oder Index der Internet-Schnittstelle (`WAN1`, `ppp0`…). Leer: automatisch erkannt. |
+| Abwesenheitsverzögerung (s)  | Wie lange ein Gerät fehlen muss, bevor es als getrennt gilt (standardmäßig 180 s).       |
+| Aktualisierungsintervall (s) | Wie oft der Router gelesen wird (standardmäßig 60 s, mindestens 30 s).                   |
+
+Klicken Sie auf **Verbindung testen**: Die Meldung nennt das Router-Modell, die Anzahl der gesehenen Geräte und den WAN-Status.
+
+## Geräte
+
+Im Tab **Entdecken** erscheinen:
+
+- **der Router**: Anzahl verbundener Geräte, WAN-Download- und Upload-Rate (kbit/s), Laufzeit (Stunden). Sein Badge wechselt auf „nicht erreichbar“, wenn er nicht mehr antwortet;
+- **ein Gerät pro Netzwerk-Client**, erkannt an seiner MAC-Adresse, mit der Funktion **Verbunden** (1 / 0). Fügen Sie die Geräte hinzu, die Sie verfolgen möchten, und benennen Sie sie um („Alices Handy“).
+
+Die Anwesenheit stammt aus der ARP-Tabelle des Routers: Ein Gerät ist verbunden, solange der Router es sieht, und getrennt, sobald es länger als die Abwesenheitsverzögerung fehlt. Smartphones im WLAN-Ruhezustand können einige Minuten verschwinden: Erhöhen Sie die Verzögerung bei Bedarf. Smartphones mit zufälliger MAC-Adresse sollten im Heimnetz ihre feste Adresse verwenden.
+
+## Szenen und Dashboards
+
+**Auslöser** (Karte „Zyxel / DrayTek“ im Szenen-Editor):
+
+- **Gerät mit dem Netzwerk verbunden** / **Gerät hat das Netzwerk verlassen**: Filter nach Gerät; Variablen `mac` und `ip`. Ein Ereignis pro Änderung, nie eines pro Abfrage.
+- **Router online oder offline**: Filter nach Status (`offline`, `online`).
+- **Internetverbindung getrennt oder wiederhergestellt**: Filter nach Status (`down`, `up`); Variablen `status` und `interface`.
+- **Router neu gestartet**: Die Laufzeit ist auf null zurückgegangen; Variable `router`.
+
+**Aktionen**:
+
+- **Router auslesen**: liest den Router sofort und gibt den nächsten Aktionen `online`, `wan_up`, `connected_devices`, `download_kbps`, `upload_kbps`.
+- **Gerät prüfen**: gibt an, ob das gewählte Gerät verbunden ist (`connected`), und seine IP-Adresse (`ip`).
+
+**Widget „Router“**: verbundene Geräte und Datenraten live, Liste der verbundenen Geräte (mit den in Gladys vergebenen Namen), Router- und Internetstatus, Laufzeit, Modell und eine Schaltfläche **Aktualisieren**.
+
+## Fehlerbehebung
+
+- „Der Router antwortet nicht per SNMP“: Adresse und Community prüfen, ob SNMP im LAN aktiviert ist und die Gladys-Adresse erlaubt ist.
+- Keine Datenraten: Geben Sie die WAN-Schnittstelle manuell an (Name im Schnittstellenstatus des Routers).
+
+## Hilfe
+
+Eine Frage oder ein Problem? Fragen Sie im [Gladys-Community-Forum](https://community.gladysassistant.com) oder eröffnen Sie ein Issue im [GitHub-Repository](https://github.com/prohand/gladys-zyxel-draytek/issues).
+
+## Konfigurationseinstellungen
+
+Diese Einstellungen fragt Zyxel / DrayTek in seinem Konfigurationsbildschirm in Gladys ab.
+
+| Einstellung | Typ | Pflichtfeld | Beschreibung |
+| --- | --- | --- | --- |
+| SNMP am Router aktivieren | `section` | Nein | Die Integration liest den Router per SNMP, nur im lokalen Netzwerk. DrayTek Vigor: System Maintenance > SNMP, "Enable SNMP agent" aktivieren und die Get-Community notieren. Zyxel: Maintenance > Remote management (oder Management > SNMP), SNMP aus dem LAN erlauben. Dann unten die Adresse des Routers und die Community eingeben. |
+| Adresse des Routers | `string` | Ja | IP-Adresse oder Hostname des Routers im LAN. |
+| SNMP-Community | `secret` | Nein | Lese-Community (Get) des Routers. Leer: "public", der Werkswert. |
+| SNMP-Version | `select` | Nein |  |
+| SNMP-Port | `number` | Nein |  |
+| WAN-Schnittstelle | `string` | Nein | Name oder Index der Internet-Schnittstelle, für Raten und Internet-Status. Leer: automatisch erkannt. |
+| Abwesenheitsverzögerung (s) | `number` | Nein | Wie lange ein Gerät am Router fehlen muss, bevor es als getrennt gilt. |
+| Aktualisierungsintervall (s) | `number` | Nein | Wie oft der Router gelesen wird, in Sekunden (mindestens 30 s). |
+
+## So installierst du Zyxel / DrayTek in Gladys
+
+1. Öffne in Gladys **Integrationen**: Zyxel / DrayTek erscheint im Katalog neben den nativen Integrationen, mit einem Community-Badge.
+2. Klicke auf **Installieren**. Gladys lädt das Docker-Image (`ghcr.io/prohand/gladys-zyxel-draytek:1.1.0`) herunter, startet es in einer vom Kern isolierten Sandbox und erzeugt die Oberfläche der Integration (Geräte, Erkennung und Konfiguration).
+3. Öffne den Bildschirm **Konfiguration** der Integration, fülle die Einstellungen aus und speichere.
+4. Du kannst sie auch direkt über die URL ihres Repositorys installieren: [https://github.com/prohand/gladys-zyxel-draytek](https://github.com/prohand/gladys-zyxel-draytek).
+
+Zyxel / DrayTek benötigt Gladys `>=5.1.0`. Der Katalog in Gladys wird stündlich neu erstellt und bis zu 30 Minuten zwischengespeichert, eine neue Version ist also spätestens 1 Std. 30 Min. nach ihrer Veröffentlichung verfügbar.
+
+Du nutzt Gladys noch nicht? Es ist kostenlos und Open Source: [folge der Installationsanleitung](/de/docs/), um loszulegen.
+
+## Über externe Integrationen
+
+Zyxel / DrayTek ist eine **externe Integration**: eine Community-Integration, die als Docker-Container verpackt und auf GitHub veröffentlicht wird. Gladys installiert sie mit einem Klick und führt sie in einer vom Kern isolierten Sandbox aus. Sie wird von [prohand](https://github.com/prohand) veröffentlicht und gepflegt, nicht vom Gladys-Kernteam.
+
+- [Alle Integrationen durchsuchen](/de/docs/integrations/), native und aus der Community
+- [Deine eigene externe Integration bauen und veröffentlichen](/de/docs/dev/external-integrations/)
+- [Quellcode auf GitHub](https://github.com/prohand/gladys-zyxel-draytek) — [Quelle dieser Dokumentation](https://github.com/prohand/gladys-zyxel-draytek/blob/HEAD/docs/de.md)

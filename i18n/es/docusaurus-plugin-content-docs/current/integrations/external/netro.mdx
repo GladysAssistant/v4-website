@@ -1,0 +1,169 @@
+---
+title: "Integración domótica Netro, gratuita y de código abierto"
+sidebar_label: "Netro"
+description: "Netro sprinkler controllers and Whisperer sensors: zones, soil moisture, watering, stop. Free, open source, installable in one click."
+image: "https://integration-store-storage.gladysassistant.com/covers/LM1LC3N7--gladys-netro.png"
+keywords:
+  - "netro"
+  - "domótica netro"
+  - "gladys netro"
+  - "netro gladys assistant"
+  - "integración externa"
+  - "domótica de código abierto"
+custom_edit_url: null
+---
+
+{/* GENERATED FILE: built by `yarn load-external-integrations` from the
+integration store. Do not edit by hand, edit docs/en.md in
+https://github.com/LM1LC3N7/gladys-netro instead. */}
+
+import ExternalIntegrationHeader from "@site/src/components/ExternalIntegrationHeader";
+
+<ExternalIntegrationHeader integration={{"name":"Netro","description":"Netro sprinkler controllers and Whisperer sensors: zones, soil moisture, watering, stop.","owner":"LM1LC3N7","owner_avatar_url":"https://avatars.githubusercontent.com/u/14235706?v=4","repo_url":"https://github.com/LM1LC3N7/gladys-netro","cover_url":"https://integration-store-storage.gladysassistant.com/covers/LM1LC3N7--gladys-netro.png","type":"device","version":"0.1.3","gladys_version":">=5.3.0","stars":0,"pushed_at":"2026-12-11T08:47:11Z"}} />
+
+:::info
+
+La documentación de esta integración la escribe su autor y, por ahora, solo está disponible en inglés.
+
+:::
+
+This integration connects a **Netro** sprinkler controller (Sprite, Spark,
+Pixie) and, if you have one, a **Whisperer** sensor to Gladys, through the
+**official Netro Public API** (`api.netrohome.com`). An internet connection is
+needed: Netro offers no local API.
+
+Unofficial integration, not affiliated with Netro, Inc.
+
+Never tested with a real device: it was written from the manual of the Netro Public API and checked
+against a fake server giving its answers.
+
+## What you get
+
+- **The controller**: its status (online, watering, standby, offline…),
+  "Watering now", "Standby", and the "Stop all watering" button.
+- **Each enabled zone**: "Watering" (yes/no), "Soil moisture" (%, estimated by
+  Netro once a day), and the "Start watering" and "Stop all watering" buttons.
+- **The Whisperer sensor**: soil moisture (%), temperature (°C), light (lux).
+
+## Setup
+
+1. In the Netro app, open **Settings**, your controller, and note its **serial
+   number**. For a sensor: **Settings**, **Sensors**, serial number.
+2. In Gladys, type these numbers in the configuration of the integration. The
+   serial number is the key of the Netro API and gives full access to the
+   device: Gladys keeps it in its database and never shows it again, and the
+   integration sends it only to Netro. It is in no log, no status and no file of
+   the integration.
+3. Add the controller, its zones and the sensor from the **Discovery** tab.
+
+The **Check the devices** button shows what Netro answered and the calls left
+today. It does not read sooner than the refresh interval; after a refused serial
+number, it tries it once again.
+
+## Reads and the Netro quota
+
+Netro gives each serial number **2,000 calls a day**, reset at midnight UTC.
+The integration reads:
+
+- the controller every 5 minutes by default (2 to 60 minutes), plus the list of
+  waterings only while it waters;
+- the moisture of the zones once an hour;
+- the sensor every 30 minutes (it measures about once an hour); a sample older
+  than two hours is not published, and a sample is published once.
+
+The calls of the day are counted and kept in `/data`, commands included. The
+reads stop 100 calls before the limit, to keep room for starting and stopping.
+The last 10 calls are kept for stopping (the stop and its 3 resends, plus a
+margin): a start that would not leave them is refused unsent. When Netro asks to
+wait (HTTP 429 or 5xx), the reads stop for 1 minute to 6 hours; when the calls
+of the day are spent, until the reset.
+
+A serial number Netro refused is not sent again: only two 8-bit fingerprints are
+kept in `/data`. It is tried again when you type another one or click **Check
+the devices**.
+
+## Starting and stopping
+
+These are buttons, not switches: a "turn everything off" or a voice assistant
+cannot open a valve by mistake.
+
+**Start** opens a valve: it is **off by default**. Turn on "Allow starting a
+zone" to permit it. The zone waters for the configured length (1 to 60 minutes,
+10 by default) and the controller closes the valve by itself. Before sending,
+the integration reads the controller again: the zone must be enabled and the
+controller online or watering. A start is refused unsent when the option is
+off, the controller is in standby or offline, Netro asked to wait, the calls of
+the day are spent, a start would not leave the 10 calls kept for stopping, Netro refused the serial number, `/data` cannot be written, another start is on its way, a stop still waits to be sent (10 minutes at most), or
+a zone was just started and is not seen watering yet (2 minutes at most).
+
+**Stop** needs no permission. The Netro API stops the whole controller (the
+watering running and the manual waterings to come): every Stop button stops all
+the zones. A stop is not held by the option, a pause asked by Netro, the calls
+kept aside, a refused serial number, a read or a start in progress, nor
+`/data`; it cancels a start not sent yet.
+
+A stop is refused unsent in one case only: **no serial number of the
+controller** is known (empty configuration, not read from Gladys yet, or a
+serial number with a forbidden character). It never waits for `/data` to be
+read. Netro
+may then refuse it (serial number refused, calls of the day spent). When it
+could not leave or was not confirmed, it is kept in `/data` and sent again
+20 seconds, 1 minute and 3 minutes later (3 resends in all, within 10 minutes,
+restarts included), also after a restart of the integration, before the first
+read. For 2 minutes after a stop, a read still showing a watering started before
+it sends it again (3 times at most); a watering started later by Netro or the
+app is left alone. After a restart within these 2 minutes, the controller is
+read again without waiting for the interval.
+
+A command leaves within 2.8 seconds and is answered within 3.5 seconds. The
+delays (pauses, guards, resends) follow a clock that never jumps: setting the
+system time never shortens nor stretches them.
+
+When a command may have left without a clear answer, Gladys says "sent, without
+confirmation" and reads the controller 15 and 45 seconds later.
+
+## Known limits
+
+- One controller and one sensor per installation.
+- The ids of the devices in Gladys do not hold the serial number (a secret):
+  replacing the controller keeps the same Gladys devices.
+- The answer of `info.json` for a sensor is not described by the Netro manual:
+  its name may stay "Netro Whisperer". An error of `info.json` for the sensor
+  never keeps it from being read: only `sensor_data.json` can get its serial
+  number refused.
+
+Netro and its logo are trademarks of Netro, Inc. This integration is unofficial and is not affiliated with, endorsed or sponsored by Netro, Inc.
+
+## Parámetros de configuración
+
+Estos son los parámetros que Netro te pide en su pantalla de configuración en Gladys.
+
+| Parámetro | Tipo | Obligatorio | Descripción |
+| --- | --- | --- | --- |
+| Your Netro devices, through the Netro Public API | `section` | No | The status, the zones and the soil moisture of a Netro sprinkler controller (Sprite, Spark, Pixie), and the readings of a Whisperer sensor, through the official Netro Public API (internet needed). The serial number of each device is its key: the Netro app shows it in the settings of the device. Each serial number has 2,000 calls a day; the integration keeps well below. Then add the devices from the Discovery tab. Never tested with a real device. Unofficial integration, not affiliated with Netro Inc. |
+| Serial number of the controller | `secret` | No | Netro app: Settings, your controller, serial number. It is the key of the Netro Public API and gives full access to the controller: kept by Gladys in its database, never shown again, sent only to Netro (api.netrohome.com). |
+| Serial number of the Whisperer sensor (optional) | `secret` | No | Netro app: Settings, Sensors, serial number. Kept by Gladys in its database, never shown again, sent only to Netro (api.netrohome.com). |
+| Refresh interval of the controller (s) | `number` | No | From 120 to 3,600 seconds. Never sooner, even after a restart. The moisture of the zones is read once an hour, the sensor every 30 minutes. |
+| Starting and stopping the watering | `section` | No | Each zone has a Start and a Stop button, never a switch; the controller has "Stop all watering". Starting opens a valve: refused until you allow it below, and decided on a read of the controller just before. A zone waters for the length below, 60 minutes at most. Stopping needs no permission and is not held by a pause, the daily calls kept, a refused serial number, a start or a read in progress; it cancels a start not sent yet. The Netro API only stops the whole controller: every Stop button stops all the zones. Without the serial number of the controller, nothing can be sent. |
+| Allow starting a zone | `boolean` | No | Off by default: the controller is only read and stopped. On: the dashboard, the scenes and the voice assistants can start watering. |
+| Watering length of a zone started from Gladys (min) | `number` | No | From 1 to 60 minutes. The controller closes the valve by itself at the end. |
+| Language of the feature names | `select` | No | Used for the names of the features added from now on, the status text and the command errors. |
+
+## Cómo instalar Netro en Gladys
+
+1. En Gladys, abre **Integraciones**: Netro aparece en el catálogo junto a las integraciones nativas, con una insignia de comunidad.
+2. Haz clic en **Instalar**. Gladys descarga la imagen Docker (`ghcr.io/lm1lc3n7/gladys-netro:0.1.3`), la ejecuta en un entorno aislado del núcleo y genera la interfaz de la integración (dispositivos, descubrimiento y configuración).
+3. Abre la pantalla de **Configuración** de la integración, rellena los parámetros y guarda.
+4. También puedes instalarla directamente desde la URL de su repositorio: [https://github.com/LM1LC3N7/gladys-netro](https://github.com/LM1LC3N7/gladys-netro).
+
+Netro requiere Gladys `>=5.3.0`. El catálogo de Gladys se reconstruye cada hora y se guarda en caché hasta 30 minutos, así que una nueva versión está disponible como máximo 1 h 30 después de publicarse.
+
+¿Todavía no usas Gladys? Es gratuito y de código abierto: [sigue la guía de instalación](/es/docs/) para empezar.
+
+## Sobre las integraciones externas
+
+Netro es una **integración externa**: una integración comunitaria empaquetada como contenedor Docker y publicada en GitHub. Gladys la instala con un clic y la ejecuta en un entorno aislado del núcleo. La publica y mantiene [LM1LC3N7](https://github.com/LM1LC3N7), no el equipo principal de Gladys.
+
+- [Explorar todas las integraciones](/es/docs/integrations/), nativas y de la comunidad
+- [Crear y publicar tu propia integración externa](/es/docs/dev/external-integrations/)
+- [Código fuente en GitHub](https://github.com/LM1LC3N7/gladys-netro) — [fuente de esta documentación](https://github.com/LM1LC3N7/gladys-netro/blob/HEAD/docs/en.md)

@@ -1,0 +1,132 @@
+---
+title: "Intégration domotique Jours de chasse, gratuite et open source"
+sidebar_label: "Jours de chasse"
+description: "Jours de chasse et battues dans vos zones, pour planifier vos balades Gratuite, open source, installable en un clic."
+image: "https://integration-store-storage.gladysassistant.com/covers/prohand--gladys-jours-de-chasse.png"
+keywords:
+  - "jours de chasse"
+  - "domotique jours de chasse"
+  - "gladys jours de chasse"
+  - "jours de chasse gladys assistant"
+  - "intégration externe"
+  - "domotique open source"
+custom_edit_url: null
+---
+
+{/* GENERATED FILE: built by `yarn load-external-integrations` from the
+integration store. Do not edit by hand, edit docs/fr.md in
+https://github.com/prohand/gladys-jours-de-chasse instead. */}
+
+import ExternalIntegrationHeader from "@site/src/components/ExternalIntegrationHeader";
+
+<ExternalIntegrationHeader integration={{"name":"Jours de chasse","description":"Jours de chasse et battues dans vos zones, pour planifier vos balades","owner":"prohand","owner_avatar_url":"https://avatars.githubusercontent.com/u/20227162?v=4","repo_url":"https://github.com/prohand/gladys-jours-de-chasse","cover_url":"https://integration-store-storage.gladysassistant.com/covers/prohand--gladys-jours-de-chasse.png","type":"device","version":"1.1.0","gladys_version":">=5.3.0","stars":0,"pushed_at":"2026-12-07T09:37:24Z"}} />
+
+Savoir où et quand on chasse autour de chez vous, pour planifier vos balades en forêt sans mauvaise surprise. L'intégration calcule, pour chacune de vos zones (une commune, une forêt, les bois derrière la maison), s'il y a chasse aujourd'hui, demain, et quel est le prochain jour de chasse. Elle lit aussi le calendrier en ligne des battues quand l'ACCA, la commune ou l'ONF en publie un.
+
+Les règles suivies sont celles de la France (saison fixée par arrêté préfectoral, jours fériés français).
+
+## Installation
+
+1. Dans Gladys, ouvrez **Intégrations**, puis le store des intégrations externes.
+2. Cherchez **Jours de chasse** et cliquez sur **Installer**.
+3. Attendez que le conteneur démarre : l'intégration apparaît dans la liste.
+
+## Configuration
+
+Ouvrez l'onglet **Configuration** de l'intégration.
+
+- **Saison de chasse** : dates d'ouverture et de fermeture générales, au format jour/mois (`15/09`, `28/02`). Elles changent chaque année et selon le département : reportez celles de l'arrêté de votre préfecture. La date de fermeture est le dernier jour de chasse, inclus.
+- **Chasse les jours fériés** : cochée, les jours fériés de la saison (1er et 11 novembre, Noël, jour de l'an…) comptent comme jours de chasse dans toutes les zones.
+- **Fuseau horaire** : France métropolitaine par défaut ; choisissez votre département d'outre-mer le cas échéant.
+- **Zones 1 à 3** : pour chaque zone, un **nom**, les **jours de chasse** de la semaine (mercredi, samedi et dimanche par défaut ; renseignez-vous auprès de l'ACCA ou de la mairie) et, si vous en avez un, le **calendrier des battues**. Laissez le nom vide pour désactiver une zone.
+- **Rafraîchissement des calendriers** : intervalle, en heures, entre deux téléchargements des calendriers en ligne (6 h par défaut).
+
+### Calendrier des battues (facultatif)
+
+Collez l'adresse ICS (iCal) d'un calendrier qui annonce les battues : un agenda Google partagé (**Paramètres de l'agenda** → **Adresse publique au format iCal**), Outlook, Nextcloud, ou un lien `webcal://` publié par une société de chasse. Chaque événement du calendrier devient un jour de **battue** dans la zone, même hors saison (battues administratives). Les événements récurrents et annulés sont pris en compte.
+
+Si le calendrier ne répond plus, l'intégration garde les battues du dernier téléchargement, le signale sur l'appareil (pastille orange) et dans l'état de connexion, puis réessaie toutes les 15 minutes.
+
+## Appareils
+
+Cliquez sur **Découvrir** puis ajoutez les zones. Chaque zone (`Chasse – <nom>`) a quatre fonctionnalités :
+
+| Fonctionnalité                  | Valeur                                                 |
+| ------------------------------- | ------------------------------------------------------ |
+| Chasse aujourd'hui              | Niveau : 0 pas de chasse, 1 jour de chasse, 2 battue   |
+| Chasse demain                   | Même niveau, pour demain                               |
+| Jours avant la prochaine chasse | 0 si on chasse aujourd'hui (400 : aucune dans l'année) |
+| Prochain jour de chasse         | Texte, par exemple « sam. 13/12 – Battue »             |
+
+Les valeurs sont recalculées chaque minute, le changement de jour se fait à minuit.
+
+## Scènes et tableaux de bord
+
+### Déclencheurs
+
+- **Statut de chasse modifié** : le statut d'une zone pour aujourd'hui change (un jour de chasse commence à minuit, se termine, ou une battue est annoncée pour aujourd'hui). Filtres : la zone et le nouveau statut. Variables : `zone`, `level` (`none`, `hunting`, `driven_hunt`), `level_value`, `previous_level`, `reason`, `next_day`.
+- **Battue annoncée** : une nouvelle battue apparaît dans le calendrier en ligne d'une zone. Filtre : la zone. Variables : `zone`, `date`, `date_label`, `days_until`, `title`, `location`, `starts_at`. Le premier téléchargement d'un calendrier sert de référence et n'annonce rien.
+- **Ouverture ou fermeture de la chasse** : la saison générale vient d'ouvrir ou de fermer. Variables : `state` (`open`, `closed`), `changes_on` (date de fermeture ou de la prochaine ouverture).
+
+### Actions
+
+- **Vérifier un jour de chasse** : pour une zone et un jour (nombre de jours à partir d'aujourd'hui, ou une date `JJ/MM`, `JJ/MM/AAAA`, `AAAA-MM-JJ`), renvoie `hunting`, `driven_hunt`, `level`, `level_label`, `reason`, `driven_hunt_title`, `next_hunting_day`, `days_until_next` et `next_quiet_day`. Exemple : chaque samedi à 8 h, vérifier la forêt et vous envoyer « battue aujourd'hui, prochain jour calme : … ».
+- **Actualiser les calendriers de battues** : télécharge les calendriers tout de suite. Renvoie `downloaded`, `failed` et `upcoming_driven_hunts` (battues des 7 prochains jours).
+
+### Widget
+
+**Jours de chasse** : le statut de chaque zone aujourd'hui, la saison, et les jours de chasse des 7 prochains jours (battues en rouge, avec titre, heure et lieu). Choisissez une zone dans les réglages du widget pour ajouter le prochain jour de chasse et le prochain jour calme. Le bouton **Actualiser** télécharge les calendriers.
+
+## Limites
+
+Les informations sont indicatives : elles dépendent des dates et jours que vous saisissez et des calendriers publiés par des tiers. Des battues peuvent être organisées sans être annoncées. En forêt pendant la saison, portez une couleur vive et respectez les panneaux « chasse en cours ».
+
+## Aide
+
+Une question ou un problème ? Posez-la sur le [forum de la communauté Gladys](https://community.gladysassistant.com) ou ouvrez une issue sur le [dépôt GitHub](https://github.com/prohand/gladys-jours-de-chasse/issues).
+
+## Paramètres de configuration
+
+Voici les paramètres demandés par Jours de chasse dans son écran de configuration dans Gladys.
+
+| Paramètre | Type | Obligatoire | Description |
+| --- | --- | --- | --- |
+| Pour commencer | `section` | Non | Décrivez jusqu'à trois zones où vous vous promenez. L'intégration calcule pour chacune s'il y a chasse aujourd'hui, demain et quel est le prochain jour de chasse, à partir des dates de la saison, des jours de chasse de la semaine et des jours fériés. Ajoutez le calendrier en ligne des battues quand l'ACCA en publie un. |
+| Saison de chasse | `section` | Non | Les dates d'ouverture et de fermeture générales sont fixées chaque année par arrêté de la préfecture de votre département : vérifiez-les et ajustez-les. |
+| Ouverture (jour/mois) | `string` | Oui |  |
+| Fermeture (jour/mois) | `string` | Oui | Dernier jour de chasse de la saison, inclus. |
+| Chasse les jours fériés | `boolean` | Non | Compter les jours fériés de la saison comme jours de chasse dans toutes les zones. |
+| Fuseau horaire | `select` | Non |  |
+| Zone 1 | `section` | Non | Un lieu où vous vous promenez : une commune, une forêt, les bois autour de chez vous. Cochez les jours où la chasse y est pratiquée (renseignez-vous auprès de l'ACCA ou de la mairie). |
+| Nom de la zone | `string` | Oui |  |
+| Jours de chasse | `multi_select` | Non | Jours de la semaine où la chasse a lieu dans cette zone pendant la saison. |
+| Calendrier des battues (ICS) | `string` | Non | Adresse facultative d'un calendrier en ligne qui annonce les battues (lien ICS / iCal / webcal d'un agenda Google, Outlook, Nextcloud ou du site de l'ACCA). |
+| Zone 2 | `section` | Non | Facultative : laissez le nom vide pour désactiver cette zone. |
+| Nom de la zone | `string` | Non |  |
+| Jours de chasse | `multi_select` | Non | Jours de la semaine où la chasse a lieu dans cette zone pendant la saison. |
+| Calendrier des battues (ICS) | `string` | Non | Adresse facultative d'un calendrier en ligne qui annonce les battues (lien ICS / iCal / webcal d'un agenda Google, Outlook, Nextcloud ou du site de l'ACCA). |
+| Zone 3 | `section` | Non | Facultative : laissez le nom vide pour désactiver cette zone. |
+| Nom de la zone | `string` | Non |  |
+| Jours de chasse | `multi_select` | Non | Jours de la semaine où la chasse a lieu dans cette zone pendant la saison. |
+| Calendrier des battues (ICS) | `string` | Non | Adresse facultative d'un calendrier en ligne qui annonce les battues (lien ICS / iCal / webcal d'un agenda Google, Outlook, Nextcloud ou du site de l'ACCA). |
+| Avancé | `section` | Non | Le jour de chaque zone est recalculé chaque minute ; les calendriers en ligne sont téléchargés à cet intervalle. |
+| Rafraîchissement des calendriers (heures) | `number` | Non |  |
+
+## Comment installer Jours de chasse dans Gladys
+
+1. Dans Gladys, ouvrez **Intégrations** : Jours de chasse apparaît dans le catalogue, aux côtés des intégrations natives, avec un badge communautaire.
+2. Cliquez sur **Installer**. Gladys télécharge l'image Docker (`ghcr.io/prohand/gladys-jours-de-chasse:1.1.0`), la démarre dans un bac à sable isolé du cœur, et génère l'interface de l'intégration (appareils, découverte et configuration).
+3. Ouvrez l'écran **Configuration** de l'intégration, remplissez les paramètres, puis enregistrez.
+4. Vous pouvez aussi l'installer directement depuis l'URL de son dépôt : [https://github.com/prohand/gladys-jours-de-chasse](https://github.com/prohand/gladys-jours-de-chasse).
+
+Jours de chasse nécessite Gladys `>=5.3.0`. Le catalogue dans Gladys est reconstruit toutes les heures puis mis en cache jusqu'à 30 minutes : une nouvelle version est donc disponible au plus tard 1 h 30 après sa sortie.
+
+Vous n'utilisez pas encore Gladys ? C'est gratuit et open source : [suivez le guide d'installation](/fr/docs/) pour démarrer.
+
+## À propos des intégrations externes
+
+Jours de chasse est une **intégration externe** : une intégration communautaire empaquetée dans un conteneur Docker et publiée sur GitHub, que Gladys installe en un clic et exécute dans un bac à sable isolé de son cœur. Elle est publiée et maintenue par [prohand](https://github.com/prohand), et non par l'équipe cœur de Gladys.
+
+- [Parcourir toutes les intégrations](/fr/docs/integrations/), natives et communautaires
+- [Créer et publier votre propre intégration externe](/fr/docs/dev/external-integrations/)
+- [Code source sur GitHub](https://github.com/prohand/gladys-jours-de-chasse) — [source de cette documentation](https://github.com/prohand/gladys-jours-de-chasse/blob/HEAD/docs/fr.md)

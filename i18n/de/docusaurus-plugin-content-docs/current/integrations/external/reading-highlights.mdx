@@ -1,0 +1,193 @@
+---
+title: "Reading highlights Smart-Home-Integration, kostenlos und Open Source"
+sidebar_label: "Reading highlights"
+description: "Readwise and Reader: highlight of the day, documents to read, scenes on saves and highlights. Free, open source, installable in one click."
+image: "https://integration-store-storage.gladysassistant.com/covers/LM1LC3N7--gladys-reading-highlights.png"
+keywords:
+  - "reading highlights"
+  - "reading highlights smart home"
+  - "gladys reading highlights"
+  - "reading highlights gladys assistant"
+  - "externe Integration"
+  - "Open-Source-Hausautomation"
+custom_edit_url: null
+---
+
+{/* GENERATED FILE: built by `yarn load-external-integrations` from the
+integration store. Do not edit by hand, edit docs/en.md in
+https://github.com/LM1LC3N7/gladys-reading-highlights instead. */}
+
+import ExternalIntegrationHeader from "@site/src/components/ExternalIntegrationHeader";
+
+<ExternalIntegrationHeader integration={{"name":"Reading highlights","description":"Readwise and Reader: highlight of the day, documents to read, scenes on saves and highlights.","owner":"LM1LC3N7","owner_avatar_url":"https://avatars.githubusercontent.com/u/14235706?v=4","repo_url":"https://github.com/LM1LC3N7/gladys-reading-highlights","cover_url":"https://integration-store-storage.gladysassistant.com/covers/LM1LC3N7--gladys-reading-highlights.png","type":"device","version":"0.1.1","gladys_version":">=5.1.0","stars":0,"pushed_at":"2026-12-12T01:39:37Z"}} />
+
+:::info
+
+Die Dokumentation dieser Integration wird von ihrem Autor geschrieben und ist bisher nur auf Englisch verfügbar.
+
+:::
+
+Bring your **Readwise** reading life into Gladys: the highlights of today's
+daily review and the first of them, the documents waiting in your **Reader**
+Inbox, Later and Shortlist, and start a scene when the daily review is ready
+or completed, when a document is saved or finished, or when a new highlight
+arrives. Read only: Gladys never changes anything in your account.
+
+Readwise, Readwise Reader and the Readwise logos are trademarks of Readwise,
+Inc.; this is an unofficial integration, not affiliated with nor approved by
+Readwise, Inc. Their terms reserve the marks, so this integration carries a descriptive name and no logo. It has
+**never been tested with a real Readwise account**: it is written from the
+official API documentation and tested against a simulated Readwise. Reports
+are welcome.
+
+## What you need
+
+- A Readwise account (Reader is optional).
+- Your **access token**: open [https://readwise.io/access_token](https://readwise.io/access_token) while signed
+  in, and copy the token. The documentation of the Readwise API invites each
+  user to use their own token this way; nothing else is needed.
+
+## Configuration
+
+- **Access token**: kept by Gladys in its database, never shown again, sent
+  only to readwise.io, in the `Authorization` header. It never appears in the
+  logs, the status, nor the files of the integration.
+- **Follow Reader** (checked by default): the Inbox, Later and Shortlist
+  counts, and the "document saved" and "document finished" triggers. Uncheck
+  it if you do not use Reader.
+- **Announce new highlights** (checked by default): the "highlight added"
+  trigger.
+- **Refresh interval**: every 10, 15 (default), 30 or 60 minutes. Scene
+  triggers fire at most this late.
+
+Press **Test the connection**: it checks the token once (at most once a
+minute).
+
+## Device
+
+One device appears in the _Discovery_ tab: **Reading highlights**. Features
+(read only):
+
+- **Daily review highlights**: how many highlights the latest daily review
+  holds. Not published when there is no review yet, nor for an empty one.
+- **Highlight of the day**: the first highlight of the latest review, with
+  the title of its source (250 characters at most).
+- **Reader Inbox**, **Reader Later**, **Reader Shortlist** (with Reader
+  followed): the number of documents in each location, as Reader counts them
+  (an empty Inbox is a real 0).
+
+## Scene triggers
+
+Each first reading only takes a reference (kept in `/data`): nothing that
+happened before the integration started is announced, and a restart neither
+repeats nor loses an event. An event is announced only once its reference is
+written in `/data`; if `/data` cannot be written, the events of that reading are dropped
+(never announced, said in the log) rather than risk a repeat.
+
+- **Daily review ready**: Readwise prepared a new daily review. Variables:
+  number of highlights, the first highlight, its title and author, the link
+  to the review.
+- **Daily review completed**: you went through the review to the end.
+  Variables: number of highlights, the link.
+- **Document saved in Reader**: a document saved in Reader (feed items and
+  the highlights made in Reader are left out). Filters: where it was saved
+  (Inbox, Later, Shortlist, Archive), its type. Variables: title, author,
+  site, word count, Reader link, original link.
+- **Document finished in Reader**: a document moved to the Archive. Filter:
+  its type. Same variables.
+- **Highlight added**: a new highlight reached Readwise (from Reader, a
+  Kindle, an app...). Filter: the type of its source. Variables: the
+  highlight, its note, the title, the author, the Readwise link.
+
+A document or highlight is announced only while it is young: saved, moved or
+created less than 2 hours before the reading, by Readwise's clock. When more
+changes arrive at once in one location than one reading takes (three pages of
+100 per location: an import), none of that location is announced (the other
+locations are); the next readings go on from there. At
+most 20 events per reading.
+
+## Requests and limits
+
+Readwise publishes its rate limits per token: 240 requests per minute, 20 per
+minute for the list endpoints (and 20 for the Reader document list). The
+integration uses at most half of each, in a sliding minute, so your other
+tools keep the rest. One request at a time. A reading sends:
+
+- the token check (the first reading, after a refusal of another request,
+  then once a day);
+- the daily review;
+- with Reader followed, three counts (Inbox, Later, Shortlist) and the
+  documents changed since the last reading, one list per location (Inbox,
+  Later, Shortlist, Archive; never the RSS feed items);
+- with new highlights announced, the highlights changed since the last
+  reading.
+
+That is 9 requests every 15 minutes with the defaults. A reading is never
+sooner than the interval, even after a restart (the time of the last reading
+is kept in `/data`).
+
+## Errors
+
+- **The token is refused** (HTTP 401 on the token check): nothing is sent
+  again, also after a restart, until you enter another token or press
+  **Test the connection** (a success resumes the readings at once). Saving
+  the configuration with the same token does not send it again. A new token
+  entered while the integration runs is always tried; one entered while it
+  was stopped is held back only in the rare case (1 in 65,536) where both
+  marks coincide: press **Test the connection** then.
+- **A 401 or 403 on another request** (for example Reader without access) is
+  not a refusal: that reading is spaced out (next reading, then every 2, 4...
+  readings, an hour at most), the token is checked again, the rest goes on.
+- **HTTP 429** (too many requests): every request waits for the time Readwise
+  asks (`Retry-After`), else 1 minute doubling, between 1 minute and 6 hours;
+  kept in `/data`.
+- **HTTP 5xx**: only that route is spaced out (a `Retry-After` is honoured by
+  it alone); the other routes are still read, and a 5xx on the token check
+  blocks none of them. Every request waits, like a 429, only when every route
+  read in the round answers 5xx.
+- **Unreadable next-page cursor**: the reading fails (never taken for the end
+  of the list); the references do not move.
+- **No answer** in 15 s, an answer too large, a redirect, an unexpected
+  answer: that reading is spaced out and tried again.
+- **`/data` unreadable**: readings wait a whole interval, the file is read
+  again every 10 seconds, scene events are dropped.
+
+## Privacy
+
+The integration talks only to `readwise.io`, with your token, and only reads.
+`/data` keeps the time of the last reading, the end of a pause, the Readwise
+ids and dates of the trigger references, and, only while a token is refused,
+two 8-bit marks of it (keyed with a random salt; they cannot help guess a
+token and are erased by a success). Highlight texts go to Gladys only, as
+states and scene variables.
+
+## Konfigurationseinstellungen
+
+Diese Einstellungen fragt Reading highlights in seinem Konfigurationsbildschirm in Gladys ab.
+
+| Einstellung | Typ | Pflichtfeld | Beschreibung |
+| --- | --- | --- | --- |
+| How it works | `section` | Nein | Gladys reads your Readwise account (and Reader, if you use it) through the official Readwise API, with your personal access token, read only. One device appears in the Discovery tab: highlights of the daily review and the first of them, documents in the Reader Inbox, Later and Shortlist. Five scene triggers: daily review ready, daily review completed, document saved, document finished, highlight added. Get your token at readwise.io/access_token. Unofficial integration, not affiliated with Readwise. |
+| Access token | `secret` | Ja | The personal access token of readwise.io/access_token. Kept by Gladys in its database, never shown again, sent only to readwise.io, in the Authorization header. |
+| Follow Reader | `boolean` | Nein | The Inbox, Later and Shortlist counts, and the "document saved" and "document finished" triggers. Uncheck it without Reader. |
+| Announce new highlights | `boolean` | Nein | The "highlight added" trigger (one more request per round). |
+| Refresh interval | `select` | Nein | How often Readwise is read. Scene triggers fire at most this late. |
+
+## So installierst du Reading highlights in Gladys
+
+1. Öffne in Gladys **Integrationen**: Reading highlights erscheint im Katalog neben den nativen Integrationen, mit einem Community-Badge.
+2. Klicke auf **Installieren**. Gladys lädt das Docker-Image (`ghcr.io/lm1lc3n7/gladys-reading-highlights:0.1.1`) herunter, startet es in einer vom Kern isolierten Sandbox und erzeugt die Oberfläche der Integration (Geräte, Erkennung und Konfiguration).
+3. Öffne den Bildschirm **Konfiguration** der Integration, fülle die Einstellungen aus und speichere.
+4. Du kannst sie auch direkt über die URL ihres Repositorys installieren: [https://github.com/LM1LC3N7/gladys-reading-highlights](https://github.com/LM1LC3N7/gladys-reading-highlights).
+
+Reading highlights benötigt Gladys `>=5.1.0`. Der Katalog in Gladys wird stündlich neu erstellt und bis zu 30 Minuten zwischengespeichert, eine neue Version ist also spätestens 1 Std. 30 Min. nach ihrer Veröffentlichung verfügbar.
+
+Du nutzt Gladys noch nicht? Es ist kostenlos und Open Source: [folge der Installationsanleitung](/de/docs/), um loszulegen.
+
+## Über externe Integrationen
+
+Reading highlights ist eine **externe Integration**: eine Community-Integration, die als Docker-Container verpackt und auf GitHub veröffentlicht wird. Gladys installiert sie mit einem Klick und führt sie in einer vom Kern isolierten Sandbox aus. Sie wird von [LM1LC3N7](https://github.com/LM1LC3N7) veröffentlicht und gepflegt, nicht vom Gladys-Kernteam.
+
+- [Alle Integrationen durchsuchen](/de/docs/integrations/), native und aus der Community
+- [Deine eigene externe Integration bauen und veröffentlichen](/de/docs/dev/external-integrations/)
+- [Quellcode auf GitHub](https://github.com/LM1LC3N7/gladys-reading-highlights) — [Quelle dieser Dokumentation](https://github.com/LM1LC3N7/gladys-reading-highlights/blob/HEAD/docs/en.md)

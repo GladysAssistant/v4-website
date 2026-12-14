@@ -1,0 +1,168 @@
+---
+title: "Intégration domotique AWS SNS, SQS, Lambda, gratuite et open source"
+sidebar_label: "AWS SNS, SQS, Lambda"
+description: "Publier sur SNS, envoyer dans SQS et invoquer Lambda depuis les scènes, sous un plafond. Gratuite, open source, installable en un clic."
+image: "https://integration-store-storage.gladysassistant.com/covers/guim31--gladys-aws.png"
+keywords:
+  - "aws sns, sqs, lambda"
+  - "domotique aws sns, sqs, lambda"
+  - "gladys aws sns, sqs, lambda"
+  - "aws sns, sqs, lambda gladys assistant"
+  - "intégration externe"
+  - "domotique open source"
+custom_edit_url: null
+---
+
+{/* GENERATED FILE: built by `yarn load-external-integrations` from the
+integration store. Do not edit by hand, edit docs/fr.md in
+https://github.com/guim31/gladys-aws instead. */}
+
+import ExternalIntegrationHeader from "@site/src/components/ExternalIntegrationHeader";
+
+<ExternalIntegrationHeader integration={{"name":"AWS SNS, SQS, Lambda","description":"Publier sur SNS, envoyer dans SQS et invoquer Lambda depuis les scènes, sous un plafond.","owner":"guim31","owner_avatar_url":"https://avatars.githubusercontent.com/u/33096540?v=4","repo_url":"https://github.com/guim31/gladys-aws","cover_url":"https://integration-store-storage.gladysassistant.com/covers/guim31--gladys-aws.png","type":"device","version":"1.0.0","gladys_version":">=5.2.0","stars":0,"pushed_at":"2026-12-11T08:27:10Z"}} />
+
+Envoyez des messages depuis vos scènes Gladys vers Amazon Web Services : publier sur un sujet **SNS** (qui relaie vers l'e-mail, le SMS, les notifications mobiles, HTTPS, d'autres files…), envoyer dans une file **SQS**, ou invoquer une fonction **Lambda**. Comme la plateforme de notification `aws` de Home Assistant, mais avec un plafond journalier et seulement vers les cibles que vous configurez.
+
+> Developed without the hardware: feedback welcome. Développée sans compte AWS réel : cette intégration a été testée contre moto, un serveur qui imite AWS (signatures, politiques IAM, livraison de SNS vers SQS). Dites-nous comment elle fonctionne chez vous sur [GitHub](https://github.com/guim31/gladys-aws/issues).
+
+## Ce que vous obtenez
+
+- **Un appareil par cible**, trouvé dans Découverte : messages envoyés sur les dernières 24 heures, dernier résultat, date du dernier envoi réussi.
+- Trois actions de scène : **Publier sur un sujet AWS SNS** (message, objet, attributs), **Envoyer dans une file AWS SQS** (corps, attributs, groupe et déduplication FIFO), **Invoquer une fonction AWS Lambda** (charge utile JSON, asynchrone par défaut).
+- Le déclencheur de scène **Message AWS non envoyé**, filtré par cible et par raison, pour se rabattre sur une autre intégration.
+- Le widget de tableau de bord **AWS** : messages sur 24 heures face au plafond journalier, dernier résultat de chaque cible, et un bouton **Envoyer un message** qui ouvre un court formulaire.
+- Le bouton **Vérifier la configuration** : vérifie la clé d'accès et chaque cible sans rien envoyer.
+
+## Prérequis
+
+- Gladys 5.2.0 ou plus récent, avec un accès à Internet : chaque appel va vers les points d'accès AWS de la région (`sns.<région>.amazonaws.com`…).
+- Un compte AWS, et les sujets, files ou fonctions à atteindre. AWS facture chaque message : publications et livraisons SNS, requêtes SQS, invocations Lambda (voir la tarification de chaque service ; l'offre gratuite couvre un usage domestique).
+
+## Configuration
+
+1. Dans la console AWS, ouvrez **IAM**, créez un **utilisateur** pour Gladys (sans accès à la console) et attachez-lui **seulement** la politique ci-dessous, avec les ARN de vos cibles.
+2. Dans l'utilisateur, créez une **clé d'accès** (« Application exécutée en dehors d'AWS »). AWS affiche son **secret** une seule fois : copiez-le.
+3. Dans Gladys, choisissez la **Région**, remplissez **ID de clé d'accès** (il commence par `AKIA`) et **Clé d'accès secrète**.
+4. Remplissez jusqu'à cinq **cibles**, chacune un nom (affiché dans Gladys ; vide, le nom de la ressource) et ce que vous collez depuis AWS :
+   - un sujet SNS : son ARN, `arn:aws:sns:eu-west-3:123456789012:alerts` (standard ou `.fifo`) ;
+   - une file SQS : son URL, `https://sqs.eu-west-3.amazonaws.com/123456789012/events`, ou son ARN ;
+   - une fonction Lambda : son ARN, ou son nom (dans la région de la configuration), avec un alias facultatif, `notify:prod`.
+5. **Plafond journalier de messages** (200 par défaut, de 1 à 10 000) : au plus ce nombre de messages sur 24 heures glissantes, toutes cibles confondues. Au-delà, rien n'est envoyé et l'action échoue en rouge.
+6. **Langue des textes de l'intégration** choisit la langue des noms et états des appareils et des messages des actions (français par défaut).
+7. **Vérifier la configuration** : la clé est vérifiée par STS (aucune autorisation nécessaire), puis chaque cible par un appel en lecture seule.
+
+Le statut de connexion passe au rouge quand la clé manque ou est mal formée, quand AWS la refuse (ou trouve l'horloge de Gladys fausse), quand aucune cible n'est saisie, ou quand une cible n'est ni un sujet, ni une file, ni une fonction.
+
+### La politique IAM
+
+Moindre privilège : la clé peut seulement publier, envoyer ou invoquer sur vos cibles, et lire leur existence pour **Vérifier la configuration**. Remplacez les ARN par les vôtres, et retirez les blocs dont vous ne vous servez pas.
+
+```json
+{
+  "Version": "2012-10-17",
+  "Statement": [
+    {
+      "Effect": "Allow",
+      "Action": ["sns:Publish", "sns:GetTopicAttributes"],
+      "Resource": "arn:aws:sns:eu-west-3:123456789012:alerts"
+    },
+    {
+      "Effect": "Allow",
+      "Action": ["sqs:SendMessage", "sqs:GetQueueAttributes"],
+      "Resource": "arn:aws:sqs:eu-west-3:123456789012:events"
+    },
+    {
+      "Effect": "Allow",
+      "Action": "lambda:InvokeFunction",
+      "Resource": [
+        "arn:aws:lambda:eu-west-3:123456789012:function:notify",
+        "arn:aws:lambda:eu-west-3:123456789012:function:notify:*"
+      ]
+    }
+  ]
+}
+```
+
+Un sujet ou une file chiffrés (KMS) demandent aussi `kms:GenerateDataKey` et `kms:Decrypt` sur leur clé.
+
+## Les cibles dans Gladys
+
+Dans **Intégrations → AWS → Découverte**, ajoutez les cibles. Chacune a trois fonctionnalités : **Messages sur 24 h**, **Dernier résultat** (Envoyé, ou la raison de l'échec) et **Dernier envoi réussi**. Les actions de scène et le déclencheur listent les cibles ajoutées ici.
+
+## Scènes
+
+- **Publier sur un sujet AWS SNS** : le message est obligatoire. L'objet sert aux abonnements e-mail (sans accents, 99 caractères). Les attributs sont un objet JSON de textes ou de nombres, `{"room": "kitchen", "level": 2}`, utilisables dans les politiques de filtre des abonnements. Un sujet FIFO reçoit l'ID de groupe de messages (vide : `gladys`) et un nouvel ID de déduplication pour chaque message.
+- **Envoyer dans une file AWS SQS** : le corps part tel quel (texte ou JSON), avec les mêmes attributs. Une file FIFO reçoit l'ID de groupe de messages (vide : `gladys`) et l'ID de déduplication (vide : un nouveau à chaque fois, pour que chaque message passe).
+- **Invoquer une fonction AWS Lambda** : la charge utile est votre JSON, ou `{"message": "…"}` autour d'un texte simple, `{}` si elle est vide. **Asynchrone (Event)** rend la main tout de suite ; **Attendre la réponse (RequestResponse)** attend jusqu'à 25 secondes et échoue en rouge si la fonction échoue.
+- **Message AWS non envoyé** se déclenche au plus une fois par cible et par raison toutes les 15 minutes, avec les variables cible, raison et erreur.
+
+Les valeurs des variables de Gladys peuvent s'écrire dans chaque champ de texte, comme dans toute action de scène.
+
+## Tableau de bord
+
+Ajoutez le widget **AWS** : les messages sur 24 heures face au plafond journalier (orange dès 80 %, rouge au plafond), une ligne par cible avec son dernier résultat, et **Envoyer un message**, qui envoie le texte à la cible choisie (publié sur un sujet, envoyé dans une file, ou comme charge utile d'une fonction invoquée en asynchrone). Les deux blocs peuvent être masqués dans les réglages du widget.
+
+## Limites
+
+- **Un message n'est jamais envoyé deux fois.** Une seule tentative, aucune nouvelle tentative automatique : un message qui a pu partir (délai dépassé, erreur 5xx d'AWS) n'est pas renvoyé, et reste compté dans le plafond. Un refus qu'AWS répond en 4xx (clé, autorisation, cible inconnue…) n'est pas compté.
+- Le plafond journalier porte sur 24 heures glissantes, toutes cibles confondues, conservé dans `/data` aux redémarrages.
+- Seules les cibles de la configuration sont atteignables : une scène ne peut pas écrire un ARN libre.
+- Seulement les clés longues d'un utilisateur IAM : les clés temporaires (`ASIA…`, avec un jeton de session), les rôles IAM et AWS SSO ne sont pas pris en charge. Les régions AWS Chine ne sont pas proposées.
+- Une fonction Lambda synchrone répond en 25 secondes, sinon l'action échoue (la fonction peut continuer à tourner).
+- L'intégration envoie, elle ne lit jamais : ni abonnement à un sujet, ni lecture d'une file.
+
+## Dépannage
+
+- **AWS a refusé la clé d'accès** : recollez l'identifiant et le secret ; une clé supprimée ou désactivée dans IAM est refusée elle aussi.
+- **AWS trouve l'horloge de Gladys fausse** : AWS refuse une requête décalée de plus de 5 minutes ; mettez la machine à l'heure (NTP).
+- **Non autorisé par la politique IAM** : la politique de l'utilisateur ne couvre pas cette action sur cet ARN (voir la politique ci-dessus).
+- **AWS ne connaît pas cette cible** : vérifiez l'ARN ou l'URL, et la région d'une fonction donnée par son nom.
+- **Plafond journalier atteint** : attendez que les plus anciens messages sortent des 24 heures, ou relevez le plafond.
+- Mettez `LOG_LEVEL=debug` sur le conteneur pour voir chaque message envoyé.
+
+## Crédits
+
+Sans lien avec Amazon Web Services. AWS, Amazon SNS, Amazon SQS et AWS Lambda sont des marques d'Amazon.com, Inc. ou de ses filiales. La signature Version 4 est écrite d'après la documentation d'AWS. Testée avec [moto](https://github.com/getmoto/moto) (Apache 2.0). Inspirée de l'intégration `aws` de [Home Assistant](https://www.home-assistant.io/integrations/aws/) (Apache 2.0) et de [gladys-amazon-ses](https://github.com/LM1LC3N7/gladys-amazon-ses). Signalez un problème sur [GitHub](https://github.com/guim31/gladys-aws/issues).
+
+## Paramètres de configuration
+
+Voici les paramètres demandés par AWS SNS, SQS, Lambda dans son écran de configuration dans Gladys.
+
+| Paramètre | Type | Obligatoire | Description |
+| --- | --- | --- | --- |
+| Connecter votre compte AWS | `section` | Non | Non officielle, sans lien avec Amazon Web Services. Dans IAM, créez un utilisateur pour Gladys avec seulement la politique du guide (publier, envoyer ou invoquer sur vos cibles), puis une clé d'accès. AWS facture chaque message : le plafond journalier arrête une scène qui s'emballe. |
+| Région | `select` | Non | Des cibles données par leur seul nom. Un ARN ou une URL de file porte sa propre région. |
+| ID de clé d'accès | `string` | Oui | De l'utilisateur IAM de Gladys ; commence par AKIA. |
+| Clé d'accès secrète | `secret` | Oui | Affichée une seule fois par AWS à la création de la clé d'accès. |
+| Cibles | `section` | Non | Cinq au plus. Collez l'ARN d'un sujet SNS (arn:aws:sns:…), l'URL (https{"://"}sqs.…) ou l'ARN d'une file SQS, ou le nom ou l'ARN d'une fonction Lambda. Les actions de scène n'atteignent que ces cibles. Ajoutez-les ensuite dans Découverte. |
+| Cible 1 : nom | `string` | Non | Affiché dans Gladys. Vide : le nom du sujet, de la file ou de la fonction. |
+| Cible 1 : ARN, URL de file ou fonction | `string` | Non |  |
+| Cible 2 : nom | `string` | Non |  |
+| Cible 2 : ARN, URL de file ou fonction | `string` | Non |  |
+| Cible 3 : nom | `string` | Non |  |
+| Cible 3 : ARN, URL de file ou fonction | `string` | Non |  |
+| Cible 4 : nom | `string` | Non |  |
+| Cible 4 : ARN, URL de file ou fonction | `string` | Non |  |
+| Cible 5 : nom | `string` | Non |  |
+| Cible 5 : ARN, URL de file ou fonction | `string` | Non |  |
+| Plafond journalier de messages | `number` | Non | Au plus ce nombre de messages sur 24 heures glissantes, toutes cibles confondues ; au-delà, rien n'est envoyé et l'action échoue. Conservé aux redémarrages. |
+| Langue des textes de l'intégration | `select` | Non | Pour les noms et états des appareils des cibles et les messages des actions. |
+
+## Comment installer AWS SNS, SQS, Lambda dans Gladys
+
+1. Dans Gladys, ouvrez **Intégrations** : AWS SNS, SQS, Lambda apparaît dans le catalogue, aux côtés des intégrations natives, avec un badge communautaire.
+2. Cliquez sur **Installer**. Gladys télécharge l'image Docker (`ghcr.io/guim31/gladys-aws:1.0.0`), la démarre dans un bac à sable isolé du cœur, et génère l'interface de l'intégration (appareils, découverte et configuration).
+3. Ouvrez l'écran **Configuration** de l'intégration, remplissez les paramètres, puis enregistrez.
+4. Vous pouvez aussi l'installer directement depuis l'URL de son dépôt : [https://github.com/guim31/gladys-aws](https://github.com/guim31/gladys-aws).
+
+AWS SNS, SQS, Lambda nécessite Gladys `>=5.2.0`. Le catalogue dans Gladys est reconstruit toutes les heures puis mis en cache jusqu'à 30 minutes : une nouvelle version est donc disponible au plus tard 1 h 30 après sa sortie.
+
+Vous n'utilisez pas encore Gladys ? C'est gratuit et open source : [suivez le guide d'installation](/fr/docs/) pour démarrer.
+
+## À propos des intégrations externes
+
+AWS SNS, SQS, Lambda est une **intégration externe** : une intégration communautaire empaquetée dans un conteneur Docker et publiée sur GitHub, que Gladys installe en un clic et exécute dans un bac à sable isolé de son cœur. Elle est publiée et maintenue par [guim31](https://github.com/guim31), et non par l'équipe cœur de Gladys.
+
+- [Parcourir toutes les intégrations](/fr/docs/integrations/), natives et communautaires
+- [Créer et publier votre propre intégration externe](/fr/docs/dev/external-integrations/)
+- [Code source sur GitHub](https://github.com/guim31/gladys-aws) — [source de cette documentation](https://github.com/guim31/gladys-aws/blob/HEAD/docs/fr.md)

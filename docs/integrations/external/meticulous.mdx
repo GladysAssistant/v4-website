@@ -1,0 +1,138 @@
+---
+title: "Meticulous smart home integration, free and open source"
+sidebar_label: "Meticulous"
+description: "Meticulous espresso machines: live status, pressure, scale, shots, profiles, preheat. Free, open source, installable in one click."
+image: "https://integration-store-storage.gladysassistant.com/covers/William-De71--gladys-meticulous.jpg"
+keywords:
+  - "meticulous"
+  - "meticulous smart home"
+  - "gladys meticulous"
+  - "meticulous gladys assistant"
+  - "external integration"
+  - "open source home automation"
+custom_edit_url: null
+---
+
+{/* GENERATED FILE: built by `yarn load-external-integrations` from the
+integration store. Do not edit by hand, edit docs/en.md in
+https://github.com/William-De71/gladys-meticulous instead. */}
+
+import ExternalIntegrationHeader from "@site/src/components/ExternalIntegrationHeader";
+
+<ExternalIntegrationHeader integration={{"name":"Meticulous","description":"Meticulous espresso machines: live status, pressure, scale, shots, profiles, preheat.","owner":"William-De71","owner_avatar_url":"https://avatars.githubusercontent.com/u/11477113?v=4","repo_url":"https://github.com/William-De71/gladys-meticulous","cover_url":"https://integration-store-storage.gladysassistant.com/covers/William-De71--gladys-meticulous.jpg","type":"device","version":"0.1.0","gladys_version":">=5.3.0","stars":0,"pushed_at":"2026-12-06T20:36:45Z"}} />
+
+## Overview
+
+This integration brings your **Meticulous espresso machine** into Gladys. It follows the machine live (status, water temperature, pressure, scale, loaded profile, heater), keeps the last shot (yield, time, peak pressure, curve) and lets your scenes preheat the machine, load a profile, tare the scale, stop it, and, if you allow it, start a shot.
+
+Typical uses: preheat the machine when your alarm rings, get a spoken message when it is hot and waits for you, log every shot, show the curve of the last shot on the dashboard.
+
+Everything stays on your network: Gladys talks to the machine directly, with the same API as the Meticulous app. No account, no cloud.
+
+## Prerequisites
+
+- Gladys Assistant 5.3.0 or later.
+- A Meticulous espresso machine connected to the same network as Gladys (Wi-Fi set up in the Meticulous app).
+- Optional: its address (`meticulous.local`, or the IP address shown in the Wi-Fi settings of the machine) if discovery does not find it.
+
+## Configuration
+
+1. **Find the machines on the network**: on by default. Gladys browses the local network (mDNS, service `_meticulous._tcp`) at start-up and at each scan.
+2. **Machine addresses**: optional with discovery. Addresses separated by commas, for example `meticulous.local` or `192.168.1.40` (port 80 when you leave it out).
+3. **Allow starting a shot**: off by default. Gladys can always preheat, stop, tare and load a profile; starting a shot or a purge makes water flow, so it needs this switch. Turn it on only if you prepare the cup and the coffee before your scenes start the machine.
+4. **Language of the texts**: the language of the feature names and of the texts given to scenes. Automatic follows the language of the last widget shown.
+5. Press **Test the connection**: it looks for the machines and shows what each one answers (status, profiles, shots).
+
+## Usage
+
+### Devices
+
+Open **Discover**: each machine becomes a Gladys device, named as in the Meticulous app. Every feature is read-only; the machine is driven by scenes and widget buttons.
+
+| Feature            | Meaning                                                                            |
+| ------------------ | ---------------------------------------------------------------------------------- |
+| Status             | Idle, Preheating, Heating, Ready to brew, Extracting, Finishing, Purging, Offline… |
+| Loaded profile     | The profile the next shot will run                                                 |
+| Water temperature  | °C                                                                                 |
+| Pressure           | bar, live during a shot                                                            |
+| Scale (g)          | The weight on the scale, to the gram                                               |
+| Heater off in      | Seconds before the heater turns itself off after a preheat (0: off)                |
+| Last shot (g)      | The yield of the last shot                                                         |
+| Last shot duration | Seconds                                                                            |
+| Shots made         | The number of shots saved by the machine                                           |
+
+During a shot the values are sent every 5 seconds; at rest, every minute. A change of status is sent at once.
+
+### Dashboard widgets
+
+![Generated illustration of the three widgets: the espresso machine with its tiles, status and buttons, the curve of the last shot, and the profiles of the machine — not a screenshot](https://raw.githubusercontent.com/William-De71/gladys-meticulous/main/docs/assets/widgets.en.png)
+
+- **Espresso machine**: water temperature, pressure and scale, the status, the loaded profile, the heater and the last shot; buttons **Preheat**, **Tare**, **Load a profile** (pick it in a list) and **Start** (when allowed, with a confirmation) or **Stop** during a shot.
+- **Last shot**: the curve of the last shot (pressure, flow and weight; the weight is divided by 10 to share the scale), its yield, time and peak pressure.
+- **Espresso profiles**: the profiles of the machine, the loaded one first, with their temperature, target weight and number of shots, and a **Load a profile** button.
+
+Each widget can be tied to one machine (setting "Machine"); empty, it shows the first one.
+
+### Scenes
+
+Triggers:
+
+- **Shot started**: the extraction begins.
+- **Ready to brew**: the water is hot and the machine waits for a push on the dial.
+- **Shot finished**: the shot is over and saved, with its profile, yield (g), time (s), peak pressure (bar) and a ready-made summary ("Italian: 36.2 g in 28 s, up to 9.1 bar.").
+- **Message of the machine**: the machine shows a message on its screen.
+- **Connection lost or back**: the machine stops answering for 90 seconds (switched off, Wi-Fi) or answers again.
+
+Actions: **Preheat**, **Load a profile** (by its name, or the beginning of it), **Start a shot** (needs "Allow starting a shot"; when the machine waits for the push, it confirms the start), **Stop**, **Tare the scale**, **Purge** (needs "Allow starting a shot") and **Read the last shot** (for a message or a spoken answer).
+
+Examples:
+
+- Weekdays at 6:45 → Preheat → Load a profile "Italian".
+- When the machine is ready to brew → say "Your coffee machine is ready" in the kitchen.
+- When a shot is finished → send `{{triggerEvent.data.summary}}` to your phone.
+
+### Transport
+
+Local only: the integration reaches the machine on port 80 of your network, reads it over its REST API and receives its live events over Socket.IO (WebSocket). Gladys does the mDNS search itself, as the container of the integration cannot. The API of the machine has no password: anyone on your network can drive it, with or without Gladys.
+
+## Troubleshooting
+
+- **"No machine found"**: discovery found nothing. Check that the machine is on and on the same network, or type its address in "Machine addresses".
+- **"none answers right now"**: the machine is switched off or asleep; the integration reconnects by itself when it comes back.
+- **"Starting from Gladys is off"**: turn on "Allow starting a shot" in the configuration.
+- **"The machine refused"**: the machine is busy (a profile cannot be loaded during a shot) or an alarm is up (a strained motor must rest): look at its screen.
+- **The weight looks wrong**: tare the scale (button **Tare**) with an empty cup.
+- To report a problem: the versions of Gladys and of the integration, the result of "Test the connection" and the logs of the integration (Integrations → Meticulous).
+
+## Configuration settings
+
+These are the settings Meticulous asks for in its configuration screen in Gladys.
+
+| Setting | Type | Required | Description |
+| --- | --- | --- | --- |
+| Meticulous machine | `section` | No | The integration talks to the machine on your local network, without any account or cloud: the same API the Meticulous app uses. The machine is found by itself when discovery is on; otherwise type its address (meticulous.local, or the IP address shown in its Wi-Fi settings). Leave the machine on the network: when it is switched off, the integration waits for it. |
+| Machine addresses | `string` | No | Optional with discovery. Separated by commas; port 80 when absent. |
+| Find the machines on the network | `boolean` | No | Gladys looks for the Meticulous service (mDNS) at start-up and at each scan. |
+| Brewing from Gladys | `section` | No | By default Gladys can preheat, stop, tare and load a profile, but never start a shot or a purge: water flows, a cup and coffee must be in place. Turn this on only if you prepare the machine yourself before your scenes start it. |
+| Allow starting a shot | `boolean` | No | Start and purge from scenes and widgets. |
+| Options | `section` | No |  |
+| Language of the texts | `select` | No | Feature names and the texts given to scenes. Automatic: the language of the last widget shown. |
+
+## How to install Meticulous in Gladys
+
+1. In Gladys, open **Integrations**: Meticulous appears in the catalog, next to the native integrations, with a community badge.
+2. Click **Install**. Gladys pulls the Docker image (`ghcr.io/william-de71/gladys-meticulous:0.1.0`), starts it in a sandbox isolated from the core, and generates the integration's interface (devices, discovery and configuration).
+3. Open the **Configuration** screen of the integration, fill in the settings, and save.
+4. You can also install it directly from its repository URL: [https://github.com/William-De71/gladys-meticulous](https://github.com/William-De71/gladys-meticulous).
+
+Meticulous requires Gladys `>=5.3.0`. The catalog inside Gladys is rebuilt every hour and cached for up to 30 minutes, so a new version becomes available at most 1h30 after its release.
+
+Not running Gladys yet? It is free and open source: [follow the installation guide](/docs/) to get started.
+
+## About external integrations
+
+Meticulous is an **external integration**: a community integration packaged as a Docker container and published on GitHub, that Gladys installs in one click and runs in a sandbox isolated from its core. It is published and maintained by [William-De71](https://github.com/William-De71), not by the Gladys core team.
+
+- [Browse all integrations](/docs/integrations/), native and community
+- [Build and publish your own external integration](/docs/dev/external-integrations/)
+- [Source code on GitHub](https://github.com/William-De71/gladys-meticulous) — [source of this documentation](https://github.com/William-De71/gladys-meticulous/blob/HEAD/docs/en.md)

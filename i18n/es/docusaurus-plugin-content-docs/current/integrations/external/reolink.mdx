@@ -19,7 +19,7 @@ https://github.com/William-De71/gladys-reolink instead. */}
 
 import ExternalIntegrationHeader from "@site/src/components/ExternalIntegrationHeader";
 
-<ExternalIntegrationHeader integration={{"name":"Reolink","description":"Sus cámaras Reolink en Gladys: imágenes, detecciones instantáneas, foco, sirena y PTZ.","owner":"William-De71","owner_avatar_url":"https://avatars.githubusercontent.com/u/11477113?v=4","repo_url":"https://github.com/William-De71/gladys-reolink","cover_url":"https://integration-store-storage.gladysassistant.com/covers/William-De71--gladys-reolink.jpg","type":"device","version":"1.5.0","gladys_version":">=5.3.0","stars":0,"pushed_at":"2026-12-02T18:10:03Z"}} />
+<ExternalIntegrationHeader integration={{"name":"Reolink","description":"Sus cámaras Reolink en Gladys: imágenes, detecciones instantáneas, foco, sirena y PTZ.","owner":"William-De71","owner_avatar_url":"https://avatars.githubusercontent.com/u/11477113?v=4","repo_url":"https://github.com/William-De71/gladys-reolink","cover_url":"https://integration-store-storage.gladysassistant.com/covers/William-De71--gladys-reolink.jpg","type":"device","version":"1.8.0","gladys_version":">=5.3.0","stars":1,"pushed_at":"2026-12-13T21:25:31Z"}} />
 
 Esta integración lleva sus cámaras **Reolink** a Gladys: la imagen en el panel, el vídeo en directo, detecciones instantáneas como desencadenantes de escenas y, según el modelo, el control del foco, la sirena, los LED infrarrojos y los cabezales motorizados.
 
@@ -54,7 +54,11 @@ La prueba de conexión le indica, cámara por cámara, cuándo RTSP está desact
 
 ### Si no se encuentra una cámara
 
-Gladys busca sus cámaras mediante un broadcast de red. Algunos routers lo filtran, y una cámara en otra VLAN nunca lo recibe. En ese caso, introduzca su dirección en **Direcciones de las cámaras**, en la sección Avanzado:
+Gladys busca sus cámaras mediante un broadcast de red, que algunos routers filtran. También puede activar **Buscar en toda la red local**, en la sección Avanzado: Gladys pregunta entonces a cada dirección de su red local, sin enviar ninguna contraseña, si hay una cámara Reolink. Se encuentran las cámaras con HTTP o HTTPS activado; las que lo tienen desactivado se señalan (siguen respondiendo a la aplicación Reolink), para que sepa qué activar. Esta opción está desactivada por defecto: envía hasta 762 conexiones cortas por red, que un sistema de detección de intrusiones puede tomar por un escaneo de puertos. Para saber qué red consultar, Gladys también realiza una búsqueda SSDP, solo cuando la opción está activada.
+
+La mayoría de las cámaras con batería por sí solas (Argus, Solar Floodlight Cam…) no se encuentran, ni con el broadcast ni con la búsqueda en toda la red local: incluso despiertas, no abren ninguno de los puertos que usa esta integración y solo responden a la aplicación Reolink. Para usar una en Gladys, vincúlela a un **Home Hub** de Reolink (o a un NVR) y vuelva a lanzar la búsqueda: se encuentra el hub, y la cámara pasa a ser un dispositivo propio detrás de él.
+
+Una cámara en otra VLAN nunca se encuentra: en ese caso, introduzca su dirección en **Direcciones de las cámaras**, en la sección Avanzado:
 
 ```
 192.168.1.42, 192.168.1.43
@@ -186,6 +190,7 @@ Estos son los parámetros que Reolink te pide en su pantalla de configuración e
 | Calidad de imagen | `select` | No | HD captura el flujo a resolución completa y lo reduce si es necesario; SD pide directamente el flujo ligero de la cámara — menos nítido, pero más rápido y más económico para una cámara con batería. |
 | Avanzado | `section` | No | Rellene estos campos solo si una cámara no se encuentra automáticamente, o para ajustar cómo se vigilan las cámaras. |
 | Direcciones de las cámaras | `string` | No | Direcciones separadas por comas, por ejemplo `192.168.1.42, 192.168.1.43`. Gladys busca sus cámaras en la red por sí mismo; rellene este campo para una cámara que la búsqueda no encuentra (otra VLAN, broadcast filtrado por el router). Añada `:puerto` si una cámara no usa el puerto estándar, por ejemplo `192.168.1.42:8000`. |
+| Buscar en toda la red local | `boolean` | No | Busca automáticamente sus cámaras en toda su red local. Su contraseña solo se envía a las cámaras Reolink encontradas. Desactivado por defecto: algunas herramientas de seguridad de red pueden tomarlo por un ataque. Detalles en la documentación. |
 | Cuentas por cámara | `secret` | No | Solo es necesario cuando una cámara tiene credenciales distintas de las anteriores. Cámaras separadas por comas, cada una como `dirección\|usuario\|contraseña` — por ejemplo `192.168.1.42\|gladys\|MiContraseña`. |
 | Intervalo de comprobación de detecciones (s) | `number` | No | Frecuencia con la que la integración pregunta a las cámaras que no envían sus detecciones (modelos con batería, cámaras detrás de un Home Hub o un NVR, u ONVIF desactivado) si se está detectando algo. Esas cámaras informan de su estado actual y no de un historial: este intervalo ES su retraso de detección — más corto reacciona antes pero las consulta más a menudo. |
 | Detecciones instantáneas (ONVIF) | `boolean` | No | Las cámaras con cable a las que se accede directamente envían sus eventos de movimiento, persona/vehículo/animal y timbre en el momento en que se producen, en lugar de ser consultadas cada pocos segundos. ONVIF debe estar activado en la cámara (aplicación Reolink → Ajustes → Red → Avanzado → Ajustes del servidor). Una cámara que no responde por ONVIF se consulta automáticamente. |
@@ -200,11 +205,11 @@ Estos son los parámetros que Reolink te pide en su pantalla de configuración e
 ## Cómo instalar Reolink en Gladys
 
 1. En Gladys, abre **Integraciones**: Reolink aparece en el catálogo junto a las integraciones nativas, con una insignia de comunidad.
-2. Haz clic en **Instalar**. Gladys descarga la imagen Docker (`ghcr.io/william-de71/gladys-reolink:1.5.0`), la ejecuta en un entorno aislado del núcleo y genera la interfaz de la integración (dispositivos, descubrimiento y configuración).
+2. Haz clic en **Instalar**. Gladys descarga la imagen Docker (`ghcr.io/william-de71/gladys-reolink:1.8.0`), la ejecuta en un entorno aislado del núcleo y genera la interfaz de la integración (dispositivos, descubrimiento y configuración).
 3. Abre la pantalla de **Configuración** de la integración, rellena los parámetros y guarda.
 4. También puedes instalarla directamente desde la URL de su repositorio: [https://github.com/William-De71/gladys-reolink](https://github.com/William-De71/gladys-reolink).
 
-Reolink requiere Gladys `>=5.3.0`. El catálogo de Gladys se actualiza cada hora, así que una nueva versión está disponible como máximo una hora después de publicarse.
+Reolink requiere Gladys `>=5.3.0`. El catálogo de Gladys se reconstruye cada hora y se guarda en caché hasta 30 minutos, así que una nueva versión está disponible como máximo 1 h 30 después de publicarse.
 
 ¿Todavía no usas Gladys? Es gratuito y de código abierto: [sigue la guía de instalación](/es/docs/) para empezar.
 

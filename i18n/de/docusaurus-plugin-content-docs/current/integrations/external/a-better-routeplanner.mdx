@@ -1,0 +1,216 @@
+---
+title: "A Better Routeplanner Smart-Home-Integration, kostenlos und Open Source"
+sidebar_label: "A Better Routeplanner"
+description: "Sendet Akkustand, Position und Ladezustand deines E-Autos an ABRP für genaue Routen. Kostenlos, Open Source, mit einem Klick installiert."
+image: "https://integration-store-storage.gladysassistant.com/covers/guim31--gladys-abrp.png"
+keywords:
+  - "a better routeplanner"
+  - "a better routeplanner smart home"
+  - "gladys a better routeplanner"
+  - "a better routeplanner gladys assistant"
+  - "externe Integration"
+  - "Open-Source-Hausautomation"
+custom_edit_url: null
+---
+
+{/* GENERATED FILE: built by `yarn load-external-integrations` from the
+integration store. Do not edit by hand, edit docs/de.md in
+https://github.com/guim31/gladys-abrp instead. */}
+
+import ExternalIntegrationHeader from "@site/src/components/ExternalIntegrationHeader";
+
+<ExternalIntegrationHeader integration={{"name":"A Better Routeplanner","description":"Sendet Akkustand, Position und Ladezustand deines E-Autos an ABRP für genaue Routen.","owner":"guim31","owner_avatar_url":"https://avatars.githubusercontent.com/u/33096540?v=4","repo_url":"https://github.com/guim31/gladys-abrp","cover_url":"https://integration-store-storage.gladysassistant.com/covers/guim31--gladys-abrp.png","type":"device","version":"1.0.0","gladys_version":">=5.1.0","stars":0,"pushed_at":"2026-12-07T09:18:18Z"}} />
+
+Diese Integration sendet den Zustand deines Elektroautos an
+[A Better Routeplanner](https://abetterrouteplanner.com) (ABRP), über die
+offizielle Telemetrie-API „Live data“ von Iternio, der Firma hinter ABRP. Deine
+Routen starten dann vom echten Ladestand, und ABRP passt seinen Plan an den
+Verbrauch der Fahrt an.
+
+Die Werte kommen aus deinen anderen Gladys-Integrationen (TeslaMate, Tesla,
+Renault, eine Wallbox, ein OBD-Adapter …): Eine Gladys-Szene liest sie und
+übergibt sie an die Aktion **Autodaten an ABRP senden**. Gladys erlaubt einer
+Integration nicht, die Geräte einer anderen zu lesen: Die Szene ist die Brücke.
+
+Ohne ABRP-API-Schlüssel entwickelt: Rückmeldungen gern auf
+[GitHub](https://github.com/guim31/gladys-abrp/issues). Getestet gegen einen
+lokalen Server, der der API-Dokumentation folgt; die Antwort von ABRP auf einen
+falschen API-Schlüssel wurde beim echten Dienst geprüft.
+
+## Was du brauchst
+
+- Ein ABRP-Konto, mit deinem Auto in der ABRP-App.
+- Einen **Telemetrie-API-Schlüssel**: kostenlos, Iternio gibt ihn auf Anfrage
+  unter contact@iternio.com heraus („Telemetry API key for the Gladys
+  Assistant integration“).
+- Das **Token** jedes Autos: Öffne in der ABRP-App die Einstellungen des Autos,
+  dann **Live data**, wähle **Generic** und kopiere das Token.
+- Eine Gladys-Integration, die den Ladestand des Autos kennt.
+
+## Erste Schritte
+
+### 1. Die Integration konfigurieren
+
+- **ABRP-API-Schlüssel**: der Telemetrie-Schlüssel von Iternio.
+- **Auto 1** bis **Auto 3**: für jedes Auto ein **Name** (der Gerätename in
+  Gladys) und sein **ABRP-Token**. Das erste Auto ist Pflicht, die beiden
+  anderen optional.
+- **Einheiten**: die Einheiten der Werte, die deine Szenen übergeben (km, km/h
+  und °C, oder Meilen, mph und °F). Die Integration rechnet sie für ABRP um.
+- **Leistungseinheit**: kW oder W. Beim Laden wird die Leistung negativ
+  gesendet, wie ABRP es erwartet, auch wenn deine Wallbox sie positiv meldet.
+- **Sprache der Meldungen**: Sprache der Gerätenamen, der Fehler und der
+  Szenenvariablen.
+
+**Verbindung testen** prüft den Schlüssel und jedes Token bei ABRP, ohne Daten
+zu senden.
+
+### 2. Die Autos hinzufügen
+
+Jedes konfigurierte Auto erscheint im Tab **Entdecken**: Füge es hinzu, um zu
+sehen, was gesendet wurde und ob es geklappt hat.
+
+### 3. Die Szene anlegen
+
+Beispiel mit TeslaMate (die Namen deiner Funktionen können abweichen):
+
+1. Auslöser: **Änderung von Gerätestatus**, auf den Akkustand des Autos. Füge
+   einen zweiten Auslöser auf seine Position hinzu, wenn die Position beim
+   Fahren folgen soll.
+2. Aktion **Gerätewert abrufen** für die zu sendenden Funktionen, in einer
+   Gruppe: Akkustand, Position, Laden, Außentemperatur …
+3. Aktion **Autodaten an ABRP senden**: Wähle das Auto und fülle jedes Feld
+   mit dem eben gelesenen Wert, z. B. `{{0.0.last_value}}` für den Akkustand.
+   Eine Textfunktion (die TeslaMate-Position) liest sich mit
+   `{{0.1.last_value_string}}`.
+
+Leere Felder behalten ihren letzten Wert: Eine Szene darf nur einen Teil der
+Werte senden.
+
+## Die Geräte
+
+Ein Gerät pro Auto, mit:
+
+- **Gesendeter Ladestand**: der letzte Ladestand, den ABRP angenommen hat;
+- **Letzter Versand erfolgreich**: 1, wenn die letzte Anfrage geklappt hat,
+  sonst 0;
+- **Letzter Versand**: Datum und Uhrzeit des letzten Datenpunkts, den ABRP
+  angenommen hat;
+- **Letzter Fehler**: Uhrzeit und Grund der letzten Ablehnung.
+
+## Senderegeln
+
+- Nichts wird gesendet, bevor ein Ladestand bekannt ist.
+- Ein Datenpunkt geht raus, wenn sich Ladestand, Position, Ladezustand oder
+  Parkzustand ändern. Die anderen Werte (Leistung, Geschwindigkeit,
+  Temperatur, Kilometerstand, Reichweite) gehen mit.
+- Nie zweimal derselbe Datenpunkt.
+- Höchstens eine Anfrage alle 10 Sekunden beim Fahren (oder direkt nach
+  Einstecken, Ausstecken, Parken oder Losfahren), sonst alle 5 Minuten. Ein
+  Wert, der dazwischen kommt, geht im nächsten Zeitfenster raus. Die Integration erkennt das Fahren am Feld **Geparkt (1/0)**
+  (0) oder an einer **Geschwindigkeit** über null: Ohne beides bleibt sie beim
+  5-Minuten-Takt.
+- Nach der Antwort „Zu viele Anfragen“ wartet die Integration so lange, wie
+  ABRP verlangt (standardmäßig eine Minute), und sendet dann von selbst die
+  letzten Werte. Antwortet ABRP nicht, versucht sie es im nächsten Zeitfenster
+  erneut.
+
+## Dashboard
+
+Das Widget **ABRP-Live-Daten** zeigt pro Auto den Ladestand, den ABRP kennt
+(live), und die Uhrzeit des letzten Versands, oder den Fehler in Rot. Wähle in
+seinen Einstellungen ein Auto, um nur dieses zu zeigen, und blende mit
+**Ausblenden** die Kacheln oder die Statuszeilen aus, wenn du willst.
+
+## Szenen
+
+### Auslöser
+
+**Senden an ABRP fehlgeschlagen**: ABRP hat die Daten eines Autos abgelehnt
+oder antwortet nicht. Er löst einmal pro neuer Fehlerart aus, nicht bei jedem
+Versuch. Filter: das Auto und die Fehlerart (API-Schlüssel abgelehnt, Token
+abgelehnt, zu viele Anfragen, ABRP antwortet nicht, Daten abgelehnt).
+Variablen: das Auto, die Fehlermeldung, die Fehlerart.
+
+### Aktionen
+
+**Autodaten an ABRP senden**: Felder **Auto**, **SoC (%)**, **Leistung**,
+**Geschwindigkeit**, **Position** (Breiten- und Längengrad,
+`48.8566, 2.3522`), **Lädt (1/0)**, **Geparkt (1/0)**, **Außentemperatur**,
+**Kilometerstand**, **Geschätzte Reichweite**. Jedes Feld akzeptiert
+Szenenvariablen. Ausgabe: **Jetzt gesendet** (falsch, wenn die Werte für das
+nächste Zeitfenster aufgehoben werden oder sich nicht geändert haben). Ein
+unverständlicher Wert, ein Auto ohne Ladestand oder eine Ablehnung durch ABRP
+lassen die Aktion rot scheitern.
+
+**Nächste Ladung aus ABRP lesen**: der Ladestand, den die nächste Ladung des
+aktiven ABRP-Plans erreichen soll. Ausgabe: **Laden bis (%)**, z. B. für das
+Ladelimit des Autos. Scheitert rot, wenn der Plan keine Ladung vorsieht.
+
+## Fehlerbehebung
+
+- **„API-Schlüssel von ABRP abgelehnt“**: Prüfe den Schlüssel von Iternio. Es
+  ist nicht das Token des Autos.
+- **„Auto-Token von ABRP abgelehnt“**: Kopiere das Generic-Token erneut aus
+  der ABRP-App; ein neues Token ersetzt das alte.
+- **„Noch kein Ladestand“**: Die Szene muss das Feld SoC mindestens einmal
+  füllen, und erneut nach jedem Neustart, der länger als 30 Minuten dauert.
+- **„Wert nicht verstanden“**: Die Meldung nennt die Felder. Eine Variable,
+  die auf eine Funktion ohne Wert zeigt, kommt leer an und wird einfach
+  übergangen.
+- **Die Position bewegt sich in ABRP nicht**: Die Szene muss auch laufen, wenn
+  sich die Position ändert (zweiter Auslöser), nicht nur beim Ladestand.
+
+## Grenzen
+
+- Höchstens drei Autos pro Installation.
+- Die Daten sind nie frischer als die Werte, die Gladys erhält: ABRP wünscht
+  beim Fahren alle 5 bis 10 Sekunden einen Punkt, was wenige
+  Gladys-Integrationen liefern.
+- Schnellladekennung, Akkutemperatur und Reifendruck werden nicht gesendet
+  (Gladys begrenzt eine Aktion auf 10 Felder).
+- Die zwischen zwei Szenen aufbewahrten Werte (letzte 30 Minuten) liegen in
+  `/data` auf dem Gladys-Server. Die Position geht an die Server von Iternio,
+  wie bei jeder Live-Datenquelle von ABRP.
+- Nicht mit Iternio oder A Better Routeplanner verbunden.
+
+## Konfigurationseinstellungen
+
+Diese Einstellungen fragt A Better Routeplanner in seinem Konfigurationsbildschirm in Gladys ab.
+
+| Einstellung | Typ | Pflichtfeld | Beschreibung |
+| --- | --- | --- | --- |
+| A Better Routeplanner (ABRP) | `section` | Nein | Sendet den Ladestand deines Elektroautos an ABRP, damit Routen vom echten Akkustand ausgehen. Eine Gladys-Szene liefert die Werte: siehe Anleitung. |
+| ABRP-API-Schlüssel | `secret` | Ja | Schlüssel der Telemetrie-API, kostenlos auf Anfrage bei Iternio (der Firma hinter ABRP): siehe Anleitung. |
+| Auto 1 | `section` | Nein | In der ABRP-App: Fahrzeugeinstellungen, Live-Daten, Generic, dann das Token kopieren. |
+| Name | `string` | Nein | Name des Geräts in Gladys. |
+| ABRP-Token | `secret` | Ja | Generic-Token dieses Autos, aus der ABRP-App. |
+| Auto 2 | `section` | Nein | Optional: ein zweites oder drittes Auto, mit eigenem Token. |
+| Name | `string` | Nein | Name des Geräts in Gladys. |
+| ABRP-Token | `secret` | Nein | Generic-Token dieses Autos, aus der ABRP-App. |
+| Auto 3 | `section` | Nein | Optional: ein zweites oder drittes Auto, mit eigenem Token. |
+| Name | `string` | Nein | Name des Geräts in Gladys. |
+| ABRP-Token | `secret` | Nein | Generic-Token dieses Autos, aus der ABRP-App. |
+| Von den Szenen gesendete Werte | `section` | Nein | Einheiten der Werte, die deine Szenen an die Aktion übergeben. Die Integration rechnet sie für ABRP um. |
+| Einheiten | `select` | Nein | Geschwindigkeit, Kilometerstand, Reichweite und Außentemperatur. |
+| Leistungseinheit | `select` | Nein | Einheit des Felds Leistung. Beim Laden wird die Leistung negativ gesendet, wie ABRP es erwartet. |
+| Sprache der Meldungen | `select` | Nein | Sprache der Gerätenamen, der Fehler und der Szenenvariablen (Gladys teilt einer Integration deine nicht mit). |
+
+## So installierst du A Better Routeplanner in Gladys
+
+1. Öffne in Gladys **Integrationen**: A Better Routeplanner erscheint im Katalog neben den nativen Integrationen, mit einem Community-Badge.
+2. Klicke auf **Installieren**. Gladys lädt das Docker-Image (`ghcr.io/guim31/gladys-abrp:1.0.0`) herunter, startet es in einer vom Kern isolierten Sandbox und erzeugt die Oberfläche der Integration (Geräte, Erkennung und Konfiguration).
+3. Öffne den Bildschirm **Konfiguration** der Integration, fülle die Einstellungen aus und speichere.
+4. Du kannst sie auch direkt über die URL ihres Repositorys installieren: [https://github.com/guim31/gladys-abrp](https://github.com/guim31/gladys-abrp).
+
+A Better Routeplanner benötigt Gladys `>=5.1.0`. Der Katalog in Gladys wird stündlich neu erstellt und bis zu 30 Minuten zwischengespeichert, eine neue Version ist also spätestens 1 Std. 30 Min. nach ihrer Veröffentlichung verfügbar.
+
+Du nutzt Gladys noch nicht? Es ist kostenlos und Open Source: [folge der Installationsanleitung](/de/docs/), um loszulegen.
+
+## Über externe Integrationen
+
+A Better Routeplanner ist eine **externe Integration**: eine Community-Integration, die als Docker-Container verpackt und auf GitHub veröffentlicht wird. Gladys installiert sie mit einem Klick und führt sie in einer vom Kern isolierten Sandbox aus. Sie wird von [guim31](https://github.com/guim31) veröffentlicht und gepflegt, nicht vom Gladys-Kernteam.
+
+- [Alle Integrationen durchsuchen](/de/docs/integrations/), native und aus der Community
+- [Deine eigene externe Integration bauen und veröffentlichen](/de/docs/dev/external-integrations/)
+- [Quellcode auf GitHub](https://github.com/guim31/gladys-abrp) — [Quelle dieser Dokumentation](https://github.com/guim31/gladys-abrp/blob/HEAD/docs/de.md)

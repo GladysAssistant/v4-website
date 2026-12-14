@@ -19,7 +19,7 @@ https://github.com/prohand/gladys-olvid instead. */}
 
 import ExternalIntegrationHeader from "@site/src/components/ExternalIntegrationHeader";
 
-<ExternalIntegrationHeader integration={{"name":"Olvid","description":"Chat with your home from Olvid, the end-to-end encrypted messenger (personal profile).","owner":"prohand","owner_avatar_url":"https://avatars.githubusercontent.com/u/20227162?v=4","repo_url":"https://github.com/prohand/gladys-olvid","cover_url":"https://integration-store-storage.gladysassistant.com/covers/prohand--gladys-olvid.png","type":"communication","version":"1.5.0","gladys_version":">=5.3.0","stars":0,"pushed_at":"2026-12-03T12:15:52Z"}} />
+<ExternalIntegrationHeader integration={{"name":"Olvid","description":"Chat with your home from Olvid, the end-to-end encrypted messenger (personal profile).","owner":"prohand","owner_avatar_url":"https://avatars.githubusercontent.com/u/20227162?v=4","repo_url":"https://github.com/prohand/gladys-olvid","cover_url":"https://integration-store-storage.gladysassistant.com/covers/prohand--gladys-olvid.png","type":"communication","version":"1.7.0","gladys_version":">=5.3.0","stars":0,"pushed_at":"2026-12-09T23:07:49Z"}} />
 
 This integration adds [Olvid](https://olvid.io) as a chat channel in Gladys,
 exactly like the Telegram integration: ask your home a question from Olvid,
@@ -130,6 +130,26 @@ ignores that discussion (no linking attempt, no answer) until the 15 minutes are
 over — anybody holding the invitation link cannot try codes in a loop. You can
 revoke a link at any time from the same page.
 
+The **List the contacts** button shows every Olvid contact of Gladys and the
+Gladys user it is linked to (or "not linked"). It also flags a link left behind
+for a contact that no longer exists in Olvid: revoke it.
+
+### Administrator-controlled mode
+
+To decide yourself who can talk to Gladys:
+
+1. turn off **Accept invitations automatically**: nobody becomes a contact
+   without your approval;
+2. turn on **Ignore unlinked contacts**: Gladys answers nothing until a contact
+   is linked (no instructions, no error);
+3. when someone invites Gladys, click **Accept pending invitations**, then
+   exchange the 4-digit code;
+4. tell them to click **Link my account** in Gladys and send the code they get:
+   that is the only step on their side, once.
+
+The linking code is still needed: it is what proves the Gladys user agrees that
+an Olvid contact speaks on their behalf.
+
 ## Usage
 
 - ask in plain language: "what is the temperature in the living room?", "turn
@@ -142,6 +162,60 @@ revoke a link at any time from the same page.
 
 **Group** discussions are deliberately ignored: an incoming message speaks with
 the authority of the linked user, which only makes sense one-to-one.
+Gladys can still **post** in a group (see below).
+
+## Commands for scenes
+
+A message starting with **`!`** does not go to the assistant: it is a
+**command** that starts your scenes.
+
+1. create a scene with the **Olvid command received** trigger (Integrations
+   category);
+2. in the **Command** field, type the expected word, without the `!` and in
+   lowercase: `garage`;
+3. in Olvid, send `!garage open`. Gladys answers "Command “garage” sent to your
+   scenes.".
+
+Good to know:
+
+- the word is lowercased: `!Garage` and `!garage` are the same command;
+- an empty **Command** field accepts every command;
+- the scene can read these values: the command, the **text after the command**
+  (`open`), the name of the Olvid contact, the first name and the selector of
+  the Gladys user;
+- only **linked accounts** can send commands. The link is checked with Gladys
+  at every command: a revoked link cuts the access right away;
+- a command received **more than 5 minutes** before being processed (Gladys or
+  the integration were stopped) is not run: opening the garage an hour late
+  would be worse than doing nothing. Gladys tells you so;
+- the **Prefix of the scene commands** field lets you pick `!`, `/` or `#`, or
+  turn the commands off ("No commands"): every message then goes to the
+  assistant.
+
+## Posting in a discussion or a group
+
+The **Send to an Olvid discussion** scene action posts a message in any
+discussion of Gladys: an Olvid contact (even one without a Gladys account) or a
+**group** (family, announcements…).
+
+1. for a group, first turn on **Join Olvid groups** in the configuration, then
+   invite Gladys into the group from your app. With automatic acceptance turned
+   off, click **Accept pending invitations**;
+2. click **List the discussions**: each discussion has a 16-character **code**,
+   for example `Family (group) — code: 3f9a2c1b7d4e8a01`;
+3. in the scene, add the **Send to an Olvid discussion** action, paste the code
+   and write the message (scene variables are accepted).
+
+Good to know:
+
+- the code does not change when the daemon is restored from a backup. A code is
+  used rather than the group name, because anybody can create a "Family" group;
+- Gladys **does not listen** to groups: no question to the assistant, no
+  command. The messages written in a group are ignored;
+- in a read-only group, only the administrators write: make Gladys an
+  administrator, otherwise the list shows "read-only" and the action fails;
+- when the daemon is down, the message waits up to 5 minutes, like the other
+  notifications.
 
 ## Using your own daemon (advanced)
 
@@ -150,11 +224,18 @@ because you want to control its version and its backups — switch the **Olvid
 daemon** field to "My own daemon", then fill in the last section of the page,
 **My own daemon only**:
 
-| Field            | Value                                                                  |
-| ---------------- | ---------------------------------------------------------------------- |
-| Olvid daemon URL | `http://olvid-daemon:50051`                                            |
-| Admin client key | the value of `OLVID_ADMIN_CLIENT_KEY_GLADYS`                           |
-| Profile number   | `0` (Gladys takes the first profile, or creates one) or the one to use |
+1. **Olvid daemon URL**: `http://olvid-daemon:50051` (the gRPC address of your
+   daemon).
+2. Then **one** of these two keys:
+   - **Client key** (simplest): the client key of an Olvid profile you created
+     on your daemon (for instance with its CLI). Gladys then only reaches that
+     profile, and nothing else is needed: leave the admin key and the profile
+     number empty.
+   - **Admin client key**: the value of `OLVID_ADMIN_CLIENT_KEY_GLADYS`. Gladys
+     picks a profile with it (the **Profile number**: `0` takes the first one,
+     or creates one when the daemon is empty) and makes its own client key.
+
+When both keys are filled in, the client key is used.
 
 On your own daemon, the name of an existing profile is kept: Gladys only renames
 it when you change the first or last name in the form.
@@ -190,8 +271,10 @@ services:
 | Logs: `Gladys does not answer on 172.30.0.1:…` (or `connect ETIMEDOUT`) | A firewall on the Gladys host drops the traffic from the integrations' Docker network (`172.30.0.0/24`) to Gladys. Allow it to the port shown in the log, for example `sudo ufw allow from 172.30.0.0/24 to any port 8080 proto tcp`.                                                              |
 | "Starting the Olvid daemon…" that stays                                 | The image download is still running, or it failed: check the integration logs.                                                                                                                                                                                                                     |
 | "The Olvid daemon container stopped"                                    | The daemon exited at startup: its own logs, in Gladys, give the reason.                                                                                                                                                                                                                            |
+| "The Olvid daemon lost the profile of Gladys…"                          | The daemon started with an empty data folder: the previous Olvid identity is gone and a new one was created. Your contacts must invite Gladys again. Usual cause: the daemon data folder was not kept when its container was recreated (see the next row).                                         |
+| "The Olvid daemon data is not stored in the integration folder…"        | The `/daemon/data` volume of the daemon is not mounted from the integration data, so the Olvid identity dies with the container. Update Gladys, then reinstall the integration.                                                                                                                    |
 | "Olvid daemon unreachable"                                              | The daemon has not finished starting (the integration retries on its own). With your own daemon: URL or Docker network.                                                                                                                                                                            |
-| `unauthenticated` on the connection test                                | With your own daemon: the admin client key does not match the one of the daemon container.                                                                                                                                                                                                         |
+| `unauthenticated` on the connection test                                | With your own daemon: the client key (or the admin key) is wrong, or belongs to another daemon.                                                                                                                                                                                                    |
 | The invitation stays stuck                                              | The 4-digit code was not exchanged both ways (the "Invitations" and "Validate" actions).                                                                                                                                                                                                           |
 | "Your Olvid account is not linked yet"                                  | The linking code was never sent, or it expired (15 minutes).                                                                                                                                                                                                                                       |
 | Nothing arrives after a restart                                         | Messages received while offline are replayed on startup; check the integration logs.                                                                                                                                                                                                               |
@@ -211,21 +294,25 @@ These are the settings Olvid asks for in its configuration screen in Gladys.
 | Olvid daemon | `select` | No | Managed by Gladys: the daemon runs in a container Gladys starts, keeps up and secures with a generated key — nothing else to fill in. Pick your own daemon only if you already run one, then fill in the last section of this page. |
 | Profile first name | `string` | No | Name your Olvid contacts see for Gladys. A change is applied to the Olvid profile right away. |
 | Profile last name | `string` | No |  |
-| Accept invitations automatically | `boolean` | No | Gladys accepts the invitations it receives, so you only have to exchange the 4-digit code. Group invitations are never accepted. |
+| Accept invitations automatically | `boolean` | No | Gladys accepts the invitations it receives, so you only have to exchange the 4-digit code. Group invitations only when “Join Olvid groups” is on. |
+| Join Olvid groups | `boolean` | No | Gladys accepts the group invitations, so your scenes can post in these groups (“Send to an Olvid discussion” action). Gladys never answers in a group: the messages written there are ignored. |
+| Ignore unlinked contacts | `boolean` | No | Gladys answers nothing to an Olvid contact not linked to a Gladys user: no instructions, no error. Sending the linking code still works. Useful when you accept the contacts yourself and tell them how to link. |
 | Message retention (days) | `number` | No | The Olvid daemon deletes the messages older than this. 0 keeps everything. |
-| My own daemon only | `section` | No | Leave these fields empty when Gladys manages the daemon: they are only read in “My own daemon” mode. |
-| Olvid daemon URL | `string` | No | Your own daemon only: gRPC endpoint, reachable from this container. http:\/\/ for plaintext, https:\/\/ when the daemon serves TLS. |
-| Admin client key | `secret` | No | Your own daemon only: its OLVID_ADMIN_CLIENT_KEY_* value. Gladys uses it once to pick its profile and mint its own key. |
-| Olvid profile number | `number` | No | Your own daemon only: which of its profiles to use. Leave 0 to take the first one, and create one when the daemon is empty. |
+| Prefix of the scene commands | `select` | No | A message starting with this sign, such as “!garage open”, starts the scenes using the “Olvid command received” trigger instead of going to the assistant. Only linked accounts can send commands. |
+| My own daemon only | `section` | No | Leave these fields empty when Gladys manages the daemon. With your own daemon: its URL, then EITHER the client key of a profile you created on it (simplest: Gladys only reaches that profile), OR its admin key (Gladys picks or creates a profile and makes its own key). |
+| Olvid daemon URL | `string` | No | Your own daemon only: gRPC endpoint, reachable from this container. http{"://"} for plaintext, https{"://"} when the daemon serves TLS. |
+| Client key | `secret` | No | Your own daemon, option 1: the client key of the Olvid profile Gladys should use (created on your daemon, for instance with its CLI). Nothing else to fill in: the key gives access to that profile only. Used instead of the admin key when both are filled in. |
+| Admin client key | `secret` | No | Your own daemon, option 2, if you gave no client key: its OLVID_ADMIN_CLIENT_KEY_* value. Gladys uses it once to pick its profile and mint its own key. |
+| Olvid profile number | `number` | No | Option 2 only (admin key): which profile of the daemon to use. Leave 0 to take the first one, and create one when the daemon is empty. |
 
 ## How to install Olvid in Gladys
 
 1. In Gladys, open **Integrations**: Olvid appears in the catalog, next to the native integrations, with a community badge.
-2. Click **Install**. Gladys pulls the Docker image (`ghcr.io/prohand/gladys-olvid:1.5.0`), starts it in a sandbox isolated from the core, and generates the integration's interface (devices, discovery and configuration).
+2. Click **Install**. Gladys pulls the Docker image (`ghcr.io/prohand/gladys-olvid:1.7.0`), starts it in a sandbox isolated from the core, and generates the integration's interface (devices, discovery and configuration).
 3. Open the **Configuration** screen of the integration, fill in the settings, and save.
 4. You can also install it directly from its repository URL: [https://github.com/prohand/gladys-olvid](https://github.com/prohand/gladys-olvid).
 
-Olvid requires Gladys `>=5.3.0`. The catalog inside Gladys refreshes every hour, so a new version becomes available at most one hour after its release.
+Olvid requires Gladys `>=5.3.0`. The catalog inside Gladys is rebuilt every hour and cached for up to 30 minutes, so a new version becomes available at most 1h30 after its release.
 
 Not running Gladys yet? It is free and open source: [follow the installation guide](/docs/) to get started.
 

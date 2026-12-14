@@ -1,0 +1,141 @@
+---
+title: "Kick smart home integration, free and open source"
+sidebar_label: "Kick"
+description: "Follow Kick channels: live status, viewers, category, scenes and a widget with thumbnails. Free, open source, installable in one click."
+image: "https://integration-store-storage.gladysassistant.com/covers/guim31--gladys-kick.png"
+keywords:
+  - "kick"
+  - "kick smart home"
+  - "gladys kick"
+  - "kick gladys assistant"
+  - "external integration"
+  - "open source home automation"
+custom_edit_url: null
+---
+
+{/* GENERATED FILE: built by `yarn load-external-integrations` from the
+integration store. Do not edit by hand, edit docs/en.md in
+https://github.com/guim31/gladys-kick instead. */}
+
+import ExternalIntegrationHeader from "@site/src/components/ExternalIntegrationHeader";
+
+<ExternalIntegrationHeader integration={{"name":"Kick","description":"Follow Kick channels: live status, viewers, category, scenes and a widget with thumbnails.","owner":"guim31","owner_avatar_url":"https://avatars.githubusercontent.com/u/33096540?v=4","repo_url":"https://github.com/guim31/gladys-kick","cover_url":"https://integration-store-storage.gladysassistant.com/covers/guim31--gladys-kick.png","type":"device","version":"1.0.0","gladys_version":">=5.3.0","stars":0,"pushed_at":"2026-12-13T21:59:17Z"}} />
+
+## Overview
+
+This integration follows the [Kick](https://kick.com) channels you choose: is the streamer live, how many viewers, which category, the stream title and when it started. Each channel becomes a Gladys device, scenes can start when a stream begins, ends or changes category, and a dashboard widget lists the channels with the thumbnail of the live stream.
+
+It uses the official Kick public API (read-only, public data). No Kick account is linked.
+
+Developed without a real Kick application: the tests run against a simulated API that follows the official documentation. Feedback welcome.
+
+## Prerequisites
+
+- Gladys 5.3.0 or later.
+- A Kick account with two-factor authentication turned on (Kick requires it to open the developer settings).
+- A Kick app: on kick.com, **Settings → Developer → Create app**. Any name, any redirect URL (for example `http://localhost`), no scope needed. Keep its **Client ID** and **Client Secret**.
+
+## Configuration
+
+| Field                         | Description                                                                                                   |
+| ----------------------------- | ------------------------------------------------------------------------------------------------------------- |
+| Client ID                     | Client ID of your Kick app.                                                                                   |
+| Client Secret                 | Client Secret of your Kick app (stored as a secret).                                                          |
+| Channels                      | Channels to watch, separated by commas: names (`xqc`), `@names` or `kick.com` links. 50 at most.              |
+| Refresh interval (s)          | How often Kick is read, from 120 s (default) to 3600 s.                                                       |
+| Language of the feature names | Language of the feature names and of the stream start time (French by default). Fixed when a device is added. |
+
+Save, then click **Test the connection**: the message says how many channels are watched and live, and names the channels Kick does not know. Then open the **Discovery** tab and add the channels you want as devices.
+
+## Devices
+
+One device per channel, named "Kick \<channel>", all features read-only:
+
+| Feature      | Type           | Value                                                             |
+| ------------ | -------------- | ----------------------------------------------------------------- |
+| Live         | on/off         | 1 while the channel is streaming                                  |
+| Viewers      | counter        | current viewer count, 0 offline                                   |
+| Live for     | duration (min) | minutes since the stream started, 0 offline                       |
+| Stream title | text           | title of the current (or last) stream                             |
+| Category     | text           | category of the current (or last) stream                          |
+| Stream start | text           | start of the current (or last) stream, in the time zone of Gladys |
+
+Offline, the title, the category and the start of the last stream stay displayed. A device follows its channel even if the streamer changes their channel name.
+
+## Widget
+
+The **Kick channels** widget shows how many channels are live and one row per channel: thumbnail of the live stream (or profile picture offline), LIVE badge, category and viewers. A tap opens the stream title and a link to the channel. A **Refresh** button reads Kick at once.
+
+Settings: channels shown (all if empty), only live channels, show the live counter, show the thumbnails, show the Refresh button. A channel added in Gladys appears under the name given there. Eight channels are listed at most, the others are counted below the list.
+
+## Scene triggers
+
+| Trigger               | When                                        | Filters               | Variables                                 |
+| --------------------- | ------------------------------------------- | --------------------- | ----------------------------------------- |
+| Kick stream started   | a watched channel goes live                 | channel, category     | channel, stream title, category, link     |
+| Kick stream ended     | a watched channel stops streaming           | channel               | channel, stream duration (min)            |
+| Kick category changed | a live channel switches to another category | channel, new category | channel, new and previous category, title |
+
+The category filter compares the exact name shown on Kick (for example `Just Chatting`). A stream already live when the integration starts does not fire "stream started"; one that started while Gladys was off does, at the first read.
+
+## Scene actions
+
+- **Check a Kick channel**: is any public channel (watched or not) live right now? Outputs: live, channel, viewers, stream title, category, live for (min). An unknown channel makes the action fail.
+- **Refresh Kick channels**: reads the watched channels at once, so the next actions of the scene see fresh values. Output: number of channels live.
+
+## Configuration action
+
+**Test the connection** checks the Client ID and Client Secret, reads the watched channels and reports in green. A refused key, an unreachable Kick, no channel or an unknown channel name are reported in red.
+
+## Refresh and Kick limits
+
+Every refresh sends one request to `/public/v1/channels` for all the watched channels (up to 50). Kick publishes no request quota; the default two minutes stays far from any reasonable limit. If Kick answers "too many requests" (429), the integration waits for the delay Kick gives (five minutes by default) before reading again, and says so in the configuration screen. The app token is renewed automatically. A stream is declared ended after two reads in a row without it, so "stream ended" arrives one or two intervals after the real end.
+
+Use of the API is subject to the Kick developer terms.
+
+## Troubleshooting
+
+- **"Kick refused the Client ID or Client Secret"**: copy them again from Settings → Developer; a regenerated secret replaces the old one.
+- **"Unknown on Kick"**: check the channel name in the address of the channel page (`kick.com/<name>`).
+- **"Kick limits the requests"**: wait a few minutes, and raise the refresh interval if it happens often.
+- **No value on a new device**: values arrive at once when the device is added, then at every refresh.
+
+## Limits
+
+- Public data only: no chat, followers, subscriptions or events.
+- 50 channels at most.
+- A stream that starts and ends between two refreshes is not seen.
+- Kick does not give livestream ids: two streams are told apart by their start time.
+- Not affiliated with or endorsed by Kick.
+
+## Configuration settings
+
+These are the settings Kick asks for in its configuration screen in Gladys.
+
+| Setting | Type | Required | Description |
+| --- | --- | --- | --- |
+| Kick application | `section` | No | On kick.com, turn on two-factor authentication, then open Settings → Developer and create an app (any redirect URL, e.g. http{"://"}localhost; no scope needed). Paste its Client ID and Client Secret below. No Kick account is linked: the integration only reads public data. |
+| Client ID | `string` | Yes |  |
+| Client Secret | `secret` | Yes |  |
+| Channels | `string` | No | Kick channels to watch, separated by commas (names or kick.com links, 50 at most). |
+| Refresh interval (s) | `number` | No | How often Kick is read, in seconds (120 to 3600). |
+| Language of the feature names | `select` | No | Names given to the features and language of the stream start time, fixed when a device is added. |
+
+## How to install Kick in Gladys
+
+1. In Gladys, open **Integrations**: Kick appears in the catalog, next to the native integrations, with a community badge.
+2. Click **Install**. Gladys pulls the Docker image (`ghcr.io/guim31/gladys-kick:1.0.0`), starts it in a sandbox isolated from the core, and generates the integration's interface (devices, discovery and configuration).
+3. Open the **Configuration** screen of the integration, fill in the settings, and save.
+4. You can also install it directly from its repository URL: [https://github.com/guim31/gladys-kick](https://github.com/guim31/gladys-kick).
+
+Kick requires Gladys `>=5.3.0`. The catalog inside Gladys is rebuilt every hour and cached for up to 30 minutes, so a new version becomes available at most 1h30 after its release.
+
+Not running Gladys yet? It is free and open source: [follow the installation guide](/docs/) to get started.
+
+## About external integrations
+
+Kick is an **external integration**: a community integration packaged as a Docker container and published on GitHub, that Gladys installs in one click and runs in a sandbox isolated from its core. It is published and maintained by [guim31](https://github.com/guim31), not by the Gladys core team.
+
+- [Browse all integrations](/docs/integrations/), native and community
+- [Build and publish your own external integration](/docs/dev/external-integrations/)
+- [Source code on GitHub](https://github.com/guim31/gladys-kick) — [source of this documentation](https://github.com/guim31/gladys-kick/blob/HEAD/docs/en.md)

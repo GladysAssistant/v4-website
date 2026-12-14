@@ -20,7 +20,7 @@ https://github.com/prohand/gladys-z2m-devices-monitor instead. */}
 import ExternalIntegrationHeader from "@site/src/components/ExternalIntegrationHeader";
 import ExternalIntegrationProducts from "@site/src/components/ExternalIntegrationProducts";
 
-<ExternalIntegrationHeader integration={{"name":"Z2M Devices Monitor","description":"Alerts you when a Zigbee2MQTT device stops giving signs of life.","owner":"prohand","owner_avatar_url":"https://avatars.githubusercontent.com/u/20227162?v=4","repo_url":"https://github.com/prohand/gladys-z2m-devices-monitor","cover_url":"https://integration-store-storage.gladysassistant.com/covers/prohand--gladys-z2m-devices-monitor.jpg","type":"device","version":"2.4.3","gladys_version":">=5.3.0","stars":0,"pushed_at":"2026-12-02T12:46:59Z"}} />
+<ExternalIntegrationHeader integration={{"name":"Z2M Devices Monitor","description":"Alerts you when a Zigbee2MQTT device stops giving signs of life.","owner":"prohand","owner_avatar_url":"https://avatars.githubusercontent.com/u/20227162?v=4","repo_url":"https://github.com/prohand/gladys-z2m-devices-monitor","cover_url":"https://integration-store-storage.gladysassistant.com/covers/prohand--gladys-z2m-devices-monitor.jpg","type":"device","version":"2.7.0","gladys_version":">=5.3.0","stars":0,"pushed_at":"2026-12-09T12:45:51Z"}} />
 
 <ExternalIntegrationProducts name={"Z2M Devices Monitor"} products={[{"label":"SONOFF Zigbee 3.0 USB Dongle Plus","href":"https://www.amazon.com/s?k=SONOFF+Zigbee+3.0+USB+Dongle+Plus&tag=gladproj-20"},{"label":"SMLIGHT SLZB-06","href":"https://www.amazon.com/s?k=SMLIGHT+SLZB-06&tag=gladproj-20"}]} />
 
@@ -233,7 +233,7 @@ In **Dashboard → Edit → New widget**, add the **Zigbee health** widget. At a
 glance it shows:
 
 - three counters: **silent**, **alive** and **watched** devices;
-- the state of the **Zigbee2MQTT bridge**;
+- the state of the **Zigbee2MQTT bridge**, with its version;
 - the list of silent devices, with how long each has been quiet (or "never
   seen"). Past 9 devices, the last row tells how many others are silent.
 
@@ -285,6 +285,26 @@ Good to know about this trigger:
   _change_ from alive to silent counts. That memory survives restarts;
 - the **A Zigbee device is back** trigger works the same way, to say "false
   alarm, it came back".
+
+### When Zigbee2MQTT itself goes down
+
+Two more triggers in the **Integrations** category watch the bridge rather than
+the devices: **The Zigbee2MQTT bridge went offline** and **The Zigbee2MQTT
+bridge is back online**. They have no filter and no variable: a **Send Message**
+action with your own text is all they need.
+
+- they follow what Zigbee2MQTT publishes on `bridge/state`; after a crash, the
+  broker announces it, within about a minute and a half;
+- _offline_ only fires once Zigbee2MQTT has stayed offline for the **Delay
+  before announcing the bridge offline** (60 s by default, in the advanced
+  settings): a restart (an update, for instance) is back before that and
+  notifies nothing at all. Set it to 0 to be told at once; _back online_ is
+  never delayed;
+- an unreachable **MQTT broker** fires nothing: nothing can be heard then, the
+  bridge included — the Configuration tab shows that case;
+- as for the devices, the first state heard after install is not announced, and
+  the last state survives restarts: a bridge that went down while the
+  integration was stopped is announced when it starts again.
 
 ### With the Zigbee2MQTT monitor device
 
@@ -420,11 +440,11 @@ These are the settings Z2M Devices Monitor asks for in its configuration screen 
 | --- | --- | --- | --- |
 | How it works | `section` | No | A Zigbee device that is alive talks. This integration listens to everything Zigbee2MQTT publishes, remembers when each device last spoke, and flags the ones that have been silent for too long. It never uses the battery level: a Zigbee battery percentage is a coarse estimate that often reads 100% right up to the day the sensor stops answering. |
 | MQTT broker | `section` | No | The same broker Zigbee2MQTT publishes on. The integration only ever subscribes: it never publishes anything to your Zigbee network. These values have to be typed in here: an integration runs in its own sandbox and Gladys never hands it the settings of another integration. If Gladys installed Zigbee2MQTT for you, copy them from the Zigbee2MQTT integration, Setup tab, "External tools connection" block — and replace localhost in the URL with the IP address of your Gladys machine. |
-| Broker URL | `string` | Yes | Address of the MQTT broker, e.g. mqtt:\/\/192.168.1.10:1883 (mqtts:\/\/ and ws:\/\/ are supported too). If you leave the scheme out, mqtt:\/\/ is assumed. |
+| Broker URL | `string` | Yes | Address of the MQTT broker, e.g. mqtt{"://"}192.168.1.10:1883 (mqtts{"://"} and ws{"://"} are supported too). If you leave the scheme out, mqtt{"://"} is assumed. |
 | Username | `string` | No | Leave empty if your broker allows anonymous connections. |
 | Password | `secret` | No |  |
 | Base topic | `string` | Yes | The base topic configured in Zigbee2MQTT (mqtt.base_topic). |
-| TLS (mqtts:\/\/ and wss:\/\/ only) | `section` | No | Only for a broker reached over TLS. A broker at home usually runs on a self-signed certificate or a private certificate authority, which is refused by default: paste the certificate of that authority (or the broker's own self-signed certificate) below, in PEM format. Turning the verification off also works, but then any machine on your network can pretend to be your broker. |
+| TLS (mqtts{"://"} and wss{"://"} only) | `section` | No | Only for a broker reached over TLS. A broker at home usually runs on a self-signed certificate or a private certificate authority, which is refused by default: paste the certificate of that authority (or the broker's own self-signed certificate) below, in PEM format. Turning the verification off also works, but then any machine on your network can pretend to be your broker. |
 | CA certificate (PEM) | `string` | No | The whole text, from -----BEGIN CERTIFICATE----- to -----END CERTIFICATE-----. Pasting it on a single line is fine. Leave empty for a certificate signed by a public authority. |
 | Verify the broker certificate | `boolean` | No | Keep it on. Off accepts any certificate, including an attacker's. |
 | Silence thresholds | `section` | No | A device is declared dead once it has been silent for longer than its threshold. Battery sensors report far less often than mains-powered devices, hence two separate defaults. Start generous: it is better to be alerted a few hours late than to be woken up by a false alarm. |
@@ -439,15 +459,16 @@ These are the settings Z2M Devices Monitor asks for in its configuration screen 
 | Devices to ignore | `string` | No | Friendly names or IEEE addresses, separated by commas. Ignored devices are not published to Gladys and never raise an alert. |
 | Also watch devices disabled in Zigbee2MQTT | `boolean` | No | Off by default: a device you disabled on purpose is expected to be silent. |
 | Check interval (s) | `number` | No | How often the silence of every device is re-evaluated. |
+| Delay before announcing the bridge offline (s) | `number` | No | How long Zigbee2MQTT must stay offline before the "bridge went offline" scene trigger fires, so a restart (an update) notifies nothing. 0 fires at once. |
 
 ## How to install Z2M Devices Monitor in Gladys
 
 1. In Gladys, open **Integrations**: Z2M Devices Monitor appears in the catalog, next to the native integrations, with a community badge.
-2. Click **Install**. Gladys pulls the Docker image (`ghcr.io/prohand/gladys-z2m-devices-monitor:2.4.3`), starts it in a sandbox isolated from the core, and generates the integration's interface (devices, discovery and configuration).
+2. Click **Install**. Gladys pulls the Docker image (`ghcr.io/prohand/gladys-z2m-devices-monitor:2.7.0`), starts it in a sandbox isolated from the core, and generates the integration's interface (devices, discovery and configuration).
 3. Open the **Configuration** screen of the integration, fill in the settings, and save.
 4. You can also install it directly from its repository URL: [https://github.com/prohand/gladys-z2m-devices-monitor](https://github.com/prohand/gladys-z2m-devices-monitor).
 
-Z2M Devices Monitor requires Gladys `>=5.3.0`. The catalog inside Gladys refreshes every hour, so a new version becomes available at most one hour after its release.
+Z2M Devices Monitor requires Gladys `>=5.3.0`. The catalog inside Gladys is rebuilt every hour and cached for up to 30 minutes, so a new version becomes available at most 1h30 after its release.
 
 Not running Gladys yet? It is free and open source: [follow the installation guide](/docs/) to get started.
 

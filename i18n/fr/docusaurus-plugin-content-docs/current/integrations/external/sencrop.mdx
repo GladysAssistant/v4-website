@@ -1,0 +1,126 @@
+---
+title: "Intégration domotique Sencrop, gratuite et open source"
+sidebar_label: "Sencrop"
+description: "Pluie, température et vent de vos stations agro-météo Sencrop. Gratuite, open source, installable en un clic."
+image: "https://integration-store-storage.gladysassistant.com/covers/prohand--gladys-sencrop.png"
+keywords:
+  - "sencrop"
+  - "domotique sencrop"
+  - "gladys sencrop"
+  - "sencrop gladys assistant"
+  - "intégration externe"
+  - "domotique open source"
+custom_edit_url: null
+---
+
+{/* GENERATED FILE: built by `yarn load-external-integrations` from the
+integration store. Do not edit by hand, edit docs/fr.md in
+https://github.com/prohand/gladys-sencrop instead. */}
+
+import ExternalIntegrationHeader from "@site/src/components/ExternalIntegrationHeader";
+
+<ExternalIntegrationHeader integration={{"name":"Sencrop","description":"Pluie, température et vent de vos stations agro-météo Sencrop.","owner":"prohand","owner_avatar_url":"https://avatars.githubusercontent.com/u/20227162?v=4","repo_url":"https://github.com/prohand/gladys-sencrop","cover_url":"https://integration-store-storage.gladysassistant.com/covers/prohand--gladys-sencrop.png","type":"device","version":"1.1.0","gladys_version":">=5.1.0","stars":0,"pushed_at":"2026-12-08T22:58:29Z"}} />
+
+Affiche dans Gladys les mesures de vos stations agro-météo [Sencrop](https://sencrop.com) : le pluviomètre **Raincrop** (pluie, température, humidité) et l'anémomètre **Windcrop** (vitesse du vent, rafales, direction).
+
+> Intégration non officielle. Elle se connecte au cloud Sencrop de la même façon que l'appli Sencrop, ce que Sencrop ne documente pas : un changement de leur côté peut la casser.
+
+## Installation
+
+1. Dans Gladys, ouvrez **Intégrations**, puis le store des intégrations externes.
+2. Cherchez **Sencrop** et cliquez sur **Installer**.
+3. Attendez que le conteneur démarre : l'intégration apparaît dans la liste.
+
+## Configuration
+
+Ouvrez l'onglet **Configuration** de l'intégration :
+
+| Champ                              | Description                                                                                                                     |
+| ---------------------------------- | ------------------------------------------------------------------------------------------------------------------------------- |
+| E-mail, Mot de passe               | Ceux que vous utilisez dans l'appli Sencrop.                                                                                    |
+| Intervalle de rafraîchissement (s) | Fréquence de lecture de chaque station : de 300 s (5 min) à 3600 s. Les stations envoient leurs mesures toutes les 10 à 15 min. |
+| Seuil d'alerte gel (°C)            | Température à partir de laquelle (ou en dessous) le déclencheur **Alerte gel** se déclenche (0 °C par défaut).                  |
+
+Enregistrez, puis cliquez sur **Tester la connexion Sencrop** : l'intégration indique combien de stations votre compte voit. L'état de connexion de l'intégration signale un mot de passe refusé ou un Sencrop injoignable.
+
+Ouvrez ensuite l'onglet **Découverte** et ajoutez les stations voulues. Votre compte peut aussi voir des stations voisines partagées par le réseau Sencrop : elles portent le nom de leur modèle et leur numéro (par exemple _Raincrop 1003_).
+
+## Appareils
+
+Chaque station devient un appareil Gladys. Ses fonctionnalités dépendent de ce qu'elle mesure :
+
+| Fonctionnalité                                          | Stations | Unité | Remarques                                                  |
+| ------------------------------------------------------- | -------- | ----- | ---------------------------------------------------------- |
+| Température, Température humide                         | Raincrop | °C    |                                                            |
+| Point de rosée                                          | Raincrop | °C    | calculé (formule de Magnus)                                |
+| Température minimale / maximale du jour                 | Raincrop | °C    | depuis minuit, heure locale                                |
+| Humidité                                                | Raincrop | %     |                                                            |
+| Pluie (dernière mesure)                                 | Raincrop | mm    | la dernière mesure sur 15 minutes                          |
+| Pluie du jour, des dernières 24 h, des 7 derniers jours | Raincrop | mm    | 7 jours = aujourd'hui et les 6 jours précédents            |
+| Vitesse du vent, Rafale                                 | Windcrop | km/h  |                                                            |
+| Direction du vent                                       | Windcrop | °     | 0 = Nord                                                   |
+| Qualité de liaison                                      | toutes   | 0–4   | liaison radio : 4 excellente, 3 bonne, 2 moyenne, 1 faible |
+
+Quand une station n'a rien envoyé depuis **2 heures**, ses mesures ne sont plus mises à jour (elles gardent leur dernière date) et le déclencheur **Station hors ligne** se déclenche.
+
+## Scènes et tableaux de bord
+
+### Déclencheurs de scène
+
+| Déclencheur            | Quand                                                                     | Variables                                                    |
+| ---------------------- | ------------------------------------------------------------------------- | ------------------------------------------------------------ |
+| **Début de pluie**     | un pluviomètre mesure à nouveau de la pluie après au moins une heure sans | nom de la station, pluie de la dernière heure, pluie du jour |
+| **Fin de pluie**       | un pluviomètre n'a mesuré aucune pluie pendant une heure après une averse | nom de la station, pluie du jour, pluie des dernières 24 h   |
+| **Alerte gel**         | une station mesure le seuil de gel ou moins (réarmé 1 °C au-dessus)       | nom de la station, température, seuil                        |
+| **Station hors ligne** | une station n'a envoyé aucune mesure depuis 2 heures (pile, radio, vol…)  | nom de la station, date de la dernière mesure                |
+
+Chaque déclencheur peut être limité à une station. Redémarrer l'intégration ne rejoue jamais une alerte. Pour un seuil sur une valeur (pluie sur 7 jours, vent au-dessus de 50 km/h…), utilisez le déclencheur standard de Gladys sur la fonctionnalité de la station.
+
+### Action de scène
+
+**Rafraîchir une station Sencrop** lit tout de suite une station, met à jour ses fonctionnalités et passe ses valeurs aux actions suivantes : en ligne, température, humidité, pluie du jour / 24 h / 7 jours, vitesse du vent et rafale, date de la dernière mesure. Exemple : _chaque jour à 6 h, rafraîchir le Raincrop du jardin, puis lancer l'arrosage seulement si « pluie des dernières 24 h » est sous 2 mm_.
+
+### Widget de tableau de bord
+
+Le widget **Station Sencrop** affiche une station (choisie dans les réglages du widget) : les tuiles en direct de ses principales mesures, une courbe sur 24 h (température ou vent), son état, sa dernière mesure et sa liaison radio, et un bouton **Rafraîchir**.
+
+## Limites
+
+- Les données viennent du cloud Sencrop : les stations ne sont pas joignables en local, une connexion Internet est nécessaire.
+- Pas de prévisions ni d'alertes Sencrop (gel, modèles de maladies…) : seulement les mesures des stations.
+- Le niveau de pile n'est pas exposé : Sencrop ne le donne que sous forme de tension brute.
+
+## Aide
+
+Une question ou un problème ? Posez-la sur le [forum de la communauté Gladys](https://community.gladysassistant.com) ou ouvrez une issue sur le [dépôt GitHub](https://github.com/prohand/gladys-sencrop/issues).
+
+## Paramètres de configuration
+
+Voici les paramètres demandés par Sencrop dans son écran de configuration dans Gladys.
+
+| Paramètre | Type | Obligatoire | Description |
+| --- | --- | --- | --- |
+| Compte Sencrop | `section` | Non | Saisissez l'e-mail et le mot de passe que vous utilisez dans l'appli Sencrop. L'intégration lit vos stations (Raincrop, Windcrop) dans le cloud Sencrop : ajoutez-les ensuite depuis l'onglet Découverte. |
+| E-mail | `string` | Oui |  |
+| Mot de passe | `secret` | Oui |  |
+| Intervalle de rafraîchissement (s) | `number` | Non | Fréquence de lecture de chaque station, en secondes (5 minutes minimum). Les stations envoient leurs mesures toutes les 10 à 15 minutes. |
+| Seuil d'alerte gel (°C) | `number` | Non | Le déclencheur de scène « Alerte gel » se déclenche quand une station mesure cette température ou moins. |
+
+## Comment installer Sencrop dans Gladys
+
+1. Dans Gladys, ouvrez **Intégrations** : Sencrop apparaît dans le catalogue, aux côtés des intégrations natives, avec un badge communautaire.
+2. Cliquez sur **Installer**. Gladys télécharge l'image Docker (`ghcr.io/prohand/gladys-sencrop:1.1.0`), la démarre dans un bac à sable isolé du cœur, et génère l'interface de l'intégration (appareils, découverte et configuration).
+3. Ouvrez l'écran **Configuration** de l'intégration, remplissez les paramètres, puis enregistrez.
+4. Vous pouvez aussi l'installer directement depuis l'URL de son dépôt : [https://github.com/prohand/gladys-sencrop](https://github.com/prohand/gladys-sencrop).
+
+Sencrop nécessite Gladys `>=5.1.0`. Le catalogue dans Gladys est reconstruit toutes les heures puis mis en cache jusqu'à 30 minutes : une nouvelle version est donc disponible au plus tard 1 h 30 après sa sortie.
+
+Vous n'utilisez pas encore Gladys ? C'est gratuit et open source : [suivez le guide d'installation](/fr/docs/) pour démarrer.
+
+## À propos des intégrations externes
+
+Sencrop est une **intégration externe** : une intégration communautaire empaquetée dans un conteneur Docker et publiée sur GitHub, que Gladys installe en un clic et exécute dans un bac à sable isolé de son cœur. Elle est publiée et maintenue par [prohand](https://github.com/prohand), et non par l'équipe cœur de Gladys.
+
+- [Parcourir toutes les intégrations](/fr/docs/integrations/), natives et communautaires
+- [Créer et publier votre propre intégration externe](/fr/docs/dev/external-integrations/)
+- [Code source sur GitHub](https://github.com/prohand/gladys-sencrop) — [source de cette documentation](https://github.com/prohand/gladys-sencrop/blob/HEAD/docs/fr.md)

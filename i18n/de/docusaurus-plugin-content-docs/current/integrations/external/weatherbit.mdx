@@ -1,0 +1,154 @@
+---
+title: "Weatherbit Smart-Home-Integration, kostenlos und Open Source"
+sidebar_label: "Weatherbit"
+description: "Unofficial connector: Weatherbit weather, forecasts and alerts, with your API key. Free, open source, installable in one click."
+image: "https://integration-store-storage.gladysassistant.com/covers/LM1LC3N7--gladys-weatherbit.png"
+keywords:
+  - "weatherbit"
+  - "weatherbit smart home"
+  - "gladys weatherbit"
+  - "weatherbit gladys assistant"
+  - "externe Integration"
+  - "Open-Source-Hausautomation"
+custom_edit_url: null
+---
+
+{/* GENERATED FILE: built by `yarn load-external-integrations` from the
+integration store. Do not edit by hand, edit docs/en.md in
+https://github.com/LM1LC3N7/gladys-weatherbit instead. */}
+
+import ExternalIntegrationHeader from "@site/src/components/ExternalIntegrationHeader";
+
+<ExternalIntegrationHeader integration={{"name":"Weatherbit","description":"Unofficial connector: Weatherbit weather, forecasts and alerts, with your API key.","owner":"LM1LC3N7","owner_avatar_url":"https://avatars.githubusercontent.com/u/14235706?v=4","repo_url":"https://github.com/LM1LC3N7/gladys-weatherbit","cover_url":"https://integration-store-storage.gladysassistant.com/covers/LM1LC3N7--gladys-weatherbit.png","type":"weather","version":"0.1.3","gladys_version":">=5.1.0","stars":0,"pushed_at":"2026-12-11T11:17:23Z"}} />
+
+:::info
+
+Die Dokumentation dieser Integration wird von ihrem Autor geschrieben und ist bisher nur auf Englisch verfügbar.
+
+:::
+
+**Unofficial** connector, not affiliated with Weatherbit. It makes **Weatherbit** the weather provider of
+Gladys: current conditions and a 7-day forecast, plus, with a paid plan, the hour-by-hour forecast for 24 hours
+and the official alerts. The weather widget, the assistant and the weather-alert scene triggers of Gladys use
+it directly. Data: [Weatherbit.io](https://www.weatherbit.io).
+
+> This module was **never tested with a real Weatherbit key**: it is written from the API v2.0 documentation
+> (weatherbit.io/api) and checked against fake servers that follow it. Feedback is welcome.
+
+## What you need
+
+- A [Weatherbit](https://www.weatherbit.io/pricing) account and its **API key** (_Account_ → _API Key_). The
+  **free** plan gives **50 calls a day**, 1 call per second, the current conditions and 7 days of forecast,
+  for **non-commercial use** (CC BY-NC 4.0 license of the data). The hourly forecast and the alerts need a
+  paid plan.
+- A new key can take a while to be activated by Weatherbit.
+- Gladys 5.1 or later, and a located house (Settings → Houses).
+
+## Configuration
+
+| Field                       | Role                                                                                                                                                                                                                       |
+| --------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| API key                     | Kept by Gladys in its database, never shown again; sent only to Weatherbit (api.weatherbit.io). Weatherbit takes it in the address of each request: it never appears in the logs, the status, `/data` or an error message. |
+| Refresh interval            | 60 minutes by default (30 to 360) for the current conditions and the alerts. The forecasts are read at most every 3 hours (and never more often than the interval).                                                        |
+| Budget (calls per 24 hours) | 45 by default (5 to 100,000): the free quota of 50 minus a margin.                                                                                                                                                         |
+| Hourly forecast (paid plan) | Off by default. The next 24 hours: one more call every 3 hours.                                                                                                                                                            |
+| Weather alerts (paid plan)  | Off by default. One more call per interval.                                                                                                                                                                                |
+
+The **Test Weatherbit** button makes one call (the current conditions at your first located house, or at
+Greenwich when no house has a position): it says whether Weatherbit accepts the key and how many calls were
+made in the last 24 hours. It works at most once every 30 seconds, and not during a pause nor once the budget
+is reached. The copy it gets is then served to Gladys.
+
+## Quota and pace
+
+- Gladys asks for the weather when a dashboard shows, when the assistant answers, and every 30 minutes for the
+  alerts. The module answers with the kept copies while they are younger than their interval. With the
+  defaults and the free plan: **about 32 calls a day** for one house (24 for the current conditions, 8 for the
+  forecast). Two houses in different places double it: raise the interval to 120 minutes then.
+- **One call at a time**, never two within 1.1 seconds (Weatherbit allows 1 call per second).
+- Each call is counted before it leaves, over a **rolling 24 hours**, in one-hour slices: the count is never
+  below the calls of any 24 hours, whether Weatherbit resets its quota at midnight UTC or not. Once the budget
+  is reached, nothing leaves until the oldest call is 24 hours old; the kept copies are served meanwhile. The
+  count is written in `/data` before the call leaves:
+  - `/data` unreadable or too slow to read (over 2 s): no call, read again every 10 s;
+  - a readable file with an unreadable count (or an empty `{}` file): the count is not reset, only 2 calls are
+    allowed for the next 25 hours;
+  - a write that fails or takes over 1 s: when no write has succeeded since the start, no call (so a restart
+    never adds a call); otherwise a reserve of 2 calls for 25 hours, then nothing until a write succeeds. The
+    status says so.
+- **HTTP 429** (too many calls or the daily quota used up): a pause from the `Retry-After` header (compared
+  with Weatherbit's `Date` header), between 60 s and 6 hours; without it, 15 minutes, then doubled.
+- **Server error, unreadable, too large (over 1 MB) or missing answer** on the current conditions: a pause of
+  60 s, doubled at each failure up to 1 hour. On the forecasts or the alerts: no pause, only that data set of
+  that location is asked again after one interval.
+- **204, 400, 404…**: no data for this location; only this location is held back for one interval.
+- **403 on the hourly forecast, the daily forecast or the alerts**: not in your plan. It is never a refusal of
+  the key; the data set is not asked for 24 hours (or until another key), and the status says so.
+- Gladys waits 15 s for an answer: a call that cannot end in time does not leave.
+- The copies are served for at most 2 hours for the current conditions and the alerts, 6 hours for the hourly
+  forecast and 24 hours for the daily forecast, always with their own date (never presented as new); past hours
+  and days are dropped. Without current conditions under 2 hours old: an error, and Gladys falls back to its
+  next provider.
+- The pauses, the count and the copies are kept in `/data`: a restart does not trigger a call as long as
+  they could be written there.
+
+## Refused key
+
+Only a 401 or 403 from Weatherbit (with its error message) on the **current conditions** is about the key; an
+error page from a proxy causes a pause, not a refusal. One refusal stops nothing: the request is made once
+more. Refused **twice in a row**, the key is recorded as refused and no request leaves with it anymore. Saving
+another key while the module runs gets it tried: the refusal of the old key never holds it back. `/data` keeps only **two bytes** of salted hashes of
+the key: after a restart, a new key whose two bytes happen to match (1 chance in 65,536) stays held until a
+success of the **Test Weatherbit** button, which ignores the refusal (not a pause nor the budget) and lifts it
+on success.
+
+## What is sent to Weatherbit
+
+The coordinates of the house rounded to 3 decimals (about 100 m), the API key, and metric units (the
+conversions to °F, mph, inches and miles are made in Gladys, one copy serves both systems). No language, no
+name. `/data/state.json` holds the call count, the pause, the two bytes of a refused key, the data sets not in
+the plan, and the last answers, without coordinates nor city name; each is filed under a salted hash of the
+rounded location (with the salt beside it, the location can be brute-forced, and the alerts name their
+regions). `/data` stays on your Gladys server.
+
+## How Gladys gets the data
+
+This is a **weather** integration: no devices, no states, no Discovery screen. Gladys asks the module, which
+answers in the weather format of Gladys: temperature, feels-like, dew point, humidity, sea-level pressure, wind
+and gusts, direction, visibility, cloud cover, UV index, day or night, sunrise and sunset; per day, minimum,
+maximum, condition, rain and its probability; per hour, the same values. A missing or unreadable value is left
+out, never sent as 0.
+
+Weatherbit and its logo are trademarks of Weatherbit, LLC. This integration is unofficial and is not affiliated with, endorsed or sponsored by Weatherbit, LLC.
+
+## Konfigurationseinstellungen
+
+Diese Einstellungen fragt Weatherbit in seinem Konfigurationsbildschirm in Gladys ab.
+
+| Einstellung | Typ | Pflichtfeld | Beschreibung |
+| --- | --- | --- | --- |
+| Weatherbit in Gladys | `section` | Nein | Unofficial connector, not affiliated with Weatherbit. It makes Weatherbit the weather provider of Gladys: current conditions and 7 days of forecast with the free plan (50 calls a day, non-commercial use), plus 24 hours of forecast and the official alerts with a paid plan. It needs an API key of your Weatherbit account. A location is read at most once per refresh interval (the forecasts every 3 hours), and a budget of calls per 24 hours stops the calls before your quota. Data: Weatherbit.io. |
+| API key | `secret` | Ja | On weatherbit.io, Account, API Key. Kept by Gladys in its database, never shown again; sent only to Weatherbit (api.weatherbit.io), which takes it in the address of each request, never written to a log. |
+| Refresh interval (minutes) | `number` | Nein | The current conditions (and the alerts) of a location are read at most once per interval, the forecasts at most every 3 hours; Gladys gets the kept copies in between. With the free plan, keep 60 minutes or more: about 32 calls a day for one house. |
+| Budget (calls per 24 hours) | `number` | Nein | Calls allowed in any 24 hours, counted by this integration only. Reached: no call until the oldest one is 24 hours old, the kept copies are served meanwhile. The free plan allows 50 calls a day: 45 keeps a margin. |
+| Hourly forecast (paid plan) | `boolean` | Nein | The next 24 hours, hour by hour: one more call every 3 hours. Not in the free plan: refused by Weatherbit, then not asked again for 24 hours. |
+| Weather alerts (paid plan) | `boolean` | Nein | The official alerts of your location, shown by the weather widget and used by the weather-alert scene triggers of Gladys: one more call per refresh interval. Not in the free plan: refused by Weatherbit, then not asked again for 24 hours. |
+
+## So installierst du Weatherbit in Gladys
+
+1. Öffne in Gladys **Integrationen**: Weatherbit erscheint im Katalog neben den nativen Integrationen, mit einem Community-Badge.
+2. Klicke auf **Installieren**. Gladys lädt das Docker-Image (`ghcr.io/lm1lc3n7/gladys-weatherbit:0.1.3`) herunter, startet es in einer vom Kern isolierten Sandbox und erzeugt die Oberfläche der Integration (Geräte, Erkennung und Konfiguration).
+3. Öffne den Bildschirm **Konfiguration** der Integration, fülle die Einstellungen aus und speichere.
+4. Du kannst sie auch direkt über die URL ihres Repositorys installieren: [https://github.com/LM1LC3N7/gladys-weatherbit](https://github.com/LM1LC3N7/gladys-weatherbit).
+
+Weatherbit benötigt Gladys `>=5.1.0`. Der Katalog in Gladys wird stündlich neu erstellt und bis zu 30 Minuten zwischengespeichert, eine neue Version ist also spätestens 1 Std. 30 Min. nach ihrer Veröffentlichung verfügbar.
+
+Du nutzt Gladys noch nicht? Es ist kostenlos und Open Source: [folge der Installationsanleitung](/de/docs/), um loszulegen.
+
+## Über externe Integrationen
+
+Weatherbit ist eine **externe Integration**: eine Community-Integration, die als Docker-Container verpackt und auf GitHub veröffentlicht wird. Gladys installiert sie mit einem Klick und führt sie in einer vom Kern isolierten Sandbox aus. Sie wird von [LM1LC3N7](https://github.com/LM1LC3N7) veröffentlicht und gepflegt, nicht vom Gladys-Kernteam.
+
+- [Alle Integrationen durchsuchen](/de/docs/integrations/), native und aus der Community
+- [Deine eigene externe Integration bauen und veröffentlichen](/de/docs/dev/external-integrations/)
+- [Quellcode auf GitHub](https://github.com/LM1LC3N7/gladys-weatherbit) — [Quelle dieser Dokumentation](https://github.com/LM1LC3N7/gladys-weatherbit/blob/HEAD/docs/en.md)

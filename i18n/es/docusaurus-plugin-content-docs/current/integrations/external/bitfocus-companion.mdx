@@ -1,0 +1,132 @@
+---
+title: "Integración domótica Bitfocus Companion, gratuita y de código abierto"
+sidebar_label: "Bitfocus Companion"
+description: "Stream Deck con Companion: botones en Gladys, pulsaciones en escenas, estados en las teclas. Gratuita, de código abierto, se instala con un clic."
+image: "https://integration-store-storage.gladysassistant.com/covers/William-De71--gladys-bitfocus-companion.jpg"
+keywords:
+  - "bitfocus companion"
+  - "domótica bitfocus companion"
+  - "gladys bitfocus companion"
+  - "bitfocus companion gladys assistant"
+  - "integración externa"
+  - "domótica de código abierto"
+custom_edit_url: null
+---
+
+{/* GENERATED FILE: built by `yarn load-external-integrations` from the
+integration store. Do not edit by hand, edit docs/es.md in
+https://github.com/William-De71/gladys-bitfocus-companion instead. */}
+
+import ExternalIntegrationHeader from "@site/src/components/ExternalIntegrationHeader";
+
+<ExternalIntegrationHeader integration={{"name":"Bitfocus Companion","description":"Stream Deck con Companion: botones en Gladys, pulsaciones en escenas, estados en las teclas.","owner":"William-De71","owner_avatar_url":"https://avatars.githubusercontent.com/u/11477113?v=4","repo_url":"https://github.com/William-De71/gladys-bitfocus-companion","cover_url":"https://integration-store-storage.gladysassistant.com/covers/William-De71--gladys-bitfocus-companion.jpg","type":"device","version":"0.1.0","gladys_version":">=5.3.0","stars":0,"pushed_at":"2026-12-05T20:31:43Z"}} />
+
+## Presentación
+
+[Bitfocus Companion](https://bitfocus.io/companion) es el software libre que controla los Stream Deck y otras superficies de botones (X-keys, Loupedeck, sus propios botones web). Con esta integración, su Stream Deck se convierte en un panel de control para la casa: una tecla pulsada lanza una escena de Gladys, una pulsación larga otra, y Gladys puede mostrar una temperatura o un estado en una tecla, o atenuar el Stream Deck de noche.
+
+Todo se queda en su red local: Gladys se comunica con Companion por su protocolo Satellite (puerto 16622) y su API HTTP (puerto 8000). Sin cuenta, sin nube.
+
+## Requisitos
+
+- Gladys Assistant 5.3.0 o posterior.
+- Bitfocus Companion 4.1 o posterior, en un ordenador o una Raspberry Pi de la misma red (5.1 o posterior para ver las superficies).
+- En Companion, **Settings → Protocols → Satellite → Enable Button Subscriptions API** activado. Está desactivado por defecto: sin él, pulsar botones desde Gladys y las variables funcionan, pero ninguna pulsación llega a Gladys.
+
+## Configuración
+
+| Campo                      | Significado                                                                                                 |
+| -------------------------- | ----------------------------------------------------------------------------------------------------------- |
+| Dirección de Companion     | IP o nombre del ordenador que ejecuta Companion. Vacío: Gladys lo busca en la red.                          |
+| Buscar Companion en la red | Búsqueda mDNS cuando la dirección está vacía (activada por defecto).                                        |
+| Puerto de la interfaz web  | 8000, salvo si lo cambió en Companion.                                                                      |
+| Puerto Satellite           | 16622 (fijo en Companion).                                                                                  |
+| Botones que seguir         | `página/fila/columna`, como en Companion, separados por comas. `1/0/0-7` es la primera fila de la página 1. |
+| Pulsación larga desde (ms) | Una pulsación mantenida al menos este tiempo es larga (600 ms por defecto).                                 |
+| Clave de la API REST       | Opcional. Companion 5.1+: Settings → Protocols → REST API, añada una clave con el alcance «write».          |
+| Idioma de los textos       | Nombres de los dispositivos y textos de las escenas. Automático sigue el idioma de su panel.                |
+
+Pulse luego **Probar la conexión**: comprueba las dos API, dice cuántos botones han respondido y lista las superficies.
+
+## Uso
+
+### Dispositivos
+
+Abra la **búsqueda**: cada botón seguido es un dispositivo con el nombre de su texto (por ejemplo «Buenas noches (1/0/4)»), cada superficie (con la clave REST) un dispositivo más.
+
+- **Pulsar**: un botón del panel que pulsa la tecla en Companion.
+- **Pulsación**: lo que hizo en la tecla: 39 al pulsarla, 1 para una pulsación corta, 6 para una larga (los valores de los botones de Gladys).
+- **Texto**: el texto dibujado en la tecla, como mucho cada 10 segundos.
+- **Brillo** y **Página mostrada** de una superficie: atenuarla desde una escena, ver qué página muestra.
+
+Las pulsaciones que hace la propia Gladys nunca le vuelven: una escena puede reaccionar a una tecla y pulsar otra sin bucle.
+
+### Widget del panel
+
+**Página Companion** dibuja los botones de una página como Companion, en directo, con el estado de la conexión y hasta cuatro botones para pulsar. Ajustes: la página y los cuatro botones.
+
+![Ilustración generada del widget Página Companion, no es una captura de pantalla](https://raw.githubusercontent.com/William-De71/gladys-bitfocus-companion/main/docs/assets/widgets.es.png)
+
+### Escenas
+
+Disparadores: **botón pulsado** (al instante), **pulsación corta o larga** (al soltar, con su duración), **conexión perdida o recuperada**. Cada uno puede limitarse a un botón.
+
+Acciones: **pulsar un botón** (cualquiera, seguido o no; pulsar, mantener o soltar), **definir una variable**, **leer una variable**, **cambiar un botón** (texto y colores).
+
+Ejemplos:
+
+- Al pulsar «Buenas noches» → apagar las luces, cerrar las persianas, armar la alarma.
+- Cuando cambia la temperatura del salón → definir la variable `salon` con el valor; en Companion, escriba `$(custom:salon)` en el texto de una tecla. Cree antes la variable en Companion (Variables → Custom variables).
+- A las 22:00 → poner el brillo del Stream Deck al 10 %.
+
+Para cambiar un botón con **cambiar un botón**, Companion 5 pide **Allow API to modify style** en las opciones de ese botón; una variable mostrada en su texto no pide nada.
+
+### Transporte
+
+Solo local. Gladys hace la búsqueda mDNS (`_comp-sat-tcp._tcp`); la integración abre una conexión con Companion y la mantiene.
+
+## Solución de problemas
+
+- **«no puede informar de los botones»**: active Settings → Protocols → Satellite → Enable Button Subscriptions API en Companion; la integración se vuelve a conectar sola.
+- **Ningún dispositivo para un botón**: revise «Botones que seguir» (`página/fila/columna`, la página desde 1, la fila y la columna desde 0); «Probar la conexión» lista lo que no entendió.
+- **«No custom variable»**: créela antes en Companion (Variables → Custom variables).
+- **«cambiar un botón» no hace nada**: active «Allow API to modify style» en las opciones del botón.
+- **Superficies**: «token de API rechazado» significa una clave sin el alcance «write»; «API REST desactivada» significa que Settings → Protocols → REST API está desactivado (Companion 5.1+).
+- Informe de los problemas en [GitHub](https://github.com/William-De71/gladys-bitfocus-companion/issues) con sus versiones de Gladys, de la integración y de Companion, y el resultado de «Probar la conexión».
+
+## Parámetros de configuración
+
+Estos son los parámetros que Bitfocus Companion te pide en su pantalla de configuración en Gladys.
+
+| Parámetro | Tipo | Obligatorio | Descripción |
+| --- | --- | --- | --- |
+| Bitfocus Companion | `section` | No | Companion es el software libre que controla los Stream Deck y otras superficies de botones. Gladys se comunica con él en su red local: sigue los botones indicados abajo (pulsaciones, textos, imágenes) mediante la API Satellite, y pulsa botones o ajusta variables mediante la API HTTP. En Companion, active Settings → Protocols → Satellite → «Enable Button Subscriptions API» (desactivado por defecto), o ninguna pulsación llegará a Gladys. |
+| Dirección de Companion | `string` | No | Dirección IP o nombre del ordenador que ejecuta Companion. Vacío: se busca en la red. |
+| Buscar Companion en la red | `boolean` | No | Si la dirección está vacía, Gladys busca Companion (mDNS) al arrancar y en cada búsqueda. |
+| Puerto de la interfaz web | `number` | No | El puerto de la página web de Companion y de su API HTTP (8000 por defecto). |
+| Puerto Satellite | `number` | No | El puerto TCP Satellite de Companion (16622, fijo en Companion). |
+| Botones que seguir | `section` | No | Un botón se escribe página/fila/columna, como en Companion: la página desde 1, la fila y la columna desde 0 (1/0/0 es la tecla de arriba a la izquierda de la página 1). Un rango cubre varios: 1/0/0-7 es la primera fila de la página 1, 2/0-3/0-7 toda la página 2 de un Stream Deck XL. Hasta 64 botones; cada uno se convierte en un dispositivo en la búsqueda. |
+| Botones que seguir | `string` | No | Separados por comas. |
+| Pulsación larga desde (ms) | `number` | No | Una pulsación mantenida al menos este tiempo es larga para las escenas. |
+| Superficies (opcional) | `section` | No | Para ver cada Stream Deck como un dispositivo (brillo, página mostrada) y atenuarlo desde Gladys, se necesita Companion 5.1 o posterior: active Settings → Protocols → REST API, añada una clave de API con el alcance «write» y péguela abajo. |
+| Clave de la API REST | `secret` | No | Empieza por cpn_. Vacío: sin dispositivos de superficie. |
+| Idioma de los textos | `select` | No | Nombres de los dispositivos y textos pasados a las escenas. Automático: el idioma del último widget mostrado. |
+
+## Cómo instalar Bitfocus Companion en Gladys
+
+1. En Gladys, abre **Integraciones**: Bitfocus Companion aparece en el catálogo junto a las integraciones nativas, con una insignia de comunidad.
+2. Haz clic en **Instalar**. Gladys descarga la imagen Docker (`ghcr.io/william-de71/gladys-bitfocus-companion:0.1.0`), la ejecuta en un entorno aislado del núcleo y genera la interfaz de la integración (dispositivos, descubrimiento y configuración).
+3. Abre la pantalla de **Configuración** de la integración, rellena los parámetros y guarda.
+4. También puedes instalarla directamente desde la URL de su repositorio: [https://github.com/William-De71/gladys-bitfocus-companion](https://github.com/William-De71/gladys-bitfocus-companion).
+
+Bitfocus Companion requiere Gladys `>=5.3.0`. El catálogo de Gladys se reconstruye cada hora y se guarda en caché hasta 30 minutos, así que una nueva versión está disponible como máximo 1 h 30 después de publicarse.
+
+¿Todavía no usas Gladys? Es gratuito y de código abierto: [sigue la guía de instalación](/es/docs/) para empezar.
+
+## Sobre las integraciones externas
+
+Bitfocus Companion es una **integración externa**: una integración comunitaria empaquetada como contenedor Docker y publicada en GitHub. Gladys la instala con un clic y la ejecuta en un entorno aislado del núcleo. La publica y mantiene [William-De71](https://github.com/William-De71), no el equipo principal de Gladys.
+
+- [Explorar todas las integraciones](/es/docs/integrations/), nativas y de la comunidad
+- [Crear y publicar tu propia integración externa](/es/docs/dev/external-integrations/)
+- [Código fuente en GitHub](https://github.com/William-De71/gladys-bitfocus-companion) — [fuente de esta documentación](https://github.com/William-De71/gladys-bitfocus-companion/blob/HEAD/docs/es.md)

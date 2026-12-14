@@ -1,0 +1,185 @@
+---
+title: "Integración domótica Ngenic Tune, gratuita y de código abierto"
+sidebar_label: "Ngenic Tune"
+description: "Ngenic Tune thermostat: room and outdoor temperatures, humidity, setpoint. Free, open source, installable in one click."
+image: "https://integration-store-storage.gladysassistant.com/covers/LM1LC3N7--gladys-ngenic.png"
+keywords:
+  - "ngenic tune"
+  - "domótica ngenic tune"
+  - "gladys ngenic tune"
+  - "ngenic tune gladys assistant"
+  - "integración externa"
+  - "domótica de código abierto"
+custom_edit_url: null
+---
+
+{/* GENERATED FILE: built by `yarn load-external-integrations` from the
+integration store. Do not edit by hand, edit docs/en.md in
+https://github.com/LM1LC3N7/gladys-ngenic instead. */}
+
+import ExternalIntegrationHeader from "@site/src/components/ExternalIntegrationHeader";
+
+<ExternalIntegrationHeader integration={{"name":"Ngenic Tune","description":"Ngenic Tune thermostat: room and outdoor temperatures, humidity, setpoint.","owner":"LM1LC3N7","owner_avatar_url":"https://avatars.githubusercontent.com/u/14235706?v=4","repo_url":"https://github.com/LM1LC3N7/gladys-ngenic","cover_url":"https://integration-store-storage.gladysassistant.com/covers/LM1LC3N7--gladys-ngenic.png","type":"device","version":"0.1.1","gladys_version":">=5.3.0","stars":0,"pushed_at":"2026-12-09T19:44:34Z"}} />
+
+:::info
+
+La documentación de esta integración la escribe su autor y, por ahora, solo está disponible en inglés.
+
+:::
+
+Brings an [Ngenic Tune](https://ngenic.se/) smart thermostat into Gladys
+through the official **Ngenic Tune Public API** (`app.ngenic.se/api/v3`) and a
+personal access token. Unofficial integration, not affiliated with, endorsed
+or supported by Ngenic Energi AB. **Never tested with a real Ngenic Tune nor a
+real account**: it was built from the official API documentation
+(developer.ngenic.se) and tested against a fake API written from it.
+
+Ngenic and Ngenic Tune are trademarks of Ngenic Energi AB. No logo is shown:
+Ngenic publishes no brand guidelines nor permission to use it.
+
+## What you get
+
+- One device per **room** (indoor sensor): temperature, humidity (when the
+  sensor measures it), **setpoint**, battery.
+- One device per **Tune system**: the outdoor temperature measured by the
+  controller, and a status text (connected, gateway offline, Ngenic not
+  answering, no longer on the account).
+
+Values are read every 5 minutes by default (300 to 3600 s): Ngenic's sensors
+report every 5 minutes and the API limits the requests (per minute and per
+hour). A measurement older than 2 hours (by Ngenic's clock) is never
+published; a missing value stays unknown, never 0.
+
+## Configuration
+
+1. Sign in to [developer.ngenic.se](https://developer.ngenic.se/) with your
+   Ngenic account and create a **personal access token**. Ngenic's terms: the
+   API is intended for **personal use only**, no commercial use without its
+   written consent, no guaranteed support.
+2. Paste the token in **Personal access token** and save. It is kept by
+   Gladys in its database, never shown again, sent only to Ngenic.
+3. Add the devices from the **Discovery** tab.
+
+**Test the connection** reads Ngenic once now (at most every 10 s).
+
+## Changing the setpoint
+
+Off by default. Tick **Allow setpoint changes** to change the setpoint of a
+room from Gladys:
+
+- only between **12 °C** and the **ceiling** (22 °C by default, 16 to 25 °C);
+  one decimal at most; anything else is refused, nothing sent;
+- the room is read first (never a value kept in memory), the new setpoint is
+  sent within 2.7 s or refused unsent, then read back: success only when
+  Ngenic shows the value asked (the answer comes within about 3.3 s). Otherwise
+  the answer says "not yet applied" or "sent, without confirmation" and Ngenic
+  is read again 5 and 20 s later. When Ngenic answered a 429 or a 5xx (a
+  pause), or stopped answering, those two reads are skipped and the first
+  read after the pause (or the next regular read) tells; the answer says
+  which. A setpoint, the frost floor included, is **never sent again on its
+  own**;
+- a write answered 401 or 404 (the refusals Ngenic documents) is "refused:
+  not applied"; any other answer (400, 429, 5xx, a status the documentation
+  does not list), a silence or a dropped connection is "sent, without
+  confirmation": it may have been applied;
+- only `targetTemperature` is sent: the room that drives the heating
+  (`activeControl`, chosen in the Ngenic app) is never changed;
+- one command at a time per room, the frost floor included (rooms in
+  parallel); a second one meanwhile is refused, nothing sent;
+- Ngenic takes hours to reach a new setpoint (water heating is slow).
+
+**Exactly 12 °C is the frost floor** and is protective: a click sends it even
+with the box unticked, during a rate-limit pause, while `/data` is slow or
+unreadable and without reading the room first. Only `{"targetTemperature": 12}`
+is sent, **once**, when it is asked; then the room is read back: success only
+when Ngenic shows 12 °C, otherwise "not yet applied" or "sent, without
+confirmation", as for any setpoint. It is never kept in `/data` and never sent
+again by a read, a restart or a new token: if Ngenic does not confirm it, check
+the room in the Ngenic app or click again. (An earlier build of this version
+kept it and re-sent it; every re-send could, in some timing, overwrite a
+setpoint chosen since, so it was removed. A floor such a build left in `/data`
+is ignored.)
+
+The floor takes the room's place like any command: a command of the same
+room that had not left yet when the floor was asked is dropped (nothing sent)
+and the floor goes as soon as the request that command has under way (its
+read of the room) ends, up to 2.7 s after the click; one already sent is
+waited for (its read-back is skipped), within the same 2.7 s; past that, the floor is refused, nothing
+sent ("a command of this room is still running": click again). A command asked
+while the floor is under way is refused, nothing sent. The floor is also
+refused, nothing sent: without a token in the configuration, or with the token
+Ngenic refused; when Ngenic answers 401 or 404 to it, it is "refused: not
+applied". Ngenic heats according to the room chosen as `activeControl` in its
+app: a floor confirmed on another room may change nothing to the heating.
+
+**From a scene**, setting a room's target temperature to exactly 12 °C sends
+the frost floor the same way (even with the box unticked or during a pause),
+once. A scene does not show the answer of a command: a floor "sent, without
+confirmation" or "nothing sent" leaves no trace there. Check the room's
+setpoint published in Gladys afterwards: after a floor that left, Ngenic is
+read again 5 and 20 s later (the first read after a pause, if one holds);
+after one that did not leave, the setpoint simply stays as it was.
+
+## Failures
+
+- **Token refused** (Ngenic answers 401 on the list of Tune systems): nothing
+  is read any more, not even after a restart, until a new token is saved or
+  **Test the connection** is clicked. A refusal on another route is never
+  taken as a refused token: that route is read again after 10 min, then up
+  to every hour.
+- **Rate limit** (HTTP 429, or `X-RateLimit-Remaining` at 0): a pause of 1 min
+  to 6 h following Ngenic's `Retry-After` / reset time, kept across restarts;
+  only a frost floor click goes through.
+- **Server errors** (HTTP 5xx) pause only what failed, for its `Retry-After`
+  (else the poll interval, doubled while it lasts), kept across restarts: the
+  list of Tune systems pauses the account (status "Ngenic is failing"); the
+  rooms of a Tune system pause that Tune system; a secondary route (the nodes,
+  a measurement type, the node status) pauses that route of that Tune system
+  only: the rest is still read and published, the devices stay reachable and
+  setpoints still go (a battery level is published only from a node status
+  read in that round).
+- A setpoint refused because of a pause says which: "Ngenic asked to slow
+  down" only after a 429 or `X-RateLimit-Remaining` at 0, "Ngenic is failing"
+  after a 5xx.
+- `/data` unreadable, or not answering within 3 s: nothing is read, the file
+  is read again every 10 s and never overwritten meanwhile; the button reads
+  Ngenic anyway, and a frost floor click still leaves.
+
+## Privacy
+
+The token never appears in a log, a status, an error nor `/data` (after a
+refusal, `/data` keeps only two 8-bit fingerprints of it). The name and
+e-mail of the account holder that Ngenic returns are never read.
+
+## Parámetros de configuración
+
+Estos son los parámetros que Ngenic Tune te pide en su pantalla de configuración en Gladys.
+
+| Parámetro | Tipo | Obligatorio | Descripción |
+| --- | --- | --- | --- |
+| Your Ngenic account | `section` | No | Brings your Ngenic Tune into Gladys through the Ngenic Tune Public API: the temperature, humidity and battery of each room sensor, the setpoint, and the outdoor temperature of the controller, read every 5 minutes (the sensors report every 5 minutes). 1. Sign in to developer.ngenic.se with your Ngenic account and create a personal access token (Ngenic intends it for personal use only, without support). 2. Paste it below and save. 3. Add the devices from the Discovery tab. Never tested with a real Ngenic Tune nor a real account (built from the official API documentation). Unofficial, not affiliated with Ngenic. |
+| Personal access token | `secret` | Sí | Created at developer.ngenic.se. Kept by Gladys in its database, never shown again, sent only to Ngenic (app.ngenic.se). |
+| Setpoint | `section` | No | Off by default: Gladys only reads. Ticked, the setpoint of a room can be changed from Gladys, within 12 °C and the ceiling below; it is read again to confirm (Ngenic takes hours to reach it). Exactly 12 °C (frost protection) is always allowed, even with the box unticked. |
+| Allow setpoint changes | `boolean` | No |  |
+| Setpoint ceiling (°C) | `number` | No | No setpoint above this is sent (16 to 25 °C; 22 °C by default). |
+| Read every (seconds) | `number` | No | 300 to 3600 s. Never more often than 5 minutes: the sensors report every 5 minutes and Ngenic limits the requests. |
+| Language of the names | `select` | No |  |
+
+## Cómo instalar Ngenic Tune en Gladys
+
+1. En Gladys, abre **Integraciones**: Ngenic Tune aparece en el catálogo junto a las integraciones nativas, con una insignia de comunidad.
+2. Haz clic en **Instalar**. Gladys descarga la imagen Docker (`ghcr.io/lm1lc3n7/gladys-ngenic:0.1.1`), la ejecuta en un entorno aislado del núcleo y genera la interfaz de la integración (dispositivos, descubrimiento y configuración).
+3. Abre la pantalla de **Configuración** de la integración, rellena los parámetros y guarda.
+4. También puedes instalarla directamente desde la URL de su repositorio: [https://github.com/LM1LC3N7/gladys-ngenic](https://github.com/LM1LC3N7/gladys-ngenic).
+
+Ngenic Tune requiere Gladys `>=5.3.0`. El catálogo de Gladys se reconstruye cada hora y se guarda en caché hasta 30 minutos, así que una nueva versión está disponible como máximo 1 h 30 después de publicarse.
+
+¿Todavía no usas Gladys? Es gratuito y de código abierto: [sigue la guía de instalación](/es/docs/) para empezar.
+
+## Sobre las integraciones externas
+
+Ngenic Tune es una **integración externa**: una integración comunitaria empaquetada como contenedor Docker y publicada en GitHub. Gladys la instala con un clic y la ejecuta en un entorno aislado del núcleo. La publica y mantiene [LM1LC3N7](https://github.com/LM1LC3N7), no el equipo principal de Gladys.
+
+- [Explorar todas las integraciones](/es/docs/integrations/), nativas y de la comunidad
+- [Crear y publicar tu propia integración externa](/es/docs/dev/external-integrations/)
+- [Código fuente en GitHub](https://github.com/LM1LC3N7/gladys-ngenic) — [fuente de esta documentación](https://github.com/LM1LC3N7/gladys-ngenic/blob/HEAD/docs/en.md)

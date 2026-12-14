@@ -1,0 +1,213 @@
+---
+title: "Quartz Solar smart home integration, free and open source"
+sidebar_label: "Quartz Solar"
+description: "Open source solar production forecast by Open Climate Fix, 48 hours ahead, free and without key. Free, open source, installable in one click."
+image: "https://integration-store-storage.gladysassistant.com/covers/guim31--gladys-quartz-solar.png"
+keywords:
+  - "quartz solar"
+  - "quartz solar smart home"
+  - "gladys quartz solar"
+  - "quartz solar gladys assistant"
+  - "external integration"
+  - "open source home automation"
+custom_edit_url: null
+---
+
+{/* GENERATED FILE: built by `yarn load-external-integrations` from the
+integration store. Do not edit by hand, edit docs/en.md in
+https://github.com/guim31/gladys-quartz-solar instead. */}
+
+import ExternalIntegrationHeader from "@site/src/components/ExternalIntegrationHeader";
+
+<ExternalIntegrationHeader integration={{"name":"Quartz Solar","description":"Open source solar production forecast by Open Climate Fix, 48 hours ahead, free and without key.","owner":"guim31","owner_avatar_url":"https://avatars.githubusercontent.com/u/33096540?v=4","repo_url":"https://github.com/guim31/gladys-quartz-solar","cover_url":"https://integration-store-storage.gladysassistant.com/covers/guim31--gladys-quartz-solar.png","type":"device","version":"1.0.0","gladys_version":">=5.2.0","stars":0,"pushed_at":"2026-12-12T13:19:36Z"}} />
+
+The production of your solar panels, forecast every 15 minutes for the next 48
+hours, to run the washing machine, the water heater or the pool pump when the
+sun is there.
+
+The forecast comes from
+[Quartz Solar](https://github.com/openclimatefix/open-source-quartz-solar-forecast),
+the open source solar forecast of
+[Open Climate Fix](https://openclimatefix.org), a **non-profit**: a
+machine-learning model trained on about 25,000 solar installations, fed with the
+weather forecast of Open-Meteo. Its public API is free and needs no account nor
+key. It comes **with no guarantee**: a forecast, not a measurement, and a free
+service that may change or stop.
+
+Developed without the hardware: feedback welcome. Not affiliated with Open
+Climate Fix.
+
+## Overview
+
+- One device per installation, **Quartz solar forecast**: the forecast power
+  now, the energy of today, of the rest of today and of tomorrow, the peak power
+  of today and its time.
+- A dashboard widget: the forecast curve of today (or today and tomorrow) of all
+  your installations together, with the energies and the peak.
+- A scene trigger: the forecast production goes above a threshold for at least a
+  given time.
+- A scene action: find the sunniest hours within a given time.
+
+The devices have the same features as the Forecast.Solar integration: add both
+to compare the two forecasts.
+
+## Requirements
+
+- Gladys Assistant 5.2.0 or later.
+- A house with its location in Gladys (**Settings > Houses**).
+- Internet access from the Gladys host.
+
+## Installation
+
+1. In Gladys, go to **Integrations → Install from GitHub**.
+2. Enter the address of the repository:
+   `https://github.com/guim31/gladys-quartz-solar`.
+3. Accept the access to the location of the houses: the forecast needs it.
+
+## Configuration
+
+Up to three installations, one per group of panels with the same tilt and
+orientation (an east-west roof is two installations):
+
+- **Peak power (kWp)**: the sum of the panels, `3.5` or `3,5`. Empty: the
+  installation is off.
+- **Tilt (°)**: 0 = flat, 90 = vertical. 35 by default.
+- **Orientation (°)**: the direction the panels face, from north: 90 = east,
+  180 = south, 270 = west.
+- **House**: where the panels are. Empty: the first house with a location.
+
+**Language of the feature names**: used when a device is added; the names do not
+change afterwards.
+
+Then add the devices from the **Discovery** tab.
+
+## The forecast device
+
+| Feature                         | Unit | Meaning                                                     |
+| ------------------------------- | ---- | ----------------------------------------------------------- |
+| Forecast power now              | W    | The power forecast for the current quarter hour             |
+| Forecast energy today           | kWh  | The whole day, midnight to midnight                         |
+| Forecast energy rest of today   | kWh  | From now until midnight                                     |
+| Forecast energy tomorrow        | kWh  | The whole of tomorrow                                       |
+| Forecast peak power today       | W    | The highest quarter hour of today                           |
+| Time of the forecast peak today | text | Its time (`10:15`), on the clock of Gladys; `-` without sun |
+
+The device is read-only. Its values follow the clock of Gladys: "today" begins
+at local midnight.
+
+## Dashboard widget
+
+**Solar forecast**: the forecast power of today (or of today and tomorrow) as a
+curve in kW, the peak marked, with tiles for now, today, the rest of today and
+tomorrow, then the time of the peak and of the last read. Settings: the curve
+shown, and whether to show the tiles and the status lines. The widget adds up
+all the installations.
+
+## Scene trigger
+
+### Forecast solar production goes above a threshold
+
+All the installations together. Fires when a quarter hour begins in which the
+forecast power reaches the **threshold** (250 W to 5 kW), and stays above it at
+least the chosen **time** (15 minutes to 3 hours): enough to run a washing
+machine on the sun. Then silent until that run ends, even when a newer forecast
+extends it: once per sunny run. A single quarter hour under the threshold between
+two above does not end the run. Gladys started more than 10 minutes into a
+quarter hour: that quarter hour fires nothing, the next one does.
+
+Variables: the forecast power now (W), the end of the run (`HH:MM`), its length
+in minutes and its energy (kWh).
+
+## Scene action
+
+### Find the sunniest forecast hours
+
+The window of the chosen **duration** (30 minutes to 6 hours), starting from now
+within the chosen **time** (6 to 36 hours), when all the installations together
+are forecast to produce the most. Outputs: whether it starts now, its start date
+and time, its end, its energy (kWh), its average power (W) and the minutes until
+it starts. Fails (red) when no sun is forecast in that time.
+
+## Scene examples
+
+- _Wash on the sun_: trigger "production above 1.5 kW for at least 2 hours",
+  action: turn on the washing machine plug.
+- _Plan the dishwasher_: every morning at 8:00, "find the sunniest 2 hours
+  within 12 hours", then wait until the start time returned and turn on the
+  plug.
+
+## Refresh and API usage
+
+- One request per installation an hour, the first one of the day from local
+  midnight so that today is whole; the past quarter hours keep the forecast made
+  for them.
+- The forecast is kept in the integration's volume: a restart neither loses
+  today nor asks again at once.
+- The coordinates sent are those of the house, **rounded to 0.01° (about 1
+  km)**.
+- After a failure: again after 5, 10, 20, 40 then 60 minutes, the last forecast
+  in use. The status turns red after 3 hours without an answer.
+- **Read the forecast now** (integration page) reads every installation at once
+  (at most once every 10 minutes).
+
+## Troubleshooting
+
+- _"No location"_: set the position of the house in **Settings > Houses**, or
+  pick a house that has one.
+- _"A peak power cannot be read"_: write it in kWp with digits only, `3.5` or
+  `3,5`.
+- _The Quartz Solar API does not answer_: the service is free and run by a
+  non-profit; the last forecast stays in use. `LOG_LEVEL=debug` shows every
+  request.
+
+## Limitations
+
+- A forecast with no guarantee, from a model trained mostly on British
+  installations: compare it with your inverter for a few days.
+- Shade, snow, an inverter that clips and battery storage are not modelled.
+- No country restriction, but the quality outside Europe is not documented.
+- The scene filters only compare equalities: the thresholds and durations are
+  fixed lists.
+
+## Configuration settings
+
+These are the settings Quartz Solar asks for in its configuration screen in Gladys.
+
+| Setting | Type | Required | Description |
+| --- | --- | --- | --- |
+| Quartz Solar forecast | `section` | No | Quartz Solar is the open source solar forecast of Open Climate Fix, a non-profit: the production of your panels every 15 minutes for 48 hours, free and without account, with no guarantee. Enter up to three installations below; the location is the one of a house of Gladys (rounded to about 1 km). One request an hour per installation. Add the devices from the Discovery tab and the widget from the dashboard. Not affiliated with Open Climate Fix. |
+| Installation 1 | `section` | No | One installation per group of panels with the same tilt and orientation (an east-west roof is two). |
+| Peak power (kWp) | `string` | No | Of the panels, in kWp: 3.5 or 3,5. |
+| Tilt (°) | `number` | No | 0 = flat, 90 = vertical. |
+| Orientation (°) | `number` | No | Direction the panels face, from north: 90 = east, 180 = south, 270 = west. |
+| House | `select` | No | Where the panels are. Empty: the first house with a location. |
+| Installation 2 | `section` | No | Leave the peak power empty to switch this installation off. |
+| Peak power (kWp) | `string` | No | Of the panels, in kWp: 3.5 or 3,5. |
+| Tilt (°) | `number` | No | 0 = flat, 90 = vertical. |
+| Orientation (°) | `number` | No | Direction the panels face, from north: 90 = east, 180 = south, 270 = west. |
+| House | `select` | No | Where the panels are. Empty: the first house with a location. |
+| Installation 3 | `section` | No | Leave the peak power empty to switch this installation off. |
+| Peak power (kWp) | `string` | No | Of the panels, in kWp: 3.5 or 3,5. |
+| Tilt (°) | `number` | No | 0 = flat, 90 = vertical. |
+| Orientation (°) | `number` | No | Direction the panels face, from north: 90 = east, 180 = south, 270 = west. |
+| House | `select` | No | Where the panels are. Empty: the first house with a location. |
+| Language of the feature names | `select` | No | Used when a device is added to Gladys: the names do not change afterwards. |
+
+## How to install Quartz Solar in Gladys
+
+1. In Gladys, open **Integrations**: Quartz Solar appears in the catalog, next to the native integrations, with a community badge.
+2. Click **Install**. Gladys pulls the Docker image (`ghcr.io/guim31/gladys-quartz-solar:1.0.0`), starts it in a sandbox isolated from the core, and generates the integration's interface (devices, discovery and configuration).
+3. Open the **Configuration** screen of the integration, fill in the settings, and save.
+4. You can also install it directly from its repository URL: [https://github.com/guim31/gladys-quartz-solar](https://github.com/guim31/gladys-quartz-solar).
+
+Quartz Solar requires Gladys `>=5.2.0`. The catalog inside Gladys is rebuilt every hour and cached for up to 30 minutes, so a new version becomes available at most 1h30 after its release.
+
+Not running Gladys yet? It is free and open source: [follow the installation guide](/docs/) to get started.
+
+## About external integrations
+
+Quartz Solar is an **external integration**: a community integration packaged as a Docker container and published on GitHub, that Gladys installs in one click and runs in a sandbox isolated from its core. It is published and maintained by [guim31](https://github.com/guim31), not by the Gladys core team.
+
+- [Browse all integrations](/docs/integrations/), native and community
+- [Build and publish your own external integration](/docs/dev/external-integrations/)
+- [Source code on GitHub](https://github.com/guim31/gladys-quartz-solar) — [source of this documentation](https://github.com/guim31/gladys-quartz-solar/blob/HEAD/docs/en.md)

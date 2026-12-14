@@ -1,0 +1,150 @@
+---
+title: "Integración domótica Ryse SmartShade, gratuita y de código abierto"
+sidebar_label: "Ryse SmartShade"
+description: "Controle sus motores de persianas Ryse SmartShade en local desde Gladys, con un puente MQTT. Gratuita, de código abierto, se instala con un clic."
+image: "https://integration-store-storage.gladysassistant.com/covers/prohand--gladys-ryse-smartshade.png"
+keywords:
+  - "ryse smartshade"
+  - "domótica ryse smartshade"
+  - "gladys ryse smartshade"
+  - "ryse smartshade gladys assistant"
+  - "integración externa"
+  - "domótica de código abierto"
+custom_edit_url: null
+---
+
+{/* GENERATED FILE: built by `yarn load-external-integrations` from the
+integration store. Do not edit by hand, edit docs/es.md in
+https://github.com/prohand/gladys-ryse-smartshade instead. */}
+
+import ExternalIntegrationHeader from "@site/src/components/ExternalIntegrationHeader";
+
+<ExternalIntegrationHeader integration={{"name":"Ryse SmartShade","description":"Controle sus motores de persianas Ryse SmartShade en local desde Gladys, con un puente MQTT.","owner":"prohand","owner_avatar_url":"https://avatars.githubusercontent.com/u/20227162?v=4","repo_url":"https://github.com/prohand/gladys-ryse-smartshade","cover_url":"https://integration-store-storage.gladysassistant.com/covers/prohand--gladys-ryse-smartshade.png","type":"device","version":"1.1.0","gladys_version":">=5.1.0","stars":0,"pushed_at":"2026-12-09T18:14:39Z"}} />
+
+Controle sus motores de persianas **Ryse SmartShade** desde Gladys, en local: abrir, cerrar, detener, fijar una posición, seguir dónde está cada persiana y usarlas en sus escenas y paneles.
+
+## Funcionamiento
+
+Los motores Ryse SmartShade se comunican por **Bluetooth de baja energía**. Las integraciones de Gladys se ejecutan en un contenedor aislado sin acceso al Bluetooth, así que la parte de radio la gestiona un pequeño puente, [ryse_mqtt](https://github.com/ibielopolskyi/ryse_mqtt), instalado en un equipo con Bluetooth cerca de sus persianas (una Raspberry Pi, por ejemplo). El puente habla con las persianas y publica su estado en su **broker MQTT**; esta integración se conecta al mismo broker. Todo se queda en su red local: sin cuenta Ryse, sin nube.
+
+```
+Persianas  ⇄ Bluetooth ⇄  puente ryse_mqtt  ⇄  broker MQTT  ⇄  Gladys
+```
+
+## Requisitos
+
+1. **Un broker MQTT** en su red. La integración MQTT de Gladys instala uno (Mosquitto): su dirección es la del equipo de Gladys, puerto 1883, con el usuario y la contraseña que muestra esa integración.
+2. **El puente ryse_mqtt**, en un equipo con Bluetooth al alcance de las persianas:
+   - empareje cada persiana: pulse 3 veces su botón de emparejamiento y luego, con `sudo bluetoothctl`: `scan on`, localice el dispositivo `RZSS…`, después `trust <dirección>` y `connect <dirección>`, y acepte el emparejamiento;
+   - escriba el archivo de configuración del puente, por ejemplo:
+
+     ```ini
+     [mqtt]
+     hostname = 192.168.1.20
+     username = gladys
+     password = su-contraseña-mqtt
+
+     [home_assistant]
+     discovery_prefix = homeassistant
+     device_name = gladys
+
+     [ryse]
+     Salon = AA:BB:CC:DD:EE:FF
+     Dormitorio = 11:22:33:44:55:66
+
+     [fast]
+     Salon = true
+     Dormitorio = true
+     ```
+
+   - inícielo: `python ryse_mqtt mi-config.conf`.
+
+   `fast` mantiene abierto el enlace Bluetooth: Gladys ve al instante los movimientos lanzados desde la app Ryse o un mando, a cambio de un poco más de batería. Sin él, el puente solo se conecta a una persiana cuando recibe una orden.
+
+Si el puente se ejecuta en el propio equipo de Gladys, desactive la integración Bluetooth de Gladys o use un segundo adaptador: dos programas no pueden compartir el mismo adaptador.
+
+## Instalación
+
+1. En Gladys, abra **Integraciones** y después la tienda de integraciones externas.
+2. Busque **Ryse SmartShade** y haga clic en **Instalar**.
+3. Espere a que arranque el contenedor: la integración aparece en la lista.
+
+## Configuración
+
+Abra la pestaña **Configuración** de la integración:
+
+- **Dirección del broker MQTT**: `mqtt://<dirección>:1883` (o `mqtts://<dirección>:8883` para TLS);
+- **Usuario MQTT** y **contraseña**: déjelos vacíos si su broker acepta clientes anónimos;
+- **Prefijo de los topics del puente** y **Prefijo de los topics de descubrimiento**: mantenga `ryse` y `homeassistant` salvo si los cambió en el puente;
+- **Persianas (opcional)**: persianas que añadir sin esperar a que el puente las anuncie, con su nombre, por ejemplo `Salón=AA:BB:CC:DD:EE:FF, Dormitorio=11:22:33:44:55:66`. Un nombre escrito aquí prevalece sobre el del puente.
+
+Guarde y haga clic en **Probar la conexión MQTT**: el mensaje indica si el broker responde y cuántas persianas se conocen.
+
+## Uso
+
+Las persianas aparecen en la pestaña **Descubrimiento** de la integración en cuanto el puente las anuncia (al arrancar, o cuando una persiana envía su estado). Añádalas: cada persiana se convierte en una persiana de Gladys con dos funciones:
+
+- **Posición**, de 0 % (cerrada) a 100 % (abierta);
+- **Abrir / cerrar**, con abrir, cerrar y detener.
+
+Funcionan con el widget de persianas del panel, la acción de escena «Controlar un dispositivo» y los comandos de voz. Cada persiana muestra una insignia **local**, o **inaccesible** cuando el puente perdió el enlace Bluetooth o el broker no responde.
+
+## Escenas y paneles
+
+**Disparadores de escena**
+
+- **Una persiana terminó de moverse**: se emite una vez al final de cada movimiento, venga de Gladys, de la app Ryse o de un mando. Filtros: la persiana, la posición final (totalmente abierta, totalmente cerrada, parcialmente abierta). Variables: `position`, `previous_position`, `state`.
+- **Cambio de accesibilidad de persiana**: el puente perdió o recuperó el enlace Bluetooth con una persiana (fuera de alcance, batería agotada…). Filtros: la persiana, el nuevo estado (inaccesible, de nuevo accesible). Variable: `availability`.
+
+**Acciones de escena**
+
+- **Mover persianas a una posición**: varias persianas, o todas si no se elige ninguna, van a la misma posición (0 = cerrada, 100 = abierta). Salida: `commanded`, el número de persianas accionadas.
+- **Detener persianas**: detiene las persianas elegidas (o todas). Salida: `commanded`.
+
+**Widget del panel**
+
+- **Persianas Ryse**: la posición en directo de hasta cinco persianas, el enlace con el broker, cuántas persianas están accesibles y abiertas, y los botones **Abrir todas** / **Cerrar todas**.
+
+## Limitaciones
+
+- El motor Ryse no tiene orden de parada: como la integración oficial, **detener** devuelve la persiana a la última posición que comunicó. Sin el modo `fast` del puente, es su posición de partida.
+- El puente no expone el nivel de batería.
+- El puente no conserva sus mensajes en el broker: tras reiniciar el puente, las posiciones reaparecen con el siguiente movimiento (o al instante con el modo `fast`).
+
+## Ayuda
+
+¿Una pregunta o un problema? Pregunte en el [foro de la comunidad Gladys](https://community.gladysassistant.com) o abra una issue en el [repositorio de GitHub](https://github.com/prohand/gladys-ryse-smartshade/issues).
+
+## Parámetros de configuración
+
+Estos son los parámetros que Ryse SmartShade te pide en su pantalla de configuración en Gladys.
+
+| Parámetro | Tipo | Obligatorio | Descripción |
+| --- | --- | --- | --- |
+| Primeros pasos | `section` | No | Los motores Ryse SmartShade se comunican por Bluetooth, al que las integraciones de Gladys no pueden acceder directamente. Ejecute el puente ryse_mqtt en un equipo con Bluetooth cerca de sus persianas (una Raspberry Pi, por ejemplo), conectado a su broker MQTT, e introduzca ese broker a continuación. Las persianas aparecen en la pestaña Descubrimiento en cuanto el puente las anuncia. |
+| Dirección del broker MQTT | `string` | Sí | El broker en el que publica el puente: mqtt{"://"}host:1883, o mqtts{"://"} para TLS. El broker de Gladys responde en la dirección del equipo de Gladys. |
+| Usuario MQTT | `string` | No | Déjelo vacío si el broker acepta clientes anónimos. |
+| Contraseña MQTT | `secret` | No |  |
+| Ajustes del puente | `section` | No | Mantenga los valores por defecto salvo si los cambió en la configuración del puente. |
+| Prefijo de los topics del puente | `string` | No |  |
+| Prefijo de los topics de descubrimiento | `string` | No | El discovery_prefix de la configuración del puente. |
+| Persianas (opcional) | `string` | No | Persianas que añadir sin esperar a que el puente las anuncie, con su nombre: Nombre=dirección Bluetooth, separadas por comas. |
+
+## Cómo instalar Ryse SmartShade en Gladys
+
+1. En Gladys, abre **Integraciones**: Ryse SmartShade aparece en el catálogo junto a las integraciones nativas, con una insignia de comunidad.
+2. Haz clic en **Instalar**. Gladys descarga la imagen Docker (`ghcr.io/prohand/gladys-ryse-smartshade:1.1.0`), la ejecuta en un entorno aislado del núcleo y genera la interfaz de la integración (dispositivos, descubrimiento y configuración).
+3. Abre la pantalla de **Configuración** de la integración, rellena los parámetros y guarda.
+4. También puedes instalarla directamente desde la URL de su repositorio: [https://github.com/prohand/gladys-ryse-smartshade](https://github.com/prohand/gladys-ryse-smartshade).
+
+Ryse SmartShade requiere Gladys `>=5.1.0`. El catálogo de Gladys se reconstruye cada hora y se guarda en caché hasta 30 minutos, así que una nueva versión está disponible como máximo 1 h 30 después de publicarse.
+
+¿Todavía no usas Gladys? Es gratuito y de código abierto: [sigue la guía de instalación](/es/docs/) para empezar.
+
+## Sobre las integraciones externas
+
+Ryse SmartShade es una **integración externa**: una integración comunitaria empaquetada como contenedor Docker y publicada en GitHub. Gladys la instala con un clic y la ejecuta en un entorno aislado del núcleo. La publica y mantiene [prohand](https://github.com/prohand), no el equipo principal de Gladys.
+
+- [Explorar todas las integraciones](/es/docs/integrations/), nativas y de la comunidad
+- [Crear y publicar tu propia integración externa](/es/docs/dev/external-integrations/)
+- [Código fuente en GitHub](https://github.com/prohand/gladys-ryse-smartshade) — [fuente de esta documentación](https://github.com/prohand/gladys-ryse-smartshade/blob/HEAD/docs/es.md)

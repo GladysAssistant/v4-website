@@ -1,0 +1,181 @@
+---
+title: "Integración domótica Viessmann vcontrold, gratuita y de código abierto"
+sidebar_label: "Viessmann vcontrold"
+description: "Calderas Viessmann leídas en local con vcontrold (Optolink): temperaturas, quemador, consignas. Gratuita, de código abierto, se instala con un clic."
+image: "https://integration-store-storage.gladysassistant.com/covers/guim31--gladys-vcontrold.png"
+keywords:
+  - "viessmann vcontrold"
+  - "domótica viessmann vcontrold"
+  - "gladys viessmann vcontrold"
+  - "viessmann vcontrold gladys assistant"
+  - "integración externa"
+  - "domótica de código abierto"
+custom_edit_url: null
+---
+
+{/* GENERATED FILE: built by `yarn load-external-integrations` from the
+integration store. Do not edit by hand, edit docs/es.md in
+https://github.com/guim31/gladys-vcontrold instead. */}
+
+import ExternalIntegrationHeader from "@site/src/components/ExternalIntegrationHeader";
+
+<ExternalIntegrationHeader integration={{"name":"Viessmann vcontrold","description":"Calderas Viessmann leídas en local con vcontrold (Optolink): temperaturas, quemador, consignas.","owner":"guim31","owner_avatar_url":"https://avatars.githubusercontent.com/u/33096540?v=4","repo_url":"https://github.com/guim31/gladys-vcontrold","cover_url":"https://integration-store-storage.gladysassistant.com/covers/guim31--gladys-vcontrold.png","type":"device","version":"1.0.0","gladys_version":">=5.1.0","stars":0,"pushed_at":"2026-12-09T17:53:30Z"}} />
+
+Lee su **caldera Viessmann** en local, sin la nube de Viessmann, mediante [vcontrold](https://github.com/openv/vcontrold)
+(proyecto openv) y un adaptador **Optolink**: temperaturas exterior, de la caldera, de impulsión y del agua caliente,
+estado, horas y arranques del quemador, modo de funcionamiento, consignas de agua caliente y ambiente. Las consignas se
+cambian desde Gladys una vez que usted lo autorice. Cualquier otro comando de lectura de su `vito.xml` puede añadirse.
+
+> **Desarrollada sin el equipo: sus comentarios son bienvenidos.** La integración se probó contra un vcontrold real,
+> compilado desde sus fuentes y conectado al simulador de caldera del proyecto openv, no contra una caldera. Si falta
+> algo o un valor es incorrecto con la suya, abra un issue en GitHub.
+>
+> Esta integración no está afiliada a Viessmann. Para la nube de Viessmann (ViCare), use en su lugar la integración
+> `gladys-viessmann`.
+
+## Requisitos
+
+- Una caldera Viessmann con regulación Vitotronic y su puerto **Optolink** (el puerto infrarrojo del frontal).
+- Un **adaptador Optolink** (USB o serie) en un ordenador cerca de la caldera, a menudo una Raspberry Pi.
+- **vcontrold** instalado y en marcha en ese ordenador, con el `vcontrold.xml` y el `vito.xml` de su caldera (ID de
+  equipo, comandos). La [wiki de openv](https://github.com/openv/openv/wiki) explica la instalación.
+- Gladys **5.1** o posterior, en un equipo que alcance el ordenador de vcontrold por el puerto TCP 3002.
+
+Compruebe primero vcontrold, desde cualquier ordenador de la red: `telnet <dirección> 3002`, luego escriba `getTempA`.
+Una temperatura como `12.500000 Grad Celsius` significa que todo está listo. Por defecto vcontrold escucha en todas las
+interfaces; si su `vcontrold.xml` contiene `<listen>localhost</listen>`, quítelo (o ponga la dirección de la tarjeta de
+red) para que Gladys pueda conectarse.
+
+## Configuración
+
+1. Instale la integración (Integraciones → Instalar desde GitHub, dirección
+   `https://github.com/guim31/gladys-vcontrold`).
+2. En su pestaña **Configuración**, indique:
+   - **Dirección de vcontrold**: dirección IP o nombre del ordenador donde se ejecuta vcontrold;
+   - **Puerto**: 3002, salvo que su `vcontrold.xml` diga otra cosa;
+   - **Intervalo de actualización**: 2 minutos por defecto (1 a 60);
+   - **Leer los valores habituales**: activado por defecto (vea la tabla siguiente);
+   - **Comandos adicionales**: otros comandos de lectura de su `vito.xml`, separados por comas
+     (`getTempAbgas, getVolStrom`);
+   - **Permitir cambiar las consignas**: desactivado por defecto;
+   - **Idioma de nombres y textos**: francés por defecto.
+3. Pulse **Probar la conexión**: la respuesta da el modelo de caldera, el número de comandos de lectura y la
+   temperatura exterior. **Listar los comandos** muestra los comandos de lectura de su caldera (todos en los registros
+   de la integración).
+4. En la pestaña **Descubrimiento**, añada la caldera a Gladys.
+
+## Dispositivos
+
+Un dispositivo, la caldera, con el nombre del modelo que indica vcontrold (`Viessmann V200KW2`). Cada función solo
+existe si su `vito.xml` tiene uno de sus comandos, probados en este orden:
+
+| Función                       | Comandos de vcontrold                                                    | Tipo en Gladys                                 |
+| ----------------------------- | ------------------------------------------------------------------------ | ---------------------------------------------- |
+| Temperatura exterior          | `getTempA`, `getTempAtp`, `getTempAged`                                  | Temperatura (°C)                               |
+| Temperatura de la caldera     | `getTempKist`, `getTempKtp`                                              | Temperatura (°C)                               |
+| Temperatura de impulsión      | `getTempVListM1`, `getTempVListM2`, `getTempVList`                       | Temperatura (°C)                               |
+| Temperatura del agua caliente | `getTempWWist`, `getTempStp`                                             | Temperatura (°C)                               |
+| Quemador                      | `getBrennerStatus`                                                       | Encendido/apagado (por encima de 0: encendido) |
+| Horas del quemador            | `getBrennerStunden1`, `getBrennerStunden`                                | Duración (horas)                               |
+| Arranques del quemador        | `getBrennerStarts`                                                       | Contador                                       |
+| Modo de funcionamiento        | `getBetriebArtM1`, `getBetriebArt`, `getBetriebsart`, `getBetriebsArtM1` | Texto                                          |
+| Consigna de agua caliente     | `getTempWWsoll` (escrita con `setTempWWsoll`)                            | Consigna de agua caliente (°C)                 |
+| Consigna ambiente             | `getTempRaumNorSollM1`, `getTempRaumNorSoll` (escrita con `set…`)        | Consigna de termostato (°C)                    |
+
+Un **comando adicional** se convierte en una función con su nombre (`getTempAbgas` → `TempAbgas`), tipada por su
+primera respuesta: temperatura en °C, horas, número entero (contador) o texto para todo lo demás (`620 l/h`, `45 %`).
+Los comandos que empiezan por `set` nunca se leen.
+
+Los valores se leen en cada intervalo, en una sesión corta de vcontrold cerrada enseguida, para que otros programas
+(vclient, scripts) puedan usar el Optolink entre dos lecturas.
+
+## Cambiar las consignas
+
+La escritura está **desactivada por defecto**: las consignas son entonces de solo lectura. Active **Permitir cambiar
+las consignas** y acepte la **actualización** propuesta en la pestaña Descubrimiento: las consignas se ajustan entonces
+desde el dispositivo, las escenas y el widget.
+
+- Agua caliente: **10 a 60 °C**, en grados enteros. Por encima de 60 °C el agua quema; un valor más alto se ajusta en
+  la caldera.
+- Ambiente (normal, circuito de calefacción 1): **10 a 30 °C**, en grados enteros.
+
+Cada valor se escribe con el comando `set…` de su `vito.xml` y luego se vuelve a leer: Gladys muestra lo que la caldera
+conservó. Un valor fuera del rango, o rechazado por la caldera, muestra un error y no cambia nada.
+
+## Widget
+
+El widget **Caldera** muestra las temperaturas exterior, de la caldera, del agua caliente y de impulsión, luego si
+vcontrold responde, el quemador, el modo, las horas del quemador y las consignas. Cuando la escritura está permitida,
+dos botones bajan o suben la consigna de agua caliente un grado; un ajuste del widget los oculta.
+
+## Disparadores y acciones de escena
+
+- **Caldera inaccesible** (disparador): dos lecturas seguidas fallaron. La variable `reason` dice por qué: `vcontrold`
+  (el servidor no responde) u `optolink` (vcontrold responde pero no lee la caldera). Un filtro conserva solo uno de
+  los dos casos.
+- **Caldera legible de nuevo** (disparador): la caldera responde de nuevo; `down_minutes` da la duración del corte.
+- **Leer un valor de la caldera** (acción): ejecuta un comando de lectura de vcontrold (`getTempAbgas`…) y pasa a las
+  acciones siguientes su `value` (número), su `text` (valor y unidad) y su `unit`. Los comandos que empiezan por `set`,
+  y los del propio vcontrold (`reload`, `raw`…), se rechazan.
+
+## Ejemplos de escenas
+
+- Avisarme cuando la caldera no se pueda leer: disparador **Caldera inaccesible**, acción «Enviar un mensaje» con
+  `{{triggerEvent.data.reason}}`.
+- Cada mañana, leer `getTempAbgas` con **Leer un valor de la caldera** y enviarme la temperatura de humos.
+- Durante las vacaciones, bajar la consigna de agua caliente con la acción habitual «Controlar un dispositivo»
+  (escritura permitida).
+
+## Solución de problemas
+
+- **«vcontrold no responde»**: dirección o puerto incorrectos, vcontrold detenido, un cortafuegos, o vcontrold que solo
+  escucha en `localhost`.
+- **«Algo responde en esta dirección, pero no vcontrold»**: el puerto es de otro servicio.
+- **«vcontrold responde pero no lee la caldera»**: el adaptador Optolink está desconectado o vcontrold no lo ve, o el
+  ID de equipo de `vcontrold.xml` no corresponde a la caldera.
+- **Falta una función**: su `vito.xml` llama al comando de otra forma. Use **Listar los comandos** y añádalo a
+  **Comandos adicionales**.
+- Los registros de la integración dicen qué comando falla, una vez, y cuándo vuelve a responder.
+
+## Límites
+
+- Un servidor vcontrold, es decir una caldera, por integración.
+- Los nombres de los comandos y sus unidades vienen de su `vito.xml`: la integración se basa en los nombres habituales
+  de los ejemplos de openv.
+- Solo se pueden escribir la consigna de agua caliente y la consigna ambiente normal del circuito 1; el resto es de
+  solo lectura.
+- Desarrollada sin el equipo: probada contra el vcontrold real y su simulador, no contra una caldera.
+
+## Parámetros de configuración
+
+Estos son los parámetros que Viessmann vcontrold te pide en su pantalla de configuración en Gladys.
+
+| Parámetro | Tipo | Obligatorio | Descripción |
+| --- | --- | --- | --- |
+| Su servidor vcontrold | `section` | No | vcontrold (proyecto openv) se comunica con la caldera mediante un adaptador Optolink, a menudo en una Raspberry Pi, y responde en el puerto TCP 3002. Indique su dirección: Gladys lee la caldera en local, sin la nube de Viessmann. La documentación explica cómo comprobar vcontrold antes. |
+| Dirección de vcontrold | `string` | Sí | Dirección IP o nombre del equipo donde se ejecuta vcontrold. |
+| Puerto | `number` | No | Puerto TCP de vcontrold (\<port> de vcontrold.xml), 3002 por defecto. |
+| Intervalo de actualización (minutos) | `number` | No | Frecuencia de lectura de la caldera. Cada lectura ocupa el Optolink un momento. |
+| Leer los valores habituales | `boolean` | No | Temperaturas, quemador, modo y consignas, con sus nombres habituales de vito.xml (getTempA, getTempKist…). |
+| Comandos adicionales | `string` | No | Otros comandos de lectura de su vito.xml, separados por comas. «Listar los comandos» los muestra. |
+| Permitir cambiar las consignas | `boolean` | No | Desactivado por defecto. Activado: consignas de agua caliente (10 a 60 °C) y ambiente (10 a 30 °C) desde Gladys. |
+| Idioma de nombres y textos | `select` | No | Nombres de las funciones (fijos una vez añadido el dispositivo), modos, mensajes. |
+
+## Cómo instalar Viessmann vcontrold en Gladys
+
+1. En Gladys, abre **Integraciones**: Viessmann vcontrold aparece en el catálogo junto a las integraciones nativas, con una insignia de comunidad.
+2. Haz clic en **Instalar**. Gladys descarga la imagen Docker (`ghcr.io/guim31/gladys-vcontrold:1.0.0`), la ejecuta en un entorno aislado del núcleo y genera la interfaz de la integración (dispositivos, descubrimiento y configuración).
+3. Abre la pantalla de **Configuración** de la integración, rellena los parámetros y guarda.
+4. También puedes instalarla directamente desde la URL de su repositorio: [https://github.com/guim31/gladys-vcontrold](https://github.com/guim31/gladys-vcontrold).
+
+Viessmann vcontrold requiere Gladys `>=5.1.0`. El catálogo de Gladys se reconstruye cada hora y se guarda en caché hasta 30 minutos, así que una nueva versión está disponible como máximo 1 h 30 después de publicarse.
+
+¿Todavía no usas Gladys? Es gratuito y de código abierto: [sigue la guía de instalación](/es/docs/) para empezar.
+
+## Sobre las integraciones externas
+
+Viessmann vcontrold es una **integración externa**: una integración comunitaria empaquetada como contenedor Docker y publicada en GitHub. Gladys la instala con un clic y la ejecuta en un entorno aislado del núcleo. La publica y mantiene [guim31](https://github.com/guim31), no el equipo principal de Gladys.
+
+- [Explorar todas las integraciones](/es/docs/integrations/), nativas y de la comunidad
+- [Crear y publicar tu propia integración externa](/es/docs/dev/external-integrations/)
+- [Código fuente en GitHub](https://github.com/guim31/gladys-vcontrold) — [fuente de esta documentación](https://github.com/guim31/gladys-vcontrold/blob/HEAD/docs/es.md)

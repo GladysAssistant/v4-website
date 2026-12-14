@@ -1,0 +1,219 @@
+---
+title: "SAJ Solar Inverter smart home integration, free and open source"
+sidebar_label: "SAJ Solar Inverter"
+description: "SAJ solar inverters on the local network: power, daily and total production, PV inputs, state. Free, open source, installable in one click."
+image: "https://integration-store-storage.gladysassistant.com/covers/guim31--gladys-saj.png"
+keywords:
+  - "saj solar inverter"
+  - "saj solar inverter smart home"
+  - "gladys saj solar inverter"
+  - "saj solar inverter gladys assistant"
+  - "external integration"
+  - "open source home automation"
+custom_edit_url: null
+---
+
+{/* GENERATED FILE: built by `yarn load-external-integrations` from the
+integration store. Do not edit by hand, edit docs/en.md in
+https://github.com/guim31/gladys-saj instead. */}
+
+import ExternalIntegrationHeader from "@site/src/components/ExternalIntegrationHeader";
+
+<ExternalIntegrationHeader integration={{"name":"SAJ Solar Inverter","description":"SAJ solar inverters on the local network: power, daily and total production, PV inputs, state.","owner":"guim31","owner_avatar_url":"https://avatars.githubusercontent.com/u/33096540?v=4","repo_url":"https://github.com/guim31/gladys-saj","cover_url":"https://integration-store-storage.gladysassistant.com/covers/guim31--gladys-saj.png","type":"device","version":"1.0.0","gladys_version":">=5.1.0","stars":0,"pushed_at":"2026-12-11T17:06:08Z"}} />
+
+## Overview
+
+This integration reads a **SAJ solar inverter** (Sununo, Suntrio, R5 and other models with
+a SAJ Ethernet or Wi-Fi communication module) **on your local network**, without the SAJ
+cloud (eSolar), and brings into Gladys:
+
+- the solar power, in watts;
+- today's production and the total production, in kWh;
+- today's peak power, in the widget (Ethernet module);
+- the voltage and current of each PV input;
+- the grid voltage and the inverter temperature;
+- the inverter state (producing, waiting, fault...).
+
+It reads the same pages as the Home Assistant integration (the `pysaj` library): one small
+HTTP request to the module at each refresh.
+
+**Developed without the hardware: feedback welcome.** The integration was tested against
+pages published by owners of SAJ inverters, not against a real inverter. Tell us on the
+Gladys forum whether it works with yours.
+
+## Prerequisites
+
+- A SAJ inverter with an **Ethernet** communication module (page `real_time_data.xml`) or a
+  **Wi-Fi** module whose web page answers on the local network (page
+  `status/status.php`).
+- Its IP address, shown in your router. Give it a fixed address (DHCP reservation): the
+  integration finds the inverter by this address only.
+- For the Wi-Fi module: the login of its web page, `admin` / `admin` unless it was changed.
+- Gladys 5.1 or later.
+
+## Configuration
+
+1. Install the integration from the store, then open its **Configuration** tab.
+2. Enter the **IP address** of the inverter, and choose the **communication module**:
+   Ethernet or Wi-Fi.
+3. Wi-Fi module only: enter the **user name** and the **password** of its web page. Left
+   empty, both are `admin`.
+4. Choose the **refresh interval** (15 seconds to 5 minutes, 30 seconds by default) and the
+   **language of the names** given to the features.
+5. Save. **Do it in daylight**: the inverter is powered by the panels and is off at night.
+   Then open the **Discovery** tab and add the inverter.
+
+The **Test the connection** button reads the inverter at once and gives its model, its
+serial number, its power and its state, or the reason it does not answer.
+
+## The device
+
+One device per inverter, named after its model (`SAJ Sununo Plus 5K-M`), keyed on its serial
+number. Its features, all read-only:
+
+| Feature                | Unit | Notes                                       |
+| ---------------------- | ---- | ------------------------------------------- |
+| Solar production       | W    | AC power delivered by the inverter          |
+| Production today       | kWh  | starts again at 0 at midnight               |
+| Total production       | kWh  | lifetime counter                            |
+| PV1, PV2 (PV3) voltage | V    | one per PV input the inverter reports       |
+| PV1, PV2 (PV3) current | A    | per input (sum of its strings)              |
+| Grid voltage           | V    | phase 1 on a three-phase inverter           |
+| Inverter temperature   | °C   |                                             |
+| Inverter state         | text | Producing, Waiting, Fault, Updating, Off... |
+
+A feature only exists if the inverter reports its value. A PV input that reads 0 V on a
+Wi-Fi module (an input the model does not have) is left out; it appears, with an **Update**
+proposed in the Discovery tab, the first time it carries a voltage.
+
+## The night
+
+The inverter is powered by the panels: **at dusk it switches off and stops answering**. This
+is normal, and the integration then shows:
+
+- a power of 0 W and PV voltages and currents of 0;
+- the state "Off (night or no answer)";
+- today's production unchanged until midnight, then 0;
+- the connection status of the integration still green.
+
+The status turns red only if the inverter has not answered for **24 hours**, or if it has
+never answered at the address configured (at night, a new address is only checked in the
+morning). The device is kept in the integration's storage: after a restart of Gladys at
+night, it is there at once.
+
+## Energy tracking
+
+Total production is an `index` feature of the solar production category: Gladys can use it
+in the energy dashboard. Production today follows the inverter's own daily counter.
+
+## Dashboard widget
+
+The **SAJ inverter** widget shows the power, today's and total production, a chart of the
+power over the last 24 hours, and a status list: inverter state, today's peak, each PV
+input (voltage and current), grid voltage, temperature and the time of the last answer.
+
+Two settings hide the chart and the status list. The widget never sends a request to the
+inverter: it shows the last reading.
+
+## Scene triggers
+
+- **SAJ inverter fault**: the inverter enters its fault state. Fires on the change, at most
+  once every 10 minutes, never for a fault already there when the integration starts.
+  Variable: the inverter state, as text.
+- **SAJ production of the day ended**: the inverter went off for the night after producing,
+  confirmed by 15 minutes without an answer. Once a day. Variables: today's production
+  (kWh) and the peak power (W).
+
+To act on a power threshold (surplus above 2,000 W for 10 minutes...), use the device
+trigger of Gladys on the Solar production feature: it already has the threshold and the
+duration.
+
+## Scene actions
+
+**Read the SAJ production** gives the scene the latest figures: power (W), today's
+production (kWh), total production (kWh), state (text) and whether the inverter is on. It
+does not query the inverter: at night, it gives a power of 0. It fails (red in the scene
+logs) only when the inverter has never been read.
+
+## Scene examples
+
+- At the end of the day, send "Today the panels produced \{\{energy_today\}\} kWh (peak
+  \{\{peak_power\}\} W)" to your phone: trigger _SAJ production of the day ended_, then
+  _Send a message_.
+- Warn when the inverter reports a fault: trigger _SAJ inverter fault_, then _Send a
+  message_ with the state.
+- Start the dishwasher when the solar power stays above 1,500 W for 10 minutes: device
+  trigger on _Solar production_.
+
+## Requests to the inverter
+
+- Ethernet module: `GET /equipment_data.xml` (identity) when the integration starts and
+  every 6 hours, `GET /real_time_data.xml` at each refresh. No login.
+- Wi-Fi module: `GET /info.php` and `GET /status/status.php`, the same way, with HTTP basic
+  authentication.
+- Until the device is added in Gladys, the inverter is read every 10 minutes at most.
+- Plain HTTP, on your local network only: nothing goes to the internet. The password is
+  never written in the logs.
+
+## Troubleshooting
+
+- **"The inverter does not answer"**: at night, this is expected; wait for sunrise.
+  Otherwise, check the address (the inverter's web page must open in a browser from your
+  network) and that Gladys is on the same network.
+- **"Not the expected page"**: the communication module type is wrong. Try the other one.
+- **"Refused the user name or the password"**: check the login of the Wi-Fi module's web
+  page.
+- **A newer SAJ module that only talks to the app (Bluetooth, eSolar cloud)**: it has no
+  local page, so it is not supported.
+- Logs: set `LOG_LEVEL=debug` to see each reading.
+
+## Limits
+
+- **Developed without the hardware**: the field positions of the Wi-Fi page come from
+  `pysaj` and from a script published by Paessler; the grid voltage and the PV values of
+  the Wi-Fi module have not been checked against a real inverter.
+- One inverter per installation of the integration.
+- Read-only: nothing is sent to the inverter.
+- Grid frequency, phase currents and battery (hybrid H1 models) are not read.
+- An Ethernet module that gives no serial number is keyed on its address: changing the
+  address then creates a new device.
+- A cut of the inverter longer than 15 minutes during the day (module restarted) fires the
+  end-of-production trigger early.
+
+## Credits
+
+Based on [pysaj](https://github.com/fredericvl/pysaj) (MIT) and the Home Assistant `saj`
+integration (Apache 2.0). Not affiliated with SAJ (Guangzhou Sanjing Electric).
+
+## Configuration settings
+
+These are the settings SAJ Solar Inverter asks for in its configuration screen in Gladys.
+
+| Setting | Type | Required | Description |
+| --- | --- | --- | --- |
+| Connect your SAJ inverter | `section` | No | Enter the IP address of the inverter's communication module (shown in your router) and its type. Gladys reads it on your local network, without the SAJ cloud. The inverter is off at night: set it up in daylight, then open the Discovery tab. |
+| Inverter IP address | `string` | Yes | Address of the Ethernet or Wi-Fi module, e.g. 192.168.1.50. |
+| Communication module | `select` | Yes | Ethernet: page real_time_data.xml, no login. Wi-Fi: page status/status.php, with the module's login. |
+| User name (Wi-Fi) | `string` | No | Login of the Wi-Fi module's web page. Empty: admin. |
+| Password (Wi-Fi) | `secret` | No | Password of the Wi-Fi module's web page. Empty: admin. |
+| Refresh interval | `select` | No | How often the inverter is read, on your local network. |
+| Language of the names | `select` | No | Language of the feature names and of the texts sent by the integration. |
+
+## How to install SAJ Solar Inverter in Gladys
+
+1. In Gladys, open **Integrations**: SAJ Solar Inverter appears in the catalog, next to the native integrations, with a community badge.
+2. Click **Install**. Gladys pulls the Docker image (`ghcr.io/guim31/gladys-saj:1.0.0`), starts it in a sandbox isolated from the core, and generates the integration's interface (devices, discovery and configuration).
+3. Open the **Configuration** screen of the integration, fill in the settings, and save.
+4. You can also install it directly from its repository URL: [https://github.com/guim31/gladys-saj](https://github.com/guim31/gladys-saj).
+
+SAJ Solar Inverter requires Gladys `>=5.1.0`. The catalog inside Gladys is rebuilt every hour and cached for up to 30 minutes, so a new version becomes available at most 1h30 after its release.
+
+Not running Gladys yet? It is free and open source: [follow the installation guide](/docs/) to get started.
+
+## About external integrations
+
+SAJ Solar Inverter is an **external integration**: a community integration packaged as a Docker container and published on GitHub, that Gladys installs in one click and runs in a sandbox isolated from its core. It is published and maintained by [guim31](https://github.com/guim31), not by the Gladys core team.
+
+- [Browse all integrations](/docs/integrations/), native and community
+- [Build and publish your own external integration](/docs/dev/external-integrations/)
+- [Source code on GitHub](https://github.com/guim31/gladys-saj) — [source of this documentation](https://github.com/guim31/gladys-saj/blob/HEAD/docs/en.md)

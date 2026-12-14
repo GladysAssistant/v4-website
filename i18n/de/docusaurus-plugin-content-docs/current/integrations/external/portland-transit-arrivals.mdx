@@ -1,0 +1,207 @@
+---
+title: "Portland Transit Arrivals Smart-Home-Integration, kostenlos und Open Source"
+sidebar_label: "Portland Transit Arrivals"
+description: "Unofficial. Next buses, trains and alerts at your stops in Portland, Oregon. Free, open source, installable in one click."
+image: "https://integration-store-storage.gladysassistant.com/covers/LM1LC3N7--gladys-portland-transit.png"
+keywords:
+  - "portland transit arrivals"
+  - "portland transit arrivals smart home"
+  - "gladys portland transit arrivals"
+  - "portland transit arrivals gladys assistant"
+  - "externe Integration"
+  - "Open-Source-Hausautomation"
+custom_edit_url: null
+---
+
+{/* GENERATED FILE: built by `yarn load-external-integrations` from the
+integration store. Do not edit by hand, edit docs/en.md in
+https://github.com/LM1LC3N7/gladys-portland-transit instead. */}
+
+import ExternalIntegrationHeader from "@site/src/components/ExternalIntegrationHeader";
+
+<ExternalIntegrationHeader integration={{"name":"Portland Transit Arrivals","description":"Unofficial. Next buses, trains and alerts at your stops in Portland, Oregon.","owner":"LM1LC3N7","owner_avatar_url":"https://avatars.githubusercontent.com/u/14235706?v=4","repo_url":"https://github.com/LM1LC3N7/gladys-portland-transit","cover_url":"https://integration-store-storage.gladysassistant.com/covers/LM1LC3N7--gladys-portland-transit.png","type":"device","version":"0.1.1","gladys_version":">=5.3.0","stars":0,"pushed_at":"2026-12-11T02:17:31Z"}} />
+
+:::info
+
+Die Dokumentation dieser Integration wird von ihrem Autor geschrieben und ist bisher nur auf Englisch verfügbar.
+
+:::
+
+The **next arrivals** (buses, light rail, streetcar, commuter rail) at up to
+six stops of the Portland, Oregon area, and the **service alerts** in effect
+there, in Gladys. The data comes from the public web services of TriMet\*
+(developer.trimet.org).
+
+This integration is unofficial: it is not affiliated with, sponsored by nor
+endorsed by TriMet\*, and it is not an official source; the views of this
+project are not those of TriMet\*. The data is provided as is, without warranty
+of accuracy: check the stop signs or trimet.org before you travel. It was
+**never tested with a real AppID** nor on a real Gladys installation by its
+author: the answers were simulated from the official documentation of the web
+services; only the answer without a valid AppID was seen live.
+
+\* TriMet and TransitTracker are registered trademarks of TriMet. All rights reserved.
+
+## Get started
+
+1. **Register for a free AppID** on the
+   [developer site](https://developer.trimet.org/appid/registration/),
+   accepting its terms of use. The AppID arrives by e-mail. An AppID unused
+   for 6 months is deleted by the provider.
+2. **Find the stop ids.** The stop id ("Stop ID") is the number shown on the
+   sign of the stop and in the trip planner of trimet.org (e.g. 8989).
+3. **Install the integration**, type the AppID and the stop ids in its
+   configuration, and save. Open the **Discover** tab and press **Add** on
+   each stop. Its name becomes the name the web services give the stop ("SE
+   Stark & 92nd, Westbound (stop)") after the first read, unless you typed one.
+
+**One device per stop.** A device belongs to a slot and its stop id: if you
+type another id in a slot, the integration offers a new device; the old one
+is no longer updated and keeps its last values (the configuration page lists
+it under "Not updated any more": delete it in Gladys). Changing the routes
+filter keeps the device. The same stop id in two slots is refused.
+
+## What each device shows
+
+| Feature                       | Type    | Content                                                                                                             |
+| ----------------------------- | ------- | ------------------------------------------------------------------------------------------------------------------- |
+| Next departure                | text    | "20 To Gresham TC in 4 min (12:51)", "due" under a minute, "scheduled time" (no live estimate), "service uncertain" |
+| Following departure           | text    | the same for the next one                                                                                           |
+| Predicted departures (30 min) | counter | for scenes, e.g. "more than 0"                                                                                      |
+| Departures                    | text    | "12:47 · 20 To Gresham TC 4, 9 min · 15 To Gateway TC 11 min"                                                       |
+| Alerts in effect              | counter | alerts of the stop and of the routes seen there (or of the routes of the filter)                                    |
+| Alert                         | text    | the first alert (service canceled first, then the latest begun) and how many more                                   |
+
+The times are Portland times. Every read publishes every value: a departure
+that is gone becomes "No following departure (read 12:48)", never a number
+left behind. A failed, stale or unreadable read publishes **nothing** (no 0):
+the configuration page says why and since when. Canceled arrivals and
+drop-off only arrivals are not departures. When the web services say the
+arrivals of the stop or of one of its routes are **not reported** (for
+example in snow and ice), nothing is published: "no departure" would be false.
+
+The scene trigger **New transit alert at a stop** fires once for an alert
+seen for the first time at a watched stop, when it began within the last 24
+hours (the first read only learns the alerts already there). You can keep the
+alerts that cancel service only, or the others.
+
+## Requests and quota
+
+- One Arrivals request per stop and per read (a stop the service does not know
+  does not hold the others), and every 5 minutes one Alerts request per stop.
+  One request at a time, 1 s apart at least. The read interval is 60 s by
+  default, 30 s at least.
+- The developer site grants each AppID **1,000,000 requests a day** by
+  default ("Why register?" page, read on 2026-12-04). The integration keeps its
+  own **daily budget** (10,000 by default, setting "Daily budget"): it counts
+  the requests of the Portland day, writes the count to `/data` before each
+  request (a restart keeps it), and stretches the read interval when the
+  planned reads and alerts would not fit 90 % of the budget (the status says
+  "Reads every N s"). When the budget is spent, nothing is sent until the next
+  Portland day.
+- A 429, a server error or an unexpected answer pauses that web service from 1
+  or 2 minutes, doubled up to 6 hours (longer when the service asks for it
+  with `Retry-After`, 6 hours at most); the other one goes on. A failure of
+  the alerts never pauses nor stops the arrivals. A pause that the AppID
+  earned (a 429, a 401 or 403 without the text of the service, an error
+  inside a normal answer) ends when you
+  type another AppID; a server error or a `Retry-After` pause stays.
+- A stop that answers an error inside a normal answer is read less often (after
+  2 minutes, then twice as late, 30 minutes at most) while the other stops go on
+  at every round. The service rests only when every stop of a round is in error,
+  or when the error text names the AppID.
+- If the web services **refuse the AppID** (HTTP 403 with their text "A valid
+  appID is required", on the arrivals), nothing is sent with it any more, even
+  after a restart, until you type another AppID or press **Show the last read
+  / retry the AppID**, which sends one request with it (30 s at least after
+  the previous one). A success lifts the refusal. Another 401 or 403, and any
+  401 or 403 of the alerts, is not taken as a refusal.
+- A restart, a reconnection, a saved configuration that did not change and
+  Discovery do not read sooner than the interval. The button reads only to
+  retry a refused AppID, as said above.
+
+## Your AppID
+
+The AppID is kept by Gladys in its database, not shown again, and sent only to
+developer.trimet.org (in the address of each request, as the service
+requires). The integration does not write it to its logs, its status nor
+`/data`: there it keeps two salted 8-bit prints of a refused AppID, and two
+of an AppID whose 429, 401/403 or "error in a 200" pause was the last (kept until
+the next success), enough to know "another AppID" after a restart. The count of requests of the
+day does not depend on the AppID: another AppID goes on with it.
+
+## Troubleshooting
+
+The message at the top of the configuration page tells where each stop
+stands, and how many requests the AppID used today. Common messages:
+
+- "The web services do not know this stop id": check the id; asked again after
+  30 minutes.
+- "The answer is an old one": the answer is dated well before its HTTP date,
+  or repeats the previous one (a cache): nothing is published.
+- "Differs from the clock of this machine": set the clock of the machine that
+  runs Gladys.
+
+## Terms of use
+
+The data is used under the
+[terms of use of developer.trimet.org](https://developer.trimet.org/terms_of_use.shtml)
+and the Web Services API terms accepted at registration: a limited, revocable
+license, the data provided as is, no TriMet\* logo, no TriMet\* mark in the name of
+the integration. Each user reads the web services with their own AppID from
+their own Gladys.
+
+## Konfigurationseinstellungen
+
+Diese Einstellungen fragt Portland Transit Arrivals in seinem Konfigurationsbildschirm in Gladys ab.
+
+| Einstellung | Typ | Pflichtfeld | Beschreibung |
+| --- | --- | --- | --- |
+| Portland buses, light rail and streetcar | `section` | Nein | Unofficial, not affiliated with, sponsored by or endorsed by TriMet*. The next arrivals at up to six stops of the Portland, Oregon area and the alerts in effect there, read from the public web services of developer.trimet.org (Arrivals V2 and Alerts V2), provided as is, without warranty. They need a free AppID: register on the developer site, accepting its terms of use. The AppID has a daily quota: the integration counts its requests and stays within the daily budget below. * TriMet and TransitTracker are registered trademarks of TriMet. All rights reserved. |
+| AppID | `secret` | Ja | The free AppID of the developer site, kept by Gladys in its database, never shown again, sent only to developer.trimet.org. |
+| Language of the texts | `select` | Nein | The language of the device names and the departure texts (the texts of the web services stay in English). |
+| Read interval (s) | `number` | Nein | How often the arrivals are read, in seconds (30 to 600). Stretched when the daily budget would not hold it. The alerts are read every 5 minutes. |
+| Daily budget (requests) | `number` | Nein | Requests of the AppID per Portland day at most (5000 to 1000000; the developer site grants 1000000 a day by default). Each stop costs one request per read, and one more every 5 minutes for its alerts. |
+| Stop 1 | `section` | Nein | The stop id is the number shown on the stop sign and on the trip planner of trimet.org ("Stop ID"). |
+| Name (optional) | `string` | Nein | The name of the device in Gladys. Empty: the name the web services give the stop. |
+| Stop id | `string` | Nein |  |
+| Routes (optional) | `string` | Nein | Only these route numbers, comma separated. Empty: every route of the stop. |
+| Stop 2 | `section` | Nein |  |
+| Name (optional) | `string` | Nein | The name of the device in Gladys. Empty: the name the web services give the stop. |
+| Stop id | `string` | Nein |  |
+| Routes (optional) | `string` | Nein | Only these route numbers, comma separated. Empty: every route of the stop. |
+| Stop 3 | `section` | Nein |  |
+| Name (optional) | `string` | Nein | The name of the device in Gladys. Empty: the name the web services give the stop. |
+| Stop id | `string` | Nein |  |
+| Routes (optional) | `string` | Nein | Only these route numbers, comma separated. Empty: every route of the stop. |
+| Stop 4 | `section` | Nein |  |
+| Name (optional) | `string` | Nein | The name of the device in Gladys. Empty: the name the web services give the stop. |
+| Stop id | `string` | Nein |  |
+| Routes (optional) | `string` | Nein | Only these route numbers, comma separated. Empty: every route of the stop. |
+| Stop 5 | `section` | Nein |  |
+| Name (optional) | `string` | Nein | The name of the device in Gladys. Empty: the name the web services give the stop. |
+| Stop id | `string` | Nein |  |
+| Routes (optional) | `string` | Nein | Only these route numbers, comma separated. Empty: every route of the stop. |
+| Stop 6 | `section` | Nein |  |
+| Name (optional) | `string` | Nein | The name of the device in Gladys. Empty: the name the web services give the stop. |
+| Stop id | `string` | Nein |  |
+| Routes (optional) | `string` | Nein | Only these route numbers, comma separated. Empty: every route of the stop. |
+
+## So installierst du Portland Transit Arrivals in Gladys
+
+1. Öffne in Gladys **Integrationen**: Portland Transit Arrivals erscheint im Katalog neben den nativen Integrationen, mit einem Community-Badge.
+2. Klicke auf **Installieren**. Gladys lädt das Docker-Image (`ghcr.io/lm1lc3n7/gladys-portland-transit:0.1.1`) herunter, startet es in einer vom Kern isolierten Sandbox und erzeugt die Oberfläche der Integration (Geräte, Erkennung und Konfiguration).
+3. Öffne den Bildschirm **Konfiguration** der Integration, fülle die Einstellungen aus und speichere.
+4. Du kannst sie auch direkt über die URL ihres Repositorys installieren: [https://github.com/LM1LC3N7/gladys-portland-transit](https://github.com/LM1LC3N7/gladys-portland-transit).
+
+Portland Transit Arrivals benötigt Gladys `>=5.3.0`. Der Katalog in Gladys wird stündlich neu erstellt und bis zu 30 Minuten zwischengespeichert, eine neue Version ist also spätestens 1 Std. 30 Min. nach ihrer Veröffentlichung verfügbar.
+
+Du nutzt Gladys noch nicht? Es ist kostenlos und Open Source: [folge der Installationsanleitung](/de/docs/), um loszulegen.
+
+## Über externe Integrationen
+
+Portland Transit Arrivals ist eine **externe Integration**: eine Community-Integration, die als Docker-Container verpackt und auf GitHub veröffentlicht wird. Gladys installiert sie mit einem Klick und führt sie in einer vom Kern isolierten Sandbox aus. Sie wird von [LM1LC3N7](https://github.com/LM1LC3N7) veröffentlicht und gepflegt, nicht vom Gladys-Kernteam.
+
+- [Alle Integrationen durchsuchen](/de/docs/integrations/), native und aus der Community
+- [Deine eigene externe Integration bauen und veröffentlichen](/de/docs/dev/external-integrations/)
+- [Quellcode auf GitHub](https://github.com/LM1LC3N7/gladys-portland-transit) — [Quelle dieser Dokumentation](https://github.com/LM1LC3N7/gladys-portland-transit/blob/HEAD/docs/en.md)

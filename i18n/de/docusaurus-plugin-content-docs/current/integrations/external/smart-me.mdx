@@ -1,0 +1,194 @@
+---
+title: "smart-me Smart-Home-Integration, kostenlos und Open Source"
+sidebar_label: "smart-me"
+description: "Unofficial: smart-me electricity meters: power, consumption index, phases. Free, open source, installable in one click."
+image: "https://integration-store-storage.gladysassistant.com/covers/LM1LC3N7--gladys-smart-me.png"
+keywords:
+  - "smart-me"
+  - "smart-me smart home"
+  - "gladys smart-me"
+  - "smart-me gladys assistant"
+  - "externe Integration"
+  - "Open-Source-Hausautomation"
+custom_edit_url: null
+---
+
+{/* GENERATED FILE: built by `yarn load-external-integrations` from the
+integration store. Do not edit by hand, edit docs/en.md in
+https://github.com/LM1LC3N7/gladys-smart-me instead. */}
+
+import ExternalIntegrationHeader from "@site/src/components/ExternalIntegrationHeader";
+
+<ExternalIntegrationHeader integration={{"name":"smart-me","description":"Unofficial: smart-me electricity meters: power, consumption index, phases.","owner":"LM1LC3N7","owner_avatar_url":"https://avatars.githubusercontent.com/u/14235706?v=4","repo_url":"https://github.com/LM1LC3N7/gladys-smart-me","cover_url":"https://integration-store-storage.gladysassistant.com/covers/LM1LC3N7--gladys-smart-me.png","type":"device","version":"0.1.4","gladys_version":">=5.3.0","stars":0,"pushed_at":"2026-12-11T22:59:49Z"}} />
+
+:::info
+
+Die Dokumentation dieser Integration wird von ihrem Autor geschrieben und ist bisher nur auf Englisch verfügbar.
+
+:::
+
+Unofficial integration, not affiliated with smart-me. It reads the
+electricity meters of a **smart-me account** (Switzerland) through the
+**official smart-me cloud API** (`api.smart-me.com`, described by its
+OpenAPI file), with the user name and the password of the smart-me web
+portal. Read-only: nothing is ever commanded, the relays of the meters
+included.
+
+> **Never tested with a real device** nor a real smart-me account: it was
+> built from the official OpenAPI description of the API, against a fake
+> server that answers as that description says. Feedback welcome.
+
+## What you get
+
+One Gladys device per electricity meter of the account (20 at most), named
+as you named it at smart-me (30 characters at most; "smart-me meter" and
+the last four digits of its serial number when it has no name):
+
+| Feature           | Detail                                                                       |
+| ----------------- | ---------------------------------------------------------------------------- |
+| Power             | W, signed as smart-me gives it (negative while exporting on a two-way meter) |
+| Consumption index | kWh, **fed to the Gladys energy monitoring**                                 |
+| Index tariff 1, 2 | kWh, plain sensors                                                           |
+| Export index      | kWh, a plain sensor                                                          |
+| Power L1 to L3    | W, plain sensors                                                             |
+| Voltage L1 to L3  | V                                                                            |
+
+A feature exists only once smart-me gives its value in a known unit (power
+in kW or W, energy in kWh or Wh; a counter: once above 0). Water, gas, heat,
+temperature, charging stations, virtual meters and other smart-me devices
+are counted in the status, not read.
+
+- The **consumption index** is the meter's import register when it has one,
+  else its total register (`counterReading`). That register is chosen once,
+  at the first value of the device, and kept in `/data` with the reference
+  of the index: neither a restart nor new credentials change it. A read
+  without that register sends no index that time (never the other register,
+  which may be a net value). A meter started on its total that shows an
+  import register later stays on the total: to switch to the import, delete
+  the device and create it again from the Discover tab.
+  The Gladys core derives the consumption and its cost from it. It is never
+  a sum of the tariffs and never holds the export.
+- The tariff registers and the export are plain sensors (kWh in their name):
+  as indexes they would be counted twice, or billed. Like the index, they
+  never go down: a lower value is not sent.
+
+## Setup
+
+1. In Gladys, open the integration and enter the **user name** (or e-mail)
+   and the **password** of your smart-me account (the ones of
+   [https://web.smart-me.com/](https://web.smart-me.com/)). The password is kept by Gladys in its
+   database, never shown again, and only sent to smart-me
+   (`api.smart-me.com`, HTTPS) with each request (HTTP Basic, an
+   authentication of the official API).
+2. Optionally choose the **minutes between two reads** (1 by default, 60 at
+   most).
+3. Save, then open the **Discover** tab and create the devices you want.
+
+## How it behaves
+
+- **One request per read** (`GET /Devices`, every meter at once), one read
+  every interval, not more often: not after a restart of the container (the time of the last read is kept in `/data`; only when that file cannot be read is the first read made at once), a reconnection, a save of
+  the form, the Discover tab nor the test button.
+- **Refused login** (HTTP 401 or 403): the integration stops and says so;
+  nothing more is sent with these credentials by itself, even after a restart (one try after a restart only if `/data` cannot be read). Save other credentials (always tried, at the next read; the same ones saved again stay stopped), or click
+  "Test the connection" for one more try (not sooner than the interval).
+- **smart-me asks to wait** (HTTP 429 or 5xx): every read pauses, from 1
+  minute (doubled at each new answer) to 6 hours (its `Retry-After` is
+  followed within those bounds), kept across restarts. A network failure or
+  an odd answer: a new try after the interval, doubled up to 1 hour.
+- **Fresh values only**: smart-me dates the values of each meter (the last
+  time it reached the cloud). A date equal to the last one seen, or older:
+  nothing is sent again; the last date seen is kept in `/data` (salted
+  key), so a restart does not send the same reading again (a device created
+  again gets the current values, within the age limits below). Older than
+  15 minutes on the clock of smart-me: the power and voltages are not sent,
+  the counters are. Older than 2 hours, or a device disabled at smart-me:
+  nothing of it is sent. Without a readable date (null, absent, without a
+  zone, or far in the future) or without the `Date` header of smart-me, the
+  age is unknown: the power and voltages are not sent, the counters only
+  through their own checks (the guard of the index, never lower), and the
+  status says so.
+- At most 280 values a minute are sent to Gladys (its limit is 300).
+- If Gladys cannot give the configuration at a connection, the status says
+  so and it is asked again (10 s, doubled up to 5 minutes).
+
+## The consumption index is protected
+
+Gladys counts every rise of an index in full. A glitch (a register at 0, a
+wrong value) would become thousands of kWh. So:
+
+- 0 is never sent;
+- a value lower than the last one (a drop) is held, and never accepted: the
+  index goes on by itself when the register comes back; if it comes back
+  above the reference after an accepted jump, it is held as a jump (two
+  clicks). A meter really replaced or reset: delete its device and create
+  it again;
+- a rise faster than 100 kW on average since the last value (a jump) is
+  held, never confirmed by time, repetition or a restart (kept in `/data`);
+  while held, the last accepted value is sent again and the status says so.
+  If that energy was really consumed, click **"Accept the held index"**
+  twice: the first click lists the jumps, the second (within 5 minutes)
+  takes exactly those values. Saving the configuration never accepts
+  anything.
+
+After 24 hours without any value, up to 2,400 kWh may pass at once (the
+margin grows with the time since the last value).
+
+If the state file in `/data` cannot be read (rights, disk error, a broken
+file), the integration never overwrites it, sends no consumption index (its
+guard lives there) and reads it again every 10 seconds; the other values go
+on. The status says so.
+
+## Privacy
+
+`/data/smart-me-state.json` keeps the time of the last read, a pause, two
+8-bit tags of refused credentials only (erased at the first success; two
+different credentials share them once in 65,536: after a restart, the test
+button or a new save then tries them), the reference and the register of
+each consumption index, and the last date of values seen of each meter (or a
+short hash of a date that cannot be read), under salted keys. Never the
+password, the user name, a serial number nor a device id. The logs and the
+status hold our own words only, with one exception: the status of a held
+index shows the meter name given at smart-me (cleaned, 30 characters at
+most).
+
+## Limits
+
+- Electricity meters only, the first 20 of an account.
+- OAuth 2 (the other authentication of the API) is not offered: HTTP Basic
+  only.
+- The units are the ones the API declares per device (`activePowerUnit`,
+  `counterReadingUnit`); an unknown unit is never guessed.
+- No history import, no relay, no charging station, no statistics.
+
+smart-me and its logo are trademarks of smart-me AG. This integration is unofficial and is not affiliated with, endorsed or sponsored by smart-me AG.
+
+## Konfigurationseinstellungen
+
+Diese Einstellungen fragt smart-me in seinem Konfigurationsbildschirm in Gladys ab.
+
+| Einstellung | Typ | Pflichtfeld | Beschreibung |
+| --- | --- | --- | --- |
+| smart-me account | `section` | Nein | Unofficial connector, not affiliated with smart-me. It reads the electricity meters of your smart-me account (Switzerland) through the official smart-me cloud API, with the user name and password of the smart-me web portal: the power and the consumption index every minute (the index is fed to the Gladys energy monitoring) and, when the meter gives them, the tariff registers, the export register, and the power and voltage of each phase. Water, gas, heat and other smart-me devices are not read. Read-only: nothing is ever commanded, the relays of the meters included. Never tested with a real device. |
+| smart-me user name | `string` | Ja | The user name (or e-mail) of your smart-me account, the one of the web portal. |
+| smart-me password | `secret` | Ja | Kept by Gladys in its database, never shown again, only sent to smart-me (api.smart-me.com, HTTPS) with each request. |
+| Minutes between two reads | `number` | Nein | Each read is one request to smart-me for every meter of the account. Not more often (a restart and the test button included), unless /data cannot be read at a restart. |
+
+## So installierst du smart-me in Gladys
+
+1. Öffne in Gladys **Integrationen**: smart-me erscheint im Katalog neben den nativen Integrationen, mit einem Community-Badge.
+2. Klicke auf **Installieren**. Gladys lädt das Docker-Image (`ghcr.io/lm1lc3n7/gladys-smart-me:0.1.4`) herunter, startet es in einer vom Kern isolierten Sandbox und erzeugt die Oberfläche der Integration (Geräte, Erkennung und Konfiguration).
+3. Öffne den Bildschirm **Konfiguration** der Integration, fülle die Einstellungen aus und speichere.
+4. Du kannst sie auch direkt über die URL ihres Repositorys installieren: [https://github.com/LM1LC3N7/gladys-smart-me](https://github.com/LM1LC3N7/gladys-smart-me).
+
+smart-me benötigt Gladys `>=5.3.0`. Der Katalog in Gladys wird stündlich neu erstellt und bis zu 30 Minuten zwischengespeichert, eine neue Version ist also spätestens 1 Std. 30 Min. nach ihrer Veröffentlichung verfügbar.
+
+Du nutzt Gladys noch nicht? Es ist kostenlos und Open Source: [folge der Installationsanleitung](/de/docs/), um loszulegen.
+
+## Über externe Integrationen
+
+smart-me ist eine **externe Integration**: eine Community-Integration, die als Docker-Container verpackt und auf GitHub veröffentlicht wird. Gladys installiert sie mit einem Klick und führt sie in einer vom Kern isolierten Sandbox aus. Sie wird von [LM1LC3N7](https://github.com/LM1LC3N7) veröffentlicht und gepflegt, nicht vom Gladys-Kernteam.
+
+- [Alle Integrationen durchsuchen](/de/docs/integrations/), native und aus der Community
+- [Deine eigene externe Integration bauen und veröffentlichen](/de/docs/dev/external-integrations/)
+- [Quellcode auf GitHub](https://github.com/LM1LC3N7/gladys-smart-me) — [Quelle dieser Dokumentation](https://github.com/LM1LC3N7/gladys-smart-me/blob/HEAD/docs/en.md)

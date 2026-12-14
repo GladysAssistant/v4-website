@@ -1,0 +1,385 @@
+---
+title: "AI Coding Agents smart home integration, free and open source"
+sidebar_label: "AI Coding Agents"
+description: "Claude Code, Codex and Gemini CLI in Gladys: know when your AI agent needs you or is done. Free, open source, installable in one click."
+image: "https://integration-store-storage.gladysassistant.com/covers/William-De71--gladys-coding-agents.jpg"
+keywords:
+  - "ai coding agents"
+  - "ai coding agents smart home"
+  - "gladys ai coding agents"
+  - "ai coding agents gladys assistant"
+  - "external integration"
+  - "open source home automation"
+custom_edit_url: null
+---
+
+{/* GENERATED FILE: built by `yarn load-external-integrations` from the
+integration store. Do not edit by hand, edit docs/en.md in
+https://github.com/William-De71/gladys-coding-agents instead. */}
+
+import ExternalIntegrationHeader from "@site/src/components/ExternalIntegrationHeader";
+
+<ExternalIntegrationHeader integration={{"name":"AI Coding Agents","description":"Claude Code, Codex and Gemini CLI in Gladys: know when your AI agent needs you or is done.","owner":"William-De71","owner_avatar_url":"https://avatars.githubusercontent.com/u/11477113?v=4","repo_url":"https://github.com/William-De71/gladys-coding-agents","cover_url":"https://integration-store-storage.gladysassistant.com/covers/William-De71--gladys-coding-agents.jpg","type":"device","version":"0.1.0","gladys_version":">=5.3.0","stars":0,"pushed_at":"2026-12-08T15:26:59Z"}} />
+
+## Overview
+
+This integration tells Gladys what your AI coding agents are doing: **Claude Code**, **Codex CLI**, **Gemini CLI**, or any other tool through a small generic format. Each agent calls a _hook_ at every step (task started, permission asked, task finished); point those hooks at Gladys and each agent on each computer becomes a device.
+
+What for: a lamp that blinks when the agent waits for your permission, a notification on your phone when a long task is finished, the desk light that turns off when every session is closed, the working time of the day on the dashboard.
+
+Gladys only watches: it never answers an agent nor approves anything. Only the kind of event, the session id, the tool name and the name of the project folder are kept: never your prompts, the answers of the agent, your code nor the commands it runs.
+
+## Prerequisites
+
+- Gladys 5.3.0 or later.
+- An agent with hooks: Claude Code (HTTP hooks), Codex CLI (hooks, or the older `notify` setting), Gemini CLI (hooks). Codex and Gemini run a command: `curl` must be installed (it is on Linux, macOS and Windows 10 or later).
+- The computer of the agent on the network of Gladys. From elsewhere: Gladys Plus (webhook) or a VPN.
+
+## Configuration
+
+1. Install the integration. It starts a second container, the **hook receiver**, which listens on a port of the Gladys computer chosen by Gladys: the configuration screen shows the full address, `http://<gladys>:<port>/`.
+2. Type a **token** of at least 16 characters (any secret of your choice) and save.
+3. Add the hooks to your agents (below), replacing `GLADYS:PORT` with the address shown and `TOKEN` with your token. `machine=laptop` names the computer: one device per agent and computer.
+4. Use the agent once, then open **Discovery** and add the device.
+
+| Field              | Use                                                                    |
+| ------------------ | ---------------------------------------------------------------------- |
+| Token              | The secret in the hook URLs (16 characters at least).                  |
+| Show project names | The folder the agent works in, in the states, widgets and scenes.      |
+| Language           | Feature names and scene texts. Automatic: the language of the widgets. |
+
+"Test the receiver" shows whether the receiver answers, its port, whether Gladys Plus is linked and the agents seen.
+
+### Claude Code
+
+In `~/.claude/settings.json` (every project) or `.claude/settings.json` (one project), HTTP hooks: Claude Code posts its event itself, nothing to install.
+
+```json
+{
+  "hooks": {
+    "SessionStart": [
+      {
+        "hooks": [
+          { "type": "http", "url": "http://GLADYS:PORT/claude/TOKEN?machine=laptop", "timeout": 5 }
+        ]
+      }
+    ],
+    "UserPromptSubmit": [
+      {
+        "hooks": [
+          { "type": "http", "url": "http://GLADYS:PORT/claude/TOKEN?machine=laptop", "timeout": 5 }
+        ]
+      }
+    ],
+    "PermissionRequest": [
+      {
+        "hooks": [
+          { "type": "http", "url": "http://GLADYS:PORT/claude/TOKEN?machine=laptop", "timeout": 5 }
+        ]
+      }
+    ],
+    "Notification": [
+      {
+        "hooks": [
+          { "type": "http", "url": "http://GLADYS:PORT/claude/TOKEN?machine=laptop", "timeout": 5 }
+        ]
+      }
+    ],
+    "PostToolUse": [
+      {
+        "hooks": [
+          { "type": "http", "url": "http://GLADYS:PORT/claude/TOKEN?machine=laptop", "timeout": 5 }
+        ]
+      }
+    ],
+    "Stop": [
+      {
+        "hooks": [
+          { "type": "http", "url": "http://GLADYS:PORT/claude/TOKEN?machine=laptop", "timeout": 5 }
+        ]
+      }
+    ],
+    "SessionEnd": [
+      {
+        "hooks": [
+          { "type": "http", "url": "http://GLADYS:PORT/claude/TOKEN?machine=laptop", "timeout": 5 }
+        ]
+      }
+    ]
+  }
+}
+```
+
+`PostToolUse` tells Gladys that you answered (the tool ran): without it, "waiting for you" stays on until the end of the task. To keep the token out of the file, put `http://GLADYS:PORT/claude?machine=laptop` as the URL, `"headers": { "Authorization": "Bearer $GLADYS_AGENTS_TOKEN" }` and `"allowedEnvVars": ["GLADYS_AGENTS_TOKEN"]`.
+
+### Codex CLI
+
+Codex hooks run a command that receives the event on its standard input. In `~/.codex/hooks.json`:
+
+```json
+{
+  "hooks": {
+    "SessionStart": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "curl -s -m 5 -H 'Content-Type: application/json' --data-binary @- 'http://GLADYS:PORT/codex/TOKEN?machine=laptop'",
+            "timeout": 10
+          }
+        ]
+      }
+    ],
+    "UserPromptSubmit": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "curl -s -m 5 -H 'Content-Type: application/json' --data-binary @- 'http://GLADYS:PORT/codex/TOKEN?machine=laptop'",
+            "timeout": 10
+          }
+        ]
+      }
+    ],
+    "PermissionRequest": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "curl -s -m 5 -H 'Content-Type: application/json' --data-binary @- 'http://GLADYS:PORT/codex/TOKEN?machine=laptop'",
+            "timeout": 10
+          }
+        ]
+      }
+    ],
+    "PostToolUse": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "curl -s -m 5 -H 'Content-Type: application/json' --data-binary @- 'http://GLADYS:PORT/codex/TOKEN?machine=laptop'",
+            "timeout": 10
+          }
+        ]
+      }
+    ],
+    "Stop": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "curl -s -m 5 -H 'Content-Type: application/json' --data-binary @- 'http://GLADYS:PORT/codex/TOKEN?machine=laptop'",
+            "timeout": 10
+          }
+        ]
+      }
+    ],
+    "SessionEnd": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "curl -s -m 2 -H 'Content-Type: application/json' --data-binary @- 'http://GLADYS:PORT/codex/TOKEN?machine=laptop'",
+            "timeout": 3
+          }
+        ]
+      }
+    ]
+  }
+}
+```
+
+The receiver always answers `{}`, which Codex accepts as the output of a hook. Codex asks you to trust new hooks (`/hooks`). Only the end of the tasks: the `notify` setting of `~/.codex/config.toml` is enough (Codex adds the event as the last argument, after `-d`):
+
+```toml
+notify = ["curl", "-s", "-m", "5", "-H", "Content-Type: application/json", "http://GLADYS:PORT/codex/TOKEN?machine=laptop", "-d"]
+```
+
+### Gemini CLI
+
+In `~/.gemini/settings.json` (the timeout is in milliseconds):
+
+```json
+{
+  "hooks": {
+    "SessionStart": [
+      {
+        "hooks": [
+          {
+            "name": "gladys",
+            "type": "command",
+            "command": "curl -s -m 5 -H 'Content-Type: application/json' --data-binary @- 'http://GLADYS:PORT/gemini/TOKEN?machine=laptop'",
+            "timeout": 6000
+          }
+        ]
+      }
+    ],
+    "BeforeAgent": [
+      {
+        "hooks": [
+          {
+            "name": "gladys",
+            "type": "command",
+            "command": "curl -s -m 5 -H 'Content-Type: application/json' --data-binary @- 'http://GLADYS:PORT/gemini/TOKEN?machine=laptop'",
+            "timeout": 6000
+          }
+        ]
+      }
+    ],
+    "Notification": [
+      {
+        "hooks": [
+          {
+            "name": "gladys",
+            "type": "command",
+            "command": "curl -s -m 5 -H 'Content-Type: application/json' --data-binary @- 'http://GLADYS:PORT/gemini/TOKEN?machine=laptop'",
+            "timeout": 6000
+          }
+        ]
+      }
+    ],
+    "AfterTool": [
+      {
+        "hooks": [
+          {
+            "name": "gladys",
+            "type": "command",
+            "command": "curl -s -m 5 -H 'Content-Type: application/json' --data-binary @- 'http://GLADYS:PORT/gemini/TOKEN?machine=laptop'",
+            "timeout": 6000
+          }
+        ]
+      }
+    ],
+    "AfterAgent": [
+      {
+        "hooks": [
+          {
+            "name": "gladys",
+            "type": "command",
+            "command": "curl -s -m 5 -H 'Content-Type: application/json' --data-binary @- 'http://GLADYS:PORT/gemini/TOKEN?machine=laptop'",
+            "timeout": 6000
+          }
+        ]
+      }
+    ],
+    "SessionEnd": [
+      {
+        "hooks": [
+          {
+            "name": "gladys",
+            "type": "command",
+            "command": "curl -s -m 5 -H 'Content-Type: application/json' --data-binary @- 'http://GLADYS:PORT/gemini/TOKEN?machine=laptop'",
+            "timeout": 6000
+          }
+        ]
+      }
+    ]
+  }
+}
+```
+
+### Other tools
+
+Any script, CI job or agent can post `{"event": "…"}` to `/generic/TOKEN`, with an optional `session`, `project` and `tool`:
+
+```bash
+curl -s -H 'Content-Type: application/json' -d '{"event": "working", "session": "build-42", "project": "site"}' 'http://GLADYS:PORT/generic/TOKEN?machine=ci'
+```
+
+| `event`      | Meaning                                   |
+| ------------ | ----------------------------------------- |
+| `start`      | A session opens.                          |
+| `working`    | A task starts.                            |
+| `permission` | The tool waits for a permission (`tool`). |
+| `waiting`    | The tool waits for an answer.             |
+| `done`       | The task is finished.                     |
+| `failed`     | The task stopped on an error.             |
+| `end`        | The session closes.                       |
+
+### Away from home
+
+The address of the receiver only works on the network of the house. With Gladys Plus, the bottom of the configuration screen shows the URL of the webhook "Hooks of the coding agents, from anywhere": use it instead, followed by `?agent=claude&machine=laptop` (`codex`, `gemini`, `generic`), without token: that URL is the secret, keep it private.
+
+## Usage
+
+### Devices
+
+One device per agent and computer ("Claude Code – laptop"):
+
+| Feature            | Value                                                       |
+| ------------------ | ----------------------------------------------------------- |
+| Status             | Working, Needs your permission: Bash, Idle… and the project |
+| Working            | Yes while a task runs                                       |
+| Waiting for you    | Yes while the agent waits for a permission or an answer     |
+| Open sessions      | Sessions opened and not closed                              |
+| Last task duration | In seconds                                                  |
+| Tasks today        | Tasks finished since midnight                               |
+| Working time today | In minutes                                                  |
+
+A session silent for 3 hours (a terminal closed abruptly) is dropped.
+
+### Dashboard widgets
+
+![Coding agents and Agents today widgets, generated illustration, not a screenshot](https://raw.githubusercontent.com/William-De71/gladys-coding-agents/main/docs/assets/widgets.en.png)
+
+- **Coding agents**: every agent, the most urgent first: what it waits for, the project, for how long. "Clear sessions" empties the sessions left open.
+- **Agents today**: tasks, working time, waits, average wait and the working minutes per hour, for every agent or the one chosen.
+
+### Scenes
+
+Triggers (filter by device, agent and reason or outcome):
+
+- **Coding agent: needs you**: a permission (with the tool) or an answer. Variables: agent, computer, project, reason, tool, summary.
+- **Coding agent: task finished**: done, error or interrupted, with its duration in seconds.
+- **Coding agent: session started** and **session ended**.
+
+Examples:
+
+- When Claude Code needs you → the desk lamp turns orange, and back to white when "Waiting for you" goes back to No.
+- When a task is finished and it lasted more than 5 minutes (condition on the device feature "Last task duration") → send `{{triggerEvent.data.summary}}` to your phone.
+- When the last session of the day is closed → turn off the screen plug.
+
+### Transport and privacy
+
+Local: the agents post to the receiver on your network, nothing goes through the Internet (except with the Gladys Plus webhook, relayed by Gladys Plus). The receiver drops everything but the event kind, the session id, the tool name and the project folder name before anything reaches Gladys; turn "Show project names" off to hide the projects too.
+
+## Troubleshooting
+
+- **No device in Discovery**: press "Test the receiver". Then send a test from the computer of the agent: `curl -s -d '{"event":"start"}' 'http://GLADYS:PORT/generic/TOKEN'` must print `{}`. 401: wrong token. 503: the token is not saved yet (16 characters at least). Nothing: a firewall between the computer and Gladys, or the wrong port.
+- **"Waiting for you" stays on**: add the `PostToolUse` hook (Claude Code, Codex) or `AfterTool` (Gemini). The "Clear sessions" button of the widget empties the sessions.
+- **Claude Code shows a hook error**: the receiver did not answer within the timeout; check the address. A refused hook never blocks the agent.
+- **No project name**: "Show project names" is off, or the agent sends no working directory.
+
+## Configuration settings
+
+These are the settings AI Coding Agents asks for in its configuration screen in Gladys.
+
+| Setting | Type | Required | Description |
+| --- | --- | --- | --- |
+| How it works | `section` | No | Your coding agents call a hook at each step (task started, permission asked, task finished). Point those hooks at Gladys: http{"://"}\{\{gladys_host\}\}:\{\{port:hooks\}\}/\<agent>/\<token>?machine=\<computer>, where \<agent> is claude, codex, gemini or generic. Each agent and computer becomes a device on the Discovery screen. Only the event, the session and the project folder name are kept: never your prompts, messages or code. |
+| Token | `secret` | Yes | A secret of your choice, at least 16 characters, that you put in the hook URLs. |
+| Claude Code | `section` | No | In ~/.claude/settings.json, add hooks of type "http" with the URL http{"://"}\{\{gladys_host\}\}:\{\{port:hooks\}\}/claude/\<token>?machine=\<computer> for SessionStart, UserPromptSubmit, PermissionRequest, Notification, PostToolUse, Stop and SessionEnd. The documentation gives the block to copy. |
+| Codex CLI, Gemini CLI and other tools | `section` | No | Their hooks run a command: curl -s -m 5 -H 'Content-Type: application/json' --data-binary @- http{"://"}\{\{gladys_host\}\}:\{\{port:hooks\}\}/codex/\<token> (or /gemini/). Any other tool can send \{"event": "working"\}, "waiting", "done"… to /generic/\<token>. See the documentation. |
+| Away from home | `section` | No | The address above only works on the network of the house. From elsewhere, use the Gladys Plus webhook URL shown at the bottom of this screen, followed by ?agent=claude&machine=\<computer> (no token: the URL is the secret), or a VPN. |
+| Options | `section` | No |  |
+| Show project names | `boolean` | No | The name of the folder the agent works in, in the states, widgets and scenes. Off: Gladys never shows it. |
+| Language of the texts | `select` | No | Feature names and the texts given to scenes. Automatic: the language of the last widget shown. |
+
+## How to install AI Coding Agents in Gladys
+
+1. In Gladys, open **Integrations**: AI Coding Agents appears in the catalog, next to the native integrations, with a community badge.
+2. Click **Install**. Gladys pulls the Docker image (`ghcr.io/william-de71/gladys-coding-agents:0.1.0`), starts it in a sandbox isolated from the core, and generates the integration's interface (devices, discovery and configuration).
+3. Open the **Configuration** screen of the integration, fill in the settings, and save.
+4. You can also install it directly from its repository URL: [https://github.com/William-De71/gladys-coding-agents](https://github.com/William-De71/gladys-coding-agents).
+
+AI Coding Agents requires Gladys `>=5.3.0`. The catalog inside Gladys is rebuilt every hour and cached for up to 30 minutes, so a new version becomes available at most 1h30 after its release.
+
+Not running Gladys yet? It is free and open source: [follow the installation guide](/docs/) to get started.
+
+## About external integrations
+
+AI Coding Agents is an **external integration**: a community integration packaged as a Docker container and published on GitHub, that Gladys installs in one click and runs in a sandbox isolated from its core. It is published and maintained by [William-De71](https://github.com/William-De71), not by the Gladys core team.
+
+- [Browse all integrations](/docs/integrations/), native and community
+- [Build and publish your own external integration](/docs/dev/external-integrations/)
+- [Source code on GitHub](https://github.com/William-De71/gladys-coding-agents) — [source of this documentation](https://github.com/William-De71/gladys-coding-agents/blob/HEAD/docs/en.md)
