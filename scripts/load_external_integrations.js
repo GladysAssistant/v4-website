@@ -449,11 +449,16 @@ const escapeJsx = (value) =>
 // Manifest values are written by the integration author too, so they get the
 // same treatment as the documentation below: a configuration description
 // containing `{{gladys_host}}` would otherwise reach the MDX compiler as a JSX
-// expression and fail the build. A bare URL would become a link, and an
-// example one such as `http://user:password@…` is not a valid URL, which fails
-// the build too: escaping its slashes keeps it as plain text.
+// expression and fail the build. A bare URL (`https://…` or `www.…`) would
+// become a link, and an example one such as `https://sqs.…` is not a valid URL,
+// which fails the build too. Escaping its slashes is not enough: GFM finds
+// these links in the text once the escapes are resolved. Writing `://` and
+// `www.` as MDX expressions splits the text around them, so no link is found
+// and the page still shows the same characters.
 const text = (value) =>
-  escapeJsx(oneLine(value)).replace(/:\/\//g, ":\\/\\/");
+  escapeJsx(oneLine(value))
+    .replace(/:\/\//g, '{"://"}')
+    .replace(/\b(www)\./gi, '$1{"."}');
 
 const cell = (value) => text(value).replace(/\|/g, "\\|");
 
