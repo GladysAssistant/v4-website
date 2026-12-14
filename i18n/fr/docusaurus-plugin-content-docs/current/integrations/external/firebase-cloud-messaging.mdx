@@ -1,0 +1,210 @@
+---
+title: "Intégration domotique Firebase Cloud Messaging, gratuite et open source"
+sidebar_label: "Firebase Cloud Messaging"
+description: "Notifications push vers vos applis via Firebase Cloud Messaging, depuis les scènes et Gladys. Gratuite, open source, installable en un clic."
+image: "https://integration-store-storage.gladysassistant.com/covers/guim31--gladys-firebase-messaging.png"
+keywords:
+  - "firebase cloud messaging"
+  - "domotique firebase cloud messaging"
+  - "gladys firebase cloud messaging"
+  - "firebase cloud messaging gladys assistant"
+  - "intégration externe"
+  - "domotique open source"
+custom_edit_url: null
+---
+
+{/* GENERATED FILE: built by `yarn load-external-integrations` from the
+integration store. Do not edit by hand, edit docs/fr.md in
+https://github.com/guim31/gladys-firebase-messaging instead. */}
+
+import ExternalIntegrationHeader from "@site/src/components/ExternalIntegrationHeader";
+
+<ExternalIntegrationHeader integration={{"name":"Firebase Cloud Messaging","description":"Notifications push vers vos applis via Firebase Cloud Messaging, depuis les scènes et Gladys.","owner":"guim31","owner_avatar_url":"https://avatars.githubusercontent.com/u/33096540?v=4","repo_url":"https://github.com/guim31/gladys-firebase-messaging","cover_url":"https://integration-store-storage.gladysassistant.com/covers/guim31--gladys-firebase-messaging.png","type":"communication","version":"1.0.0","gladys_version":">=5.2.0","stars":0,"pushed_at":"2026-12-13T22:19:08Z"}} />
+
+Envoyez des notifications push depuis Gladys vers **vos propres applis** (une
+appli compagnon personnelle, une appli maison écrite en Flutter, React Native,
+Kotlin ou Swift, une appli web) via Firebase Cloud Messaging (FCM), avec l'API
+officielle HTTP v1 de Google. Une scène envoie une notification (titre, texte,
+image, données pour l'appli, priorité) à un téléphone ou à un topic, et Gladys
+peut aussi vous envoyer ses propres messages par ce biais.
+
+> **Développée sans le matériel : vos retours sont les bienvenus.** Cette
+> intégration a été testée contre les vrais serveurs de Google (compte de
+> service inconnu, jeton invalide) mais sans vrai projet Firebase ni
+> téléphone : l'envoi réussi a été testé contre un FCM simulé, construit
+> d'après la documentation de Google. Si quelque chose ne marche pas comme
+> décrit, dites-le sur le [forum Gladys](https://community.gladysassistant.com)
+> ou dans les [issues](https://github.com/guim31/gladys-firebase-messaging/issues).
+
+## Ce qu'il faut
+
+- Gladys Assistant 5.2.0 ou plus récent, avec un accès à Internet.
+- Un **projet Firebase** avec une appli qui reçoit les messages FCM : l'appli
+  obtient un **jeton d'enregistrement** du SDK Firebase (`getToken()`), ou
+  s'abonne à un **topic**. Cette intégration ne fournit pas l'appli.
+- Une **clé de compte de service** de ce projet : dans la
+  [console Firebase](https://console.firebase.google.com/), **Paramètres du
+  projet → Comptes de service → Générer une nouvelle clé privée**. Un fichier
+  JSON est téléchargé. L'**API Firebase Cloud Messaging (V1)** doit être
+  activée dans le projet (elle l'est par défaut dans les nouveaux projets ;
+  voir **Paramètres du projet → Cloud Messaging**).
+
+## Installation
+
+Installez l'intégration depuis **Intégrations → Installer depuis GitHub** avec
+l'adresse `https://github.com/guim31/gladys-firebase-messaging`, puis
+remplissez sa configuration :
+
+| Champ                    | Quoi saisir                                                                                                                                                                               |
+| ------------------------ | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Compte de service (JSON) | Tout le contenu du fichier téléchargé (ouvrez-le dans un éditeur de texte, copiez tout, collez).                                                                                          |
+| Destinataires            | Des noms courts pour vos jetons et topics : `Téléphone = dXk…:APA91b…; Famille = /topics/famille`. 20 au plus ; une entrée illisible est ignorée, le widget et la vérification le disent. |
+| Priorité par défaut      | Normale, ou Haute : Haute réveille un téléphone en économie d'énergie, gardez-la pour l'urgent.                                                                                           |
+| Plafond quotidien        | Le maximum de notifications envoyées sur 24 heures (100 par défaut) : protège d'une scène qui boucle.                                                                                     |
+| Langue                   | Langue du titre des messages de Gladys, de la note sur les images et des erreurs des déclencheurs.                                                                                        |
+
+Le champ supprime les retours à la ligne du JSON : ce n'est pas grave, le
+fichier reste lisible. Dès l'enregistrement de la configuration, l'intégration
+demande un jeton d'accès à Google : le statut de l'intégration passe au rouge,
+avec la raison, si Google refuse la clé.
+
+Appuyez ensuite sur **Vérifier la clé et les destinataires** : l'intégration
+demande un jeton à Google, puis teste chaque destinataire de la liste à blanc
+(FCM valide le message, personne n'est notifié, rien n'est compté). La réponse
+liste chaque destinataire : `OK`, ou la raison de l'échec (un jeton plus
+enregistré, un jeton d'un autre projet).
+
+### Côté appli
+
+Dans votre appli, affichez la notification (le système s'en charge quand
+l'appli est en arrière-plan) et lisez les données :
+
+- `notification.title`, `notification.body`, `notification.image` ;
+- `data` : les paires clé/valeur de la scène, toutes en texte ; un message de
+  Gladys porte `source = gladys`.
+
+Un message avec des données mais sans titre ni texte est un **message de
+données silencieux** : le code de votre appli le reçoit, rien n'est affiché. Sur iOS, il part comme une notification d'arrière-plan : iOS réveille l'appli si ses notifications d'arrière-plan sont actives, et peut le retarder quand la batterie est faible.
+
+## Ce que Gladys envoie
+
+- **Vos messages Gladys** (les messages de vos scènes, les réponses de Gladys,
+  ses messages système) : seulement si vous remplissez **Mon destinataire**
+  dans votre profil Gladys, sous le bloc Firebase de « Mon compte » : un nom de
+  la liste des destinataires, ou le jeton de votre appli. Une priorité peut
+  aussi être choisie. Le message s'affiche avec le titre « Gladys », son
+  Markdown converti en texte simple ; au-delà de 4 Ko il est coupé avec « … »,
+  et une image de caméra est remplacée par une courte note (FCM ne prend que
+  l'adresse d'une image).
+- **Les notifications de l'action de scène.**
+
+## Tableau de bord
+
+Le widget **Firebase Cloud Messaging** indique si Google accepte la clé (ou
+quel réglage manque), les notifications envoyées sur les dernières 24 heures
+face au plafond quotidien, l'heure de la dernière, le dernier échec (un jeton
+mort est nommé : « Jeton plus valide: Téléphone »), et un bouton **Vérifier** qui
+lance la vérification à blanc ci-dessus. La ligne d'échec et le bouton peuvent
+chacun être masqués dans les réglages du widget.
+
+## Scènes
+
+### Déclencheurs
+
+- **Notification Firebase non envoyée** : une notification d'une scène ou de
+  Gladys n'a pas pu être envoyée. Filtres : la raison (configuration
+  incomplète, compte de service refusé, jeton plus enregistré, destinataire
+  refusé, message refusé, plafond quotidien atteint, trop de messages pour FCM,
+  Google indisponible, pas de réponse de FCM) et qui l'a envoyée. Variables :
+  `reason`, `origin`, `recipient`, `error`. Au plus une fois par raison toutes
+  les 15 minutes, pour qu'une scène qui y répond ne boucle pas.
+- **Plafond quotidien Firebase atteint** : les notifications des dernières
+  24 heures ont atteint le plafond de la configuration. Une fois, jusqu'à ce
+  que le compte redescende. Variable : `limit`.
+
+### Actions
+
+**Envoyer une notification Firebase** : le destinataire (un nom de la liste,
+un jeton, ou `/topics/nom`), le titre, le texte, une image (adresse
+`https://`, affichée seulement avec un titre ou un texte), des données pour l'appli (`porte=garage; etat=ouvert`, ou un objet
+JSON) et la priorité (vide : celle de la configuration). Les variables de la
+scène sont acceptées. Un échec s'affiche en rouge avec la raison ; seule cette action échoue, la suite de la scène continue.
+
+### Idées de scènes
+
+- Quand on sonne, envoyer « Quelqu'un à la porte » avec la priorité Haute.
+- La nuit, envoyer un message de données silencieux `ecran=off` à la tablette
+  murale : votre appli éteint son écran.
+- Avec **Notification Firebase non envoyée** et la raison « jeton plus
+  enregistré », vous envoyer un message Gladys par un autre canal : l'appli a
+  été réinstallée et son nouveau jeton doit être recopié.
+
+## Dépannage
+
+- **« Google refuse le compte de service »** : la clé a été supprimée dans la
+  console, ou le compte de service a été retiré. Générez une nouvelle clé et
+  collez-la.
+- **« L'horloge de la machine Gladys est fausse »** : Google refuse une requête
+  signée décalée de plus de quelques minutes. Remettez la machine à l'heure
+  (NTP).
+- **« L'API Firebase Cloud Messaging est désactivée »** : activez **Firebase
+  Cloud Messaging API** dans la console Google Cloud du projet.
+- **« Le jeton de … n'est plus enregistré »** : l'appli a été désinstallée,
+  réinstallée ou ses données effacées ; son jeton a changé. Recopiez le nouveau
+  jeton de l'appli dans la liste des destinataires.
+- **« Le jeton de … appartient à un autre projet Firebase »** : le compte de
+  service et l'appli ne sont pas dans le même projet.
+- **Envoyé, mais rien ne s'affiche sur le téléphone** : quand l'appli est au
+  premier plan, le système n'affiche pas la notification : c'est à votre appli
+  de le faire. Vérifiez que l'appli demande l'autorisation des notifications
+  (Android 13+, iOS).
+- **« Pas de réponse de FCM »** : la requête est partie mais aucune réponse
+  n'est revenue. La notification est peut-être arrivée : elle n'est pas
+  renvoyée.
+
+## Limites
+
+- Les notifications passent par les serveurs de Google : il faut Internet, et
+  elles ne sont pas chiffrées de bout en bout. N'y mettez pas de secrets.
+- 4 Ko de titre, texte et données au plus par message ; l'image doit être une
+  adresse publique. FCM est gratuit ; Google limite un même appareil à environ
+  240 messages par minute et un projet à 600 000 par minute, et baisse la
+  priorité Haute des applis qui envoient beaucoup de messages prioritaires
+  jamais affichés (Android).
+- Un destinataire par notification (un topic touche tous ses abonnés) ; les
+  conditions sur les topics ne sont pas proposées.
+- Envoi seulement : l'appli ne peut pas répondre à Gladys par cette
+  intégration.
+- Sans lien avec Google. Firebase est une marque de Google LLC.
+
+## Paramètres de configuration
+
+Voici les paramètres demandés par Firebase Cloud Messaging dans son écran de configuration dans Gladys.
+
+| Paramètre | Type | Obligatoire | Description |
+| --- | --- | --- | --- |
+| Connecter Firebase | `section` | Non | Dans la console Firebase du projet de votre appli : Paramètres du projet → Comptes de service → Générer une nouvelle clé privée. Collez le fichier JSON entier ci-dessous, puis listez les jetons ou topics à notifier. |
+| Compte de service (JSON) | `secret` | Oui | Tout le contenu du fichier téléchargé. Conservé par Gladys, jamais écrit dans les journaux. |
+| Destinataires | `string` | Non | Nom = jeton d'enregistrement, ou Nom = /topics/topic, séparés par des points-virgules, par ex. « Téléphone = dXk…; Famille = /topics/famille ». 20 au plus. |
+| Priorité par défaut | `select` | Non | Haute réveille un téléphone en économie d'énergie ; Android la baisse pour les applis qui en envoient trop sans affichage. |
+| Plafond quotidien (notifications sur 24 h) | `number` | Non | Au-delà, rien n'est envoyé jusqu'à ce que la plus ancienne notification ait 24 h. Protège les téléphones d'une scène qui boucle. |
+| Langue des textes de l'intégration | `select` | Non | Pour le titre des messages de Gladys, la note d'image et les erreurs transmises aux déclencheurs. |
+
+## Comment installer Firebase Cloud Messaging dans Gladys
+
+1. Dans Gladys, ouvrez **Intégrations** : Firebase Cloud Messaging apparaît dans le catalogue, aux côtés des intégrations natives, avec un badge communautaire.
+2. Cliquez sur **Installer**. Gladys télécharge l'image Docker (`ghcr.io/guim31/gladys-firebase-messaging:1.0.0`), la démarre dans un bac à sable isolé du cœur, et génère l'interface de l'intégration (appareils, découverte et configuration).
+3. Ouvrez l'écran **Configuration** de l'intégration, remplissez les paramètres, puis enregistrez.
+4. Vous pouvez aussi l'installer directement depuis l'URL de son dépôt : [https://github.com/guim31/gladys-firebase-messaging](https://github.com/guim31/gladys-firebase-messaging).
+
+Firebase Cloud Messaging nécessite Gladys `>=5.2.0`. Le catalogue dans Gladys est reconstruit toutes les heures puis mis en cache jusqu'à 30 minutes : une nouvelle version est donc disponible au plus tard 1 h 30 après sa sortie.
+
+Vous n'utilisez pas encore Gladys ? C'est gratuit et open source : [suivez le guide d'installation](/fr/docs/) pour démarrer.
+
+## À propos des intégrations externes
+
+Firebase Cloud Messaging est une **intégration externe** : une intégration communautaire empaquetée dans un conteneur Docker et publiée sur GitHub, que Gladys installe en un clic et exécute dans un bac à sable isolé de son cœur. Elle est publiée et maintenue par [guim31](https://github.com/guim31), et non par l'équipe cœur de Gladys.
+
+- [Parcourir toutes les intégrations](/fr/docs/integrations/), natives et communautaires
+- [Créer et publier votre propre intégration externe](/fr/docs/dev/external-integrations/)
+- [Code source sur GitHub](https://github.com/guim31/gladys-firebase-messaging) — [source de cette documentation](https://github.com/guim31/gladys-firebase-messaging/blob/HEAD/docs/fr.md)

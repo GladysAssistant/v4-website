@@ -1,0 +1,156 @@
+---
+title: "Intégration domotique Madrid Bus Departures, gratuite et open source"
+sidebar_label: "Madrid Bus Departures"
+description: "Non officiel. Prochains bus à vos arrêts de Madrid (MobilityLabs, Powered by EMT de Madrid). Gratuite, open source, installable en un clic."
+image: "https://integration-store-storage.gladysassistant.com/covers/LM1LC3N7--gladys-madrid-bus.png"
+keywords:
+  - "madrid bus departures"
+  - "domotique madrid bus departures"
+  - "gladys madrid bus departures"
+  - "madrid bus departures gladys assistant"
+  - "intégration externe"
+  - "domotique open source"
+custom_edit_url: null
+---
+
+{/* GENERATED FILE: built by `yarn load-external-integrations` from the
+integration store. Do not edit by hand, edit docs/fr.md in
+https://github.com/LM1LC3N7/gladys-madrid-bus instead. */}
+
+import ExternalIntegrationHeader from "@site/src/components/ExternalIntegrationHeader";
+
+<ExternalIntegrationHeader integration={{"name":"Madrid Bus Departures","description":"Non officiel. Prochains bus à vos arrêts de Madrid (MobilityLabs, Powered by EMT de Madrid).","owner":"LM1LC3N7","owner_avatar_url":"https://avatars.githubusercontent.com/u/14235706?v=4","repo_url":"https://github.com/LM1LC3N7/gladys-madrid-bus","cover_url":"https://integration-store-storage.gladysassistant.com/covers/LM1LC3N7--gladys-madrid-bus.png","type":"device","version":"0.1.2","gladys_version":">=5.3.0","stars":0,"pushed_at":"2026-12-11T04:12:52Z"}} />
+
+Intégration non officielle, sans lien avec EMT Madrid. **Powered by EMT de Madrid** (source des données : EMT Madrid
+MobilityLabs, https://mobilitylabs.emtmadrid.es/ ; EMT Madrid : https://www.emtmadrid.es/).
+
+Elle affiche les prochains bus à quatre arrêts de bus de Madrid au plus, lus par l'API officielle MobilityLabs : le
+prochain bus et le suivant avec leur heure, le nombre de bus attendus dans les 30 minutes (MobilityLabs estime au plus les deux prochains bus de chaque ligne :
+le compteur ne dépasse donc pas deux par ligne), et un résumé par ligne.
+
+Cette intégration n'a **jamais été testée avec de vrais identifiants** : les réponses de MobilityLabs ont été
+simulées d'après sa documentation officielle (apidocs.emtmadrid.es) et d'après les réponses que l'API donne sans
+compte.
+
+## Ce qu'il faut
+
+1. Un compte gratuit sur le portail MobilityLabs (https://mobilitylabs.emtmadrid.es/).
+2. Une application enregistrée dans ce compte (gratuit) : le portail donne son **identifiant client**
+   (`X-ClientId`) et sa **passKey**. L'intégration se connecte avec ces deux valeurs seulement (la connexion
+   « protected » de MobilityLabs) : l'e-mail et le mot de passe du compte ne sont ni demandés ni utilisés.
+
+Lisez les conditions d'utilisation de MobilityLabs (https://mobilitylabs.emtmadrid.es/sip/terms-of-use) :
+l'identifiant est personnel, et l'EMT peut le bloquer en cas d'usage abusif.
+
+## Configuration
+
+- **Identifiant client** et **passKey** : les deux valeurs de votre application. La passKey est gardée par Gladys
+  dans sa base, pas réaffichée et envoyée seulement à MobilityLabs. Aucune des deux n'est écrite dans les journaux,
+  le statut ou `/data`.
+- **Langue** : des noms d'appareils et des textes (les noms d'arrêts et destinations restent en espagnol, comme
+  l'API les donne).
+- **Intervalle de lecture** : 30 à 600 secondes (60 par défaut). MobilityLabs ne publie pas de fréquence de mise à
+  jour de ses estimations ; 30 secondes est l'intervalle le plus court permis.
+- **Budget quotidien** : 500 à 100 000 requêtes par jour de Madrid (10 000 par défaut). MobilityLabs accorde
+  250 000 appels par jour à une application enregistrée. Chaque arrêt coûte une requête par lecture ; une connexion
+  une de plus. Quand les arrêts et l'intervalle ne tiendraient pas dans 90 % du budget, l'intervalle est allongé, et
+  le statut le dit.
+- **Arrêts de bus 1 à 4** : le numéro d'arrêt affiché sur le poteau (ex. 62), un nom facultatif, et au besoin les
+  lignes à garder (ex. `27, N26`).
+
+## Appareils
+
+Un appareil par arrêt, en lecture seule, nommé d'après l'arrêt (ou le nom saisi) :
+
+- **Prochain bus** et **Bus suivant** (textes) : « 27 → PLAZA CASTILLA dans 4 min (21:51) ». Un bus au-delà de
+  l'horizon des estimations s'affiche « dans plus de 45 min » (90 pour les lignes de nuit, dont le nom commence
+  par N).
+- **Bus attendus (30 min)** (compteur) : pour les scènes.
+- **Passages** (texte) : l'heure de lecture, puis les minutes par ligne et destination.
+
+Ajoutez les appareils depuis l'onglet **Découverte** de l'intégration.
+
+## Comment elle lit
+
+- Une requête à la fois, à 1 s d'écart au moins ; une requête par arrêt et par lecture.
+- Le jeton d'accès donné par la connexion reste en mémoire seulement. Il est renouvelé 30 s avant la fin que
+  MobilityLabs a donnée (chaque appel la repousse). Un jeton refusé (HTTP 401, code 80) est renouvelé une fois dans
+  la lecture ; un jeton de la même lecture de nouveau refusé met les lectures en pause (ce n'est pas un refus de vos
+  identifiants).
+- Des identifiants refusés (la connexion a répondu le code 84 quand il a été observé en direct avec un identifiant
+  client inconnu ; la documentation officielle ne liste aucun code d'erreur pour la connexion) ne sont plus envoyés tant que vous ne les changez pas,
+  ou que le bouton **Voir la dernière lecture / réessayer la connexion** ne réussit pas (une connexion, 30 s au
+  moins après la précédente). Après un redémarrage, le refus est reconnu par deux empreintes salées de 8 bits
+  gardées dans `/data`, pas par les identifiants eux-mêmes. Tout autre code d'erreur de la connexion n'est pas un
+  refus : il met les lectures en pause, avec des pauses qui doublent (jusqu'à 6 heures).
+- Un jeton neuf que les arrivées refusent encore met les lectures en pause, et les pauses doublent ; seule une
+  lecture réussie des arrivées les remet au plus court. Une connexion seule ne le fait jamais.
+- HTTP 429 : une pause de 2 minutes, doublée à chaque nouveau 429, jusqu'à 6 heures, plus longue si `Retry-After`
+  le demande. Erreurs du serveur et réponses inattendues : 1 minute, doublée, jusqu'à 6 heures. La pause est
+  gardée dans `/data`.
+- Quand le compteur quotidien que MobilityLabs donne à la connexion est atteint, les lectures s'arrêtent jusqu'à
+  0 h 05, heure de Madrid (une heure au moins).
+- Un redémarrage, une reconnexion ou l'enregistrement d'une configuration inchangée ne lit pas plus tôt que
+  l'intervalle.
+- Une réponse n'est utilisée que si sa `Date` est à moins de 5 minutes de l'horloge de la machine de Gladys et son
+  heure propre à moins de 3 minutes de sa `Date` ; sinon rien n'est publié et le statut dit pourquoi.
+- Un arrêt vide est publié « aucun bus attendu » seulement une fois que MobilityLabs a nommé l'arrêt (un numéro
+  mal saisi ne publie rien). Un arrêt qui reçoit un code d'erreur est redemandé après 30 minutes (deux arrêts qui reçoivent un code d'erreur
+  avec le même jeton font jeter ce jeton, et la lecture suivante se reconnecte).
+- Une réponse dont un passage est illisible ne publie rien de neuf (le statut le dit) : un bus qui peut être le
+  prochain manquerait.
+
+## Statut et bouton
+
+Le statut de l'intégration dit, par arrêt, la dernière lecture et l'échec éventuel, les requêtes du jour, la pause
+en cours et la prochaine lecture. Le bouton montre la même chose, et réessaie une fois des identifiants refusés.
+
+EMT Madrid et son logo sont des marques d'Empresa Municipal de Transportes de Madrid, S.A. Cette intégration est non officielle, sans lien avec Empresa Municipal de Transportes de Madrid, S.A. ni approuvée par Empresa Municipal de Transportes de Madrid, S.A.
+
+## Paramètres de configuration
+
+Voici les paramètres demandés par Madrid Bus Departures dans son écran de configuration dans Gladys.
+
+| Paramètre | Type | Obligatoire | Description |
+| --- | --- | --- | --- |
+| Bus de Madrid | `section` | Non | Non officiel, sans lien avec EMT Madrid. Powered by EMT de Madrid (source des données : EMT Madrid MobilityLabs). Les prochains bus à quatre arrêts au plus, lus par l'API MobilityLabs. Il faut un compte MobilityLabs gratuit et une application enregistrée dedans : l'intégration se connecte avec l'identifiant client et la passKey de cette application (l'e-mail et le mot de passe du compte ne sont jamais demandés). L'intégration compte ses requêtes et reste dans le budget quotidien ci-dessous. |
+| Identifiant client (X-ClientId) | `string` | Non | L’identifiant client de votre application enregistrée sur MobilityLabs, envoyé seulement à MobilityLabs, jamais affiché dans le statut ni les journaux. |
+| passKey de l’application | `secret` | Non | La passKey de la même application, gardée par Gladys dans sa base, jamais réaffichée, envoyée seulement à MobilityLabs. |
+| Langue des textes | `select` | Non | La langue des noms d’appareils et des textes de passage (les noms d’arrêts et destinations restent en espagnol). |
+| Intervalle de lecture (s) | `number` | Non | Fréquence de lecture des passages, en secondes (30 à 600). Allongée quand le budget quotidien ne la tiendrait pas. |
+| Budget quotidien (requêtes) | `number` | Non | Requêtes par jour de Madrid au plus (500 à 100000 ; MobilityLabs accorde 250000 par jour à une application enregistrée). Chaque arrêt coûte une requête par lecture ; une connexion une de plus. |
+| Arrêt de bus 1 | `section` | Non | Le numéro de l’arrêt, affiché sur le poteau de l’arrêt et dans l’application de l’EMT (chiffres, ex. 62). |
+| Nom (facultatif) | `string` | Non |  |
+| Numéro d’arrêt | `string` | Non |  |
+| Lignes (facultatif) | `string` | Non | Seulement ces lignes, séparées par des virgules (ex. 27, N26). Vide : toutes les lignes. |
+| Arrêt de bus 2 | `section` | Non |  |
+| Nom (facultatif) | `string` | Non |  |
+| Numéro d’arrêt | `string` | Non |  |
+| Lignes (facultatif) | `string` | Non | Seulement ces lignes, séparées par des virgules (ex. 27, N26). Vide : toutes les lignes. |
+| Arrêt de bus 3 | `section` | Non |  |
+| Nom (facultatif) | `string` | Non |  |
+| Numéro d’arrêt | `string` | Non |  |
+| Lignes (facultatif) | `string` | Non | Seulement ces lignes, séparées par des virgules (ex. 27, N26). Vide : toutes les lignes. |
+| Arrêt de bus 4 | `section` | Non |  |
+| Nom (facultatif) | `string` | Non |  |
+| Numéro d’arrêt | `string` | Non |  |
+| Lignes (facultatif) | `string` | Non | Seulement ces lignes, séparées par des virgules (ex. 27, N26). Vide : toutes les lignes. |
+
+## Comment installer Madrid Bus Departures dans Gladys
+
+1. Dans Gladys, ouvrez **Intégrations** : Madrid Bus Departures apparaît dans le catalogue, aux côtés des intégrations natives, avec un badge communautaire.
+2. Cliquez sur **Installer**. Gladys télécharge l'image Docker (`ghcr.io/lm1lc3n7/gladys-madrid-bus:0.1.2`), la démarre dans un bac à sable isolé du cœur, et génère l'interface de l'intégration (appareils, découverte et configuration).
+3. Ouvrez l'écran **Configuration** de l'intégration, remplissez les paramètres, puis enregistrez.
+4. Vous pouvez aussi l'installer directement depuis l'URL de son dépôt : [https://github.com/LM1LC3N7/gladys-madrid-bus](https://github.com/LM1LC3N7/gladys-madrid-bus).
+
+Madrid Bus Departures nécessite Gladys `>=5.3.0`. Le catalogue dans Gladys est reconstruit toutes les heures puis mis en cache jusqu'à 30 minutes : une nouvelle version est donc disponible au plus tard 1 h 30 après sa sortie.
+
+Vous n'utilisez pas encore Gladys ? C'est gratuit et open source : [suivez le guide d'installation](/fr/docs/) pour démarrer.
+
+## À propos des intégrations externes
+
+Madrid Bus Departures est une **intégration externe** : une intégration communautaire empaquetée dans un conteneur Docker et publiée sur GitHub, que Gladys installe en un clic et exécute dans un bac à sable isolé de son cœur. Elle est publiée et maintenue par [LM1LC3N7](https://github.com/LM1LC3N7), et non par l'équipe cœur de Gladys.
+
+- [Parcourir toutes les intégrations](/fr/docs/integrations/), natives et communautaires
+- [Créer et publier votre propre intégration externe](/fr/docs/dev/external-integrations/)
+- [Code source sur GitHub](https://github.com/LM1LC3N7/gladys-madrid-bus) — [source de cette documentation](https://github.com/LM1LC3N7/gladys-madrid-bus/blob/HEAD/docs/fr.md)

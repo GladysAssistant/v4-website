@@ -1,0 +1,120 @@
+---
+title: "Intégration domotique OpenSnow / Bergfex, gratuite et open source"
+sidebar_label: "OpenSnow / Bergfex"
+description: "Enneigement, neige fraîche et remontées ouvertes des stations de ski, via bergfex et OpenSnow. Gratuite, open source, installable en un clic."
+image: "https://integration-store-storage.gladysassistant.com/covers/prohand--gladys-opensnow-bergfex.png"
+keywords:
+  - "opensnow / bergfex"
+  - "domotique opensnow / bergfex"
+  - "gladys opensnow / bergfex"
+  - "opensnow / bergfex gladys assistant"
+  - "intégration externe"
+  - "domotique open source"
+custom_edit_url: null
+---
+
+{/* GENERATED FILE: built by `yarn load-external-integrations` from the
+integration store. Do not edit by hand, edit docs/fr.md in
+https://github.com/prohand/gladys-opensnow-bergfex instead. */}
+
+import ExternalIntegrationHeader from "@site/src/components/ExternalIntegrationHeader";
+
+<ExternalIntegrationHeader integration={{"name":"OpenSnow / Bergfex","description":"Enneigement, neige fraîche et remontées ouvertes des stations de ski, via bergfex et OpenSnow.","owner":"prohand","owner_avatar_url":"https://avatars.githubusercontent.com/u/20227162?v=4","repo_url":"https://github.com/prohand/gladys-opensnow-bergfex","cover_url":"https://integration-store-storage.gladysassistant.com/covers/prohand--gladys-opensnow-bergfex.png","type":"device","version":"1.1.0","gladys_version":">=5.1.0","stars":0,"pushed_at":"2026-12-07T09:37:19Z"}} />
+
+L'enneigement des stations de ski dans Gladys : hauteur de neige au sommet et en bas des pistes, neige fraîche des dernières 24 heures, remontées et pistes ouvertes, état de la neige et risque d'avalanche. Les bulletins viennent de [bergfex](https://www.bergfex.fr) (Alpes et Europe centrale, sans compte) et de l'[API OpenSnow](https://opensnow.com/api/) (monde entier, clé d'API réservée aux partenaires d'OpenSnow).
+
+## Installation
+
+1. Dans Gladys, ouvrez **Intégrations**, puis le store des intégrations externes.
+2. Cherchez **OpenSnow / Bergfex** et cliquez sur **Installer**.
+3. Attendez le démarrage du conteneur : l'intégration apparaît dans la liste.
+
+## Configuration
+
+Ouvrez l'onglet **Configuration** de l'intégration :
+
+- **Stations bergfex** : les stations à suivre sur bergfex, séparées par des virgules. Ouvrez la page de la station sur [bergfex](https://www.bergfex.fr/schneebericht/) et copiez son adresse (`https://www.bergfex.com/les-saisies/schneebericht/`) ou seulement le chemin après le domaine (`les-saisies`). Les adresses des autres sites bergfex (`bergfex.fr`, `bergfex.at`…) fonctionnent aussi.
+- **Clé d'API OpenSnow** (facultative) : la clé qu'OpenSnow fournit à ses partenaires commerciaux. Sans elle, les stations OpenSnow sont ignorées.
+- **Stations OpenSnow** : identifiants OpenSnow (`alta`) ou numéros, séparés par des virgules.
+- **Intervalle de rafraîchissement** : minutes entre deux lectures des bulletins, de 15 à 1440 (30 par défaut). Les stations publient leur bulletin une ou deux fois par jour.
+
+Enregistrez, puis cliquez sur **Vérifier les stations** : l'intégration lit toutes les stations tout de suite et indique, pour chacune, si son bulletin a pu être lu.
+
+> bergfex n'a pas d'API publique : comme l'intégration Home Assistant, celle-ci lit les pages publiques des stations. bergfex protège son site contre les robots (Cloudflare) et peut refuser certaines requêtes ; l'intégration le signale (« refusé par la source ») et ne cherche jamais à contourner la protection.
+
+## Appareils
+
+Allez dans **Découverte** : chaque station apparaît comme un appareil ; ajoutez celles qui vous intéressent. Chaque appareil a ces fonctionnalités :
+
+| Fonctionnalité               | Unité | Source   |
+| ---------------------------- | ----- | -------- |
+| État (open, closed)          | texte | les deux |
+| Hauteur de neige (sommet)    | cm    | les deux |
+| Hauteur de neige (vallée)    | cm    | les deux |
+| Neige fraîche (24 h)         | cm    | les deux |
+| Remontées ouvertes           | -     | les deux |
+| État de la neige             | texte | les deux |
+| Pistes ouvertes              | km    | bergfex  |
+| Niveau de risque d'avalanche | 1-5   | bergfex  |
+| Pistes ouvertes (nombre)     | -     | OpenSnow |
+
+Une valeur que la station ne publie pas reste vide (jamais mise à zéro). Avec OpenSnow, les hauteurs au sommet et en vallée sont le haut et le bas de la fourchette d'enneigement, ou l'enneigement de base sans fourchette.
+
+## Scènes et tableaux de bord
+
+**Déclencheurs de scène** (dans l'éditeur de scènes, sous l'intégration) :
+
+- **Neige fraîche dans une station** : un bulletin annonce de la neige fraîche. Variables : nom de la station, neige fraîche, hauteurs au sommet et en vallée.
+- **Station ouverte ou fermée** : filtre sur le nouvel état. Variables : nom de la station, remontées ouvertes.
+- **Nouveau bulletin d'enneigement** : une station a publié un nouveau bulletin. Variables : nom, état, hauteurs, neige fraîche, remontées ouvertes.
+- **Bulletin indisponible** : le bulletin ne peut plus être lu (refusé, station introuvable, clé d'API refusée, source injoignable, aucun bulletin). Se déclenche une fois, jusqu'à ce que la source réponde de nouveau.
+
+Chaque déclencheur peut être limité à une station. Les événements sont calculés par les rafraîchissements programmés : un redémarrage de l'intégration ne rejoue rien.
+
+**Actions de scène** :
+
+- **Lire un bulletin d'enneigement** : lit une station tout de suite et transmet ses valeurs aux actions suivantes de la scène (bulletin lu, nom, état, hauteurs, neige fraîche, remontées ouvertes, état de la neige).
+- **Actualiser les bulletins d'enneigement** : lit toutes les stations tout de suite (sorties : stations lues, stations en échec).
+
+Ces actions ne déclenchent jamais elles-mêmes un déclencheur ; c'est le rafraîchissement programmé suivant qui le fait.
+
+**Widget de tableau de bord** **Bulletin d'enneigement** : choisissez une station dans ses réglages (sinon la première). Il affiche les hauteurs au sommet et en vallée, la neige fraîche et les remontées ouvertes, puis l'état, l'état de la neige, les pistes ouvertes, le risque d'avalanche et l'heure du bulletin, avec un bouton **Actualiser** et un lien vers la page de la station.
+
+## Pays
+
+bergfex couvre l'Autriche, l'Allemagne, la Suisse, l'Italie, la France, la Slovénie, la Tchéquie, la Pologne et la Slovaquie ; OpenSnow surtout l'Amérique du Nord, avec des stations dans le monde entier.
+
+## Aide
+
+Une question ou un problème ? Demandez sur le [forum de la communauté Gladys](https://community.gladysassistant.com) ou ouvrez une issue sur le [dépôt GitHub](https://github.com/prohand/gladys-opensnow-bergfex/issues).
+
+## Paramètres de configuration
+
+Voici les paramètres demandés par OpenSnow / Bergfex dans son écran de configuration dans Gladys.
+
+| Paramètre | Type | Obligatoire | Description |
+| --- | --- | --- | --- |
+| Stations à suivre | `section` | Non | Chaque station devient un appareil avec son enneigement, sa neige fraîche et ses remontées ouvertes. bergfex couvre les Alpes et l'Europe centrale sans compte ; OpenSnow demande une clé d'API, réservée à ses partenaires. |
+| Stations bergfex | `string` | Non | Chemins ou adresses des pages des stations sur bergfex.com, séparés par des virgules. |
+| Clé d'API OpenSnow | `secret` | Non | Facultative. Fournie par OpenSnow à ses partenaires commerciaux. |
+| Stations OpenSnow | `string` | Non | Identifiants OpenSnow (slug ou numéro), séparés par des virgules (lus seulement avec une clé d'API). |
+| Intervalle de rafraîchissement (min) | `number` | Non | Minutes entre deux lectures des bulletins d'enneigement (15 à 1440). |
+
+## Comment installer OpenSnow / Bergfex dans Gladys
+
+1. Dans Gladys, ouvrez **Intégrations** : OpenSnow / Bergfex apparaît dans le catalogue, aux côtés des intégrations natives, avec un badge communautaire.
+2. Cliquez sur **Installer**. Gladys télécharge l'image Docker (`ghcr.io/prohand/gladys-opensnow-bergfex:1.1.0`), la démarre dans un bac à sable isolé du cœur, et génère l'interface de l'intégration (appareils, découverte et configuration).
+3. Ouvrez l'écran **Configuration** de l'intégration, remplissez les paramètres, puis enregistrez.
+4. Vous pouvez aussi l'installer directement depuis l'URL de son dépôt : [https://github.com/prohand/gladys-opensnow-bergfex](https://github.com/prohand/gladys-opensnow-bergfex).
+
+OpenSnow / Bergfex nécessite Gladys `>=5.1.0`. Le catalogue dans Gladys est reconstruit toutes les heures puis mis en cache jusqu'à 30 minutes : une nouvelle version est donc disponible au plus tard 1 h 30 après sa sortie.
+
+Vous n'utilisez pas encore Gladys ? C'est gratuit et open source : [suivez le guide d'installation](/fr/docs/) pour démarrer.
+
+## À propos des intégrations externes
+
+OpenSnow / Bergfex est une **intégration externe** : une intégration communautaire empaquetée dans un conteneur Docker et publiée sur GitHub, que Gladys installe en un clic et exécute dans un bac à sable isolé de son cœur. Elle est publiée et maintenue par [prohand](https://github.com/prohand), et non par l'équipe cœur de Gladys.
+
+- [Parcourir toutes les intégrations](/fr/docs/integrations/), natives et communautaires
+- [Créer et publier votre propre intégration externe](/fr/docs/dev/external-integrations/)
+- [Code source sur GitHub](https://github.com/prohand/gladys-opensnow-bergfex) — [source de cette documentation](https://github.com/prohand/gladys-opensnow-bergfex/blob/HEAD/docs/fr.md)

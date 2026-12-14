@@ -1,0 +1,150 @@
+---
+title: "Ryse SmartShade Smart-Home-Integration, kostenlos und Open Source"
+sidebar_label: "Ryse SmartShade"
+description: "Steuern Sie Ihre Ryse-SmartShade-Rollomotoren lokal in Gladys über eine Bluetooth-MQTT-Bridge. Kostenlos, Open Source, mit einem Klick installiert."
+image: "https://integration-store-storage.gladysassistant.com/covers/prohand--gladys-ryse-smartshade.png"
+keywords:
+  - "ryse smartshade"
+  - "ryse smartshade smart home"
+  - "gladys ryse smartshade"
+  - "ryse smartshade gladys assistant"
+  - "externe Integration"
+  - "Open-Source-Hausautomation"
+custom_edit_url: null
+---
+
+{/* GENERATED FILE: built by `yarn load-external-integrations` from the
+integration store. Do not edit by hand, edit docs/de.md in
+https://github.com/prohand/gladys-ryse-smartshade instead. */}
+
+import ExternalIntegrationHeader from "@site/src/components/ExternalIntegrationHeader";
+
+<ExternalIntegrationHeader integration={{"name":"Ryse SmartShade","description":"Steuern Sie Ihre Ryse-SmartShade-Rollomotoren lokal in Gladys über eine Bluetooth-MQTT-Bridge.","owner":"prohand","owner_avatar_url":"https://avatars.githubusercontent.com/u/20227162?v=4","repo_url":"https://github.com/prohand/gladys-ryse-smartshade","cover_url":"https://integration-store-storage.gladysassistant.com/covers/prohand--gladys-ryse-smartshade.png","type":"device","version":"1.1.0","gladys_version":">=5.1.0","stars":0,"pushed_at":"2026-12-09T18:14:39Z"}} />
+
+Steuern Sie Ihre **Ryse SmartShade**-Rollomotoren lokal aus Gladys: öffnen, schließen, anhalten, eine Position anfahren, den Stand jedes Rollos verfolgen und sie in Ihren Szenen und Dashboards nutzen.
+
+## Funktionsweise
+
+Ryse-SmartShade-Motoren kommunizieren per **Bluetooth Low Energy**. Gladys-Integrationen laufen in einem isolierten Container ohne Zugriff auf Bluetooth. Die Funkseite übernimmt deshalb eine kleine Bridge, [ryse_mqtt](https://github.com/ibielopolskyi/ryse_mqtt), auf einem Rechner mit Bluetooth in der Nähe Ihrer Rollos (zum Beispiel einem Raspberry Pi). Die Bridge spricht mit den Rollos und veröffentlicht ihren Zustand auf Ihrem **MQTT-Broker**; diese Integration verbindet sich mit demselben Broker. Alles bleibt in Ihrem Heimnetz: kein Ryse-Konto, keine Cloud.
+
+```
+Rollos  ⇄ Bluetooth ⇄  Bridge ryse_mqtt  ⇄  MQTT-Broker  ⇄  Gladys
+```
+
+## Voraussetzungen
+
+1. **Ein MQTT-Broker** in Ihrem Netz. Die MQTT-Integration von Gladys installiert einen (Mosquitto): Seine Adresse ist die des Gladys-Rechners, Port 1883, mit dem Benutzer und Passwort, die diese Integration anzeigt.
+2. **Die Bridge ryse_mqtt** auf einem Rechner mit Bluetooth in Reichweite der Rollos:
+   - koppeln Sie jedes Rollo: Drücken Sie 3-mal seine Kopplungstaste, dann mit `sudo bluetoothctl`: `scan on`, das Gerät `RZSS…` suchen, dann `trust <Adresse>` und `connect <Adresse>`, und die Kopplung bestätigen;
+   - schreiben Sie die Konfigurationsdatei der Bridge, zum Beispiel:
+
+     ```ini
+     [mqtt]
+     hostname = 192.168.1.20
+     username = gladys
+     password = ihr-mqtt-passwort
+
+     [home_assistant]
+     discovery_prefix = homeassistant
+     device_name = gladys
+
+     [ryse]
+     Wohnzimmer = AA:BB:CC:DD:EE:FF
+     Schlafzimmer = 11:22:33:44:55:66
+
+     [fast]
+     Wohnzimmer = true
+     Schlafzimmer = true
+     ```
+
+   - starten Sie sie: `python ryse_mqtt meine-config.conf`.
+
+   `fast` hält die Bluetooth-Verbindung offen: Gladys sieht dann sofort die Bewegungen, die über die Ryse-App oder eine Fernbedienung ausgelöst werden, bei etwas höherem Akkuverbrauch. Ohne diese Option verbindet sich die Bridge nur mit einem Rollo, wenn sie einen Befehl erhält.
+
+Läuft die Bridge auf dem Gladys-Rechner selbst, deaktivieren Sie die Bluetooth-Integration von Gladys oder verwenden Sie einen zweiten Adapter: Zwei Programme können sich keinen Adapter teilen.
+
+## Installation
+
+1. Öffnen Sie in Gladys **Integrationen** und dann den Store der externen Integrationen.
+2. Suchen Sie **Ryse SmartShade** und klicken Sie auf **Installieren**.
+3. Warten Sie, bis der Container gestartet ist: Die Integration erscheint in der Liste.
+
+## Konfiguration
+
+Öffnen Sie den Tab **Konfiguration** der Integration:
+
+- **Adresse des MQTT-Brokers**: `mqtt://<Adresse>:1883` (oder `mqtts://<Adresse>:8883` für TLS);
+- **MQTT-Benutzername** und **Passwort**: leer lassen, wenn Ihr Broker anonyme Clients zulässt;
+- **Topic-Präfix der Bridge** und **Topic-Präfix der Erkennung**: `ryse` und `homeassistant` beibehalten, sofern Sie sie in der Bridge nicht geändert haben;
+- **Rollos (optional)**: Rollos, die ohne Meldung der Bridge hinzugefügt werden, mit Namen, zum Beispiel `Wohnzimmer=AA:BB:CC:DD:EE:FF, Schlafzimmer=11:22:33:44:55:66`. Ein hier eingetragener Name hat Vorrang vor dem der Bridge.
+
+Speichern Sie und klicken Sie auf **MQTT-Verbindung testen**: Die Meldung zeigt, ob der Broker antwortet und wie viele Rollos bekannt sind.
+
+## Verwendung
+
+Die Rollos erscheinen im Tab **Erkennung** der Integration, sobald die Bridge sie meldet (beim Start oder wenn ein Rollo seinen Zustand sendet). Fügen Sie sie hinzu: Jedes Rollo wird in Gladys ein Rollladen mit zwei Funktionen:
+
+- **Position**, von 0 % (geschlossen) bis 100 % (offen);
+- **Öffnen / schließen**, mit öffnen, schließen und anhalten.
+
+Sie funktionieren mit dem Rollladen-Widget des Dashboards, der Szenenaktion „Gerät steuern" und den Sprachbefehlen. Jedes Rollo zeigt ein Abzeichen **lokal**, oder **nicht erreichbar**, wenn die Bridge die Bluetooth-Verbindung verloren hat oder der Broker ausgefallen ist.
+
+## Szenen und Dashboards
+
+**Szenenauslöser**
+
+- **Ein Rollo hat angehalten**: einmal am Ende jeder Bewegung ausgelöst, ob sie von Gladys, der Ryse-App oder einer Fernbedienung kam. Filter: das Rollo, die Endposition (ganz offen, ganz geschlossen, teilweise offen). Variablen: `position`, `previous_position`, `state`.
+- **Erreichbarkeit eines Rollos geändert**: Die Bridge hat die Bluetooth-Verbindung zu einem Rollo verloren oder wiederhergestellt (außer Reichweite, Akku leer…). Filter: das Rollo, der neue Zustand (nicht erreichbar, wieder erreichbar). Variable: `availability`.
+
+**Szenenaktionen**
+
+- **Rollos auf Position fahren**: Mehrere Rollos, oder alle, wenn keines gewählt ist, fahren auf dieselbe Position (0 = geschlossen, 100 = offen). Ausgabe: `commanded`, die Anzahl der angesteuerten Rollos.
+- **Rollos anhalten**: hält die gewählten Rollos (oder alle) an. Ausgabe: `commanded`.
+
+**Dashboard-Widget**
+
+- **Ryse-Rollos**: die Live-Position von bis zu fünf Rollos, die Verbindung zum Broker, die Anzahl erreichbarer und offener Rollos sowie die Tasten **Alle öffnen** / **Alle schließen**.
+
+## Einschränkungen
+
+- Der Ryse-Motor hat keinen Stopp-Befehl: Wie die offizielle Integration schickt **Anhalten** das Rollo auf die zuletzt gemeldete Position zurück. Ohne den Modus `fast` der Bridge ist das seine Startposition.
+- Der Akkustand wird von der Bridge nicht bereitgestellt.
+- Die Bridge speichert ihre Nachrichten nicht auf dem Broker: Nach einem Neustart der Bridge erscheinen die Positionen bei der nächsten Bewegung wieder (oder sofort mit dem Modus `fast`).
+
+## Hilfe
+
+Eine Frage oder ein Problem? Fragen Sie im [Forum der Gladys-Community](https://community.gladysassistant.com) oder eröffnen Sie ein Issue im [GitHub-Repository](https://github.com/prohand/gladys-ryse-smartshade/issues).
+
+## Konfigurationseinstellungen
+
+Diese Einstellungen fragt Ryse SmartShade in seinem Konfigurationsbildschirm in Gladys ab.
+
+| Einstellung | Typ | Pflichtfeld | Beschreibung |
+| --- | --- | --- | --- |
+| Erste Schritte | `section` | Nein | Ryse-SmartShade-Motoren kommunizieren per Bluetooth, das Gladys-Integrationen nicht direkt nutzen können. Starten Sie die Bridge ryse_mqtt auf einem Rechner mit Bluetooth in der Nähe Ihrer Rollos (zum Beispiel einem Raspberry Pi), verbunden mit Ihrem MQTT-Broker, und tragen Sie diesen Broker unten ein. Die Rollos erscheinen im Tab Erkennung, sobald die Bridge sie meldet. |
+| Adresse des MQTT-Brokers | `string` | Ja | Der Broker, an den die Bridge sendet: mqtt{"://"}host:1883 oder mqtts{"://"} für TLS. Der Broker von Gladys antwortet unter der Adresse des Gladys-Rechners. |
+| MQTT-Benutzername | `string` | Nein | Leer lassen, wenn der Broker anonyme Clients zulässt. |
+| MQTT-Passwort | `secret` | Nein |  |
+| Bridge-Einstellungen | `section` | Nein | Behalten Sie die Standardwerte, sofern Sie sie in der Bridge-Konfiguration nicht geändert haben. |
+| Topic-Präfix der Bridge | `string` | Nein |  |
+| Topic-Präfix der Erkennung | `string` | Nein | Das discovery_prefix der Bridge-Konfiguration. |
+| Rollos (optional) | `string` | Nein | Rollos, die ohne Meldung der Bridge hinzugefügt werden, mit Namen: Name=Bluetooth-Adresse, durch Kommas getrennt. |
+
+## So installierst du Ryse SmartShade in Gladys
+
+1. Öffne in Gladys **Integrationen**: Ryse SmartShade erscheint im Katalog neben den nativen Integrationen, mit einem Community-Badge.
+2. Klicke auf **Installieren**. Gladys lädt das Docker-Image (`ghcr.io/prohand/gladys-ryse-smartshade:1.1.0`) herunter, startet es in einer vom Kern isolierten Sandbox und erzeugt die Oberfläche der Integration (Geräte, Erkennung und Konfiguration).
+3. Öffne den Bildschirm **Konfiguration** der Integration, fülle die Einstellungen aus und speichere.
+4. Du kannst sie auch direkt über die URL ihres Repositorys installieren: [https://github.com/prohand/gladys-ryse-smartshade](https://github.com/prohand/gladys-ryse-smartshade).
+
+Ryse SmartShade benötigt Gladys `>=5.1.0`. Der Katalog in Gladys wird stündlich neu erstellt und bis zu 30 Minuten zwischengespeichert, eine neue Version ist also spätestens 1 Std. 30 Min. nach ihrer Veröffentlichung verfügbar.
+
+Du nutzt Gladys noch nicht? Es ist kostenlos und Open Source: [folge der Installationsanleitung](/de/docs/), um loszulegen.
+
+## Über externe Integrationen
+
+Ryse SmartShade ist eine **externe Integration**: eine Community-Integration, die als Docker-Container verpackt und auf GitHub veröffentlicht wird. Gladys installiert sie mit einem Klick und führt sie in einer vom Kern isolierten Sandbox aus. Sie wird von [prohand](https://github.com/prohand) veröffentlicht und gepflegt, nicht vom Gladys-Kernteam.
+
+- [Alle Integrationen durchsuchen](/de/docs/integrations/), native und aus der Community
+- [Deine eigene externe Integration bauen und veröffentlichen](/de/docs/dev/external-integrations/)
+- [Quellcode auf GitHub](https://github.com/prohand/gladys-ryse-smartshade) — [Quelle dieser Dokumentation](https://github.com/prohand/gladys-ryse-smartshade/blob/HEAD/docs/de.md)

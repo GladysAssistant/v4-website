@@ -1,0 +1,132 @@
+---
+title: "Integración domótica Jours de chasse, gratuita y de código abierto"
+sidebar_label: "Jours de chasse"
+description: "Días de caza y batidas en sus zonas, para planificar paseos seguros Gratuita, de código abierto, se instala con un clic."
+image: "https://integration-store-storage.gladysassistant.com/covers/prohand--gladys-jours-de-chasse.png"
+keywords:
+  - "jours de chasse"
+  - "domótica jours de chasse"
+  - "gladys jours de chasse"
+  - "jours de chasse gladys assistant"
+  - "integración externa"
+  - "domótica de código abierto"
+custom_edit_url: null
+---
+
+{/* GENERATED FILE: built by `yarn load-external-integrations` from the
+integration store. Do not edit by hand, edit docs/es.md in
+https://github.com/prohand/gladys-jours-de-chasse instead. */}
+
+import ExternalIntegrationHeader from "@site/src/components/ExternalIntegrationHeader";
+
+<ExternalIntegrationHeader integration={{"name":"Jours de chasse","description":"Días de caza y batidas en sus zonas, para planificar paseos seguros","owner":"prohand","owner_avatar_url":"https://avatars.githubusercontent.com/u/20227162?v=4","repo_url":"https://github.com/prohand/gladys-jours-de-chasse","cover_url":"https://integration-store-storage.gladysassistant.com/covers/prohand--gladys-jours-de-chasse.png","type":"device","version":"1.1.0","gladys_version":">=5.3.0","stars":0,"pushed_at":"2026-12-07T09:37:24Z"}} />
+
+Saber dónde y cuándo se caza cerca de casa, para planificar sus paseos por el bosque sin sorpresas. Para cada una de sus zonas (un municipio, un bosque, el monte detrás de casa), la integración calcula si hay caza hoy, mañana y cuál es el próximo día de caza. También lee el calendario en línea de las batidas cuando la asociación de caza local, el municipio o la ONF publican uno.
+
+Se siguen las reglas de Francia (temporada fijada por decreto de la prefectura, festivos franceses).
+
+## Instalación
+
+1. En Gladys, abra **Integraciones** y luego la tienda de integraciones externas.
+2. Busque **Jours de chasse** y haga clic en **Instalar**.
+3. Espere a que arranque el contenedor: la integración aparece en la lista.
+
+## Configuración
+
+Abra la pestaña **Configuración** de la integración.
+
+- **Temporada de caza**: fechas generales de apertura y cierre, en formato día/mes (`15/09`, `28/02`). Cambian cada año y según el departamento: copie las del decreto de su prefectura. La fecha de cierre es el último día de caza, incluido.
+- **Caza en días festivos**: si está marcada, los festivos de la temporada (1 y 11 de noviembre, Navidad, Año Nuevo…) cuentan como días de caza en todas las zonas.
+- **Zona horaria**: Francia metropolitana por defecto; elija su departamento de ultramar si es necesario.
+- **Zonas 1 a 3**: para cada zona, un **nombre**, los **días de caza** de la semana (miércoles, sábado y domingo por defecto; pregunte a la asociación de caza o al ayuntamiento) y, si lo tiene, el **calendario de batidas**. Deje el nombre vacío para desactivar una zona.
+- **Actualización de calendarios**: horas entre dos descargas de los calendarios en línea (6 h por defecto).
+
+### Calendario de batidas (opcional)
+
+Pegue la dirección ICS (iCal) de un calendario que anuncie las batidas: un calendario de Google compartido (**Configuración del calendario** → **Dirección pública en formato iCal**), Outlook, Nextcloud o un enlace `webcal://` publicado por una sociedad de caza. Cada evento del calendario se convierte en un día de **batida** en la zona, incluso fuera de temporada (batidas administrativas). Se tienen en cuenta los eventos recurrentes y cancelados.
+
+Si el calendario deja de responder, la integración conserva las batidas de la última descarga, lo indica en el dispositivo (punto naranja) y en el estado de conexión, y lo reintenta cada 15 minutos.
+
+## Dispositivos
+
+Haga clic en **Descubrir** y añada las zonas. Cada zona (`Chasse – <nombre>`) tiene cuatro funciones:
+
+| Función                                                 | Valor                                      |
+| ------------------------------------------------------- | ------------------------------------------ |
+| Chasse aujourd'hui (caza hoy)                           | Nivel: 0 sin caza, 1 día de caza, 2 batida |
+| Chasse demain (caza mañana)                             | Mismo nivel, para mañana                   |
+| Jours avant la prochaine chasse (días hasta la próxima) | 0 si se caza hoy (400: ninguna en el año)  |
+| Prochain jour de chasse (próximo día de caza)           | Texto, p. ej. «sam. 13/12 – Battue»        |
+
+Los valores se recalculan cada minuto; el día cambia a medianoche.
+
+## Escenas y paneles
+
+### Disparadores
+
+- **Estado de caza cambiado**: el estado de una zona para hoy cambió (empieza un día de caza a medianoche, termina, o se anunció una batida para hoy). Filtros: la zona y el nuevo estado. Variables: `zone`, `level` (`none`, `hunting`, `driven_hunt`), `level_value`, `previous_level`, `reason`, `next_day`.
+- **Batida anunciada**: una nueva batida apareció en el calendario en línea de una zona. Filtro: la zona. Variables: `zone`, `date`, `date_label`, `days_until`, `title`, `location`, `starts_at`. La primera descarga de un calendario sirve de referencia y no anuncia nada.
+- **Apertura o cierre de la caza**: la temporada general acaba de abrir o cerrar. Variables: `state` (`open`, `closed`), `changes_on` (fecha de cierre o de la próxima apertura).
+
+### Acciones
+
+- **Comprobar un día de caza**: para una zona y un día (número de días desde hoy, o una fecha `DD/MM`, `DD/MM/AAAA`, `AAAA-MM-DD`), devuelve `hunting`, `driven_hunt`, `level`, `level_label`, `reason`, `driven_hunt_title`, `next_hunting_day`, `days_until_next` y `next_quiet_day`. Ejemplo: cada sábado a las 8, comprobar el bosque y enviarse «batida hoy, próximo día tranquilo: …».
+- **Actualizar calendarios de batidas**: descarga los calendarios al momento. Devuelve `downloaded`, `failed` y `upcoming_driven_hunts` (batidas de los próximos 7 días).
+
+### Widget
+
+**Días de caza**: el estado de cada zona hoy, la temporada y los días de caza de los próximos 7 días (batidas en rojo, con título, hora y lugar). Elija una zona en los ajustes del widget para añadir el próximo día de caza y el próximo día tranquilo. El botón **Actualizar** descarga los calendarios.
+
+## Límites
+
+La información es orientativa: depende de las fechas y días que introduzca y de calendarios publicados por terceros. Puede haber batidas sin anunciar. En el bosque durante la temporada, lleve un color vivo y respete los carteles de «caza en curso».
+
+## Ayuda
+
+¿Una pregunta o un problema? Pregunte en el [foro de la comunidad Gladys](https://community.gladysassistant.com) o abra una issue en el [repositorio de GitHub](https://github.com/prohand/gladys-jours-de-chasse/issues).
+
+## Parámetros de configuración
+
+Estos son los parámetros que Jours de chasse te pide en su pantalla de configuración en Gladys.
+
+| Parámetro | Tipo | Obligatorio | Descripción |
+| --- | --- | --- | --- |
+| Primeros pasos | `section` | No | Describa hasta tres zonas donde pasea. La integración calcula para cada una si hay caza hoy, mañana y cuál es el próximo día de caza, a partir de las fechas de la temporada, los días de caza semanales y los festivos. Añada el calendario en línea de las batidas cuando la asociación de caza publique uno. |
+| Temporada de caza | `section` | No | Las fechas generales de apertura y cierre las fija cada año la prefectura de su departamento: compruébelas y ajústelas. |
+| Apertura (día/mes) | `string` | Sí |  |
+| Cierre (día/mes) | `string` | Sí | Último día de caza de la temporada, incluido. |
+| Caza en días festivos | `boolean` | No | Contar los festivos de la temporada como días de caza en todas las zonas. |
+| Zona horaria | `select` | No |  |
+| Zona 1 | `section` | No | Un lugar donde pasea: un municipio, un bosque, los bosques cerca de casa. Marque los días en que se caza allí (pregunte a la asociación de caza o al ayuntamiento). |
+| Nombre de la zona | `string` | Sí |  |
+| Días de caza | `multi_select` | No | Días de la semana en que se caza en esta zona durante la temporada. |
+| Calendario de batidas (ICS) | `string` | No | Dirección opcional de un calendario en línea que anuncia las batidas (enlace ICS / iCal / webcal de un calendario de Google, Outlook, Nextcloud o de la web de la asociación de caza). |
+| Zona 2 | `section` | No | Opcional: deje el nombre vacío para desactivar esta zona. |
+| Nombre de la zona | `string` | No |  |
+| Días de caza | `multi_select` | No | Días de la semana en que se caza en esta zona durante la temporada. |
+| Calendario de batidas (ICS) | `string` | No | Dirección opcional de un calendario en línea que anuncia las batidas (enlace ICS / iCal / webcal de un calendario de Google, Outlook, Nextcloud o de la web de la asociación de caza). |
+| Zona 3 | `section` | No | Opcional: deje el nombre vacío para desactivar esta zona. |
+| Nombre de la zona | `string` | No |  |
+| Días de caza | `multi_select` | No | Días de la semana en que se caza en esta zona durante la temporada. |
+| Calendario de batidas (ICS) | `string` | No | Dirección opcional de un calendario en línea que anuncia las batidas (enlace ICS / iCal / webcal de un calendario de Google, Outlook, Nextcloud o de la web de la asociación de caza). |
+| Avanzado | `section` | No | El día de cada zona se recalcula cada minuto; los calendarios en línea se descargan con este intervalo. |
+| Actualización de calendarios (horas) | `number` | No |  |
+
+## Cómo instalar Jours de chasse en Gladys
+
+1. En Gladys, abre **Integraciones**: Jours de chasse aparece en el catálogo junto a las integraciones nativas, con una insignia de comunidad.
+2. Haz clic en **Instalar**. Gladys descarga la imagen Docker (`ghcr.io/prohand/gladys-jours-de-chasse:1.1.0`), la ejecuta en un entorno aislado del núcleo y genera la interfaz de la integración (dispositivos, descubrimiento y configuración).
+3. Abre la pantalla de **Configuración** de la integración, rellena los parámetros y guarda.
+4. También puedes instalarla directamente desde la URL de su repositorio: [https://github.com/prohand/gladys-jours-de-chasse](https://github.com/prohand/gladys-jours-de-chasse).
+
+Jours de chasse requiere Gladys `>=5.3.0`. El catálogo de Gladys se reconstruye cada hora y se guarda en caché hasta 30 minutos, así que una nueva versión está disponible como máximo 1 h 30 después de publicarse.
+
+¿Todavía no usas Gladys? Es gratuito y de código abierto: [sigue la guía de instalación](/es/docs/) para empezar.
+
+## Sobre las integraciones externas
+
+Jours de chasse es una **integración externa**: una integración comunitaria empaquetada como contenedor Docker y publicada en GitHub. Gladys la instala con un clic y la ejecuta en un entorno aislado del núcleo. La publica y mantiene [prohand](https://github.com/prohand), no el equipo principal de Gladys.
+
+- [Explorar todas las integraciones](/es/docs/integrations/), nativas y de la comunidad
+- [Crear y publicar tu propia integración externa](/es/docs/dev/external-integrations/)
+- [Código fuente en GitHub](https://github.com/prohand/gladys-jours-de-chasse) — [fuente de esta documentación](https://github.com/prohand/gladys-jours-de-chasse/blob/HEAD/docs/es.md)

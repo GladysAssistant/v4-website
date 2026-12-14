@@ -1,0 +1,168 @@
+---
+title: "Hörmann BiSecur smart home integration, free and open source"
+sidebar_label: "Hörmann BiSecur"
+description: "Hörmann garage doors and gates through the BiSecur gateway, locally: state, open, close, stop. Free, open source, installable in one click."
+image: "https://integration-store-storage.gladysassistant.com/covers/guim31--gladys-bisecur.png"
+keywords:
+  - "hörmann bisecur"
+  - "hörmann bisecur smart home"
+  - "gladys hörmann bisecur"
+  - "hörmann bisecur gladys assistant"
+  - "external integration"
+  - "open source home automation"
+custom_edit_url: null
+---
+
+{/* GENERATED FILE: built by `yarn load-external-integrations` from the
+integration store. Do not edit by hand, edit docs/en.md in
+https://github.com/guim31/gladys-bisecur instead. */}
+
+import ExternalIntegrationHeader from "@site/src/components/ExternalIntegrationHeader";
+
+<ExternalIntegrationHeader integration={{"name":"Hörmann BiSecur","description":"Hörmann garage doors and gates through the BiSecur gateway, locally: state, open, close, stop.","owner":"guim31","owner_avatar_url":"https://avatars.githubusercontent.com/u/33096540?v=4","repo_url":"https://github.com/guim31/gladys-bisecur","cover_url":"https://integration-store-storage.gladysassistant.com/covers/guim31--gladys-bisecur.png","type":"device","version":"1.0.0","gladys_version":">=5.1.0","stars":0,"pushed_at":"2026-12-11T17:05:25Z"}} />
+
+Follow and control your Hörmann garage doors and gates from Gladys, through
+the [BiSecur](https://www.hormann.com/) gateway, **locally**: the integration
+talks to the gateway on your network, without the Hörmann cloud.
+
+> Developed without the hardware: feedback welcome. The integration follows
+> the gateway protocol documented by the community (pysecur3, bisdk,
+> halacs/BiSecur), and it is tested against a simulated gateway and frames
+> captured on real gateways.
+
+## What you get
+
+One device per door (a "group" of the BiSecur app), with:
+
+- **Door**: opening sensor, open or closed (stopped part way or moving counts
+  as open);
+- **Door state**: open, closed, opening, closing, stopped part way (with its
+  position), drive fault, no position feedback, gateway unreachable;
+- **Open**, **Close**, **Stop** and **Impulse** buttons, plus **Light**,
+  **Partial opening** or **Pedestrian opening** when the door has these
+  channels in the gateway.
+
+A scene trigger, a scene action and a dashboard widget come with it (Gladys
+5.1 or later).
+
+## Configuration
+
+1. Install the integration: **Integrations → Install from GitHub**, address
+   `https://github.com/guim31/gladys-bisecur`.
+2. **Gateway address**: its IP address (give it a fixed address in your
+   router).
+3. **Gateway MAC address**: optional. Left empty, the integration reads it
+   from the answers of the gateway; if the gateway does not answer, enter it
+   (shown in your router and on the label).
+4. **User** and **password** of a gateway user, created in the BiSecur app
+   (the "admin" user works; a user dedicated to Gladys is cleaner). The
+   integration only sees the doors this user may use.
+5. **Refresh interval**: 15 seconds by default (5 to 3600). While a door moves,
+   and for two minutes after a command, the doors are read every 3 seconds.
+6. **Allow commands**: off by default. A garage door can hurt someone or let
+   someone in: only turn it on if you want Gladys to control it.
+7. In **Discovery**, add your doors to Gladys. Only the added doors are read.
+
+Feature names follow the **Language** setting (French by default) and are set
+when a door is added.
+
+## Commands
+
+The gateway only sends an **impulse**, like a press on the remote: the door
+goes open, stop, close, stop. So that **Open** never ends in a closing, the
+integration reads the door right before sending, and:
+
+- **Open** only sends the impulse to a closed door (already open or opening:
+  nothing is sent);
+- **Close** only sends the impulse to an open door;
+- **Stop** only sends the impulse to a moving door;
+- on a door stopped part way, without position feedback or with a fault, Open
+  and Close are refused: use **Impulse**, which always acts like the remote;
+- a door with dedicated "up" and "down" channels uses them directly.
+
+Nothing is ever sent without an explicit action (button, widget, scene
+action), and nothing while **Allow commands** is off.
+
+## Actions
+
+- **Test the connection**: connects to the gateway, shows its MAC address and
+  lists the doors of the user with their state, then refreshes the Discovery
+  tab. A refused password or a user without doors shows in red.
+
+## Scenes
+
+- Trigger **Garage door open too long**: fires once per opening when the door
+  has been open (or stopped part way) for 5, 10, 15, 30 minutes, 1, 2 or
+  4 hours, the chosen time. The scene can read the door name and the minutes.
+  The time counts from the first reading where the integration sees the door
+  open.
+- Action **Open, close or stop a garage door**: same rules as the buttons. It
+  fails (and the scene goes on) when the command is refused.
+
+The door state is also a regular device state: "door closed" scenes use the
+**Door** opening sensor.
+
+## Dashboard
+
+**Garage door** widget: the state of a door and since when, its position, and
+**Open** / **Stop** / **Close** buttons with a confirmation when commands are
+allowed. Settings hide the position or the buttons.
+
+## Limits
+
+- The gateway must be reachable from Gladys (TCP port 4000). Never expose it
+  to the Internet.
+- No automatic search: the gateway is found by UDP broadcast, which the
+  isolated container does not see. Enter its address.
+- Doors paired by copying a remote often give no position: the state shows "No
+  position feedback" and only the impulse is sent. Pairing through the gateway
+  ("transmit") gives the position.
+- The gateway copes badly with fast requests: the integration spaces them and
+  keeps a single connection.
+
+## Troubleshooting
+
+- **The gateway does not answer**: check its address, enter its MAC address,
+  and check that the BiSecur app sees it on the same network.
+- **User name or password refused**: check the user in the BiSecur app, then
+  save the configuration again (a refusal is never retried in a loop).
+- **No door**: give the user access to the doors in the BiSecur app.
+- The logs of the integration say when the gateway goes away or comes back,
+  and why a command was refused.
+
+Not affiliated with Hörmann.
+
+## Configuration settings
+
+These are the settings Hörmann BiSecur asks for in its configuration screen in Gladys.
+
+| Setting | Type | Required | Description |
+| --- | --- | --- | --- |
+| BiSecur gateway | `section` | No | The integration talks to the gateway on your network (TCP port 4000), without the Hörmann cloud. Use a user of the gateway, as created in the BiSecur app; it only sees the doors that user may use. |
+| Gateway address | `string` | No | IP address or host name. Give the gateway a fixed address in your router. |
+| Gateway MAC address | `string` | No | Shown in your router and on the gateway label. Leave empty to let the integration read it from the gateway; fill it in if the gateway does not answer. |
+| Gateway user | `string` | No |  |
+| Password of the gateway user | `secret` | No |  |
+| Refresh interval (s) | `number` | No | How often each door is read, in seconds. Every 3 seconds while a door moves. |
+| Commands | `section` | No | A garage door can hurt someone or let someone in. Commands stay off until you allow them: the buttons, the widget and the scene action are refused before. |
+| Allow commands | `boolean` | No |  |
+| Language of the names and messages | `select` | No | Feature names are set when a door is added to Gladys. |
+
+## How to install Hörmann BiSecur in Gladys
+
+1. In Gladys, open **Integrations**: Hörmann BiSecur appears in the catalog, next to the native integrations, with a community badge.
+2. Click **Install**. Gladys pulls the Docker image (`ghcr.io/guim31/gladys-bisecur:1.0.0`), starts it in a sandbox isolated from the core, and generates the integration's interface (devices, discovery and configuration).
+3. Open the **Configuration** screen of the integration, fill in the settings, and save.
+4. You can also install it directly from its repository URL: [https://github.com/guim31/gladys-bisecur](https://github.com/guim31/gladys-bisecur).
+
+Hörmann BiSecur requires Gladys `>=5.1.0`. The catalog inside Gladys is rebuilt every hour and cached for up to 30 minutes, so a new version becomes available at most 1h30 after its release.
+
+Not running Gladys yet? It is free and open source: [follow the installation guide](/docs/) to get started.
+
+## About external integrations
+
+Hörmann BiSecur is an **external integration**: a community integration packaged as a Docker container and published on GitHub, that Gladys installs in one click and runs in a sandbox isolated from its core. It is published and maintained by [guim31](https://github.com/guim31), not by the Gladys core team.
+
+- [Browse all integrations](/docs/integrations/), native and community
+- [Build and publish your own external integration](/docs/dev/external-integrations/)
+- [Source code on GitHub](https://github.com/guim31/gladys-bisecur) — [source of this documentation](https://github.com/guim31/gladys-bisecur/blob/HEAD/docs/en.md)

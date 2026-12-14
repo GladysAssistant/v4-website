@@ -1,0 +1,152 @@
+---
+title: "Integración domótica Price drops (IsThereAnyDeal), gratuita y de código abierto"
+sidebar_label: "Price drops (IsThereAnyDeal)"
+description: "Unofficial connector: price drops of your games, from the IsThereAnyDeal API and your key. Free, open source, installable in one click."
+image: "https://integration-store-storage.gladysassistant.com/covers/LM1LC3N7--gladys-isthereanydeal.png"
+keywords:
+  - "price drops (isthereanydeal)"
+  - "domótica price drops (isthereanydeal)"
+  - "gladys price drops (isthereanydeal)"
+  - "price drops (isthereanydeal) gladys assistant"
+  - "integración externa"
+  - "domótica de código abierto"
+custom_edit_url: null
+---
+
+{/* GENERATED FILE: built by `yarn load-external-integrations` from the
+integration store. Do not edit by hand, edit docs/en.md in
+https://github.com/LM1LC3N7/gladys-isthereanydeal instead. */}
+
+import ExternalIntegrationHeader from "@site/src/components/ExternalIntegrationHeader";
+
+<ExternalIntegrationHeader integration={{"name":"Price drops (IsThereAnyDeal)","description":"Unofficial connector: price drops of your games, from the IsThereAnyDeal API and your key.","owner":"LM1LC3N7","owner_avatar_url":"https://avatars.githubusercontent.com/u/14235706?v=4","repo_url":"https://github.com/LM1LC3N7/gladys-isthereanydeal","cover_url":"https://integration-store-storage.gladysassistant.com/covers/LM1LC3N7--gladys-isthereanydeal.png","type":"device","version":"0.1.1","gladys_version":">=5.1.0","stars":0,"pushed_at":"2026-12-12T08:09:49Z"}} />
+
+:::info
+
+La documentación de esta integración la escribe su autor y, por ahora, solo está disponible en inglés.
+
+:::
+
+Unofficial integration: it follows the prices of the games of your list with
+the official [IsThereAnyDeal](https://isthereanydeal.com) API and your own API
+key. It is not affiliated with, endorsed by or supported by IsThereAnyDeal.
+IsThereAnyDeal and its logo are trademarks of IsThereAnyDeal; unofficial
+integration, not affiliated with nor endorsed by IsThereAnyDeal. The logo on
+the cover is the one of the isthereanydeal.com site, used unchanged.
+
+**Never tested with a real key**: written from the official API documentation
+and tested against fake servers built from it (synthetic answers, no captured
+data). Please report what you see with a real key.
+
+## What you get
+
+- One device per game of your list (Discovery tab), named after the game found
+  by IsThereAnyDeal, with:
+  - **Best price**: the cheapest current price among the shops (currency of
+    your country; unit euro, dollar or pound, otherwise the currency is in the
+    feature name);
+  - **Regular price**: the regular price in that shop;
+  - **All-time low**: the lowest price IsThereAnyDeal ever saw;
+  - **Best deal**: a short text, e.g. `GOG · 7.49 EUR · -63%`.
+    Prices are copied as IsThereAnyDeal gives them, never changed. A value that
+    is unknown (no shop sells the game) is left empty, never shown as 0.
+- A scene trigger **Price drop**: the best price of a game went below the last
+  price seen. Filters: the game (empty: any) and "all-time low" (yes/no, empty:
+  any). Variables: `title`, `price`, `previous_price`, `regular_price`, `cut`,
+  `currency`, `shop`, `url` (the deal link as given by IsThereAnyDeal) and
+  `lowest_ever` (`yes`/`no`), e.g. `{{triggerEvent.data.title}}`. The first
+  reading of a game never fires. A drop is measured between two known prices
+  of the same game, in the same currency: a real rise (the cheapest shop
+  answers at a higher price) then a fall fires again, but a shop missing from
+  a single answer and back at the same price does not (missing from two
+  answers in a row, it is taken as gone). A price in another currency (country
+  or currency changed) is never compared: the reference starts again from the
+  new currency.
+- Currency changed (another country): Gladys keeps the unit of a created
+  device. The Discovery tab then offers **Update** for that game; until you
+  press it, its prices are not published (never dollars shown as euros) and
+  the status says so. Same for a device created before the first prices
+  reading.
+
+## Setup
+
+1. On isthereanydeal.com, sign in, open **Apps** ([https://isthereanydeal.com/apps/my/](https://isthereanydeal.com/apps/my/))
+   and register an app (free): copy its **API key**.
+2. In Gladys, open the integration's **Configuration** tab:
+   - **API key**: kept by Gladys in its database, never shown again, sent only
+     to `api.isthereanydeal.com` in the `ITAD-API-Key` header, never written to
+     a log or to `/data`.
+   - **Games to follow**: up to 50 entries separated by `;`: a Steam app id
+     (`220`), a Steam store address, or a title. A title takes the closest game
+     IsThereAnyDeal finds: check the device name in the Discovery tab.
+   - **Country**: 2 letters (FR by default), for the shop prices and currency.
+   - **Refresh interval**: 60 minutes to 24 hours (6 hours by default).
+3. Press **Test IsThereAnyDeal** (one lookup of a well-known game), then add
+   the devices from the **Discovery** tab.
+
+## Calls and quota
+
+- Each entry is looked up once (kept in `/data`); an entry not found, or
+  whose lookup answers unreadable or with a 4xx error (other than 401, 403 and
+  429), is asked again by the first cycle 24 hours later, without holding the
+  other games. Then **one call per interval** reads
+  the prices of every game. The interval is kept across restarts.
+- One call at a time, never two within 1.1 s, and at most 120 calls in any
+  rolling hour (IsThereAnyDeal allows 1000 per 5 minutes per app).
+- HTTP 429: pause for the `Retry-After` asked (else 15 minutes, doubling), 1
+  minute to 6 hours, kept across restarts. 5xx, no answer, an unreadable or too
+  large answer: pause from 1 minute doubling up to 1 hour. Neither is a
+  refusal of the key.
+- HTTP 401/403 with the error body of IsThereAnyDeal, twice in a row: the key
+  is refused, nothing more is sent with it until you save another key or the
+  test button succeeds. `/data` keeps only two 8-bit marks of a refused key:
+  while running, a new key is always tried; after a restart, a new key whose
+  two marks match by chance (1 in 65,536) is held back until the test button.
+- `/data` unreadable: read again every 10 s, nothing sent meanwhile. A count
+  of calls that cannot be read leaves only 2 calls for the next hour. A count
+  that cannot be written: no call before a write succeeded.
+
+## Privacy and terms
+
+Only the entries of your list (Steam ids or titles), your country and your key
+are sent, to IsThereAnyDeal only. `/data` keeps salted hashes of the entries,
+the games found and their last prices. The API terms allow public and personal
+use, ask not to change the data (prices, links with their affiliate tags are
+passed as given) and not to imply an affiliation: this integration follows
+them. Data: IsThereAnyDeal API.
+
+## Not done
+
+- The IsThereAnyDeal **Waitlist** of your account needs an OAuth sign-in; this
+  first version uses a list typed in the configuration.
+
+## Parámetros de configuración
+
+Estos son los parámetros que Price drops (IsThereAnyDeal) te pide en su pantalla de configuración en Gladys.
+
+| Parámetro | Tipo | Obligatorio | Descripción |
+| --- | --- | --- | --- |
+| IsThereAnyDeal in Gladys | `section` | No | Unofficial connector, not affiliated with or endorsed by IsThereAnyDeal. For each game of your list, it reads the best current price across the shops, the regular price and the all-time low, and fires the "Price drop" scene trigger when the best price goes down. Prices and shop links are shown as IsThereAnyDeal gives them. It needs the API key of an app you register for free on isthereanydeal.com. Data: IsThereAnyDeal API. |
+| API key | `secret` | Sí | On isthereanydeal.com, Apps, your app, API key. Kept by Gladys in its database, never shown again; sent only to IsThereAnyDeal (api.isthereanydeal.com) in a request header, never written to a log. |
+| Games to follow | `string` | Sí | Up to 50 games, separated by ";": a Steam app id (220), a Steam store address, or a title (the closest game is taken: check its name in the Discovery tab). Each entry is looked up once, then a single call reads the prices of every game. |
+| Country (2 letters) | `string` | No | The shop prices of this country (ISO 3166-1 code: FR, BE, US, GB...), in its currency. |
+| Refresh interval (minutes) | `number` | No | The prices are read at most once per interval (one call for every game), and the interval is kept across restarts. From 60 minutes to 24 hours. |
+
+## Cómo instalar Price drops (IsThereAnyDeal) en Gladys
+
+1. En Gladys, abre **Integraciones**: Price drops (IsThereAnyDeal) aparece en el catálogo junto a las integraciones nativas, con una insignia de comunidad.
+2. Haz clic en **Instalar**. Gladys descarga la imagen Docker (`ghcr.io/lm1lc3n7/gladys-isthereanydeal:0.1.1`), la ejecuta en un entorno aislado del núcleo y genera la interfaz de la integración (dispositivos, descubrimiento y configuración).
+3. Abre la pantalla de **Configuración** de la integración, rellena los parámetros y guarda.
+4. También puedes instalarla directamente desde la URL de su repositorio: [https://github.com/LM1LC3N7/gladys-isthereanydeal](https://github.com/LM1LC3N7/gladys-isthereanydeal).
+
+Price drops (IsThereAnyDeal) requiere Gladys `>=5.1.0`. El catálogo de Gladys se reconstruye cada hora y se guarda en caché hasta 30 minutos, así que una nueva versión está disponible como máximo 1 h 30 después de publicarse.
+
+¿Todavía no usas Gladys? Es gratuito y de código abierto: [sigue la guía de instalación](/es/docs/) para empezar.
+
+## Sobre las integraciones externas
+
+Price drops (IsThereAnyDeal) es una **integración externa**: una integración comunitaria empaquetada como contenedor Docker y publicada en GitHub. Gladys la instala con un clic y la ejecuta en un entorno aislado del núcleo. La publica y mantiene [LM1LC3N7](https://github.com/LM1LC3N7), no el equipo principal de Gladys.
+
+- [Explorar todas las integraciones](/es/docs/integrations/), nativas y de la comunidad
+- [Crear y publicar tu propia integración externa](/es/docs/dev/external-integrations/)
+- [Código fuente en GitHub](https://github.com/LM1LC3N7/gladys-isthereanydeal) — [fuente de esta documentación](https://github.com/LM1LC3N7/gladys-isthereanydeal/blob/HEAD/docs/en.md)

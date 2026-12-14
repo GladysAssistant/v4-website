@@ -1,0 +1,152 @@
+---
+title: "Riot Games smart home integration, free and open source"
+sidebar_label: "Riot Games"
+description: "League of Legends players: in game, champion, rank, games of the day, parental control. Free, open source, installable in one click."
+image: "https://integration-store-storage.gladysassistant.com/covers/guim31--gladys-riot-games.png"
+keywords:
+  - "riot games"
+  - "riot games smart home"
+  - "gladys riot games"
+  - "riot games gladys assistant"
+  - "external integration"
+  - "open source home automation"
+custom_edit_url: null
+---
+
+{/* GENERATED FILE: built by `yarn load-external-integrations` from the
+integration store. Do not edit by hand, edit docs/en.md in
+https://github.com/guim31/gladys-riot-games instead. */}
+
+import ExternalIntegrationHeader from "@site/src/components/ExternalIntegrationHeader";
+
+<ExternalIntegrationHeader integration={{"name":"Riot Games","description":"League of Legends players: in game, champion, rank, games of the day, parental control.","owner":"guim31","owner_avatar_url":"https://avatars.githubusercontent.com/u/33096540?v=4","repo_url":"https://github.com/guim31/gladys-riot-games","cover_url":"https://integration-store-storage.gladysassistant.com/covers/guim31--gladys-riot-games.png","type":"device","version":"1.0.0","gladys_version":">=5.1.0","stars":0,"pushed_at":"2026-12-13T02:29:34Z"}} />
+
+## Overview
+
+This integration follows the **League of Legends** players you choose (yourself, your children, your friends): whether they are in game, on which champion and in which mode, their rank and league points in Solo/Duo and Flex, their wins and losses, the result of their last game and the number of games played today. Each player becomes a Gladys device, a dashboard widget shows them all at a glance, and scene triggers let Gladys react when a game starts or ends, when a rank changes, or when a player reaches a number of games in the day (parental control).
+
+It reads the **official Riot Games API** (`api.riotgames.com`) with your own API key, read-only, and Data Dragon (`ddragon.leagueoflegends.com`) for the champion names. Not affiliated with Riot Games, Inc.: League of Legends and Riot Games are trademarks of Riot Games, Inc. This integration is not endorsed by Riot Games and does not reflect the views or opinions of Riot Games or anyone officially involved in producing or managing Riot Games properties.
+
+Developed without the hardware (here, without a Riot API key): feedback welcome.
+
+**Valorant is not supported**: its match and rank data are only open to production keys with Riot Sign On (RSO), which a personal key does not have. The integration does not work around it.
+
+## Prerequisites
+
+- Gladys Assistant 5.1.0 or later, with Internet access.
+- A **Riot API key**. Sign in on [developer.riotgames.com](https://developer.riotgames.com/) with your Riot account. The **development key** shown on the dashboard expires after 24 hours: it is only good for a test. For everyday use, register a product of the **Personal API Key** type (Register Product, Personal API Key, describe it as "home automation for my household"); once Riot approves it, its key does not expire.
+- The **Riot IDs** of the players (`name#tag`, shown in the Riot client) and their League of Legends server.
+
+## Configuration
+
+In Gladys, **Integrations**, **Riot Games**, **Configuration**:
+
+| Field                         | Content                                                                                                                                                                |
+| ----------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Riot API key                  | The key starting with `RGAPI-`. Stored in the Gladys configuration, sent in a header only, never written to the logs.                                                  |
+| Players to follow             | Up to 10 Riot IDs separated by commas, for example `Player One#EUW, Player Two#1234`. Add `@server` for a player of another server, for example `Hide on bush#KR1@kr`. |
+| Server                        | The League of Legends server of the players: Europe West by default.                                                                                                   |
+| Refresh interval              | 2 (default), 3, 5 or 10 minutes: how often Riot is asked whether each player is in game.                                                                               |
+| Language of the feature names | English, French (default), German or Spanish: feature names at creation, champion and queue names, texts sent to scenes.                                               |
+
+Then open the **Discovery** tab and add the players you want as devices. The **Check the players** button, below the configuration, checks the key and looks up every Riot ID.
+
+## Devices
+
+One device per player, named "LoL" followed by the Riot ID. It is keyed on the player's PUUID: a renamed Riot ID keeps the same device. All features are read-only.
+
+| Feature                                  | Type    | Content                                                                         |
+| ---------------------------------------- | ------- | ------------------------------------------------------------------------------- |
+| In game                                  | Binary  | 1 while the player is in a game (custom games included).                        |
+| Champion                                 | Text    | The champion played, "None" out of game.                                        |
+| Game mode                                | Text    | The queue (Ranked Solo/Duo, ARAM, Arena…), "Not in game" otherwise.             |
+| Game start                               | Text    | Start time of the game in progress, in the time zone of Gladys.                 |
+| Solo/Duo rank, Flex rank                 | Text    | Tier and division (Gold II, Master…), "Unranked" before the placement games.    |
+| Solo/Duo LP, Flex LP                     | Counter | League points.                                                                  |
+| Solo/Duo wins, losses; Flex wins, losses | Counter | Ranked wins and losses of the season.                                           |
+| Last game                                | Text    | Result, champion and score of the last finished game: "Victory · Ahri · 7/2/9". |
+| Games today                              | Counter | Games finished since midnight, all queues; back to 0 at midnight.               |
+
+The binary and counter features can be used in the scene conditions of Gladys ("In game" equals 1, "Games today" above 3).
+
+## Widget
+
+**League of Legends**: two tiles (players in game, games of the day) and one line per player (ten at most), under the name given in Gladys: champion, queue and minutes played while in game (green), Solo/Duo rank and LP otherwise. A note appears when Riot does not answer. The widget settings hide the tiles or the note. The widget shows the last refresh: it never calls Riot itself.
+
+## Scene triggers
+
+Every trigger can be narrowed to one player (empty: any player) and gives the player name to the scene.
+
+- **Game starts**: a player enters a game, seen at the next refresh. Variables: champion, game mode.
+- **Game ends**: a player finishes a game. The event waits for Riot to publish the match (usually one to three minutes) to carry its result; after 20 minutes without the match it fires with the result "unknown". Filter on the result (victory, defeat, remake, unknown). Variables: result (as text), champion, game mode, kills, deaths, assists, game length.
+- **Rank changes**: a promotion or demotion of tier or division, in Solo/Duo or Flex (filters on the queue and the direction). League points alone do not fire it; the first placement of a season is a promotion from "Unranked"; the season reset fires nothing. Variables: queue name, previous rank, new rank, league points.
+- **Games of the day reached**: the player has finished the chosen number of games today (1 to 10). Fires once per day and per threshold: create one scene per threshold you want, for example a warning at 3 and the console switched off at 5.
+
+## Scene action
+
+**Read a League of Legends player** gives the next steps of a scene: in game or not, champion, game mode, minutes in game, Solo/Duo rank and LP, last result (`win`, `loss`, `remake` or `unknown`) and games of the day. It answers from the last refresh, without calling Riot.
+
+## Configuration action
+
+**Check the players** checks the key and looks up every Riot ID entered, then lists them: found (with the server), unknown Riot ID, or not a Riot ID. A refused key, a rate limit or Riot not answering are shown in red.
+
+## Scene examples
+
+- Parental control: **Games of the day reached**, Léo, 3 games → send a message "Last game for today". Same with 4 games → switch off the TV socket.
+- **Game starts**, any player → dim the living room lights; **Game ends**, result Victory → play a sound.
+- **Rank changes**, direction Promotion → send a message with the player name and new rank variables of the trigger.
+
+## Refresh and Riot limits
+
+A personal key allows 20 requests per second and 100 per two minutes. Each refresh costs one request per player (is he in game?). The ranks and the games of the day are read at start, every 30 minutes and after each game (three or four requests per player). The integration spaces its own requests to stay under these limits, and pauses for the time Riot asks if it still gets a "429". Ten players at the two-minute interval stay well within the budget. Data Dragon (champion names) is read once a day, without the key.
+
+Riot's terms apply to your key: keep it to yourself, and do not use the integration to build a public service.
+
+## Troubleshooting
+
+- **"Riot refused the API key"**: the development key has expired (24 hours) or was regenerated. Paste the current key, or better a personal API key.
+- **A player is missing**: check the Riot ID (`name#tag`, the tag without `#`) and the server, with **Check the players**. A player of another server needs `@server`.
+- **"Game ends" comes a few minutes late**: Riot publishes the match a little after the end of the game; the event waits for it to carry the result.
+- **Champion shown as `#123`**: Data Dragon did not answer; the names come back at the next daily refresh.
+- The detailed logs appear with `LOG_LEVEL=debug`.
+
+## Limits
+
+- League of Legends only: no Valorant, no Teamfight Tactics.
+- A game shorter than the refresh interval may never show as "in game", but it still counts in the games of the day and the last game.
+- The ranks shown are the ones of Summoner's Rift (Solo/Duo and Flex); Arena and other modes have none.
+- Ten players at most.
+- The games of the day are the games **started** since midnight (Riot filters on the start): a game started at 23:50 counts for the day before.
+- Developed and tested against a simulated Riot API following its documentation, without a real key: feedback welcome.
+
+## Configuration settings
+
+These are the settings Riot Games asks for in its configuration screen in Gladys.
+
+| Setting | Type | Required | Description |
+| --- | --- | --- | --- |
+| Your Riot Games API key | `section` | No | Sign in on the Riot developer portal and register a "Personal API Key" product. The development key shown on the dashboard expires after 24 hours: it only suits a test. |
+| Riot API key | `secret` | Yes | Starts with RGAPI-. |
+| Players to follow | `string` | Yes | Up to 10 Riot IDs (name#tag), separated by commas. Add @server for another server, e.g. Faker#KR1@kr. |
+| Server | `select` | No | League of Legends server of the players (unless @server is given). |
+| Refresh interval | `select` | No | How often Riot is asked whether the players are in game. Two minutes at least, for the limits of a personal key. |
+| Language of the feature names | `select` | No | Also used for champion names and the texts sent to scenes. |
+
+## How to install Riot Games in Gladys
+
+1. In Gladys, open **Integrations**: Riot Games appears in the catalog, next to the native integrations, with a community badge.
+2. Click **Install**. Gladys pulls the Docker image (`ghcr.io/guim31/gladys-riot-games:1.0.0`), starts it in a sandbox isolated from the core, and generates the integration's interface (devices, discovery and configuration).
+3. Open the **Configuration** screen of the integration, fill in the settings, and save.
+4. You can also install it directly from its repository URL: [https://github.com/guim31/gladys-riot-games](https://github.com/guim31/gladys-riot-games).
+
+Riot Games requires Gladys `>=5.1.0`. The catalog inside Gladys is rebuilt every hour and cached for up to 30 minutes, so a new version becomes available at most 1h30 after its release.
+
+Not running Gladys yet? It is free and open source: [follow the installation guide](/docs/) to get started.
+
+## About external integrations
+
+Riot Games is an **external integration**: a community integration packaged as a Docker container and published on GitHub, that Gladys installs in one click and runs in a sandbox isolated from its core. It is published and maintained by [guim31](https://github.com/guim31), not by the Gladys core team.
+
+- [Browse all integrations](/docs/integrations/), native and community
+- [Build and publish your own external integration](/docs/dev/external-integrations/)
+- [Source code on GitHub](https://github.com/guim31/gladys-riot-games) — [source of this documentation](https://github.com/guim31/gladys-riot-games/blob/HEAD/docs/en.md)

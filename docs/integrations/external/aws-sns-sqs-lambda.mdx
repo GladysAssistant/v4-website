@@ -1,0 +1,168 @@
+---
+title: "AWS SNS, SQS, Lambda smart home integration, free and open source"
+sidebar_label: "AWS SNS, SQS, Lambda"
+description: "Publish to SNS, send to SQS and invoke Lambda from Gladys scenes, within a daily limit. Free, open source, installable in one click."
+image: "https://integration-store-storage.gladysassistant.com/covers/guim31--gladys-aws.png"
+keywords:
+  - "aws sns, sqs, lambda"
+  - "aws sns, sqs, lambda smart home"
+  - "gladys aws sns, sqs, lambda"
+  - "aws sns, sqs, lambda gladys assistant"
+  - "external integration"
+  - "open source home automation"
+custom_edit_url: null
+---
+
+{/* GENERATED FILE: built by `yarn load-external-integrations` from the
+integration store. Do not edit by hand, edit docs/en.md in
+https://github.com/guim31/gladys-aws instead. */}
+
+import ExternalIntegrationHeader from "@site/src/components/ExternalIntegrationHeader";
+
+<ExternalIntegrationHeader integration={{"name":"AWS SNS, SQS, Lambda","description":"Publish to SNS, send to SQS and invoke Lambda from Gladys scenes, within a daily limit.","owner":"guim31","owner_avatar_url":"https://avatars.githubusercontent.com/u/33096540?v=4","repo_url":"https://github.com/guim31/gladys-aws","cover_url":"https://integration-store-storage.gladysassistant.com/covers/guim31--gladys-aws.png","type":"device","version":"1.0.0","gladys_version":">=5.2.0","stars":0,"pushed_at":"2026-12-11T08:27:10Z"}} />
+
+Send messages from your Gladys scenes to Amazon Web Services: publish to an **SNS** topic (which forwards to e-mail, SMS, mobile push, HTTPS, other queues…), send to an **SQS** queue, or invoke a **Lambda** function. Like the `aws` notify platform of Home Assistant, but with a daily limit and only towards the targets you configure.
+
+> Developed without the hardware: feedback welcome. This integration was tested against moto, a server that imitates AWS (signatures, IAM policies, SNS to SQS delivery), not against a real AWS account. Tell us how it works for you on [GitHub](https://github.com/guim31/gladys-aws/issues).
+
+## What you get
+
+- **One device per target**, found in Discovery: messages sent over the last 24 hours, last result, date of the last successful sending.
+- Three scene actions: **Publish to an AWS SNS topic** (message, subject, attributes), **Send to an AWS SQS queue** (body, attributes, FIFO group and deduplication), **Invoke an AWS Lambda function** (JSON payload, asynchronous by default).
+- The scene trigger **AWS message not sent**, filtered by target and reason, to fall back on another integration.
+- The **AWS** dashboard widget: messages over 24 hours against the daily limit, the last result of each target, and a **Send a message** button opening a short form.
+- The **Check the configuration** button: checks the access key and every target without sending anything.
+
+## Requirements
+
+- Gladys 5.2.0 or later, with Internet access: every call goes to the AWS endpoints of the region (`sns.<region>.amazonaws.com`…).
+- An AWS account, and the topics, queues or functions to reach. AWS bills every message: SNS publications and deliveries, SQS requests, Lambda invocations (see the pricing of each service; the free tier covers a home use).
+
+## Configuration
+
+1. In the AWS console, open **IAM**, create a **user** for Gladys (no console access) and attach to it **only** the policy below, with the ARNs of your targets.
+2. In the user, create an **access key** ("Application running outside AWS"). AWS shows its **secret** once: copy it.
+3. In Gladys, choose the **Region**, fill **Access key ID** (it starts with `AKIA`) and **Secret access key**.
+4. Fill up to five **targets**, each a name (shown in Gladys; empty, the name of the resource) and what you paste from AWS:
+   - an SNS topic: its ARN, `arn:aws:sns:eu-west-3:123456789012:alerts` (standard or `.fifo`);
+   - an SQS queue: its URL, `https://sqs.eu-west-3.amazonaws.com/123456789012/events`, or its ARN;
+   - a Lambda function: its ARN, or its name (in the region of the configuration), with an optional alias, `notify:prod`.
+5. **Daily limit of messages** (200 by default, 1 to 10,000): at most this many messages in any 24 hours, all targets together. Beyond, nothing is sent and the action fails in red.
+6. **Language of the integration texts** chooses the language of the names and states of the devices and of the messages of the actions (French by default).
+7. **Check the configuration**: the key is checked by STS (no permission needed), then every target by a read-only call.
+
+The connection status turns red when the key is missing or malformed, when AWS refuses it (or finds the clock of Gladys wrong), when no target is entered, or when a target is neither a topic, a queue nor a function.
+
+### The IAM policy
+
+Least privilege: the key can only publish, send or invoke on your targets, and read their existence for **Check the configuration**. Replace the ARNs with yours, and remove the statements you do not use.
+
+```json
+{
+  "Version": "2012-10-17",
+  "Statement": [
+    {
+      "Effect": "Allow",
+      "Action": ["sns:Publish", "sns:GetTopicAttributes"],
+      "Resource": "arn:aws:sns:eu-west-3:123456789012:alerts"
+    },
+    {
+      "Effect": "Allow",
+      "Action": ["sqs:SendMessage", "sqs:GetQueueAttributes"],
+      "Resource": "arn:aws:sqs:eu-west-3:123456789012:events"
+    },
+    {
+      "Effect": "Allow",
+      "Action": "lambda:InvokeFunction",
+      "Resource": [
+        "arn:aws:lambda:eu-west-3:123456789012:function:notify",
+        "arn:aws:lambda:eu-west-3:123456789012:function:notify:*"
+      ]
+    }
+  ]
+}
+```
+
+An encrypted (KMS) topic or queue also needs `kms:GenerateDataKey` and `kms:Decrypt` on its key.
+
+## Targets in Gladys
+
+In **Integrations → AWS → Discovery**, add the targets. Each one has three features: **Messages in 24 h**, **Last result** (Sent, or the reason of the failure) and **Last successful sending**. The scene actions and the trigger list the targets added here.
+
+## Scenes
+
+- **Publish to an AWS SNS topic**: the message is required. The subject is for e-mail subscriptions (accents dropped, 99 characters). Attributes are a JSON object of texts or numbers, `{"room": "kitchen", "level": 2}`, usable in the filter policies of the subscriptions. A FIFO topic gets the message group ID (empty: `gladys`) and a new deduplication ID for each message.
+- **Send to an AWS SQS queue**: the body is sent as is (text or JSON), with the same attributes. A FIFO queue gets the message group ID (empty: `gladys`) and the deduplication ID (empty: a new one each time, so every message goes through).
+- **Invoke an AWS Lambda function**: the payload is your JSON, or `{"message": "…"}` around plain text, `{}` when empty. **Asynchronous (Event)** returns at once; **Wait for the answer (RequestResponse)** waits up to 25 seconds and fails in red if the function fails.
+- **AWS message not sent** fires at most once per target and reason every 15 minutes, with the variables target, reason and error.
+
+The values of Gladys variables can be written in every text field, like in any scene action.
+
+## Dashboard
+
+Add the **AWS** widget: the messages over 24 hours against the daily limit (orange from 80 %, red at the limit), one line per target with its last result, and **Send a message**, which sends the text to the chosen target (published to a topic, sent to a queue, or as the payload of a function invoked asynchronously). Both blocks can be hidden in the settings of the widget.
+
+## Limits
+
+- **A message is never sent twice.** One attempt, no automatic retry: a message that may have left (timeout, error 5xx of AWS) is not sent again, and stays counted in the daily limit. A refusal AWS answers with a 4xx (key, permission, unknown target…) is not counted.
+- The daily limit is a sliding 24 hours, all targets together, kept in `/data` across restarts.
+- Only the targets of the configuration can be reached: a scene cannot write a free ARN.
+- Long-term keys of an IAM user only: temporary keys (`ASIA…`, with a session token), IAM roles and AWS SSO are not supported. AWS China regions are not offered.
+- A synchronous Lambda answers within 25 seconds, or the action fails (the function may still run).
+- The integration sends, it never reads: no subscription to a topic nor reading of a queue.
+
+## Troubleshooting
+
+- **AWS refused the access key**: paste the ID and the secret again; a key deleted or deactivated in IAM is refused too.
+- **AWS finds the clock of Gladys wrong**: AWS refuses a request more than 5 minutes off; set the time of the machine (NTP).
+- **Not allowed by the IAM policy**: the policy of the user does not cover this action on this ARN (see the policy above).
+- **AWS does not know this target**: check the ARN or the URL, and the region of a function given by its name.
+- **Daily limit reached**: wait for the oldest messages to leave the 24 hours, or raise the limit.
+- Set `LOG_LEVEL=debug` on the container to see every message sent.
+
+## Credits
+
+Not affiliated with Amazon Web Services. AWS, Amazon SNS, Amazon SQS and AWS Lambda are trademarks of Amazon.com, Inc. or its affiliates. Signature Version 4 is written from the AWS documentation. Tested with [moto](https://github.com/getmoto/moto) (Apache 2.0). Inspired by the `aws` integration of [Home Assistant](https://www.home-assistant.io/integrations/aws/) (Apache 2.0) and by [gladys-amazon-ses](https://github.com/LM1LC3N7/gladys-amazon-ses). Report a problem on [GitHub](https://github.com/guim31/gladys-aws/issues).
+
+## Configuration settings
+
+These are the settings AWS SNS, SQS, Lambda asks for in its configuration screen in Gladys.
+
+| Setting | Type | Required | Description |
+| --- | --- | --- | --- |
+| Connect your AWS account | `section` | No | Unofficial, not affiliated with Amazon Web Services. In IAM, create a user for Gladys with only the policy of the guide (publish, send or invoke on your targets), then an access key. AWS bills every message: the daily limit stops a runaway scene. |
+| Region | `select` | No | Of the targets given by a name only. An ARN or a queue URL carries its own region. |
+| Access key ID | `string` | Yes | Of the IAM user of Gladys; starts with AKIA. |
+| Secret access key | `secret` | Yes | Shown once by AWS when the access key is created. |
+| Targets | `section` | No | Up to five. Paste an SNS topic ARN (arn:aws:sns:…), an SQS queue URL (https{"://"}sqs.…) or ARN, or a Lambda function name or ARN. The scene actions only reach these targets. Then add them in Discovery. |
+| Target 1: name | `string` | No | Shown in Gladys. Empty: the name of the topic, queue or function. |
+| Target 1: ARN, queue URL or function | `string` | No |  |
+| Target 2: name | `string` | No |  |
+| Target 2: ARN, queue URL or function | `string` | No |  |
+| Target 3: name | `string` | No |  |
+| Target 3: ARN, queue URL or function | `string` | No |  |
+| Target 4: name | `string` | No |  |
+| Target 4: ARN, queue URL or function | `string` | No |  |
+| Target 5: name | `string` | No |  |
+| Target 5: ARN, queue URL or function | `string` | No |  |
+| Daily limit of messages | `number` | No | At most this many messages in any 24 hours, all targets together; beyond, nothing is sent and the action fails. Kept across restarts. |
+| Language of the integration texts | `select` | No | Used for the names and states of the target devices and the messages of the actions. |
+
+## How to install AWS SNS, SQS, Lambda in Gladys
+
+1. In Gladys, open **Integrations**: AWS SNS, SQS, Lambda appears in the catalog, next to the native integrations, with a community badge.
+2. Click **Install**. Gladys pulls the Docker image (`ghcr.io/guim31/gladys-aws:1.0.0`), starts it in a sandbox isolated from the core, and generates the integration's interface (devices, discovery and configuration).
+3. Open the **Configuration** screen of the integration, fill in the settings, and save.
+4. You can also install it directly from its repository URL: [https://github.com/guim31/gladys-aws](https://github.com/guim31/gladys-aws).
+
+AWS SNS, SQS, Lambda requires Gladys `>=5.2.0`. The catalog inside Gladys is rebuilt every hour and cached for up to 30 minutes, so a new version becomes available at most 1h30 after its release.
+
+Not running Gladys yet? It is free and open source: [follow the installation guide](/docs/) to get started.
+
+## About external integrations
+
+AWS SNS, SQS, Lambda is an **external integration**: a community integration packaged as a Docker container and published on GitHub, that Gladys installs in one click and runs in a sandbox isolated from its core. It is published and maintained by [guim31](https://github.com/guim31), not by the Gladys core team.
+
+- [Browse all integrations](/docs/integrations/), native and community
+- [Build and publish your own external integration](/docs/dev/external-integrations/)
+- [Source code on GitHub](https://github.com/guim31/gladys-aws) — [source of this documentation](https://github.com/guim31/gladys-aws/blob/HEAD/docs/en.md)

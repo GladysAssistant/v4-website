@@ -1,0 +1,166 @@
+---
+title: "EARN-E P1 smart home integration, free and open source"
+sidebar_label: "EARN-E P1"
+description: "EARN-E P1 dongle read locally: grid power, indexes per tariff, voltage, current and gas. Free, open source, installable in one click."
+image: "https://integration-store-storage.gladysassistant.com/covers/guim31--gladys-earn-e.png"
+keywords:
+  - "earn-e p1"
+  - "earn-e p1 smart home"
+  - "gladys earn-e p1"
+  - "earn-e p1 gladys assistant"
+  - "external integration"
+  - "open source home automation"
+custom_edit_url: null
+---
+
+{/* GENERATED FILE: built by `yarn load-external-integrations` from the
+integration store. Do not edit by hand, edit docs/en.md in
+https://github.com/guim31/gladys-earn-e instead. */}
+
+import ExternalIntegrationHeader from "@site/src/components/ExternalIntegrationHeader";
+
+<ExternalIntegrationHeader integration={{"name":"EARN-E P1","description":"EARN-E P1 dongle read locally: grid power, indexes per tariff, voltage, current and gas.","owner":"guim31","owner_avatar_url":"https://avatars.githubusercontent.com/u/33096540?v=4","repo_url":"https://github.com/guim31/gladys-earn-e","cover_url":"https://integration-store-storage.gladysassistant.com/covers/guim31--gladys-earn-e.png","type":"device","version":"1.0.0","gladys_version":">=5.2.0","stars":0,"pushed_at":"2026-12-09T17:48:39Z"}} />
+
+Reads the [EARN-E](https://earn-e.com) P1 energy monitor on your local network:
+the power you draw from the grid and send back to it, the indexes of each
+tariff, the voltage and current of each phase, and the gas meter when there is
+one. No cloud, no account.
+
+> **Developed without the hardware: feedback welcome.** The integration follows
+> the frames documented by the open source EARN-E libraries; it was tested with
+> simulated frames, not with a real dongle. Tell us on the Gladys forum how it
+> works with yours.
+
+## What you need
+
+- An EARN-E dongle plugged into the P1 port of your smart meter (Netherlands,
+  Belgium, Luxembourg…) and connected to your Wi-Fi.
+- Gladys **5.2 or later**, installed the standard way, on the **host network**
+  (`--network host`, which the official installation uses). The dongle only
+  _broadcasts_ its readings (UDP port 16121): Gladys listens to them for the
+  integration, which is only possible from the host network.
+- The dongle on the **same network** as Gladys: a broadcast does not cross a
+  router, nor a VLAN or a guest Wi-Fi.
+
+Not to be confused with the HomeWizard, P1 Monitor and DSMR Reader
+integrations: they read other P1 readers, through their HTTP API. The EARN-E
+has no API to query: it pushes its frames to the whole network.
+
+## Set up
+
+1. Install the integration from the store (or **Integrations → Install from
+   GitHub**, `https://github.com/guim31/gladys-earn-e`) and **accept the
+   network request**: Gladys will listen to UDP port 16121 for it.
+2. Within a minute (the dongle sends its indexes once a minute), the meter
+   appears in the **Discovery** tab: add it.
+3. Optional, in the **Configuration** tab:
+   - **Meter IP address**: only the frames of this address are used. Empty
+     (default): every EARN-E heard on the network. Useful when a neighbour's
+     dongle shares the network.
+   - **Power refresh**: how often the power is updated in Gladys, from 5 to 30
+     seconds (10 by default). The indexes and the gas follow the meter.
+   - **Offline after**: without any frame for this long (1 minute by default),
+     the meter counts as offline.
+   - **Language of feature names**, used when a meter is added.
+4. The **Listen for EARN-E meters** button waits up to a minute and lists the
+   meters heard (address, firmware, phases, gas).
+
+## The Gladys devices
+
+One device per dongle, named `EARN-E P1` followed by the end of its serial
+number. Its features follow your meter:
+
+| Feature                        | Unit | Update                        |
+| ------------------------------ | ---- | ----------------------------- |
+| Power imported, power exported | W    | every refresh interval        |
+| Energy imported / exported     | kWh  | about once a minute (indexes) |
+| Index per tariff (T1, T2)      | kWh  | about once a minute           |
+| Voltage, current per phase     | V, A | once a minute                 |
+| Gas (with a gas meter)         | m³   | when the meter updates it     |
+| Wi-Fi signal (0 to 100)        |      | once a minute                 |
+
+A single-phase meter has one voltage and one current, a meter without gas no
+gas feature. The total energy imported feeds the Gladys energy monitoring.
+The transport badge of the device turns to "unreachable" when the meter is
+silent.
+
+## Dashboard widget
+
+The **Live power** widget shows the grid exchange as a gauge (import to the
+right, export to the left), the imported and exported power live, the energy
+imported and exported today and the gas of the day, the voltage and current
+of each phase, and whether the meter is still heard. Each block can be hidden
+in the widget settings.
+
+## Scenes
+
+### Triggers
+
+- **EARN-E meter goes silent**: no frame for the delay set in the
+  configuration (Wi-Fi or power cut). **EARN-E meter heard again** when the
+  frames come back.
+- **Solar surplus starts**: the power sent to the grid stays above a threshold
+  (100 W to 5 kW) for 2 minutes. **Solar surplus ends**: after a surplus, it
+  stays below that threshold (minus a 10 % margin) for 2 minutes. The hold
+  keeps a passing cloud from switching your devices every minute. The scene
+  can read `power` and `threshold`.
+
+### Actions
+
+- **Read today's energy**: the energy imported and exported since midnight,
+  the gas of the day and the power now, for the following actions (a daily
+  message, for instance). It fails when no index has been received today yet.
+  The first day, it counts from the moment the integration started.
+
+## Troubleshooting
+
+- **No meter in Discovery**: check that the dongle is connected to the same
+  network as Gladys, that Gladys runs on the host network, and that the
+  network request was accepted at installation. The status of the
+  configuration screen says what is missing.
+- **"Gladys refuses to listen on UDP port 16121"**: reinstall the integration
+  and accept the network request.
+- **"Update Gladys"**: listening to network broadcasts for an integration
+  needs Gladys 5.2.
+- Logs: `LOG_LEVEL=debug` shows every capture.
+
+## Limits
+
+- Only what the dongle broadcasts: no tariff in progress, no power failure
+  log, no water meter.
+- The energy of the day starts from the first index heard after midnight: if
+  Gladys was stopped at midnight, it starts later.
+- A frame is only heard while Gladys listens: the integration asks for one
+  capture after the other, a frame falling between two is lost (the next one
+  comes a second later).
+
+## Configuration settings
+
+These are the settings EARN-E P1 asks for in its configuration screen in Gladys.
+
+| Setting | Type | Required | Description |
+| --- | --- | --- | --- |
+| How it works | `section` | No | The EARN-E dongle broadcasts its readings on your network (UDP port 16121) and Gladys listens to them for the integration. Keep the dongle on the same network as Gladys: each meter appears in the Discovery tab within a minute. |
+| Meter IP address (optional) | `string` | No | Only the frames of this address are used. Empty: every EARN-E meter heard on the network. |
+| Power refresh | `select` | No | How often the power is updated in Gladys. Indexes and gas follow the meter (about once a minute). |
+| Offline after | `select` | No | Without any frame from a meter for this long, it counts as offline. |
+| Language of feature names | `select` | No | Used when a meter is added to Gladys. |
+
+## How to install EARN-E P1 in Gladys
+
+1. In Gladys, open **Integrations**: EARN-E P1 appears in the catalog, next to the native integrations, with a community badge.
+2. Click **Install**. Gladys pulls the Docker image (`ghcr.io/guim31/gladys-earn-e:1.0.0`), starts it in a sandbox isolated from the core, and generates the integration's interface (devices, discovery and configuration).
+3. Open the **Configuration** screen of the integration, fill in the settings, and save.
+4. You can also install it directly from its repository URL: [https://github.com/guim31/gladys-earn-e](https://github.com/guim31/gladys-earn-e).
+
+EARN-E P1 requires Gladys `>=5.2.0`. The catalog inside Gladys is rebuilt every hour and cached for up to 30 minutes, so a new version becomes available at most 1h30 after its release.
+
+Not running Gladys yet? It is free and open source: [follow the installation guide](/docs/) to get started.
+
+## About external integrations
+
+EARN-E P1 is an **external integration**: a community integration packaged as a Docker container and published on GitHub, that Gladys installs in one click and runs in a sandbox isolated from its core. It is published and maintained by [guim31](https://github.com/guim31), not by the Gladys core team.
+
+- [Browse all integrations](/docs/integrations/), native and community
+- [Build and publish your own external integration](/docs/dev/external-integrations/)
+- [Source code on GitHub](https://github.com/guim31/gladys-earn-e) — [source of this documentation](https://github.com/guim31/gladys-earn-e/blob/HEAD/docs/en.md)

@@ -1,0 +1,160 @@
+---
+title: "Solar Manager Smart-Home-Integration, kostenlos und Open Source"
+sidebar_label: "Solar Manager"
+description: "Unofficial: Solar Manager via its cloud API, read only: solar, consumption, grid, battery. Free, open source, installable in one click."
+image: "https://integration-store-storage.gladysassistant.com/covers/LM1LC3N7--gladys-solar-manager.png"
+keywords:
+  - "solar manager"
+  - "solar manager smart home"
+  - "gladys solar manager"
+  - "solar manager gladys assistant"
+  - "externe Integration"
+  - "Open-Source-Hausautomation"
+custom_edit_url: null
+---
+
+{/* GENERATED FILE: built by `yarn load-external-integrations` from the
+integration store. Do not edit by hand, edit docs/en.md in
+https://github.com/LM1LC3N7/gladys-solar-manager instead. */}
+
+import ExternalIntegrationHeader from "@site/src/components/ExternalIntegrationHeader";
+
+<ExternalIntegrationHeader integration={{"name":"Solar Manager","description":"Unofficial: Solar Manager via its cloud API, read only: solar, consumption, grid, battery.","owner":"LM1LC3N7","owner_avatar_url":"https://avatars.githubusercontent.com/u/14235706?v=4","repo_url":"https://github.com/LM1LC3N7/gladys-solar-manager","cover_url":"https://integration-store-storage.gladysassistant.com/covers/LM1LC3N7--gladys-solar-manager.png","type":"device","version":"0.1.3","gladys_version":">=5.3.0","stars":0,"pushed_at":"2026-12-11T03:27:09Z"}} />
+
+:::info
+
+Die Dokumentation dieser Integration wird von ihrem Autor geschrieben und ist bisher nur auf Englisch verfügbar.
+
+:::
+
+This integration reads your **Solar Manager** energy manager (Switzerland)
+through the official **Solar Manager cloud API (v3)**, **read only**: nothing is
+ever controlled (no heat pump, no car charger, no battery, no inverter).
+
+> Unofficial connector, **not affiliated with Solar Manager**. **Never tested with
+> a real account and never tested with a real device** (gateway) yet: it follows
+> the official API specification (Swagger "Solar Manager External API" 1.100.0)
+> and was tested against made-up answers only. Feedback is welcome on the Gladys
+> forum. Solar Manager is a trademark of its owner.
+
+## What you get
+
+| Device                          | Feature                   | Unit / type                |
+| ------------------------------- | ------------------------- | -------------------------- |
+| **Solar Manager** (always)      | Solar power               | W, production              |
+|                                 | Solar production (index)  | kWh, **production index**  |
+|                                 | Solar production (30 min) | kWh, filled by Gladys      |
+|                                 | Home consumption (W)      | plain sensor               |
+|                                 | Home consumption (kWh)    | plain sensor (total)       |
+| **Solar Manager – grid**        | Bought from grid (index)  | kWh, **consumption index** |
+| (when the API gives it)         | Grid import (W)           | plain sensor               |
+|                                 | Grid export (W)           | plain sensor               |
+|                                 | Fed into grid (kWh)       | plain sensor (total)       |
+| **Solar Manager – battery**     | Battery charge            | %                          |
+| (when the API gives its charge) | Battery charging (W)      | plain sensor               |
+|                                 | Battery discharging (W)   | plain sensor               |
+
+The grid is a device of its own: if your grid meter already feeds Gladys
+(another integration), leave this device out, otherwise the energy bought would
+be counted twice.
+
+## Setup
+
+1. In your Solar Manager account, create an **API key** (the exact menu was not
+   checked with a real account: look in the account or developer settings of
+   the Solar Manager web app). Leave the **key rotation off**: this version sends
+   the key as it is and does not handle its renewal (with rotation on, every
+   renewal voids the previous key, and an interrupted renewal would lose it). A
+   key with rotation on expires after 30 days.
+2. Find the **Solar Manager ID (smId)** of your gateway in the Solar Manager app.
+3. In Gladys, open the integration, paste the key and the smId, save.
+4. In **Discovery**, add the devices you want.
+
+The key is kept by Gladys in its database, never shown again, sent only to
+Solar Manager (in the `x-api-key` header, over HTTPS). It is never written in
+the logs, the status nor the `/data` volume of the integration.
+
+## How it reads
+
+- **Live values** every minute (setting from 60 to 3,600 s): powers and battery
+  charge. A value is published only when its date (given by Solar Manager) is newer
+  than the last one seen and less than 2 hours old; a gateway offline shows in
+  the status, and its old values are not published again (nor when you add or
+  edit a device).
+- **Energy** every 15 minutes: the API has no lifetime counter, so the
+  integration adds up the energy of the 5-minute statistics, each period once,
+  from 10 minutes after its end. A period missing, empty or incomplete is waited
+  for: read again at every read until 2 hours after its end (only what was added
+  to it is counted), then left. What it counted is saved in `/data` before it is
+  shown, so a restart counts nothing twice. In doubt it counts less: a period
+  above your maximum power, below zero or unreadable is not counted, nor a period
+  dated more than 15 seconds off the 5-minute grid, nor an answer in another
+  period size than 5 minutes (an answer without a size counts only when its
+  periods are 5 minutes apart on that grid); a period the cloud lowers after it
+  was counted keeps its higher value; without a readable server date, a saved
+  position ahead of the local clock waits instead of starting again; after an
+  outage, the backlog is caught up 6 hours at a time, and periods older than 2
+  days are lost.
+- The **two indexes** (solar production, energy bought) are checked again before
+  Gladys counts them: a drop or a jump is held back, shown in the status, and
+  taken only when you click **Accept the held indexes**.
+- **One request at a time.** No quota is published by Solar Manager: at the
+  default pace the integration sends about 1,540 requests a day, and stops at
+  2,000 until the next day (UTC).
+
+## Errors and pauses
+
+| Case                                   | What the integration does                                                                                                                                   |
+| -------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| HTTP 401 on the live values            | Key refused: nothing more is sent with it until you save another key or click **Test Solar Manager** (one try per click, 30 s apart). Kept across restarts. |
+| HTTP 403, or 401/403 on the statistics | Not a refused key: tried again later (the statistics every 30 then 60 minutes).                                                                             |
+| HTTP 429                               | Pause for the `Retry-After` time (1 minute to 6 hours, 15 minutes without it), every path, kept across restarts.                                            |
+| HTTP 5xx                               | Pause of 5, 15, 30, then 60 minutes, kept across restarts.                                                                                                  |
+| Network error, timeout, bad answer     | Tried again after twice the interval, then doubling, up to 30 minutes.                                                                                      |
+| `/data` unreadable                     | Nothing is sent; read again every 10 seconds.                                                                                                               |
+
+The **Test Solar Manager** button shows the last result and the next read. It
+reads only once the interval has passed since the last read (never during a
+pause), or once per click after a refused key.
+
+## Limits
+
+- One gateway per integration. Per-device data (heat pump, car charger, smart
+  plugs) and the control endpoints are not read in this version.
+- Answers are bounded (1 MB, 15 s).
+- Countries: Switzerland (Solar Manager is also sold in Germany and Austria; it
+  should work there too, untested).
+
+Solar Manager and its logo are trademarks of Solar Manager AG. This integration is unofficial and is not affiliated with, endorsed or sponsored by Solar Manager AG.
+
+## Konfigurationseinstellungen
+
+Diese Einstellungen fragt Solar Manager in seinem Konfigurationsbildschirm in Gladys ab.
+
+| Einstellung | Typ | Pflichtfeld | Beschreibung |
+| --- | --- | --- | --- |
+| Solar Manager in Gladys | `section` | Nein | Unofficial connector, not affiliated with Solar Manager. It reads your Solar Manager gateway through the official cloud API (v3), read only: solar power and production, home consumption, energy bought from and fed into the grid, battery charge and power. It never controls anything. The solar production and the energy bought are energy indexes, built from the 5-minute statistics and checked before Gladys counts them. Never tested yet with a real account. |
+| API key | `secret` | Ja | The API key of your Solar Manager account (Solar Manager web app, account settings). Kept by Gladys in its database, never shown again, sent only to Solar Manager. Leave the key rotation of Solar Manager off: key renewal is not handled in this version (a key with rotation expires after 30 days). |
+| Solar Manager ID (smId) | `string` | Ja | The ID of your gateway, shown in the Solar Manager app (3 to 24 letters, digits, - or _). |
+| Live refresh interval (seconds) | `number` | Nein | How often the live values are read (one request). The energy statistics are read every 15 minutes. At most 2,000 requests a day. |
+| Maximum power of the installation (kW) | `number` | Nein | The most the panels may produce or the home draw from the grid. Energy above it is not counted; an index that rises faster, or drops, is held back until you accept it. |
+| Language of the names | `select` | Nein |  |
+
+## So installierst du Solar Manager in Gladys
+
+1. Öffne in Gladys **Integrationen**: Solar Manager erscheint im Katalog neben den nativen Integrationen, mit einem Community-Badge.
+2. Klicke auf **Installieren**. Gladys lädt das Docker-Image (`ghcr.io/lm1lc3n7/gladys-solar-manager:0.1.3`) herunter, startet es in einer vom Kern isolierten Sandbox und erzeugt die Oberfläche der Integration (Geräte, Erkennung und Konfiguration).
+3. Öffne den Bildschirm **Konfiguration** der Integration, fülle die Einstellungen aus und speichere.
+4. Du kannst sie auch direkt über die URL ihres Repositorys installieren: [https://github.com/LM1LC3N7/gladys-solar-manager](https://github.com/LM1LC3N7/gladys-solar-manager).
+
+Solar Manager benötigt Gladys `>=5.3.0`. Der Katalog in Gladys wird stündlich neu erstellt und bis zu 30 Minuten zwischengespeichert, eine neue Version ist also spätestens 1 Std. 30 Min. nach ihrer Veröffentlichung verfügbar.
+
+Du nutzt Gladys noch nicht? Es ist kostenlos und Open Source: [folge der Installationsanleitung](/de/docs/), um loszulegen.
+
+## Über externe Integrationen
+
+Solar Manager ist eine **externe Integration**: eine Community-Integration, die als Docker-Container verpackt und auf GitHub veröffentlicht wird. Gladys installiert sie mit einem Klick und führt sie in einer vom Kern isolierten Sandbox aus. Sie wird von [LM1LC3N7](https://github.com/LM1LC3N7) veröffentlicht und gepflegt, nicht vom Gladys-Kernteam.
+
+- [Alle Integrationen durchsuchen](/de/docs/integrations/), native und aus der Community
+- [Deine eigene externe Integration bauen und veröffentlichen](/de/docs/dev/external-integrations/)
+- [Quellcode auf GitHub](https://github.com/LM1LC3N7/gladys-solar-manager) — [Quelle dieser Dokumentation](https://github.com/LM1LC3N7/gladys-solar-manager/blob/HEAD/docs/en.md)

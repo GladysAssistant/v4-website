@@ -1,0 +1,134 @@
+---
+title: "Intégration domotique Egardia, gratuite et open source"
+sidebar_label: "Egardia"
+description: "Armez, désarmez et surveillez votre alarme Egardia / Woonveilig et ses capteurs, en local. Gratuite, open source, installable en un clic."
+image: "https://integration-store-storage.gladysassistant.com/covers/prohand--gladys-egardia.png"
+keywords:
+  - "egardia"
+  - "domotique egardia"
+  - "gladys egardia"
+  - "egardia gladys assistant"
+  - "intégration externe"
+  - "domotique open source"
+custom_edit_url: null
+---
+
+{/* GENERATED FILE: built by `yarn load-external-integrations` from the
+integration store. Do not edit by hand, edit docs/fr.md in
+https://github.com/prohand/gladys-egardia instead. */}
+
+import ExternalIntegrationHeader from "@site/src/components/ExternalIntegrationHeader";
+
+<ExternalIntegrationHeader integration={{"name":"Egardia","description":"Armez, désarmez et surveillez votre alarme Egardia / Woonveilig et ses capteurs, en local.","owner":"prohand","owner_avatar_url":"https://avatars.githubusercontent.com/u/20227162?v=4","repo_url":"https://github.com/prohand/gladys-egardia","cover_url":"https://integration-store-storage.gladysassistant.com/covers/prohand--gladys-egardia.png","type":"device","version":"1.1.0","gladys_version":">=5.1.0","stars":0,"pushed_at":"2026-12-08T10:03:17Z"}} />
+
+Armez, désarmez et surveillez votre alarme **Egardia / Woonveilig** depuis Gladys. L'intégration dialogue
+directement avec la centrale sur le réseau de la maison, via son interface web (le même protocole local que
+l'intégration Egardia de Home Assistant) : pas de cloud, rien ne sort de chez vous.
+
+Centrales prises en charge : **GATE-01**, **GATE-02**, **GATE-03** et **WV-1716** (Woonveilig).
+
+## Installation
+
+1. Dans Gladys, ouvrez **Intégrations**, puis le store des intégrations externes.
+2. Cherchez **Egardia** et cliquez sur **Installer**.
+3. Attendez que le conteneur démarre : l'intégration apparaît dans la liste.
+
+## Configuration
+
+1. Donnez à la centrale une **adresse IP fixe** dans votre box (réservation DHCP).
+2. Ouvrez l'onglet **Configuration** de l'intégration et remplissez :
+   - **Adresse IP de la centrale** : par exemple `192.168.1.20`, sans `http://` ;
+   - **Port** : `80` sauf si vous l'avez changé ;
+   - **Nom d'utilisateur** et **Mot de passe** : ceux qui permettent de se connecter à la page web de la centrale
+     (souvent ceux de votre compte Egardia / Woonveilig) ;
+   - **Version de la centrale** : le modèle indiqué sur la centrale. Certaines GATE-02 répondent comme une
+     GATE-03 : si le test échoue en GATE-02, essayez GATE-03 ;
+   - **Intervalle de rafraîchissement** : fréquence de lecture de la centrale, 30 secondes par défaut (10 minimum).
+3. Enregistrez, puis cliquez sur **Tester la connexion** : le message indique le mode de l'alarme et le nombre de
+   capteurs trouvés.
+4. Ouvrez l'onglet **Découverte** et ajoutez les appareils.
+
+## Appareils
+
+- **Egardia alarm** : l'alarme elle-même, avec deux fonctionnalités :
+  - **Mode de l'alarme** : une liste avec _Désarmée_, _Armée (absence)_ et _Armée (présence)_ ;
+  - **Armée** : un interrupteur, allumé quand l'alarme est armée. L'allumer arme l'alarme (absence), l'éteindre la
+    désarme.
+- **Contacts d'ouverture** : un appareil par contact, _ouvert_ / _fermé_.
+- **Détecteurs de mouvement infrarouges** : un appareil par détecteur, sur les GATE-01, GATE-02 et WV-1716 (la
+  GATE-03 ne transmet pas leurs détections). Les télécommandes et claviers ne sont pas publiés.
+
+La centrale est lue à l'intervalle choisi : un changement fait au clavier, avec une télécommande ou dans l'appli
+Egardia apparaît dans Gladys à la lecture suivante.
+
+## Scènes et tableaux de bord
+
+**Déclencheurs de scène**
+
+- **Mode de l'alarme changé** : l'alarme a été armée ou désarmée depuis la centrale, une télécommande, un clavier
+  ou l'appli. Filtrez sur le nouveau mode ou le mode précédent ; la scène reçoit `mode` et `previous_mode`
+  (`disarmed`, `armed_away`, `armed_home`). Un changement fait depuis Gladys ne le déclenche pas (une scène ne peut
+  donc pas boucler) : utilisez pour cela l'état de l'appareil _Mode de l'alarme_.
+- **Capteur déclenché** : un contact s'est ouvert ou un détecteur a vu quelqu'un. Filtrez sur le capteur et sur le
+  mode de l'alarme à ce moment — _Armée (absence)_ repère une intrusion. Variables : `sensor_name`, `sensor_kind`
+  (`door`, `motion`), `alarm_mode`.
+- **Centrale injoignable** : la centrale ne répond plus (réseau, coupure de courant) ou refuse les identifiants.
+  Variable : `reason` (`network`, `auth`, `version`).
+
+**Actions de scène**
+
+- **Armer / désarmer l'alarme Egardia** : passe l'alarme dans le mode choisi. Sortie : `mode`.
+- **Lire l'alarme Egardia** : lit la centrale maintenant. Sorties : `reachable`, `mode`, `armed`,
+  `active_sensors`, `error` — à utiliser dans les conditions des actions suivantes.
+
+**Widget de tableau de bord**
+
+- **Alarme Egardia** : le mode de l'alarme, la connexion de la centrale, les capteurs ouverts ou en détection, et
+  des boutons pour armer (absence ou présence) et désarmer. Le désarmement demande une confirmation.
+
+## Limites
+
+- La centrale ne transmet que _armée_, _armée présence_ et _désarmée_ : l'état **alarme déclenchée** n'est pas
+  disponible dans son interface web. Utilisez le déclencheur **Capteur déclenché** avec les modes _Armée_ pour
+  réagir à une intrusion.
+- Le « report server » de Home Assistant (la centrale qui envoie ses codes d'état) n'est pas disponible :
+  l'intégration lit la centrale à l'intervalle de rafraîchissement.
+- Les détecteurs de fumée et les autres types de capteurs ne sont pas pris en charge.
+
+## Aide
+
+Une question ou un problème ? Posez-la sur le [forum de la communauté Gladys](https://community.gladysassistant.com)
+ou ouvrez une issue sur le [dépôt GitHub](https://github.com/prohand/gladys-egardia/issues).
+
+## Paramètres de configuration
+
+Voici les paramètres demandés par Egardia dans son écran de configuration dans Gladys.
+
+| Paramètre | Type | Obligatoire | Description |
+| --- | --- | --- | --- |
+| Votre centrale Egardia | `section` | Non | Gladys dialogue avec la centrale sur le réseau de la maison, via son interface web : indiquez son adresse IP, et l'utilisateur et le mot de passe qui permettent de s'y connecter (ou ceux de votre compte Egardia / Woonveilig). Donnez à la centrale une adresse IP fixe dans votre box. |
+| Adresse IP de la centrale | `string` | Oui | Adresse locale de la centrale, sans http{"://"}. |
+| Port | `number` | Non | Port de l'interface web de la centrale (80 sauf si vous l'avez changé). |
+| Nom d'utilisateur | `string` | Oui |  |
+| Mot de passe | `secret` | Oui |  |
+| Version de la centrale | `select` | Non | Modèle de la centrale. Certaines GATE-02 répondent comme une GATE-03 : essayez-la si le test échoue. |
+| Intervalle de rafraîchissement (s) | `number` | Non | Fréquence de lecture de la centrale, en secondes (10 minimum). |
+
+## Comment installer Egardia dans Gladys
+
+1. Dans Gladys, ouvrez **Intégrations** : Egardia apparaît dans le catalogue, aux côtés des intégrations natives, avec un badge communautaire.
+2. Cliquez sur **Installer**. Gladys télécharge l'image Docker (`ghcr.io/prohand/gladys-egardia:1.1.0`), la démarre dans un bac à sable isolé du cœur, et génère l'interface de l'intégration (appareils, découverte et configuration).
+3. Ouvrez l'écran **Configuration** de l'intégration, remplissez les paramètres, puis enregistrez.
+4. Vous pouvez aussi l'installer directement depuis l'URL de son dépôt : [https://github.com/prohand/gladys-egardia](https://github.com/prohand/gladys-egardia).
+
+Egardia nécessite Gladys `>=5.1.0`. Le catalogue dans Gladys est reconstruit toutes les heures puis mis en cache jusqu'à 30 minutes : une nouvelle version est donc disponible au plus tard 1 h 30 après sa sortie.
+
+Vous n'utilisez pas encore Gladys ? C'est gratuit et open source : [suivez le guide d'installation](/fr/docs/) pour démarrer.
+
+## À propos des intégrations externes
+
+Egardia est une **intégration externe** : une intégration communautaire empaquetée dans un conteneur Docker et publiée sur GitHub, que Gladys installe en un clic et exécute dans un bac à sable isolé de son cœur. Elle est publiée et maintenue par [prohand](https://github.com/prohand), et non par l'équipe cœur de Gladys.
+
+- [Parcourir toutes les intégrations](/fr/docs/integrations/), natives et communautaires
+- [Créer et publier votre propre intégration externe](/fr/docs/dev/external-integrations/)
+- [Code source sur GitHub](https://github.com/prohand/gladys-egardia) — [source de cette documentation](https://github.com/prohand/gladys-egardia/blob/HEAD/docs/fr.md)

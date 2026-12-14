@@ -1,0 +1,179 @@
+---
+title: "Viessmann vcontrold Smart-Home-Integration, kostenlos und Open Source"
+sidebar_label: "Viessmann vcontrold"
+description: "Viessmann-Kessel lokal über vcontrold (Optolink): Temperaturen, Brenner, Sollwerte. Kostenlos, Open Source, mit einem Klick installiert."
+image: "https://integration-store-storage.gladysassistant.com/covers/guim31--gladys-vcontrold.png"
+keywords:
+  - "viessmann vcontrold"
+  - "viessmann vcontrold smart home"
+  - "gladys viessmann vcontrold"
+  - "viessmann vcontrold gladys assistant"
+  - "externe Integration"
+  - "Open-Source-Hausautomation"
+custom_edit_url: null
+---
+
+{/* GENERATED FILE: built by `yarn load-external-integrations` from the
+integration store. Do not edit by hand, edit docs/de.md in
+https://github.com/guim31/gladys-vcontrold instead. */}
+
+import ExternalIntegrationHeader from "@site/src/components/ExternalIntegrationHeader";
+
+<ExternalIntegrationHeader integration={{"name":"Viessmann vcontrold","description":"Viessmann-Kessel lokal über vcontrold (Optolink): Temperaturen, Brenner, Sollwerte.","owner":"guim31","owner_avatar_url":"https://avatars.githubusercontent.com/u/33096540?v=4","repo_url":"https://github.com/guim31/gladys-vcontrold","cover_url":"https://integration-store-storage.gladysassistant.com/covers/guim31--gladys-vcontrold.png","type":"device","version":"1.0.0","gladys_version":">=5.1.0","stars":0,"pushed_at":"2026-12-09T17:53:30Z"}} />
+
+Liest deinen **Viessmann-Kessel** lokal, ohne die Viessmann-Cloud, über [vcontrold](https://github.com/openv/vcontrold)
+(Projekt openv) und einen **Optolink**-Adapter: Außen-, Kessel-, Vorlauf- und Warmwassertemperatur, Brennerzustand,
+Brennerstunden und -starts, Betriebsart, Warmwasser- und Raumsollwert. Die Sollwerte lassen sich aus Gladys ändern,
+sobald du es erlaubst. Jeder weitere Lesebefehl deiner `vito.xml` kann hinzukommen.
+
+> **Ohne die Hardware entwickelt: Rückmeldungen willkommen.** Die Integration wurde gegen ein echtes vcontrold getestet,
+> aus den Quellen gebaut und mit dem Kesselsimulator des openv-Projekts verbunden, nicht gegen einen Kessel. Fehlt dir
+> etwas oder stimmt ein Wert nicht, eröffne ein Issue auf GitHub.
+>
+> Diese Integration ist nicht mit Viessmann verbunden. Für die Viessmann-Cloud (ViCare) nimm stattdessen die
+> Integration `gladys-viessmann`.
+
+## Voraussetzungen
+
+- Ein Viessmann-Kessel mit Vitotronic-Regelung und seinem **Optolink**-Anschluss (die Infrarot-Schnittstelle vorne).
+- Ein **Optolink-Adapter** (USB oder seriell) an einem Rechner in Kesselnähe, oft ein Raspberry Pi.
+- **vcontrold** installiert und gestartet auf diesem Rechner, mit der `vcontrold.xml` und der `vito.xml` deines Kessels
+  (Geräte-ID, Befehle). Das [openv-Wiki](https://github.com/openv/openv/wiki) erklärt die Einrichtung.
+- Gladys **5.1** oder neuer, auf einem Rechner, der den vcontrold-Rechner über TCP-Port 3002 erreicht.
+
+Prüfe zuerst vcontrold, von einem beliebigen Rechner im Netz: `telnet <Adresse> 3002`, dann `getTempA` eingeben. Eine
+Temperatur wie `12.500000 Grad Celsius` heißt: alles bereit. Standardmäßig lauscht vcontrold auf allen Schnittstellen;
+steht in deiner `vcontrold.xml` `<listen>localhost</listen>`, entferne es (oder trage die Adresse der Netzwerkkarte
+ein), damit Gladys sich verbinden kann.
+
+## Konfiguration
+
+1. Installiere die Integration (Integrationen → Von GitHub installieren, Adresse
+   `https://github.com/guim31/gladys-vcontrold`).
+2. Fülle im Tab **Konfiguration** aus:
+   - **Adresse von vcontrold**: IP-Adresse oder Hostname des Rechners, auf dem vcontrold läuft;
+   - **Port**: 3002, außer deine `vcontrold.xml` sagt etwas anderes;
+   - **Aktualisierungsintervall**: standardmäßig 2 Minuten (1 bis 60);
+   - **Übliche Werte lesen**: standardmäßig an (siehe Tabelle unten);
+   - **Zusätzliche Befehle**: weitere Lesebefehle deiner `vito.xml`, durch Kommas getrennt
+     (`getTempAbgas, getVolStrom`);
+   - **Sollwerte ändern erlauben**: standardmäßig aus;
+   - **Sprache der Namen und Texte**: standardmäßig Französisch.
+3. Drücke **Verbindung testen**: Die Antwort nennt das Kesselmodell, die Zahl der Lesebefehle und die Außentemperatur.
+   **Befehle auflisten** zeigt die Lesebefehle deines Kessels (alle in den Protokollen der Integration).
+4. Füge den Kessel im Tab **Erkennung** zu Gladys hinzu.
+
+## Geräte
+
+Ein Gerät, der Kessel, benannt nach dem Modell, das vcontrold meldet (`Viessmann V200KW2`). Jede Funktion gibt es nur,
+wenn deine `vito.xml` einen ihrer Befehle hat, in dieser Reihenfolge versucht:
+
+| Funktion             | vcontrold-Befehle                                                        | Gladys-Typ               |
+| -------------------- | ------------------------------------------------------------------------ | ------------------------ |
+| Außentemperatur      | `getTempA`, `getTempAtp`, `getTempAged`                                  | Temperatur (°C)          |
+| Kesseltemperatur     | `getTempKist`, `getTempKtp`                                              | Temperatur (°C)          |
+| Vorlauftemperatur    | `getTempVListM1`, `getTempVListM2`, `getTempVList`                       | Temperatur (°C)          |
+| Warmwassertemperatur | `getTempWWist`, `getTempStp`                                             | Temperatur (°C)          |
+| Brenner              | `getBrennerStatus`                                                       | An/Aus (über 0: an)      |
+| Brennerstunden       | `getBrennerStunden1`, `getBrennerStunden`                                | Dauer (Stunden)          |
+| Brennerstarts        | `getBrennerStarts`                                                       | Zähler                   |
+| Betriebsart          | `getBetriebArtM1`, `getBetriebArt`, `getBetriebsart`, `getBetriebsArtM1` | Text                     |
+| Warmwasser-Sollwert  | `getTempWWsoll` (geschrieben mit `setTempWWsoll`)                        | Warmwasser-Sollwert (°C) |
+| Raumsollwert         | `getTempRaumNorSollM1`, `getTempRaumNorSoll` (geschrieben mit `set…`)    | Thermostat-Sollwert (°C) |
+
+Ein **zusätzlicher Befehl** wird eine Funktion mit seinem Namen (`getTempAbgas` → `TempAbgas`), typisiert nach seiner
+ersten Antwort: Temperatur in °C, Stunden, ganze Zahl (Zähler) oder Text für alles andere (`620 l/h`, `45 %`). Befehle,
+die mit `set` beginnen, werden nie gelesen.
+
+Die Werte werden in jedem Intervall gelesen, in einer kurzen vcontrold-Sitzung, die sofort geschlossen wird, damit
+andere Programme (vclient, Skripte) den Optolink zwischen zwei Abfragen nutzen können.
+
+## Sollwerte ändern
+
+Schreiben ist **standardmäßig aus**: Die Sollwerte sind dann nur lesbar. Aktiviere **Sollwerte ändern erlauben** und
+übernimm dann die im Tab Erkennung angebotene **Aktualisierung**: Die Sollwerte lassen sich dann am Gerät, in Szenen
+und im Widget einstellen.
+
+- Warmwasser: **10 bis 60 °C**, ganze Grad. Über 60 °C verbrüht das Wasser; einen höheren Wert stellst du am Kessel
+  ein.
+- Raum (normal, Heizkreis 1): **10 bis 30 °C**, ganze Grad.
+
+Jeder Wert wird mit dem `set…`-Befehl deiner `vito.xml` geschrieben und danach zurückgelesen: Gladys zeigt, was der
+Kessel übernommen hat. Ein Wert außerhalb des Bereichs oder vom Kessel abgelehnt zeigt einen Fehler und ändert nichts.
+
+## Widget
+
+Das Widget **Kessel** zeigt Außen-, Kessel-, Warmwasser- und Vorlauftemperatur, dann ob vcontrold antwortet, den
+Brenner, die Betriebsart, die Brennerstunden und die Sollwerte. Ist Schreiben erlaubt, senken oder erhöhen zwei Tasten
+den Warmwasser-Sollwert um ein Grad; eine Widget-Einstellung blendet sie aus.
+
+## Szenen-Auslöser und -Aktionen
+
+- **Kessel nicht erreichbar** (Auslöser): zwei Abfragen nacheinander sind fehlgeschlagen. Die Variable `reason` sagt,
+  warum: `vcontrold` (der Server antwortet nicht) oder `optolink` (vcontrold antwortet, liest aber den Kessel nicht).
+  Ein Filter behält nur einen der beiden Fälle.
+- **Kessel wieder lesbar** (Auslöser): Der Kessel antwortet wieder; `down_minutes` gibt die Dauer des Ausfalls an.
+- **Kesselwert lesen** (Aktion): führt einen Lesebefehl von vcontrold aus (`getTempAbgas`…) und gibt den folgenden
+  Aktionen `value` (Zahl), `text` (Wert und Einheit) und `unit`. Befehle, die mit `set` beginnen, und die Befehle von
+  vcontrold selbst (`reload`, `raw`…) werden abgelehnt.
+
+## Szenen-Beispiele
+
+- Benachrichtige mich, wenn der Kessel nicht lesbar ist: Auslöser **Kessel nicht erreichbar**, Aktion „Nachricht
+  senden“ mit `{{triggerEvent.data.reason}}`.
+- Lies jeden Morgen `getTempAbgas` mit **Kesselwert lesen** und schick dir die Abgastemperatur.
+- Senke im Urlaub den Warmwasser-Sollwert mit der üblichen Aktion „Gerät steuern“ (Schreiben erlaubt).
+
+## Fehlerbehebung
+
+- **„vcontrold antwortet nicht“**: falsche Adresse oder falscher Port, vcontrold gestoppt, eine Firewall, oder
+  vcontrold lauscht nur auf `localhost`.
+- **„Unter dieser Adresse antwortet etwas, aber nicht vcontrold“**: Der Port gehört einem anderen Dienst.
+- **„vcontrold antwortet, liest aber den Kessel nicht“**: Der Optolink-Adapter ist abgesteckt oder für vcontrold
+  unsichtbar, oder die Geräte-ID in `vcontrold.xml` passt nicht zum Kessel.
+- **Eine Funktion fehlt**: Deine `vito.xml` nennt den Befehl anders. Nutze **Befehle auflisten** und trage ihn unter
+  **Zusätzliche Befehle** ein.
+- Die Protokolle der Integration sagen, welcher Befehl scheitert, einmal, und wann er wieder antwortet.
+
+## Grenzen
+
+- Ein vcontrold-Server, also ein Kessel, pro Integration.
+- Die Befehlsnamen und ihre Einheiten kommen aus deiner `vito.xml`: Die Integration stützt sich auf die üblichen Namen
+  der openv-Beispiele.
+- Nur der Warmwasser-Sollwert und der normale Raumsollwert von Heizkreis 1 lassen sich schreiben; der Rest ist nur
+  lesbar.
+- Ohne die Hardware entwickelt: getestet gegen das echte vcontrold und seinen Simulator, nicht gegen einen Kessel.
+
+## Konfigurationseinstellungen
+
+Diese Einstellungen fragt Viessmann vcontrold in seinem Konfigurationsbildschirm in Gladys ab.
+
+| Einstellung | Typ | Pflichtfeld | Beschreibung |
+| --- | --- | --- | --- |
+| Dein vcontrold-Server | `section` | Nein | vcontrold (Projekt openv) spricht über einen Optolink-Adapter mit dem Kessel, meist auf einem Raspberry Pi, und antwortet auf TCP-Port 3002. Gib seine Adresse ein: Gladys liest den Kessel lokal, ohne die Viessmann-Cloud. Die Dokumentation erklärt, wie du vcontrold vorher prüfst. |
+| Adresse von vcontrold | `string` | Ja | IP-Adresse oder Hostname des Rechners, auf dem vcontrold läuft. |
+| Port | `number` | Nein | TCP-Port von vcontrold (\<port> in vcontrold.xml), Standard 3002. |
+| Aktualisierungsintervall (Minuten) | `number` | Nein | Wie oft der Kessel gelesen wird. Jede Abfrage belegt den Optolink kurz. |
+| Übliche Werte lesen | `boolean` | Nein | Temperaturen, Brenner, Betriebsart und Sollwerte unter ihren üblichen vito.xml-Namen (getTempA, getTempKist…). |
+| Zusätzliche Befehle | `string` | Nein | Weitere Lesebefehle deiner vito.xml, durch Kommas getrennt. „Befehle auflisten“ zeigt sie. |
+| Sollwerte ändern erlauben | `boolean` | Nein | Standardmäßig aus. An: Warmwasser- (10 bis 60 °C) und Raumsollwert (10 bis 30 °C) aus Gladys einstellbar. |
+| Sprache der Namen und Texte | `select` | Nein | Namen der Funktionen (fest, sobald das Gerät hinzugefügt ist), Betriebsarten, Meldungen. |
+
+## So installierst du Viessmann vcontrold in Gladys
+
+1. Öffne in Gladys **Integrationen**: Viessmann vcontrold erscheint im Katalog neben den nativen Integrationen, mit einem Community-Badge.
+2. Klicke auf **Installieren**. Gladys lädt das Docker-Image (`ghcr.io/guim31/gladys-vcontrold:1.0.0`) herunter, startet es in einer vom Kern isolierten Sandbox und erzeugt die Oberfläche der Integration (Geräte, Erkennung und Konfiguration).
+3. Öffne den Bildschirm **Konfiguration** der Integration, fülle die Einstellungen aus und speichere.
+4. Du kannst sie auch direkt über die URL ihres Repositorys installieren: [https://github.com/guim31/gladys-vcontrold](https://github.com/guim31/gladys-vcontrold).
+
+Viessmann vcontrold benötigt Gladys `>=5.1.0`. Der Katalog in Gladys wird stündlich neu erstellt und bis zu 30 Minuten zwischengespeichert, eine neue Version ist also spätestens 1 Std. 30 Min. nach ihrer Veröffentlichung verfügbar.
+
+Du nutzt Gladys noch nicht? Es ist kostenlos und Open Source: [folge der Installationsanleitung](/de/docs/), um loszulegen.
+
+## Über externe Integrationen
+
+Viessmann vcontrold ist eine **externe Integration**: eine Community-Integration, die als Docker-Container verpackt und auf GitHub veröffentlicht wird. Gladys installiert sie mit einem Klick und führt sie in einer vom Kern isolierten Sandbox aus. Sie wird von [guim31](https://github.com/guim31) veröffentlicht und gepflegt, nicht vom Gladys-Kernteam.
+
+- [Alle Integrationen durchsuchen](/de/docs/integrations/), native und aus der Community
+- [Deine eigene externe Integration bauen und veröffentlichen](/de/docs/dev/external-integrations/)
+- [Quellcode auf GitHub](https://github.com/guim31/gladys-vcontrold) — [Quelle dieser Dokumentation](https://github.com/guim31/gladys-vcontrold/blob/HEAD/docs/de.md)

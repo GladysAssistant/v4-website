@@ -1,0 +1,218 @@
+---
+title: "Intégration domotique sinch, gratuite et open source"
+sidebar_label: "sinch"
+description: "Non officiel : envoi de SMS depuis vos scènes avec l'API SMS REST de Sinch. Gratuite, open source, installable en un clic."
+image: "https://integration-store-storage.gladysassistant.com/covers/LM1LC3N7--gladys-sinch.png"
+keywords:
+  - "sinch"
+  - "domotique sinch"
+  - "gladys sinch"
+  - "sinch gladys assistant"
+  - "intégration externe"
+  - "domotique open source"
+custom_edit_url: null
+---
+
+{/* GENERATED FILE: built by `yarn load-external-integrations` from the
+integration store. Do not edit by hand, edit docs/fr.md in
+https://github.com/LM1LC3N7/gladys-sinch instead. */}
+
+import ExternalIntegrationHeader from "@site/src/components/ExternalIntegrationHeader";
+
+<ExternalIntegrationHeader integration={{"name":"sinch","description":"Non officiel : envoi de SMS depuis vos scènes avec l'API SMS REST de Sinch.","owner":"LM1LC3N7","owner_avatar_url":"https://avatars.githubusercontent.com/u/14235706?v=4","repo_url":"https://github.com/LM1LC3N7/gladys-sinch","cover_url":"https://integration-store-storage.gladysassistant.com/covers/LM1LC3N7--gladys-sinch.png","type":"provider","version":"0.1.2","gladys_version":">=5.1.0","stars":0,"pushed_at":"2026-12-10T16:47:38Z"}} />
+
+**Non officiel**, sans lien avec Sinch. Jamais testé avec un vrai compte Sinch pour l'instant : les
+formats des requêtes et des réponses viennent de la documentation publique de l'API SMS REST de Sinch
+(`developers.sinch.com/docs/sms/api-reference/`, lue le 2026-12-03), et les tests tournent contre un
+faux serveur construit d'après elle.
+
+Cette intégration envoie des SMS depuis vos scènes Gladys par votre propre compte Sinch et son API
+SMS REST (identifiant de service plan et jeton d'API). Chaque message est payé par votre compte Sinch.
+Envoi seulement : rien n'est reçu.
+
+Sinch ne vend plus l'API SMS REST autonome aux nouveaux clients depuis le 15 avril 2026 (fin de
+commercialisation) ; elle continue de servir les comptes qui l'ont déjà, et cette intégration leur
+est destinée. Les nouveaux clients sont orientés vers la Conversation API de Sinch, que cette
+intégration n'utilise pas.
+
+## Avant de commencer
+
+1. Dans le tableau de bord Sinch, ouvrez SMS, puis APIs : copiez l'**identifiant du service plan** et
+   son **jeton d'API**.
+2. Notez la **région** du service plan (États-Unis, Europe, Australie, Brésil ou Canada) : ses
+   requêtes ne partent que vers l'hôte Sinch de cette région, et un jeton est refusé par l'hôte d'une
+   autre région.
+3. Vérifiez l'émetteur : un numéro, un code court ou un nom de votre compte, ou un émetteur par défaut
+   réglé par Sinch sur le service plan (sans l'un ni l'autre, Sinch refuse le message).
+
+## Configuration
+
+| Champ                                 | Rôle                                                                                                       |
+| ------------------------------------- | ---------------------------------------------------------------------------------------------------------- |
+| Région du compte                      | `us`, `eu`, `au`, `br` ou `ca` : choisit un hôte fixe, `https://<région>.sms.api.sinch.com`.               |
+| Identifiant du service plan           | Lettres et chiffres seulement (il fait partie du chemin de chaque requête), 8 à 64.                        |
+| Jeton d'API                           | Gardé par Gladys dans sa base, jamais réaffiché, envoyé seulement à Sinch (en-tête Authorization).         |
+| Numéros autorisés                     | Les seuls numéros vers lesquels un message peut partir, format international, 10 au plus.                  |
+| Émetteur (facultatif)                 | Nom (3 à 11 lettres ou chiffres, dont une lettre), code court (3 à 8 chiffres) ou numéro avec `+`.         |
+| Nombre maximal de SMS par 24 heures   | 1 à 200, 20 par défaut.                                                                                    |
+| Nombre maximal de parties par message | 1 à 10, 3 par défaut : le texte est coupé au-delà, et Sinch reçoit la consigne de ne pas le découper plus. |
+| Accents                               | Les garder, ou les simplifier pour rester dans l'alphabet SMS.                                             |
+
+Deux boutons :
+
+- **Vérifier le compte** : lit la liste des lots (`GET /xms/v1/{identifiant du service plan}/batches`,
+  une entrée) et dit si Sinch accepte la région, l'identifiant du service plan et le jeton, avec le
+  nombre de lots des 14 derniers jours. Aucun message n'est envoyé. Un 401 y est signalé, sans bloquer
+  les scènes.
+- **Envoyer un SMS de test** : un SMS (payant, compté dans le plafond) vers le numéro autorisé saisi,
+  ou vers le premier numéro autorisé.
+
+### Numéros acceptés
+
+Format international seulement : `+33 6 12 34 56 78` ou `0033612345678` ; espaces, points, tirets et
+parenthèses sont ignorés. Un numéro national (`06 12 34 56 78`) est refusé, car le module sert tous
+les pays et ne peut pas deviner l'indicatif. Toute la liste est refusée si un numéro est illisible.
+
+## L'action de scène
+
+« Envoyer un SMS (Sinch) » a deux champs :
+
+- **Texte** (obligatoire) : Gladys y remplace les variables de scène.
+- **Numéros** (facultatif) : certains des numéros autorisés, séparés par des virgules ; vide, tous. Un
+  numéro hors de la liste, ou une valeur qui n'est pas du texte (une liste, un nombre), refuse toute
+  l'action (rien n'est envoyé).
+
+Sorties, pour les actions suivantes de la scène :
+
+- `sent` : SMS acceptés par Sinch ;
+- `not_sent` : destinataires non atteints (refusés, non essayés, ou sans confirmation) ;
+- `message_ids` : identifiants des lots Sinch des SMS acceptés, séparés par des virgules ;
+- `truncated` : vrai quand le texte a été coupé.
+
+Quand rien n'est accepté, l'action échoue avec le motif dans le journal de la scène (« Rien envoyé :
+le plafond de SMS par 24 heures est atteint », …) ; la scène continue. Les destinataires sont servis
+l'un après l'autre, un lot chacun : un numéro refusé par Sinch (un 400, ou un 403
+`illegal_number_type`) n'arrête pas le suivant ; un jeton refusé (401), un compte bloqué, un autre
+403, un service plan inconnu (404), une pause, une panne ou un délai dépassé arrêtent les suivants.
+
+Gladys laisse une minute à une action, sa propre attente de la connexion comprise ; le module en prend
+40 secondes. Une requête dure 10 secondes au plus ; un destinataire à qui il reste moins de 16,5
+secondes (la requête et les deux écritures de `/data` autour) n'est pas essayé.
+
+## Les garde-fous
+
+- **Numéros autorisés seulement** : un numéro hors de la liste est refusé avant toute requête. La
+  liste est relue juste avant chaque requête : un numéro retiré pendant que son message attend n'est
+  pas envoyé.
+- **Plafond quotidien** (24 heures glissantes) : un envoi qui porterait les parties de SMS des 24
+  dernières heures au-delà du réglage est refusé (un texte en 2 parties compte 2, chaque destinataire
+  compte). Un message est compté et écrit dans `/data` avant le départ de sa requête ; il n'est rendu
+  que si Sinch ne l'a sûrement pas pris : un 400, 401, 403, 404, 405 ou 415 (les états que Sinch
+  documente pour une requête qu'il n'a pas effectuée), un 429, une redirection, serveur introuvable,
+  connexion refusée. Toute autre erreur 4xx (408, 409, 413, 422…) compte comme « a pu partir ». Un
+  redémarrage ne remet donc pas le compte à zéro. Au démarrage, un envoi attend la lecture de `/data`
+  (3 secondes au plus) ; une entrée abîmée de `/data` compte comme un message envoyé à ce moment.
+  Quand `/data` est illisible, trop lent ou ne peut pas être écrit (le statut le dit dans chaque cas),
+  un budget de secours compté en mémoire s'applique : 2 SMS par 24 heures au plus ; au-delà, rien ne
+  part tant que `/data` ne se relit et ne s'écrit pas. Un redémarrage dans cet état repart de ce
+  budget de secours. Un `/data` qui n'existe pas encore (premier démarrage) donne le plafond normal.
+- **Parties** : le module compte lui-même les parties d'un texte long et envoie ce nombre comme
+  `max_number_of_message_parts` : Sinch refuse alors de découper le texte en plus de parties que
+  comptées.
+- **Jamais renvoyé** quand un message a pu partir (délai dépassé, connexion coupée, erreur 5xx, réponse
+  illisible, réponse sans identifiant de lot, lot annulé) : un second essai pourrait être un second
+  message payant. Le résultat dit « envoyé sans confirmation ».
+- **Une requête à la fois** vers Sinch ; 20 tâches au plus attendent leur tour, les suivantes sont
+  refusées.
+- **Pause** : après un 429 (Sinch demande de ralentir), le temps qu'il donne (`Retry-After`), entre
+  60 s et 6 h ; après une erreur 5xx, 60 s, doublé à chaque nouvelle erreur, 6 h au plus. Rien n'est
+  envoyé pendant la pause, boutons compris ; elle est gardée dans `/data`.
+- **Jeton refusé à l'envoi** (401 à l'envoi d'un message) : plus aucune scène ne l'utilise. Deux
+  courtes empreintes (8 bits chacune, salées) de la région, de l'identifiant du service plan et du
+  jeton sont gardées dans `/data`, jamais le jeton. Le refus est levé en changeant l'un des trois (de nouveaux
+  identifiants saisis pendant que l'intégration tourne sont toujours essayés), ou par un succès de l'un des deux boutons (qui, eux,
+  les essaient).
+- **Compte bloqué** (`blocked_account`), **autre 403**, **service plan inconnu** (404) : le statut le
+  dit ; l'envoi suivant est essayé quand même (Sinch décide).
+- **Hôtes fixes** : la région se choisit dans une liste ; aucun hôte n'est jamais saisi, et
+  l'identifiant du service plan ne contient que des lettres et des chiffres.
+
+## Texte, accents et coût
+
+Un SMS contient 160 caractères de l'alphabet SMS (GSM 7 bits), ou 153 par partie au-delà. Cet
+alphabet a é, è, à, ù, ì, ò, Ç mais **pas** ê, â, î, ô, û, ë, ï, ç, œ, ’, « », ni les emojis : l'un
+d'eux fait passer tout le texte en Unicode, 70 caractères par SMS (67 par partie). Les caractères
+€ [ ] \{ \} ^ ~ | \ comptent double.
+
+« Simplifier » remplace ê par e, ç par c, œ par oe, ’ par ', « » par ", – par -, … par ..., l'espace
+insécable par une espace. Un emoji reste tel quel.
+
+Les caractères de contrôle et invisibles sont retirés, les retours à la ligne gardés.
+
+## Statut
+
+Le statut de l'intégration dit : prêt (avec la région et le plafond), identifiant du service plan,
+jeton ou numéros autorisés absents ou illisibles, émetteur invalide, jeton refusé, pause en cours et
+son heure de fin (UTC), compte bloqué, 403 ou service plan inconnu au dernier envoi, configuration pas
+encore lue (nouvel essai après 5 s, 10 s, 30 s, 1 min, puis toutes les 5 min), `/data` illisible ou
+trop lent, `/data` non écrit.
+
+## Données
+
+- Envoyé à Sinch, à l'hôte de la région : le jeton (en-tête), l'identifiant du service plan (chemin),
+  le numéro, le texte, l'émetteur s'il est réglé, `type: "mt_text"`, `delivery_report: "none"`,
+  `max_number_of_message_parts` et `client_reference: "gladys"`.
+- Gardé dans `/data/sinch-state.json` : l'heure et le nombre de parties des messages des 24 dernières
+  heures, la pause en cours, le sel et les deux empreintes de 8 bits d'identifiants refusés. Ni jeton,
+  ni identifiant de service plan, ni numéro, ni texte.
+- Journaux : numéros masqués, nombre de parties, jamais le texte, l'identifiant du service plan ni le
+  jeton.
+
+## Limites
+
+- Ce n'est pas un canal de messagerie Gladys : l'action « Envoyer un message » de Gladys ne passe pas
+  par Sinch. Exprès : un canal recevrait aussi les messages système de Gladys, autant de messages
+  payants envoyés sans action de scène.
+- Les accusés de réception ne sont pas demandés : « accepté » veut dire que Sinch a pris le lot, pas
+  qu'il est arrivé.
+- Sinch limite le débit de chaque service plan (messages par seconde) et met les lots en file ; il ne
+  documente pas de `Retry-After`. Le module envoie une requête à la fois et suit un 429 s'il arrive.
+- L'authentification OAuth 2.0 de Sinch (identifiant de projet, identifiant de clé et secret) et la
+  Conversation API ne sont pas prises en charge.
+
+Sinch et son logo sont des marques de leur titulaire. Cette intégration est non officielle, sans lien avec Sinch ni approuvée par Sinch.
+
+## Paramètres de configuration
+
+Voici les paramètres demandés par sinch dans son écran de configuration dans Gladys.
+
+| Paramètre | Type | Obligatoire | Description |
+| --- | --- | --- | --- |
+| SMS avec Sinch | `section` | Non | Connecteur non officiel, sans lien avec Sinch. Vos scènes envoient des SMS avec l'action « Envoyer un SMS (Sinch) » par votre propre compte Sinch et son API SMS REST : chaque message est payé par votre compte Sinch. Les messages ne partent que vers les numéros autorisés ci-dessous, dans le plafond par 24 heures ci-dessous. Rien n'est jamais envoyé à un autre moment (rien au démarrage, ni quand vous enregistrez cette page), et rien n'est reçu. Dans le tableau de bord Sinch (SMS, APIs), copiez l'identifiant du service plan et son jeton d'API, et notez la région du service plan. Sinch ne vend plus cette API aux nouveaux clients depuis le 15 avril 2026 : elle sert aux comptes qui l'ont déjà. |
+| Région du compte | `select` | Oui | La région de votre service plan, affichée dans le tableau de bord Sinch : les requêtes ne partent que vers l'hôte Sinch de cette région. Un jeton est refusé par l'hôte d'une autre région. |
+| Identifiant du service plan | `string` | Oui | L'identifiant du service plan affiché dans le tableau de bord Sinch (SMS, APIs) : lettres et chiffres seulement. |
+| Jeton d'API | `secret` | Oui | Le jeton d'API du service plan. Gardé par Gladys dans sa base, jamais réaffiché, envoyé seulement à Sinch (en-tête Authorization). |
+| Numéros autorisés | `string` | Oui | Les seuls numéros vers lesquels un message peut partir, au format international (+ ou 00 puis l'indicatif du pays), séparés par des virgules, 10 au plus. Une action de scène sans numéro envoie à tous. |
+| Émetteur (facultatif) | `string` | Non | Un nom (3 à 11 lettres ou chiffres, dont au moins une lettre), un code court ou un numéro avec + de votre compte Sinch. Vide : l'émetteur par défaut du service plan, si Sinch en a réglé un (sinon Sinch refuse le message). Certains pays refusent ou remplacent un nom. |
+| Nombre maximal de SMS par 24 heures | `number` | Non | Plafond de sécurité contre une scène qui s'emballe : les SMS facturés sur les 24 dernières heures (un texte long compte pour plusieurs), de 1 à 200. Au-delà, rien n'est envoyé et l'action de scène échoue. |
+| Nombre maximal de parties par message | `number` | Non | Un SMS plus long que 160 caractères (70 avec un caractère hors de l'alphabet SMS, comme ê ou un emoji) est facturé comme plusieurs. Au-delà de ce nombre (1 à 10), le texte est coupé et se termine par « ... » ; Sinch reçoit aussi la consigne de ne pas le découper en plus de parties. |
+| Accents | `select` | Non | « Simplifier » remplace les lettres hors de l'alphabet SMS (ê, ç, ô, œ…) et les signes typographiques (’ « » …) par les plus proches (e, c, o, oe, ' " ...), pour qu'un texte garde 160 caractères par SMS. |
+
+## Comment installer sinch dans Gladys
+
+1. Dans Gladys, ouvrez **Intégrations** : sinch apparaît dans le catalogue, aux côtés des intégrations natives, avec un badge communautaire.
+2. Cliquez sur **Installer**. Gladys télécharge l'image Docker (`ghcr.io/lm1lc3n7/gladys-sinch:0.1.2`), la démarre dans un bac à sable isolé du cœur, et génère l'interface de l'intégration (appareils, découverte et configuration).
+3. Ouvrez l'écran **Configuration** de l'intégration, remplissez les paramètres, puis enregistrez.
+4. Vous pouvez aussi l'installer directement depuis l'URL de son dépôt : [https://github.com/LM1LC3N7/gladys-sinch](https://github.com/LM1LC3N7/gladys-sinch).
+
+sinch nécessite Gladys `>=5.1.0`. Le catalogue dans Gladys est reconstruit toutes les heures puis mis en cache jusqu'à 30 minutes : une nouvelle version est donc disponible au plus tard 1 h 30 après sa sortie.
+
+Vous n'utilisez pas encore Gladys ? C'est gratuit et open source : [suivez le guide d'installation](/fr/docs/) pour démarrer.
+
+## À propos des intégrations externes
+
+sinch est une **intégration externe** : une intégration communautaire empaquetée dans un conteneur Docker et publiée sur GitHub, que Gladys installe en un clic et exécute dans un bac à sable isolé de son cœur. Elle est publiée et maintenue par [LM1LC3N7](https://github.com/LM1LC3N7), et non par l'équipe cœur de Gladys.
+
+- [Parcourir toutes les intégrations](/fr/docs/integrations/), natives et communautaires
+- [Créer et publier votre propre intégration externe](/fr/docs/dev/external-integrations/)
+- [Code source sur GitHub](https://github.com/LM1LC3N7/gladys-sinch) — [source de cette documentation](https://github.com/LM1LC3N7/gladys-sinch/blob/HEAD/docs/fr.md)

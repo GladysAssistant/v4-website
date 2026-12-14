@@ -1,0 +1,233 @@
+---
+title: "Fronius Solar.web smart home integration, free and open source"
+sidebar_label: "Fronius Solar.web"
+description: "Fronius PV systems via the Solar.web cloud: production, grid, house, battery, errors. Free, open source, installable in one click."
+image: "https://integration-store-storage.gladysassistant.com/covers/guim31--gladys-solarweb.png"
+keywords:
+  - "fronius solar.web"
+  - "fronius solar.web smart home"
+  - "gladys fronius solar.web"
+  - "fronius solar.web gladys assistant"
+  - "external integration"
+  - "open source home automation"
+custom_edit_url: null
+---
+
+{/* GENERATED FILE: built by `yarn load-external-integrations` from the
+integration store. Do not edit by hand, edit docs/en.md in
+https://github.com/guim31/gladys-solarweb instead. */}
+
+import ExternalIntegrationHeader from "@site/src/components/ExternalIntegrationHeader";
+
+<ExternalIntegrationHeader integration={{"name":"Fronius Solar.web","description":"Fronius PV systems via the Solar.web cloud: production, grid, house, battery, errors.","owner":"guim31","owner_avatar_url":"https://avatars.githubusercontent.com/u/33096540?v=4","repo_url":"https://github.com/guim31/gladys-solarweb","cover_url":"https://integration-store-storage.gladysassistant.com/covers/guim31--gladys-solarweb.png","type":"device","version":"1.0.0","gladys_version":">=5.1.0","stars":0,"pushed_at":"2026-12-13T12:49:17Z"}} />
+
+Follow your **Fronius** PV systems in Gladys **through the Solar.web cloud**:
+solar production, house consumption, grid import and export, battery, energy
+of the day, month and year, self-consumption and error messages — read with
+the official **Solar.web Query API**.
+
+> **Developed without the hardware: feedback welcome.** This integration was
+> written from the Solar.web Query API documentation and tested against a fake
+> server faithful to it, but not with a real Query API access yet. If
+> something looks wrong, open an issue on GitHub with the logs
+> (`LOG_LEVEL=debug`).
+>
+> Not affiliated with Fronius International GmbH. Fronius and Solar.web are
+> trademarks of their owners.
+
+**Local or cloud?** If your inverter is on the same network as Gladys, prefer
+the **Fronius** integration (local Solar API): free, every 15 seconds, no
+account. This one is for PV systems Gladys cannot reach locally (a holiday
+home, a family member's roof, an installer's fleet) or without local access.
+
+## Overview
+
+For each PV system followed, the integration creates **one device** with the
+features the system really measures:
+
+- solar production (always);
+- with a **Fronius Smart Meter**: house consumption, grid import, grid export,
+  self-consumption of the day;
+- with a **battery**: charge level, charging power, discharging power;
+- production of the day, of the month and of the year;
+- the last error message logged by Solar.web.
+
+It also adds a **dashboard widget**, three **scene triggers** (PV system
+offline, new error message, export above a threshold) and a **Test the
+connection** action.
+
+## Requirements
+
+- Gladys **5.1.0** or later, with Internet access.
+- A **Solar.web Query API access**. It is a **paid Fronius service reserved
+  for business partners** (installers, fleet managers, corporate customers),
+  billed per data point: see
+  [fronius.com/en/solarweb-query-api](https://www.fronius.com/en/solarweb-query-api).
+  A private Solar.web account alone does not give it.
+- An **API key** created in your Solar.web user settings: an **AccessKeyId**
+  (36 characters, starting with `FKIA`) and an **AccessKeyValue** (a secret
+  shown once).
+- Access to the PV systems with that account. Guest rights are enough for the
+  measurements; the **error messages need supervisor rights**.
+
+## Configuration
+
+Open **Integrations > Fronius Solar.web > Configuration**:
+
+| Field                | What to enter                                                                                                                     |
+| -------------------- | --------------------------------------------------------------------------------------------------------------------------------- |
+| AccessKeyId          | The identifier of the key, `FKIA…`.                                                                                               |
+| AccessKeyValue       | The secret value of the key. It is stored by Gladys and never written to the logs.                                                |
+| PV systems followed  | PV system IDs separated by commas. Empty: every PV system of the key. The **Test the connection** action lists the systems found. |
+| Refresh interval     | How often the power flow is read: 5 (default), 10, 15, 30 or 60 minutes.                                                          |
+| Export threshold (W) | Grid export that fires the **Export above the threshold** trigger (1500 W by default, 0 turns it off).                            |
+| Language             | Language of the names of new devices and features, and of the Solar.web error messages (French by default).                       |
+
+Save: the connection status shows whether Solar.web accepts the key. Then open
+the **Discovery** tab and add the PV systems you want. **Only the PV systems
+you add are read.**
+
+## Devices
+
+The device takes the name of the PV system in Solar.web and can be renamed in
+Gladys. The names of the features are given once, when the device is created,
+in the language of the configuration.
+
+| Feature                   | Type in Gladys           | Source                          |
+| ------------------------- | ------------------------ | ------------------------------- |
+| Solar production          | Production power (W)     | `PowerPV`, or `PowerOutput`     |
+| House consumption         | Home output power (W)    | `PowerLoad` (Smart Meter)       |
+| Grid import / Grid export | Grid power (W), one each | `PowerFeedIn` (Smart Meter)     |
+| Battery charge level      | Battery level (%)        | `BattSOC`                       |
+| Battery charging / disch. | Charge / discharge (W)   | `PowerBattCharge`               |
+| Production today          | Daily production (kWh)   | aggregated data of the day      |
+| Production this month     | Energy (kWh)             | aggregated data of the month    |
+| Production this year      | Energy (kWh)             | aggregated data of the year     |
+| Self-consumption today    | Energy (kWh)             | `EnergySelfConsumption` (meter) |
+| Last error message        | Text                     | system messages                 |
+
+Each power is published positive, one feature per direction, so a scene reads
+"grid export above 1500 W" without a sign convention. A value Solar.web leaves
+empty (it happens while it waits for the devices) is not published. The
+day, month and year follow the time zone of the PV system.
+
+## Widget
+
+The **Solar.web** widget shows one PV system: solar, house, grid import and
+export, battery, production of the day, a chart of the day (solar and house),
+and a status list: online or offline, self-consumption and self-sufficiency
+rates, battery mode, month and year, last error, time of the measurement.
+Settings: the PV system (the first one when empty), and a switch to hide the
+chart and another for the status list. The widget never sends a request of its
+own to Solar.web.
+
+## Scene triggers
+
+- **Solar.web system offline**: Solar.web no longer sees the PV system
+  (Datamanager without Internet, power cut). Variable: the PV system name.
+- **New Solar.web error message**: Solar.web logged a new error. Variables: PV
+  system, error code, message. Read once an hour; the messages already there
+  when the integration starts fire nothing.
+- **Export above the threshold**: the grid export rose above the configured
+  threshold. It fires again only after the export went back under it (10 %
+  margin, 100 W at least). Variables: PV system, export in W.
+
+Each trigger can be limited to one PV system. None fires on the first reading
+after a start.
+
+## Action
+
+**Test the connection** checks the key and lists the PV systems followed, with
+the IDs not found for this key. It also publishes the devices again. A failure
+(refused key, no system, rate limit, Solar.web unreachable) is shown in red.
+
+## Scene examples
+
+- **Surplus**: _Export above the threshold_ → turn on the water heater plug.
+- **Supervision**: _New Solar.web error message_ → send me
+  "\{\{triggerEvent.data.system\}\}: \{\{triggerEvent.data.message\}\}".
+- **Holiday home**: _Solar.web system offline_ → notify me: the Internet box or
+  the power is down over there.
+
+## Data points and quotas
+
+Fronius bills the Query API **per data point** each month. The integration
+keeps them low:
+
+- power flow: **one data point per PV system and refresh** (8 640 a month at
+  5 minutes, 720 at 60 minutes);
+- energies of the day, month and year: **7 data points per PV system and
+  hour**, about 5 000 a month;
+- error messages: once an hour, only those since the previous check (one data
+  point per message returned);
+- list of systems and devices: at start-up, then once a day.
+
+Solar.web also limits the request rate (typically 1 000 a minute). On an
+**HTTP 429**, the integration pauses every request for the delay Solar.web
+gives (15 minutes without one) and says so in the connection status.
+
+## Troubleshooting
+
+- **"Solar.web refused the access key (HTTP 401)"**: copy the AccessKeyId and
+  AccessKeyValue again, without spaces; check that the key was not revoked.
+- **"refuses the list of PV systems (HTTP 403)"**: the Query API access of the
+  account is not active (trial ended, contract).
+- **An entry of "PV systems followed" is ignored**: it is not a PV system ID
+  (a GUID such as `20bb600e-019b-4e03-9df3-a0a900cda689`); the logs name it.
+- **No device in Discovery**: the key sees no PV system, or the IDs typed in
+  "PV systems followed" are not those of this key. Run **Test the
+  connection**.
+- **"Last error message" stays empty**: the account has guest rights only;
+  messages need supervisor rights.
+- **Values a few minutes old**: normal, Solar.web receives the data from the
+  Datamanager with a delay, and the energies are aggregated once an hour.
+
+## Limits
+
+- Cloud only: no data without Internet, on the Solar.web side or yours.
+- No control: the Query API is read-only.
+- One device per PV system: no detail per inverter, meter or battery (the
+  local Fronius integration has it).
+- The energies of the day, month and year refresh once an hour.
+- Wattpilot, Ohmpilot and heat pump flows are not published.
+
+## Data and network
+
+- The integration talks only to `https://swqapi.solarweb.com`, with the key in
+  the `AccessKeyId` and `AccessKeyValue` headers.
+- In `/data`, it keeps the list of PV systems followed (ID, name, time zone,
+  Smart Meter, battery) and a short hash of the AccessKeyId, never the key.
+- Nothing is sent anywhere else.
+
+## Configuration settings
+
+These are the settings Fronius Solar.web asks for in its configuration screen in Gladys.
+
+| Setting | Type | Required | Description |
+| --- | --- | --- | --- |
+| Connect your Solar.web Query API key | `section` | No | The Solar.web Query API is a paid Fronius service for business partners: ask Fronius for an access, then create a key in your Solar.web user settings (API keys). If your inverter is on your local network, the Fronius integration (local Solar API) is free and more responsive. |
+| AccessKeyId | `string` | Yes | The identifier of the key, 36 characters starting with FKIA. |
+| AccessKeyValue | `secret` | Yes | The secret value of the key, shown once by Solar.web when the key is created. |
+| PV systems followed | `string` | No | PV system IDs separated by commas. Leave empty to follow every PV system of the key. The "Test the connection" action lists them. |
+| Refresh interval | `select` | No | How often the power flow is read. Each request is billed by Fronius as a data point; energies and messages are read once an hour. |
+| Export threshold (W) | `number` | No | Grid export that fires the "Export above the threshold" scene trigger. 0 turns it off. |
+| Language of the device texts | `select` | No | Names given to new devices and features, and the Solar.web error messages. |
+
+## How to install Fronius Solar.web in Gladys
+
+1. In Gladys, open **Integrations**: Fronius Solar.web appears in the catalog, next to the native integrations, with a community badge.
+2. Click **Install**. Gladys pulls the Docker image (`ghcr.io/guim31/gladys-solarweb:1.0.0`), starts it in a sandbox isolated from the core, and generates the integration's interface (devices, discovery and configuration).
+3. Open the **Configuration** screen of the integration, fill in the settings, and save.
+4. You can also install it directly from its repository URL: [https://github.com/guim31/gladys-solarweb](https://github.com/guim31/gladys-solarweb).
+
+Fronius Solar.web requires Gladys `>=5.1.0`. The catalog inside Gladys is rebuilt every hour and cached for up to 30 minutes, so a new version becomes available at most 1h30 after its release.
+
+Not running Gladys yet? It is free and open source: [follow the installation guide](/docs/) to get started.
+
+## About external integrations
+
+Fronius Solar.web is an **external integration**: a community integration packaged as a Docker container and published on GitHub, that Gladys installs in one click and runs in a sandbox isolated from its core. It is published and maintained by [guim31](https://github.com/guim31), not by the Gladys core team.
+
+- [Browse all integrations](/docs/integrations/), native and community
+- [Build and publish your own external integration](/docs/dev/external-integrations/)
+- [Source code on GitHub](https://github.com/guim31/gladys-solarweb) — [source of this documentation](https://github.com/guim31/gladys-solarweb/blob/HEAD/docs/en.md)

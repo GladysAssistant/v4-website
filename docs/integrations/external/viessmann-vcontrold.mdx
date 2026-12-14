@@ -1,0 +1,175 @@
+---
+title: "Viessmann vcontrold smart home integration, free and open source"
+sidebar_label: "Viessmann vcontrold"
+description: "Viessmann boilers read locally through vcontrold (Optolink): temperatures, burner, setpoints. Free, open source, installable in one click."
+image: "https://integration-store-storage.gladysassistant.com/covers/guim31--gladys-vcontrold.png"
+keywords:
+  - "viessmann vcontrold"
+  - "viessmann vcontrold smart home"
+  - "gladys viessmann vcontrold"
+  - "viessmann vcontrold gladys assistant"
+  - "external integration"
+  - "open source home automation"
+custom_edit_url: null
+---
+
+{/* GENERATED FILE: built by `yarn load-external-integrations` from the
+integration store. Do not edit by hand, edit docs/en.md in
+https://github.com/guim31/gladys-vcontrold instead. */}
+
+import ExternalIntegrationHeader from "@site/src/components/ExternalIntegrationHeader";
+
+<ExternalIntegrationHeader integration={{"name":"Viessmann vcontrold","description":"Viessmann boilers read locally through vcontrold (Optolink): temperatures, burner, setpoints.","owner":"guim31","owner_avatar_url":"https://avatars.githubusercontent.com/u/33096540?v=4","repo_url":"https://github.com/guim31/gladys-vcontrold","cover_url":"https://integration-store-storage.gladysassistant.com/covers/guim31--gladys-vcontrold.png","type":"device","version":"1.0.0","gladys_version":">=5.1.0","stars":0,"pushed_at":"2026-12-09T17:53:30Z"}} />
+
+Reads your **Viessmann boiler** in local, without the Viessmann cloud, through
+[vcontrold](https://github.com/openv/vcontrold) (openv project) and an **Optolink** adapter: outdoor, boiler, supply
+and hot water temperatures, burner state, hours and starts, operating mode, hot water and room setpoints. The setpoints
+can be changed from Gladys once you allow it. Any other read command of your `vito.xml` can be added.
+
+> **Developed without the hardware: feedback welcome.** The integration was tested against a real vcontrold, built from
+> its sources and talking to the boiler simulator of the openv project, not against a boiler. If something is missing or
+> wrong with yours, open an issue on GitHub.
+>
+> This integration is not affiliated with Viessmann. For the Viessmann cloud (ViCare), see the `gladys-viessmann`
+> integration instead.
+
+## Requirements
+
+- A Viessmann boiler with a Vitotronic controller and its **Optolink** port (the infrared port of the front panel).
+- An **Optolink adapter** (USB or serial) on a computer near the boiler, often a Raspberry Pi.
+- **vcontrold** installed and running on that computer, with the `vcontrold.xml` and `vito.xml` of your boiler (device
+  ID, commands). The [openv wiki](https://github.com/openv/openv/wiki) explains the setup.
+- Gladys **5.1** or later, on a machine that reaches the vcontrold computer on TCP port 3002.
+
+Check vcontrold first, from any computer of the network: `telnet <address> 3002`, then type `getTempA`. A temperature
+such as `12.500000 Grad Celsius` means everything is ready. By default vcontrold listens on every interface; if your
+`vcontrold.xml` has `<listen>localhost</listen>`, remove it (or put the address of the network card) so that Gladys can
+connect.
+
+## Configuration
+
+1. Install the integration (Integrations → Install from GitHub, address
+   `https://github.com/guim31/gladys-vcontrold`).
+2. In its **Configuration** tab, fill in:
+   - **vcontrold address**: IP address or host name of the computer running vcontrold;
+   - **Port**: 3002, unless your `vcontrold.xml` says otherwise;
+   - **Refresh interval**: 2 minutes by default (1 to 60);
+   - **Read the usual values**: on by default (see the table below);
+   - **Extra commands**: other read commands of your `vito.xml`, separated by commas (`getTempAbgas, getVolStrom`);
+   - **Allow changing the setpoints**: off by default;
+   - **Language of names and texts**: French by default.
+3. Press **Test the connection**: the answer gives the boiler model, the number of read commands and the outdoor
+   temperature. **List the commands** shows the read commands of your boiler (all of them in the logs of the
+   integration).
+4. In the **Discovery** tab, add the boiler to Gladys.
+
+## Devices
+
+One device, the boiler, named after the model vcontrold reports (`Viessmann V200KW2`). Each feature exists only if
+your `vito.xml` has one of its commands, tried in this order:
+
+| Feature               | vcontrold commands                                                       | Gladys type              |
+| --------------------- | ------------------------------------------------------------------------ | ------------------------ |
+| Outdoor temperature   | `getTempA`, `getTempAtp`, `getTempAged`                                  | Temperature (°C)         |
+| Boiler temperature    | `getTempKist`, `getTempKtp`                                              | Temperature (°C)         |
+| Supply temperature    | `getTempVListM1`, `getTempVListM2`, `getTempVList`                       | Temperature (°C)         |
+| Hot water temperature | `getTempWWist`, `getTempStp`                                             | Temperature (°C)         |
+| Burner                | `getBrennerStatus`                                                       | On/off (above 0 is on)   |
+| Burner hours          | `getBrennerStunden1`, `getBrennerStunden`                                | Duration (hours)         |
+| Burner starts         | `getBrennerStarts`                                                       | Counter                  |
+| Operating mode        | `getBetriebArtM1`, `getBetriebArt`, `getBetriebsart`, `getBetriebsArtM1` | Text                     |
+| Hot water setpoint    | `getTempWWsoll` (writes with `setTempWWsoll`)                            | Hot water setpoint (°C)  |
+| Room setpoint         | `getTempRaumNorSollM1`, `getTempRaumNorSoll` (writes with `set…`)        | Thermostat setpoint (°C) |
+
+An **extra command** becomes a feature named after it (`getTempAbgas` → `TempAbgas`), typed by its first answer: a
+temperature in °C, hours, a whole number (counter), or a text for anything else (`620 l/h`, `45 %`). Commands starting
+with `set` are never read.
+
+The values are read every refresh interval, in one short vcontrold session closed at once, so that other programs
+(vclient, scripts) can use the Optolink between two readings.
+
+## Changing the setpoints
+
+Writing is **off by default**: the setpoints are then read-only. Turn on **Allow changing the setpoints**, then accept
+the **Update** proposed in the Discovery tab: the setpoints become adjustable from the device, scenes and the widget.
+
+- Hot water: **10 to 60 °C**, whole degrees. Above 60 °C, water scalds; a higher value has to be set on the boiler.
+- Room (normal, heating circuit 1): **10 to 30 °C**, whole degrees.
+
+Each value is written with the `set…` command of your `vito.xml`, then read back: the boiler's answer is what Gladys
+shows. A value outside the range, or refused by the boiler, shows an error and changes nothing.
+
+## Widget
+
+The **Boiler** widget shows the outdoor, boiler, hot water and supply temperatures, then whether vcontrold answers,
+the burner, the mode, the burner hours and the setpoints. When writing is allowed, two buttons lower or raise the hot
+water setpoint by one degree; a widget setting hides them.
+
+## Scene triggers and actions
+
+- **Boiler unreachable** (trigger): two readings in a row failed. The `reason` variable says why: `vcontrold` (the
+  server does not answer) or `optolink` (vcontrold answers but cannot read the boiler). A filter keeps one of them.
+- **Boiler readable again** (trigger): the boiler answers again; `down_minutes` gives the outage duration.
+- **Read a boiler value** (action): runs one read command of vcontrold (`getTempAbgas`…) and gives the following
+  actions its `value` (number), `text` (value and unit) and `unit`. Commands starting with `set`, and the commands of
+  vcontrold itself (`reload`, `raw`…), are refused.
+
+## Scene examples
+
+- Notify me when the boiler cannot be read: trigger **Boiler unreachable**, action "Send a message" with
+  `{{triggerEvent.data.reason}}`.
+- Every morning, read `getTempAbgas` with **Read a boiler value**, then send yourself the flue gas temperature.
+- During holidays, lower the hot water setpoint with the usual "Control a device" action (writing allowed).
+
+## Troubleshooting
+
+- **"vcontrold does not answer"**: wrong address or port, vcontrold stopped, a firewall, or vcontrold listening on
+  `localhost` only.
+- **"Something answers at this address, but not vcontrold"**: the port is another service's.
+- **"vcontrold answers but cannot read the boiler"**: the Optolink adapter is unplugged or not seen by vcontrold, or
+  the device ID of `vcontrold.xml` does not match the boiler.
+- **A feature is missing**: your `vito.xml` names the command otherwise. Use **List the commands**, then add it to
+  **Extra commands**.
+- The logs of the integration say which command fails, once, and when it answers again.
+
+## Limits
+
+- One vcontrold server, so one boiler, per integration.
+- The command names and their units come from your `vito.xml`: the integration relies on the usual names of the openv
+  examples.
+- Only the hot water setpoint and the normal room setpoint of circuit 1 can be written; the rest is read-only.
+- Developed without the hardware: tested against the real vcontrold and its simulator, not against a boiler.
+
+## Configuration settings
+
+These are the settings Viessmann vcontrold asks for in its configuration screen in Gladys.
+
+| Setting | Type | Required | Description |
+| --- | --- | --- | --- |
+| Your vcontrold server | `section` | No | vcontrold (openv project) talks to the boiler through an Optolink adapter, usually on a Raspberry Pi, and answers on TCP port 3002. Enter its address: Gladys reads the boiler in local, without the Viessmann cloud. The documentation explains how to check vcontrold first. |
+| vcontrold address | `string` | Yes | IP address or host name of the machine running vcontrold. |
+| Port | `number` | No | TCP port of vcontrold (\<port> in vcontrold.xml), 3002 by default. |
+| Refresh interval (minutes) | `number` | No | How often the boiler is read. Each read keeps the Optolink busy a moment. |
+| Read the usual values | `boolean` | No | Temperatures, burner, mode and setpoints, under their usual vito.xml names (getTempA, getTempKist…). |
+| Extra commands | `string` | No | Other read commands of your vito.xml, separated by commas. "List the commands" shows them. |
+| Allow changing the setpoints | `boolean` | No | Off by default. On: hot water (10 to 60 °C) and room (10 to 30 °C) setpoints can be set from Gladys. |
+| Language of names and texts | `select` | No | Names of the features (fixed once the device is added), modes, messages. |
+
+## How to install Viessmann vcontrold in Gladys
+
+1. In Gladys, open **Integrations**: Viessmann vcontrold appears in the catalog, next to the native integrations, with a community badge.
+2. Click **Install**. Gladys pulls the Docker image (`ghcr.io/guim31/gladys-vcontrold:1.0.0`), starts it in a sandbox isolated from the core, and generates the integration's interface (devices, discovery and configuration).
+3. Open the **Configuration** screen of the integration, fill in the settings, and save.
+4. You can also install it directly from its repository URL: [https://github.com/guim31/gladys-vcontrold](https://github.com/guim31/gladys-vcontrold).
+
+Viessmann vcontrold requires Gladys `>=5.1.0`. The catalog inside Gladys is rebuilt every hour and cached for up to 30 minutes, so a new version becomes available at most 1h30 after its release.
+
+Not running Gladys yet? It is free and open source: [follow the installation guide](/docs/) to get started.
+
+## About external integrations
+
+Viessmann vcontrold is an **external integration**: a community integration packaged as a Docker container and published on GitHub, that Gladys installs in one click and runs in a sandbox isolated from its core. It is published and maintained by [guim31](https://github.com/guim31), not by the Gladys core team.
+
+- [Browse all integrations](/docs/integrations/), native and community
+- [Build and publish your own external integration](/docs/dev/external-integrations/)
+- [Source code on GitHub](https://github.com/guim31/gladys-vcontrold) — [source of this documentation](https://github.com/guim31/gladys-vcontrold/blob/HEAD/docs/en.md)

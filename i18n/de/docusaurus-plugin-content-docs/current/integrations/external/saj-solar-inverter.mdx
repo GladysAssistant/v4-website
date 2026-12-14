@@ -1,0 +1,225 @@
+---
+title: "SAJ Solar Inverter Smart-Home-Integration, kostenlos und Open Source"
+sidebar_label: "SAJ Solar Inverter"
+description: "SAJ-Solarwechselrichter lokal: Leistung, Tages- und Gesamtproduktion, PV-Eingänge, Status. Kostenlos, Open Source, mit einem Klick installiert."
+image: "https://integration-store-storage.gladysassistant.com/covers/guim31--gladys-saj.png"
+keywords:
+  - "saj solar inverter"
+  - "saj solar inverter smart home"
+  - "gladys saj solar inverter"
+  - "saj solar inverter gladys assistant"
+  - "externe Integration"
+  - "Open-Source-Hausautomation"
+custom_edit_url: null
+---
+
+{/* GENERATED FILE: built by `yarn load-external-integrations` from the
+integration store. Do not edit by hand, edit docs/de.md in
+https://github.com/guim31/gladys-saj instead. */}
+
+import ExternalIntegrationHeader from "@site/src/components/ExternalIntegrationHeader";
+
+<ExternalIntegrationHeader integration={{"name":"SAJ Solar Inverter","description":"SAJ-Solarwechselrichter lokal: Leistung, Tages- und Gesamtproduktion, PV-Eingänge, Status.","owner":"guim31","owner_avatar_url":"https://avatars.githubusercontent.com/u/33096540?v=4","repo_url":"https://github.com/guim31/gladys-saj","cover_url":"https://integration-store-storage.gladysassistant.com/covers/guim31--gladys-saj.png","type":"device","version":"1.0.0","gladys_version":">=5.1.0","stars":0,"pushed_at":"2026-12-11T17:06:08Z"}} />
+
+## Überblick
+
+Diese Integration liest einen **SAJ-Solarwechselrichter** (Sununo, Suntrio, R5 und andere
+Modelle mit einem SAJ-Kommunikationsmodul für Ethernet oder WLAN) **in deinem lokalen
+Netzwerk**, ohne die SAJ-Cloud (eSolar), und bringt in Gladys:
+
+- die Solarleistung in Watt;
+- die Produktion von heute und die Gesamtproduktion in kWh;
+- die Spitzenleistung von heute, im Widget (Ethernet-Modul);
+- Spannung und Strom jedes PV-Eingangs;
+- die Netzspannung und die Temperatur des Wechselrichters;
+- den Status des Wechselrichters (speist ein, wartet, Störung…).
+
+Die Integration liest dieselben Seiten wie die Home-Assistant-Integration (Bibliothek `pysaj`): eine
+kleine HTTP-Anfrage an das Modul pro Aktualisierung.
+
+**Ohne die Hardware entwickelt: Rückmeldungen sind willkommen.** Die Integration wurde mit
+Seiten getestet, die Besitzer von SAJ-Wechselrichtern veröffentlicht haben, nicht mit einem
+echten Wechselrichter. Sag uns im Gladys-Forum, ob sie mit deinem funktioniert.
+
+## Voraussetzungen
+
+- Ein SAJ-Wechselrichter mit einem **Ethernet**-Kommunikationsmodul (Seite
+  `real_time_data.xml`) oder einem **WLAN**-Modul, dessen Webseite im lokalen Netzwerk
+  antwortet (Seite `status/status.php`).
+- Seine IP-Adresse, in deinem Router zu sehen. Gib ihm eine feste Adresse (DHCP-Reservierung):
+  Die Integration findet den Wechselrichter nur über diese Adresse.
+- Für das WLAN-Modul: die Anmeldung seiner Webseite, `admin` / `admin`, falls nicht
+  geändert.
+- Gladys 5.1 oder neuer.
+
+## Konfiguration
+
+1. Installiere die Integration aus dem Store und öffne den Tab **Konfiguration**.
+2. Gib die **IP-Adresse** des Wechselrichters ein und wähle das **Kommunikationsmodul**:
+   Ethernet oder WLAN.
+3. Nur WLAN-Modul: Gib **Benutzername** und **Passwort** seiner Webseite ein. Leer gelassen
+   sind beide `admin`.
+4. Wähle das **Aktualisierungsintervall** (15 Sekunden bis 5 Minuten, standardmäßig 30
+   Sekunden) und die **Sprache der Namen** der Funktionen.
+5. Speichere. **Mach das tagsüber**: Der Wechselrichter wird von den Modulen versorgt und ist
+   nachts aus. Öffne dann den Tab **Erkennung** und füge den Wechselrichter hinzu.
+
+Die Schaltfläche **Verbindung testen** liest den Wechselrichter sofort und zeigt Modell,
+Seriennummer, Leistung und Status, oder den Grund, warum er nicht antwortet.
+
+## Das Gerät
+
+Ein Gerät pro Wechselrichter, nach seinem Modell benannt (`SAJ Sununo Plus 5K-M`), über
+seine Seriennummer identifiziert. Seine Funktionen, alle schreibgeschützt:
+
+| Funktion                  | Einheit | Hinweise                            |
+| ------------------------- | ------- | ----------------------------------- |
+| Solarproduktion           | W       | AC-Leistung des Wechselrichters     |
+| Produktion heute          | kWh     | beginnt um Mitternacht wieder bei 0 |
+| Gesamtproduktion          | kWh     | Zähler seit Inbetriebnahme          |
+| PV1-, PV2- (PV3-)Spannung | V       | eine pro gemeldetem PV-Eingang      |
+| PV1-, PV2- (PV3-)Strom    | A       | pro Eingang (Summe seiner Strings)  |
+| Netzspannung              | V       | Phase 1 bei einem Dreiphasen-Gerät  |
+| Wechselrichtertemperatur  | °C      |                                     |
+| Wechselrichterstatus      | Text    | Speist ein, Wartet, Störung, Aus…   |
+
+Eine Funktion gibt es nur, wenn der Wechselrichter ihren Wert meldet. Ein PV-Eingang mit 0 V
+an einem WLAN-Modul (ein Eingang, den das Modell nicht hat) wird weggelassen; er erscheint,
+mit einem im Tab Erkennung vorgeschlagenen **Update**, sobald er zum ersten Mal Spannung
+führt.
+
+## Die Nacht
+
+Der Wechselrichter wird von den Modulen versorgt: **in der Dämmerung schaltet er ab und
+antwortet nicht mehr**. Das ist normal, und die Integration zeigt dann:
+
+- eine Leistung von 0 W, PV-Spannungen und -Ströme auf 0;
+- den Status „Aus (Nacht oder keine Antwort)“;
+- die Produktion von heute unverändert bis Mitternacht, dann 0;
+- den Verbindungsstatus der Integration weiter grün.
+
+Der Status wird nur rot, wenn der Wechselrichter seit **24 Stunden** nicht geantwortet hat
+oder unter der konfigurierten Adresse nie geantwortet hat (nachts wird eine neue Adresse
+erst am Morgen geprüft). Das Gerät bleibt im Speicher der Integration: Nach einem Neustart von Gladys
+in der Nacht ist es sofort da.
+
+## Energieverfolgung
+
+Die Gesamtproduktion ist eine `index`-Funktion der Kategorie Solarproduktion: Gladys kann
+sie im Energie-Dashboard nutzen. Die Produktion von heute folgt dem Tageszähler des
+Wechselrichters.
+
+## Dashboard-Widget
+
+Das Widget **SAJ-Wechselrichter** zeigt die Leistung, die Tages- und Gesamtproduktion, eine
+Kurve der Leistung der letzten 24 Stunden und eine Statusliste: Wechselrichterstatus,
+Spitze heute, jeder PV-Eingang (Spannung und Strom), Netzspannung, Temperatur und Uhrzeit
+der letzten Antwort.
+
+Zwei Einstellungen blenden die Kurve und die Statusliste aus. Das Widget sendet nie eine
+Anfrage an den Wechselrichter: Es zeigt die letzte Messung.
+
+## Szenen-Auslöser
+
+- **Störung des SAJ-Wechselrichters**: Der Wechselrichter geht in Störung. Löst beim
+  Wechsel aus, höchstens alle 10 Minuten einmal, nie für eine Störung, die beim Start der
+  Integration schon besteht. Variable: der Wechselrichterstatus als Text.
+- **SAJ-Tagesproduktion beendet**: Der Wechselrichter hat sich nach der Produktion für die
+  Nacht abgeschaltet, bestätigt durch 15 Minuten ohne Antwort. Einmal täglich. Variablen:
+  die Produktion von heute (kWh) und die Spitzenleistung (W).
+
+Um auf eine Leistungsschwelle zu reagieren (Überschuss über 2.000 W für 10 Minuten…), nutze
+den Geräte-Auslöser von Gladys auf der Funktion Solarproduktion: Er hat Schwelle und Dauer
+bereits.
+
+## Szenen-Aktionen
+
+**SAJ-Produktion lesen** gibt der Szene die letzten Werte: Leistung (W), Produktion heute
+(kWh), Gesamtproduktion (kWh), Status (Text) und ob der Wechselrichter an ist. Die Aktion fragt den
+Wechselrichter nicht ab: Nachts gibt sie eine Leistung von 0. Die Aktion schlägt nur fehl (rot in
+den Szenen-Logs), wenn der Wechselrichter nie gelesen wurde.
+
+## Szenen-Beispiele
+
+- Am Ende des Tages „Heute haben die Module \{\{energy_today\}\} kWh produziert (Spitze
+  \{\{peak_power\}\} W)“ an dein Handy schicken: Auslöser _SAJ-Tagesproduktion beendet_, dann
+  _Nachricht senden_.
+- Bei einer Störung des Wechselrichters warnen: Auslöser _Störung des
+  SAJ-Wechselrichters_, dann _Nachricht senden_ mit dem Status.
+- Die Spülmaschine starten, wenn die Solarleistung 10 Minuten über 1.500 W bleibt:
+  Geräte-Auslöser auf _Solarproduktion_.
+
+## Anfragen an den Wechselrichter
+
+- Ethernet-Modul: `GET /equipment_data.xml` (Identität) beim Start der Integration und alle
+  6 Stunden, `GET /real_time_data.xml` bei jeder Aktualisierung. Ohne Anmeldung.
+- WLAN-Modul: `GET /info.php` und `GET /status/status.php`, genauso, mit
+  HTTP-Basic-Authentifizierung.
+- Solange das Gerät nicht in Gladys hinzugefügt ist, wird der Wechselrichter höchstens alle
+  10 Minuten gelesen.
+- Einfaches HTTP, nur in deinem lokalen Netzwerk: Nichts geht ins Internet. Das Passwort
+  steht nie in den Logs.
+
+## Fehlerbehebung
+
+- **„Der Wechselrichter antwortet nicht“**: Nachts ist das zu erwarten; warte auf den
+  Sonnenaufgang. Sonst prüfe die Adresse (die Webseite des Wechselrichters muss sich in
+  einem Browser in deinem Netzwerk öffnen) und dass Gladys im selben Netzwerk ist.
+- **„Nicht die erwartete Seite“**: Der Typ des Kommunikationsmoduls ist falsch. Probiere den
+  anderen.
+- **„Lehnt Benutzernamen oder Passwort ab“**: Prüfe die Anmeldung der Webseite des
+  WLAN-Moduls.
+- **Ein neueres SAJ-Modul, das nur mit der App spricht (Bluetooth, eSolar-Cloud)**: Es hat
+  keine lokale Seite und wird daher nicht unterstützt.
+- Logs: Setze `LOG_LEVEL=debug`, um jede Messung zu sehen.
+
+## Grenzen
+
+- **Ohne die Hardware entwickelt**: Die Feldpositionen der WLAN-Seite stammen aus `pysaj`
+  und aus einem von Paessler veröffentlichten Skript; Netzspannung und PV-Werte des
+  WLAN-Moduls wurden nicht an einem echten Wechselrichter geprüft.
+- Ein Wechselrichter pro Installation der Integration.
+- Nur lesend: Nichts wird an den Wechselrichter gesendet.
+- Netzfrequenz, Phasenströme und Batterie (Hybridmodelle H1) werden nicht gelesen.
+- Ein Ethernet-Modul ohne Seriennummer wird über seine Adresse identifiziert: Eine neue
+  Adresse erzeugt dann ein neues Gerät.
+- Ein Ausfall des Wechselrichters von mehr als 15 Minuten tagsüber (Modul neu gestartet)
+  löst das Ende der Produktion zu früh aus.
+
+## Danksagung
+
+Basiert auf [pysaj](https://github.com/fredericvl/pysaj) (MIT) und der Home-Assistant-
+Integration `saj` (Apache 2.0). Nicht mit SAJ (Guangzhou Sanjing Electric) verbunden.
+
+## Konfigurationseinstellungen
+
+Diese Einstellungen fragt SAJ Solar Inverter in seinem Konfigurationsbildschirm in Gladys ab.
+
+| Einstellung | Typ | Pflichtfeld | Beschreibung |
+| --- | --- | --- | --- |
+| Deinen SAJ-Wechselrichter verbinden | `section` | Nein | Gib die IP-Adresse des Kommunikationsmoduls des Wechselrichters (in deinem Router zu sehen) und seinen Typ ein. Gladys liest es in deinem lokalen Netzwerk, ohne die SAJ-Cloud. Nachts ist der Wechselrichter aus: Richte ihn tagsüber ein und öffne dann den Tab Erkennung. |
+| IP-Adresse des Wechselrichters | `string` | Ja | Adresse des Ethernet- oder WLAN-Moduls, z. B. 192.168.1.50. |
+| Kommunikationsmodul | `select` | Ja | Ethernet: Seite real_time_data.xml, ohne Anmeldung. WLAN: Seite status/status.php, mit der Anmeldung des Moduls. |
+| Benutzername (WLAN) | `string` | Nein | Anmeldename der Webseite des WLAN-Moduls. Leer: admin. |
+| Passwort (WLAN) | `secret` | Nein | Passwort der Webseite des WLAN-Moduls. Leer: admin. |
+| Aktualisierungsintervall | `select` | Nein | Wie oft der Wechselrichter in deinem lokalen Netzwerk gelesen wird. |
+| Sprache der Namen | `select` | Nein | Sprache der Funktionsnamen und der Texte der Integration. |
+
+## So installierst du SAJ Solar Inverter in Gladys
+
+1. Öffne in Gladys **Integrationen**: SAJ Solar Inverter erscheint im Katalog neben den nativen Integrationen, mit einem Community-Badge.
+2. Klicke auf **Installieren**. Gladys lädt das Docker-Image (`ghcr.io/guim31/gladys-saj:1.0.0`) herunter, startet es in einer vom Kern isolierten Sandbox und erzeugt die Oberfläche der Integration (Geräte, Erkennung und Konfiguration).
+3. Öffne den Bildschirm **Konfiguration** der Integration, fülle die Einstellungen aus und speichere.
+4. Du kannst sie auch direkt über die URL ihres Repositorys installieren: [https://github.com/guim31/gladys-saj](https://github.com/guim31/gladys-saj).
+
+SAJ Solar Inverter benötigt Gladys `>=5.1.0`. Der Katalog in Gladys wird stündlich neu erstellt und bis zu 30 Minuten zwischengespeichert, eine neue Version ist also spätestens 1 Std. 30 Min. nach ihrer Veröffentlichung verfügbar.
+
+Du nutzt Gladys noch nicht? Es ist kostenlos und Open Source: [folge der Installationsanleitung](/de/docs/), um loszulegen.
+
+## Über externe Integrationen
+
+SAJ Solar Inverter ist eine **externe Integration**: eine Community-Integration, die als Docker-Container verpackt und auf GitHub veröffentlicht wird. Gladys installiert sie mit einem Klick und führt sie in einer vom Kern isolierten Sandbox aus. Sie wird von [guim31](https://github.com/guim31) veröffentlicht und gepflegt, nicht vom Gladys-Kernteam.
+
+- [Alle Integrationen durchsuchen](/de/docs/integrations/), native und aus der Community
+- [Deine eigene externe Integration bauen und veröffentlichen](/de/docs/dev/external-integrations/)
+- [Quellcode auf GitHub](https://github.com/guim31/gladys-saj) — [Quelle dieser Dokumentation](https://github.com/guim31/gladys-saj/blob/HEAD/docs/de.md)

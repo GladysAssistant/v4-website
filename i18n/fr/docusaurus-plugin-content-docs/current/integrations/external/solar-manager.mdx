@@ -1,0 +1,158 @@
+---
+title: "Intégration domotique Solar Manager, gratuite et open source"
+sidebar_label: "Solar Manager"
+description: "Non officiel : Solar Manager par son API cloud, lecture seule : solaire, conso, réseau, batterie. Gratuite, open source, installable en un clic."
+image: "https://integration-store-storage.gladysassistant.com/covers/LM1LC3N7--gladys-solar-manager.png"
+keywords:
+  - "solar manager"
+  - "domotique solar manager"
+  - "gladys solar manager"
+  - "solar manager gladys assistant"
+  - "intégration externe"
+  - "domotique open source"
+custom_edit_url: null
+---
+
+{/* GENERATED FILE: built by `yarn load-external-integrations` from the
+integration store. Do not edit by hand, edit docs/fr.md in
+https://github.com/LM1LC3N7/gladys-solar-manager instead. */}
+
+import ExternalIntegrationHeader from "@site/src/components/ExternalIntegrationHeader";
+
+<ExternalIntegrationHeader integration={{"name":"Solar Manager","description":"Non officiel : Solar Manager par son API cloud, lecture seule : solaire, conso, réseau, batterie.","owner":"LM1LC3N7","owner_avatar_url":"https://avatars.githubusercontent.com/u/14235706?v=4","repo_url":"https://github.com/LM1LC3N7/gladys-solar-manager","cover_url":"https://integration-store-storage.gladysassistant.com/covers/LM1LC3N7--gladys-solar-manager.png","type":"device","version":"0.1.3","gladys_version":">=5.3.0","stars":0,"pushed_at":"2026-12-11T03:27:09Z"}} />
+
+Cette intégration lit votre gestionnaire d'énergie **Solar Manager** (Suisse) par
+l'**API cloud officielle de Solar Manager (v3)**, en **lecture seule** : rien
+n'est jamais piloté (ni pompe à chaleur, ni borne, ni batterie, ni onduleur).
+
+> Connecteur non officiel, **sans lien avec Solar Manager**. **Jamais testé avec
+> un vrai compte et jamais testé avec un vrai appareil** (passerelle) : il suit la
+> spécification officielle de l'API (Swagger « Solar Manager External API »
+> 1.100.0) et n'a été testé que sur des réponses fabriquées. Les retours sont
+> bienvenus sur le forum Gladys. Solar Manager est une marque de son
+> propriétaire.
+
+## Ce que vous obtenez
+
+| Appareil                      | Fonction                    | Unité / type                   |
+| ----------------------------- | --------------------------- | ------------------------------ |
+| **Solar Manager** (toujours)  | Puissance solaire           | W, production                  |
+|                               | Production solaire (index)  | kWh, **index de production**   |
+|                               | Production solaire (30 min) | kWh, rempli par Gladys         |
+|                               | Consommation maison (W)     | capteur simple                 |
+|                               | Consommation maison (kWh)   | capteur simple (total)         |
+| **Solar Manager – réseau**    | Achetée au réseau (index)   | kWh, **index de consommation** |
+| (quand l'API le donne)        | Soutirage réseau (W)        | capteur simple                 |
+|                               | Injection réseau (W)        | capteur simple                 |
+|                               | Injectée au réseau (kWh)    | capteur simple (total)         |
+| **Solar Manager – batterie**  | Charge de la batterie       | %                              |
+| (quand l'API donne sa charge) | Charge batterie (W)         | capteur simple                 |
+|                               | Décharge batterie (W)       | capteur simple                 |
+
+Le réseau est un appareil à part : si votre compteur alimente déjà Gladys (autre
+intégration), n'ajoutez pas cet appareil, sinon l'énergie achetée serait comptée
+deux fois.
+
+## Mise en place
+
+1. Dans votre compte Solar Manager, créez une **clé d'API** (le menu exact n'a
+   pas été vérifié avec un vrai compte : cherchez dans les réglages du compte ou
+   développeur de l'application web Solar Manager). Laissez la **rotation des
+   clés désactivée** : cette version envoie la clé telle quelle et ne gère pas son
+   renouvellement (avec la rotation, chaque renouvellement invalide l'ancienne clé,
+   et un renouvellement interrompu la perdrait). Une clé avec rotation expire au
+   bout de 30 jours.
+2. Relevez l'**identifiant Solar Manager (smId)** de votre passerelle dans
+   l'application Solar Manager.
+3. Dans Gladys, ouvrez l'intégration, collez la clé et le smId, enregistrez.
+4. Dans **Découverte**, ajoutez les appareils voulus.
+
+La clé est gardée par Gladys dans sa base, jamais réaffichée, envoyée seulement à
+Solar Manager (dans l'en-tête `x-api-key`, en HTTPS). Elle n'est jamais écrite
+dans les journaux, le statut ni le volume `/data` de l'intégration.
+
+## Comment elle lit
+
+- **Valeurs en direct** chaque minute (réglage de 60 à 3 600 s) : puissances et
+  charge de la batterie. Une valeur n'est publiée que si sa date (donnée par Solar
+  Manager) est plus récente que la dernière vue et a moins de 2 heures ; une
+  passerelle hors ligne se voit dans le statut, et ses anciennes valeurs ne sont
+  pas republiées (ni quand vous ajoutez ou modifiez un appareil).
+- **Énergie** toutes les 15 minutes : l'API n'a pas de compteur à vie, l'intégration
+  additionne donc l'énergie des statistiques par 5 minutes, chaque période une
+  fois, dès qu'elle est terminée depuis 10 minutes. Une période absente, vide ou
+  incomplète est attendue : relue à chaque lecture jusqu'à 2 heures après sa fin
+  (seul ce qui s'y est ajouté est compté), puis laissée. Ce qu'elle a compté est
+  enregistré dans `/data` avant d'être affiché : un redémarrage ne compte rien
+  deux fois. Dans le doute elle compte moins : une période au-dessus de votre
+  puissance maximale, négative ou illisible n'est pas comptée, ni une période
+  datée à plus de 15 secondes de la grille de 5 minutes, ni une réponse dans une
+  autre taille de période que 5 minutes (une réponse sans taille ne compte que si
+  ses périodes sont espacées de 5 minutes sur cette grille) ; une période que le
+  cloud baisse après l'avoir donnée garde sa valeur haute ; sans date lisible du
+  serveur, une position enregistrée en avance sur l'horloge locale attend au lieu
+  de repartir ; après une panne, le retard est rattrapé par tranches de 6 heures,
+  et les périodes de plus de 2 jours sont perdues.
+- Les **deux index** (production solaire, énergie achetée) sont vérifiés encore
+  avant que Gladys les compte : une baisse ou un saut est retenu, affiché dans le
+  statut, et pris seulement quand vous cliquez sur **Accepter les index retenus**.
+- **Une requête à la fois.** Solar Manager ne publie pas de quota : au rythme par
+  défaut l'intégration envoie environ 1 540 requêtes par jour, et s'arrête à 2 000
+  jusqu'au lendemain (UTC).
+
+## Erreurs et pauses
+
+| Cas                                             | Ce que fait l'intégration                                                                                                                                                                                   |
+| ----------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| HTTP 401 sur les valeurs en direct              | Clé refusée : plus rien n'est envoyé avec elle tant que vous n'enregistrez pas une autre clé ou ne cliquez pas sur **Tester Solar Manager** (un essai par clic, à 30 s d'intervalle). Gardé au redémarrage. |
+| HTTP 403, ou 401/403 sur les statistiques       | Pas une clé refusée : nouvel essai plus tard (les statistiques toutes les 30 puis 60 minutes).                                                                                                              |
+| HTTP 429                                        | Pause de la durée `Retry-After` (1 minute à 6 heures, 15 minutes sans elle), sur tous les chemins, gardée au redémarrage.                                                                                   |
+| HTTP 5xx                                        | Pause de 5, 15, 30, puis 60 minutes, gardée au redémarrage.                                                                                                                                                 |
+| Erreur réseau, délai dépassé, réponse illisible | Nouvel essai après deux fois l'intervalle, puis le double, jusqu'à 30 minutes.                                                                                                                              |
+| `/data` illisible                               | Rien n'est envoyé ; relu toutes les 10 secondes.                                                                                                                                                            |
+
+Le bouton **Tester Solar Manager** affiche le dernier résultat et la prochaine
+lecture. Il ne lit que si l'intervalle est passé depuis la dernière lecture (jamais
+pendant une pause), ou une fois par clic après une clé refusée.
+
+## Limites
+
+- Une passerelle par intégration. Les données par appareil (pompe à chaleur, borne,
+  prises) et les points de pilotage ne sont pas lus dans cette version.
+- Réponses bornées (1 Mo, 15 s).
+- Pays : Suisse (Solar Manager se vend aussi en Allemagne et en Autriche ; cela
+  devrait y marcher aussi, sans essai).
+
+Solar Manager et son logo sont des marques de Solar Manager AG. Cette intégration est non officielle, sans lien avec Solar Manager AG ni approuvée par Solar Manager AG.
+
+## Paramètres de configuration
+
+Voici les paramètres demandés par Solar Manager dans son écran de configuration dans Gladys.
+
+| Paramètre | Type | Obligatoire | Description |
+| --- | --- | --- | --- |
+| Solar Manager dans Gladys | `section` | Non | Connecteur non officiel, sans lien avec Solar Manager. Il lit votre passerelle Solar Manager par l'API cloud officielle (v3), en lecture seule : puissance et production solaires, consommation de la maison, énergie achetée au réseau et injectée, charge et puissance de la batterie. Il ne pilote jamais rien. La production solaire et l'énergie achetée sont des index d'énergie, construits à partir des statistiques par 5 minutes et vérifiés avant que Gladys les compte. Jamais testé encore avec un vrai compte. |
+| Clé d'API | `secret` | Oui | La clé d'API de votre compte Solar Manager (application web Solar Manager, réglages du compte). Gardée par Gladys dans sa base, jamais réaffichée, envoyée seulement à Solar Manager. Laissez la rotation des clés de Solar Manager désactivée : le renouvellement de la clé n'est pas géré dans cette version (une clé avec rotation expire au bout de 30 jours). |
+| Identifiant Solar Manager (smId) | `string` | Oui | L'identifiant de votre passerelle, affiché dans l'application Solar Manager (3 à 24 lettres, chiffres, - ou _). |
+| Intervalle de relecture en direct (secondes) | `number` | Non | Fréquence de lecture des valeurs en direct (une requête). Les statistiques d'énergie sont lues toutes les 15 minutes. 2 000 requêtes par jour au plus. |
+| Puissance maximale de l'installation (kW) | `number` | Non | Le plus que les panneaux peuvent produire ou la maison tirer du réseau. L'énergie au-delà n'est pas comptée ; un index qui monte plus vite, ou qui baisse, est retenu jusqu'à ce que vous l'acceptiez. |
+| Langue des noms | `select` | Non |  |
+
+## Comment installer Solar Manager dans Gladys
+
+1. Dans Gladys, ouvrez **Intégrations** : Solar Manager apparaît dans le catalogue, aux côtés des intégrations natives, avec un badge communautaire.
+2. Cliquez sur **Installer**. Gladys télécharge l'image Docker (`ghcr.io/lm1lc3n7/gladys-solar-manager:0.1.3`), la démarre dans un bac à sable isolé du cœur, et génère l'interface de l'intégration (appareils, découverte et configuration).
+3. Ouvrez l'écran **Configuration** de l'intégration, remplissez les paramètres, puis enregistrez.
+4. Vous pouvez aussi l'installer directement depuis l'URL de son dépôt : [https://github.com/LM1LC3N7/gladys-solar-manager](https://github.com/LM1LC3N7/gladys-solar-manager).
+
+Solar Manager nécessite Gladys `>=5.3.0`. Le catalogue dans Gladys est reconstruit toutes les heures puis mis en cache jusqu'à 30 minutes : une nouvelle version est donc disponible au plus tard 1 h 30 après sa sortie.
+
+Vous n'utilisez pas encore Gladys ? C'est gratuit et open source : [suivez le guide d'installation](/fr/docs/) pour démarrer.
+
+## À propos des intégrations externes
+
+Solar Manager est une **intégration externe** : une intégration communautaire empaquetée dans un conteneur Docker et publiée sur GitHub, que Gladys installe en un clic et exécute dans un bac à sable isolé de son cœur. Elle est publiée et maintenue par [LM1LC3N7](https://github.com/LM1LC3N7), et non par l'équipe cœur de Gladys.
+
+- [Parcourir toutes les intégrations](/fr/docs/integrations/), natives et communautaires
+- [Créer et publier votre propre intégration externe](/fr/docs/dev/external-integrations/)
+- [Code source sur GitHub](https://github.com/LM1LC3N7/gladys-solar-manager) — [source de cette documentation](https://github.com/LM1LC3N7/gladys-solar-manager/blob/HEAD/docs/fr.md)

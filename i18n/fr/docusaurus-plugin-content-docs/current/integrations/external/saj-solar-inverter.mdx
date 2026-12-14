@@ -1,0 +1,226 @@
+---
+title: "Intégration domotique SAJ Solar Inverter, gratuite et open source"
+sidebar_label: "SAJ Solar Inverter"
+description: "Onduleurs solaires SAJ en local : puissance, production du jour et totale, entrées PV, état. Gratuite, open source, installable en un clic."
+image: "https://integration-store-storage.gladysassistant.com/covers/guim31--gladys-saj.png"
+keywords:
+  - "saj solar inverter"
+  - "domotique saj solar inverter"
+  - "gladys saj solar inverter"
+  - "saj solar inverter gladys assistant"
+  - "intégration externe"
+  - "domotique open source"
+custom_edit_url: null
+---
+
+{/* GENERATED FILE: built by `yarn load-external-integrations` from the
+integration store. Do not edit by hand, edit docs/fr.md in
+https://github.com/guim31/gladys-saj instead. */}
+
+import ExternalIntegrationHeader from "@site/src/components/ExternalIntegrationHeader";
+
+<ExternalIntegrationHeader integration={{"name":"SAJ Solar Inverter","description":"Onduleurs solaires SAJ en local : puissance, production du jour et totale, entrées PV, état.","owner":"guim31","owner_avatar_url":"https://avatars.githubusercontent.com/u/33096540?v=4","repo_url":"https://github.com/guim31/gladys-saj","cover_url":"https://integration-store-storage.gladysassistant.com/covers/guim31--gladys-saj.png","type":"device","version":"1.0.0","gladys_version":">=5.1.0","stars":0,"pushed_at":"2026-12-11T17:06:08Z"}} />
+
+## Présentation
+
+Cette intégration lit un **onduleur solaire SAJ** (Sununo, Suntrio, R5 et autres modèles
+équipés d'un module de communication SAJ Ethernet ou Wi-Fi) **sur votre réseau local**, sans
+le cloud SAJ (eSolar), et remonte dans Gladys :
+
+- la puissance solaire, en watts ;
+- la production du jour et la production totale, en kWh ;
+- la puissance maximale du jour, dans le widget (module Ethernet) ;
+- la tension et le courant de chaque entrée PV ;
+- la tension du réseau et la température de l'onduleur ;
+- l'état de l'onduleur (en production, en attente, en défaut…).
+
+Elle lit les mêmes pages que l'intégration Home Assistant (bibliothèque `pysaj`) : une petite
+requête HTTP au module à chaque rafraîchissement.
+
+**Développée sans le matériel : vos retours sont les bienvenus.** L'intégration a été testée
+sur des pages publiées par des propriétaires d'onduleurs SAJ, pas sur un vrai onduleur.
+Dites-nous sur le forum Gladys si elle fonctionne avec le vôtre.
+
+## Prérequis
+
+- Un onduleur SAJ avec un module de communication **Ethernet** (page `real_time_data.xml`)
+  ou un module **Wi-Fi** dont la page web répond sur le réseau local (page
+  `status/status.php`).
+- Son adresse IP, visible dans votre box. Donnez-lui une adresse fixe (bail DHCP réservé) :
+  l'intégration ne trouve l'onduleur que par cette adresse.
+- Pour le module Wi-Fi : l'identifiant de sa page web, `admin` / `admin` s'il n'a pas été
+  changé.
+- Gladys 5.1 ou plus récent.
+
+## Configuration
+
+1. Installez l'intégration depuis le store, puis ouvrez son onglet **Configuration**.
+2. Saisissez l'**adresse IP** de l'onduleur et choisissez le **module de communication** :
+   Ethernet ou Wi-Fi.
+3. Module Wi-Fi seulement : saisissez l'**identifiant** et le **mot de passe** de sa page
+   web. Laissés vides, les deux valent `admin`.
+4. Choisissez l'**intervalle de rafraîchissement** (de 15 secondes à 5 minutes, 30 secondes
+   par défaut) et la **langue des noms** donnés aux fonctionnalités.
+5. Enregistrez. **Faites-le de jour** : l'onduleur est alimenté par les panneaux et s'éteint
+   la nuit. Ouvrez ensuite l'onglet **Découverte** et ajoutez l'onduleur.
+
+Le bouton **Tester la connexion** lit l'onduleur tout de suite et donne son modèle, son
+numéro de série, sa puissance et son état, ou la raison pour laquelle il ne répond pas.
+
+## L'appareil
+
+Un appareil par onduleur, nommé d'après son modèle (`SAJ Sununo Plus 5K-M`), identifié par
+son numéro de série. Ses fonctionnalités, toutes en lecture seule :
+
+| Fonctionnalité            | Unité | Remarques                                     |
+| ------------------------- | ----- | --------------------------------------------- |
+| Production solaire        | W     | puissance AC fournie par l'onduleur           |
+| Production du jour        | kWh   | repart de 0 à minuit                          |
+| Production totale         | kWh   | compteur depuis la mise en service            |
+| Tension PV1, PV2 (PV3)    | V     | une par entrée PV remontée par l'onduleur     |
+| Courant PV1, PV2 (PV3)    | A     | par entrée (somme de ses chaînes)             |
+| Tension du réseau         | V     | phase 1 sur un onduleur triphasé              |
+| Température de l'onduleur | °C    |                                               |
+| État de l'onduleur        | texte | En production, En attente, En défaut, Éteint… |
+
+Une fonctionnalité n'existe que si l'onduleur remonte sa valeur. Une entrée PV à 0 V sur un
+module Wi-Fi (entrée absente du modèle) est laissée de côté ; elle apparaît, avec une **Mise
+à jour** proposée dans l'onglet Découverte, la première fois qu'elle porte une tension.
+
+## La nuit
+
+L'onduleur est alimenté par les panneaux : **au crépuscule, il s'éteint et ne répond plus**.
+C'est normal, et l'intégration affiche alors :
+
+- une puissance de 0 W, des tensions et courants PV à 0 ;
+- l'état « Éteint (nuit ou sans réponse) » ;
+- la production du jour inchangée jusqu'à minuit, puis 0 ;
+- le statut de connexion de l'intégration toujours vert.
+
+Le statut ne passe au rouge que si l'onduleur n'a pas répondu depuis **24 heures**, ou s'il
+n'a jamais répondu à l'adresse configurée (de nuit, une nouvelle adresse n'est vérifiée que le
+matin). L'appareil est gardé dans le stockage de l'intégration : après un redémarrage de
+Gladys la nuit, il est là tout de suite.
+
+## Suivi d'énergie
+
+La production totale est une fonctionnalité `index` de la catégorie production solaire :
+Gladys peut l'utiliser dans le tableau de bord énergie. La production du jour suit le
+compteur journalier de l'onduleur.
+
+## Widget du tableau de bord
+
+Le widget **Onduleur SAJ** affiche la puissance, la production du jour et totale, une courbe
+de la puissance sur les dernières 24 heures et une liste d'état : état de l'onduleur, pic du
+jour, chaque entrée PV (tension et courant), tension du réseau, température et heure de la
+dernière réponse.
+
+Deux réglages masquent la courbe et la liste d'état. Le widget n'envoie jamais de requête à
+l'onduleur : il affiche la dernière lecture.
+
+## Déclencheurs de scène
+
+- **Défaut de l'onduleur SAJ** : l'onduleur passe en défaut. Se déclenche au changement, au
+  plus une fois toutes les 10 minutes, jamais pour un défaut déjà présent au démarrage de
+  l'intégration. Variable : l'état de l'onduleur, en texte.
+- **Fin de la production SAJ du jour** : l'onduleur s'est éteint pour la nuit après avoir
+  produit, confirmé par 15 minutes sans réponse. Une fois par jour. Variables : la
+  production du jour (kWh) et la puissance maximale (W).
+
+Pour agir sur un seuil de puissance (surplus au-delà de 2 000 W pendant 10 minutes…),
+utilisez le déclencheur d'appareil de Gladys sur la fonctionnalité Production solaire : il a
+déjà le seuil et la durée.
+
+## Actions de scène
+
+**Lire la production SAJ** donne à la scène les derniers chiffres : puissance (W),
+production du jour (kWh), production totale (kWh), état (texte) et si l'onduleur est
+allumé. Elle n'interroge pas l'onduleur : la nuit, elle donne une puissance de 0. Elle
+n'échoue (en rouge dans les journaux de la scène) que si l'onduleur n'a jamais été lu.
+
+## Exemples de scènes
+
+- En fin de journée, envoyer « Aujourd'hui les panneaux ont produit \{\{energy_today\}\} kWh
+  (pic \{\{peak_power\}\} W) » sur votre téléphone : déclencheur _Fin de la production SAJ du
+  jour_, puis _Envoyer un message_.
+- Prévenir quand l'onduleur passe en défaut : déclencheur _Défaut de l'onduleur SAJ_, puis
+  _Envoyer un message_ avec l'état.
+- Lancer le lave-vaisselle quand la puissance solaire reste au-dessus de 1 500 W pendant
+  10 minutes : déclencheur d'appareil sur _Production solaire_.
+
+## Requêtes à l'onduleur
+
+- Module Ethernet : `GET /equipment_data.xml` (identité) au démarrage de l'intégration et
+  toutes les 6 heures, `GET /real_time_data.xml` à chaque rafraîchissement. Sans
+  identifiant.
+- Module Wi-Fi : `GET /info.php` et `GET /status/status.php`, de la même façon, avec une
+  authentification HTTP basique.
+- Tant que l'appareil n'est pas ajouté dans Gladys, l'onduleur est lu toutes les 10 minutes
+  au plus.
+- HTTP simple, sur votre réseau local uniquement : rien ne part sur internet. Le mot de passe
+  n'est jamais écrit dans les journaux.
+
+## Dépannage
+
+- **« L'onduleur ne répond pas »** : la nuit, c'est attendu ; attendez le lever du soleil.
+  Sinon, vérifiez l'adresse (la page web de l'onduleur doit s'ouvrir dans un navigateur
+  depuis votre réseau) et que Gladys est sur le même réseau.
+- **« Pas la page attendue »** : le type de module de communication est faux. Essayez
+  l'autre.
+- **« Refuse l'identifiant ou le mot de passe »** : vérifiez l'identifiant de la page web du
+  module Wi-Fi.
+- **Un module SAJ récent qui ne parle qu'à l'application (Bluetooth, cloud eSolar)** : il n'a
+  pas de page locale, il n'est donc pas pris en charge.
+- Journaux : réglez `LOG_LEVEL=debug` pour voir chaque lecture.
+
+## Limites
+
+- **Développée sans le matériel** : la position des champs de la page Wi-Fi vient de `pysaj`
+  et d'un script publié par Paessler ; la tension du réseau et les valeurs PV du module Wi-Fi
+  n'ont pas été vérifiées sur un vrai onduleur.
+- Un seul onduleur par installation de l'intégration.
+- Lecture seule : rien n'est envoyé à l'onduleur.
+- La fréquence du réseau, les courants de phase et la batterie (modèles hybrides H1) ne sont
+  pas lus.
+- Un module Ethernet qui ne donne pas de numéro de série est identifié par son adresse :
+  changer d'adresse crée alors un nouvel appareil.
+- Une coupure de l'onduleur de plus de 15 minutes en journée (module redémarré) déclenche la
+  fin de production en avance.
+
+## Crédits
+
+Fondée sur [pysaj](https://github.com/fredericvl/pysaj) (MIT) et l'intégration Home
+Assistant `saj` (Apache 2.0). Sans lien avec SAJ (Guangzhou Sanjing Electric).
+
+## Paramètres de configuration
+
+Voici les paramètres demandés par SAJ Solar Inverter dans son écran de configuration dans Gladys.
+
+| Paramètre | Type | Obligatoire | Description |
+| --- | --- | --- | --- |
+| Connecter votre onduleur SAJ | `section` | Non | Saisissez l'adresse IP du module de communication de l'onduleur (visible dans votre box) et son type. Gladys le lit sur votre réseau local, sans le cloud SAJ. L'onduleur s'éteint la nuit : configurez-le de jour, puis ouvrez l'onglet Découverte. |
+| Adresse IP de l'onduleur | `string` | Oui | Adresse du module Ethernet ou Wi-Fi, par exemple 192.168.1.50. |
+| Module de communication | `select` | Oui | Ethernet : page real_time_data.xml, sans identifiant. Wi-Fi : page status/status.php, avec l'identifiant du module. |
+| Identifiant (Wi-Fi) | `string` | Non | Identifiant de la page web du module Wi-Fi. Vide : admin. |
+| Mot de passe (Wi-Fi) | `secret` | Non | Mot de passe de la page web du module Wi-Fi. Vide : admin. |
+| Intervalle de rafraîchissement | `select` | Non | Fréquence de lecture de l'onduleur, sur votre réseau local. |
+| Langue des noms | `select` | Non | Langue des noms de fonctionnalités et des textes envoyés par l'intégration. |
+
+## Comment installer SAJ Solar Inverter dans Gladys
+
+1. Dans Gladys, ouvrez **Intégrations** : SAJ Solar Inverter apparaît dans le catalogue, aux côtés des intégrations natives, avec un badge communautaire.
+2. Cliquez sur **Installer**. Gladys télécharge l'image Docker (`ghcr.io/guim31/gladys-saj:1.0.0`), la démarre dans un bac à sable isolé du cœur, et génère l'interface de l'intégration (appareils, découverte et configuration).
+3. Ouvrez l'écran **Configuration** de l'intégration, remplissez les paramètres, puis enregistrez.
+4. Vous pouvez aussi l'installer directement depuis l'URL de son dépôt : [https://github.com/guim31/gladys-saj](https://github.com/guim31/gladys-saj).
+
+SAJ Solar Inverter nécessite Gladys `>=5.1.0`. Le catalogue dans Gladys est reconstruit toutes les heures puis mis en cache jusqu'à 30 minutes : une nouvelle version est donc disponible au plus tard 1 h 30 après sa sortie.
+
+Vous n'utilisez pas encore Gladys ? C'est gratuit et open source : [suivez le guide d'installation](/fr/docs/) pour démarrer.
+
+## À propos des intégrations externes
+
+SAJ Solar Inverter est une **intégration externe** : une intégration communautaire empaquetée dans un conteneur Docker et publiée sur GitHub, que Gladys installe en un clic et exécute dans un bac à sable isolé de son cœur. Elle est publiée et maintenue par [guim31](https://github.com/guim31), et non par l'équipe cœur de Gladys.
+
+- [Parcourir toutes les intégrations](/fr/docs/integrations/), natives et communautaires
+- [Créer et publier votre propre intégration externe](/fr/docs/dev/external-integrations/)
+- [Code source sur GitHub](https://github.com/guim31/gladys-saj) — [source de cette documentation](https://github.com/guim31/gladys-saj/blob/HEAD/docs/fr.md)

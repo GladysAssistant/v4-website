@@ -1,0 +1,236 @@
+---
+title: "Route 53 Dynamic DNS smart home integration, free and open source"
+sidebar_label: "Route 53 Dynamic DNS"
+description: "Keeps A and AAAA records of your Amazon Route 53 zone pointed at the public address of your home. Free, open source, installable in one click."
+image: "https://integration-store-storage.gladysassistant.com/covers/guim31--gladys-route53.png"
+keywords:
+  - "route 53 dynamic dns"
+  - "route 53 dynamic dns smart home"
+  - "gladys route 53 dynamic dns"
+  - "route 53 dynamic dns gladys assistant"
+  - "external integration"
+  - "open source home automation"
+custom_edit_url: null
+---
+
+{/* GENERATED FILE: built by `yarn load-external-integrations` from the
+integration store. Do not edit by hand, edit docs/en.md in
+https://github.com/guim31/gladys-route53 instead. */}
+
+import ExternalIntegrationHeader from "@site/src/components/ExternalIntegrationHeader";
+
+<ExternalIntegrationHeader integration={{"name":"Route 53 Dynamic DNS","description":"Keeps A and AAAA records of your Amazon Route 53 zone pointed at the public address of your home.","owner":"guim31","owner_avatar_url":"https://avatars.githubusercontent.com/u/33096540?v=4","repo_url":"https://github.com/guim31/gladys-route53","cover_url":"https://integration-store-storage.gladysassistant.com/covers/guim31--gladys-route53.png","type":"device","version":"1.0.0","gladys_version":">=5.1.0","stars":0,"pushed_at":"2026-12-11T04:12:44Z"}} />
+
+Keep A records (and AAAA records if you wish) of a hosted zone at
+[Amazon Route 53](https://aws.amazon.com/route53/) pointed at the public
+address of your home: `example.com`, `home.example.com`, `*.example.com`…
+Gladys reads the public address regularly and updates Route 53 as soon as it
+changes. This integration is **for Amazon Route 53 only**: for another dynamic
+DNS provider, look for its own integration in the store.
+
+> **Developed without the hardware: feedback welcome.** This integration was
+> tested against [moto](https://github.com/getmoto/moto), an AWS emulator
+> (zone, records, refused key, missing permission, unknown zone), but not
+> against a real AWS account nor a real Gladys installation. If something does
+> not work as described, please say so on the
+> [Gladys forum](https://community.gladysassistant.com) or in the
+> [issues](https://github.com/guim31/gladys-route53/issues).
+
+## What you need
+
+- Gladys Assistant 5.1.0 or later, with Internet access.
+- An AWS account with a **public hosted zone** in Route 53 (the domain may be
+  registered anywhere, as long as it uses the Route 53 name servers).
+- An **IAM user** limited to this zone, and an **access key** for it (below).
+  Never use the keys of the root account.
+
+## Set up
+
+1. In the AWS console, open **IAM**, then **Users**, and create a user (no
+   console access). Attach to it the policy below as an inline policy, with your
+   hosted zone ID.
+2. In the user's **Security credentials** tab, create an **access key** (use
+   case: "Application running outside AWS"). Copy the access key ID and the
+   secret access key: the secret is shown only once.
+3. In the Route 53 console, **Hosted zones**, copy the **Hosted zone ID** of
+   the zone, like `Z0123456789ABCDEFGHIJ`.
+4. In Gladys, open **Integrations**, then this integration, then
+   **Configuration**, and fill in:
+   - **Access key ID** and **Secret access key**: the key of step 2.
+   - **Hosted zone ID**: the ID of step 3.
+   - **Names to update**: the full names, separated by commas, like
+     `example.com, home.example.com`. Up to 8. A missing record is created.
+   - **TTL (seconds)**: 300 by default; 60 makes a change visible faster.
+   - **Update the A records (IPv4)**: on by default.
+   - **Update the AAAA records (IPv6)**: off by default. Turn it on only if the
+     Docker network of Gladys reaches the Internet over IPv6.
+   - **Check of the public address**: how often the public address is read, 5
+     minutes by default. Route 53 itself is only called when a record must
+     change.
+   - **Language of the integration texts**: the language of the feature names
+     and of the results.
+5. Save. The connection status says what is missing or what AWS refused.
+6. In the **Discover** tab, add the devices you want to follow.
+
+### IAM policy
+
+The smallest policy that works: read the zone and its records, and only
+UPSERT A and AAAA records. Replace `Z0123456789ABCDEFGHIJ` with your hosted
+zone ID.
+
+```json
+{
+  "Version": "2012-10-17",
+  "Statement": [
+    {
+      "Effect": "Allow",
+      "Action": ["route53:GetHostedZone", "route53:ListResourceRecordSets"],
+      "Resource": "arn:aws:route53:::hostedzone/Z0123456789ABCDEFGHIJ"
+    },
+    {
+      "Effect": "Allow",
+      "Action": "route53:ChangeResourceRecordSets",
+      "Resource": "arn:aws:route53:::hostedzone/Z0123456789ABCDEFGHIJ",
+      "Condition": {
+        "ForAllValues:StringEquals": {
+          "route53:ChangeResourceRecordSetsRecordTypes": ["A", "AAAA"],
+          "route53:ChangeResourceRecordSetsActions": ["UPSERT"]
+        }
+      }
+    }
+  ]
+}
+```
+
+To restrict the names too, add
+`"route53:ChangeResourceRecordSetsNormalizedRecordNames": ["home.example.com"]`
+to the condition. A wildcard is written `\052` there, in JSON
+`"\\052.example.com"`.
+
+## Devices
+
+- **One device per name** ("home.example.com (Route 53)"), with texts:
+  - **IPv4 address (A)** and **IPv6 address (AAAA)**: the value in place at
+    Route 53 (only the families turned on).
+  - **Last result**: `Up to date`, `Waiting`, or the last error (access key
+    refused, permission denied, hosted zone not found, name outside the
+    zone…).
+  - **Last update**: when the record was last checked or changed.
+- **Public address (Route 53)**: the **Public IPv4** and/or **Public IPv6**
+  of the home.
+
+Before changing anything, the integration reads the records of the name and
+sends only what differs (one change batch per name, A and AAAA together). It
+calls Route 53 only when the public address differs from the one in place,
+when a name, the key, the zone or the TTL changes, once a day to check that
+nobody changed the record by hand, or on demand. What Route 53 holds is kept,
+so a restart of Gladys sends nothing. A failed update is retried after 2, 4,
+8… minutes (one hour at most); a refused key, a missing permission or an
+unknown zone waits for a new address or a new configuration.
+
+## Dashboard
+
+The **Route 53 dynamic DNS** widget shows the public address, one row per name
+(its address when up to date, the error otherwise), the time of the last check
+and an **Update now** button. Its settings hide the public address (**Show the
+public address**) and the button (**Show the Update button**).
+
+## Scenes
+
+### Triggers
+
+- **Route 53: public address changed**: the public IPv4 or IPv6 address of
+  the home changed. Filter: **Address** (IPv4 or IPv6). Variables: **Address
+  family**, **New address**, **Previous address**.
+- **Route 53: record updated**: Route 53 changed the records of a name (new
+  address, or TTL corrected). Filter: **Name**. Variables: **Name**, **IPv4 address**, **IPv6 address**.
+- **Route 53: update failed**: a name could not be updated, once per error and
+  not at every retry. Filters: **Name**, **Reason**. Variables: **Name**,
+  **Reason**, **Route 53 answer**.
+
+### Actions
+
+- **Route 53: update now**: reads and fixes every record. Fails when a name
+  could not be updated. Outputs: **Names up to date**, **Public IPv4**,
+  **Public IPv6**.
+
+The **Update now** action of the Configuration screen does the same, at most
+once a minute.
+
+### Scene ideas
+
+- Receive a message when the public address of the home changes.
+- Receive a message when an update fails with the reason **Permission
+  denied**.
+
+## Troubleshooting
+
+- **"AWS refuses the access key"**: check the access key ID and the secret
+  (create a new key if the secret is lost), and that the key is active.
+- **"The IAM user lacks a permission on the zone"**: attach the policy above,
+  with the right hosted zone ID.
+- **"Route 53 does not find the hosted zone"**: copy the hosted zone ID again
+  from the Route 53 console.
+- **"A name does not belong to the hosted zone"**: a name must end with the
+  name of the zone.
+- **"A name has an alias or routing policy record"**: the integration never
+  replaces an alias (CloudFront, load balancer…) or a weighted, latency or
+  failover record. Use another name.
+- **"Route 53 refused a change"**: often a CNAME already on the name. The
+  logs give the answer of Route 53.
+- Once the problem is fixed at AWS, save the configuration again or use
+  **Update now**: a refused name is not retried before.
+- **"The public IPv6 cannot be read"**: the Docker network of Gladys has no
+  IPv6. Turn off **Update the AAAA records (IPv6)**.
+- For details, start the integration with the `LOG_LEVEL=debug` environment
+  variable. The secret and the access key never appear in the logs.
+
+## Limits
+
+- Amazon Route 53 only, one hosted zone per installation, 8 names at most.
+- Route 53 API calls are free, and well below the AWS limit of 5 requests per
+  second; the hosted zone itself is billed by AWS (about 0.50 USD a month).
+- The public address is read from three Internet services (ipify, icanhazip,
+  ident.me); two must agree before a record is moved, so one wrong answer
+  never changes your DNS.
+- IPv6 needs IPv6 in the Docker network of Gladys, which is rare.
+- Behind a CGNAT (some 4G and fibre boxes), the public address is shared and
+  dynamic DNS cannot reach your home.
+- Not affiliated with Amazon Web Services. Amazon Route 53 is a trademark of
+  Amazon.com, Inc. or its affiliates.
+
+## Configuration settings
+
+These are the settings Route 53 Dynamic DNS asks for in its configuration screen in Gladys.
+
+| Setting | Type | Required | Description |
+| --- | --- | --- | --- |
+| Amazon Route 53 dynamic DNS | `section` | No | Create an IAM user limited to your hosted zone (policy in the documentation) and an access key for it. Route 53 is only called when the public address changes, or once a day to check. Route 53 only. Not affiliated with Amazon Web Services. |
+| Access key ID | `string` | No | The access key of the IAM user, like AKIA… (20 characters). |
+| Secret access key | `secret` | No | Shown once by AWS when the access key is created. |
+| Hosted zone ID | `string` | No | In the Route 53 console, Hosted zones: the ID of the zone, like Z0123456789ABCDEFGHIJ. |
+| Names to update | `string` | No | Full names, separated by commas: example.com, home.example.com, *.example.com. Up to 8. |
+| TTL (seconds) | `number` | No | How long resolvers keep the address. Short is better for a home connection: 60 to 300. |
+| Update the A records (IPv4) | `boolean` | No |  |
+| Update the AAAA records (IPv6) | `boolean` | No | Only if the Docker network of Gladys has IPv6 access to the internet. |
+| Check of the public address | `select` | No | How often the public address is read. Route 53 itself is only called when a record must change. |
+| Language of the integration texts | `select` | No | Used for the feature names (set when a device is added) and the results of the records. |
+
+## How to install Route 53 Dynamic DNS in Gladys
+
+1. In Gladys, open **Integrations**: Route 53 Dynamic DNS appears in the catalog, next to the native integrations, with a community badge.
+2. Click **Install**. Gladys pulls the Docker image (`ghcr.io/guim31/gladys-route53:1.0.0`), starts it in a sandbox isolated from the core, and generates the integration's interface (devices, discovery and configuration).
+3. Open the **Configuration** screen of the integration, fill in the settings, and save.
+4. You can also install it directly from its repository URL: [https://github.com/guim31/gladys-route53](https://github.com/guim31/gladys-route53).
+
+Route 53 Dynamic DNS requires Gladys `>=5.1.0`. The catalog inside Gladys is rebuilt every hour and cached for up to 30 minutes, so a new version becomes available at most 1h30 after its release.
+
+Not running Gladys yet? It is free and open source: [follow the installation guide](/docs/) to get started.
+
+## About external integrations
+
+Route 53 Dynamic DNS is an **external integration**: a community integration packaged as a Docker container and published on GitHub, that Gladys installs in one click and runs in a sandbox isolated from its core. It is published and maintained by [guim31](https://github.com/guim31), not by the Gladys core team.
+
+- [Browse all integrations](/docs/integrations/), native and community
+- [Build and publish your own external integration](/docs/dev/external-integrations/)
+- [Source code on GitHub](https://github.com/guim31/gladys-route53) — [source of this documentation](https://github.com/guim31/gladys-route53/blob/HEAD/docs/en.md)

@@ -1,0 +1,146 @@
+---
+title: "Integración domótica Thermostat Sonde Externe, gratuita y de código abierto"
+sidebar_label: "Thermostat Sonde Externe"
+description: "Works with the Gladys thermostat: room sensor for Sonoff TRVZB valves, frost-safe Off, boiler. Free, open source, installable in one click."
+image: "https://integration-store-storage.gladysassistant.com/covers/makefunbetter--gladys-thermostat-sonde-externe.png"
+keywords:
+  - "thermostat sonde externe"
+  - "domótica thermostat sonde externe"
+  - "gladys thermostat sonde externe"
+  - "thermostat sonde externe gladys assistant"
+  - "integración externa"
+  - "domótica de código abierto"
+custom_edit_url: null
+---
+
+{/* GENERATED FILE: built by `yarn load-external-integrations` from the
+integration store. Do not edit by hand, edit docs/en.md in
+https://github.com/makefunbetter/gladys-thermostat-sonde-externe instead. */}
+
+import ExternalIntegrationHeader from "@site/src/components/ExternalIntegrationHeader";
+
+<ExternalIntegrationHeader integration={{"name":"Thermostat Sonde Externe","description":"Works with the Gladys thermostat: room sensor for Sonoff TRVZB valves, frost-safe Off, boiler.","owner":"makefunbetter","owner_avatar_url":"https://avatars.githubusercontent.com/u/154374499?v=4","repo_url":"https://github.com/makefunbetter/gladys-thermostat-sonde-externe","cover_url":"https://integration-store-storage.gladysassistant.com/covers/makefunbetter--gladys-thermostat-sonde-externe.png","type":"device","version":"0.6.2","gladys_version":">=4.86.0","stars":0,"pushed_at":"2026-12-10T20:52:17Z"}} />
+
+:::info
+
+La documentación de esta integración la escribe su autor y, por ahora, solo está disponible en inglés.
+
+:::
+
+**Works with the Gladys thermostat** (Climate widget, schedules, modes and overrides).
+
+Regulate your **Sonoff TRVZB** radiator valves on the **real room temperature** instead of the head sensor, which is skewed by the radiator's heat. Nothing to type: valves, sensors and relays are found in Zigbee2MQTT, and heating zones follow your Gladys rooms.
+
+- **One thermostat per room**, with one or more valves and one or more sensors (averaged).
+- **Three regulations** per room: the valve regulates on/off or with its PID using the room temperature, or Gladys regulates and opens/closes the valve ("forced setpoint", like Better Thermostat).
+- **Real Off**: the valve switches to `off` and its frost protection applies.
+- **Boiler demand**: a relay (circulator, boiler contact) turns ON as soon as one valve of its circuit heats. **Several circuits** supported (e.g. bathroom and bedrooms), multi-channel modules included.
+
+Supported valves: **Sonoff TRVZB** (firmware 1.3.0+ for hysteresis, 1.4+ for PID).
+
+## 1. Prepare Zigbee2MQTT
+
+**Automatic**: with the option "Set Zigbee reporting automatically" (on by default), the integration sets the Zigbee reporting of the valves and sensors you add to Gladys. Battery devices are set at their next wake-up (a few minutes to an hour); the outcome shows in the **Logs** tab.
+
+- **Valve**: `hvacThermostat` / `runningState`, min `0`, max `3600`, change `0`, so it reports when it starts heating (the integration also polls it every 5 min).
+- **Sensor** (e.g. SNZB-02D): `msTemperatureMeasurement` / `measuredValue`, min `30`, max `900`, change `10` (0.1 °C). Many sensors only report a 1 °C change by default, too coarse for regulation. Humidity is left unchanged.
+
+A setting that is already as reactive is left alone. With the option off, or if a device refuses (the logs say so), set the same values by hand in the Zigbee2MQTT UI, **Reporting** tab ("Rapports" in French) of the device — not in "Settings (specific)" — after waking it with a button press.
+
+In each valve's **Settings**, set `frost_protection_temperature` to 7 °C: this is the temperature kept while the room is Off.
+
+## 2. Configure the integration
+
+Copy the broker URL, username and password from the Gladys Zigbee2MQTT integration ("External tools connection" block), replacing `localhost` with the Gladys machine IP, e.g. `mqtt://192.168.1.10:1884`. Pick the default regulation and hysteresis for new rooms.
+
+On startup, the **Logs** tab lists the valves, sensors and outputs found in Zigbee2MQTT.
+
+## 3. Add the devices to their room
+
+In the integration's **Discovery** tab:
+
+1. **Valves** ("Vanne …") and **sensors** ("Sonde …"): add them, choosing **their room**. Two valves and one sensor in the living room form a single zone.
+2. The **output** of the relay driving the boiler or circulator (e.g. "Sortie CTRL_CIRCULATEUR – voie 1"): add it, in any room.
+3. Every room containing a valve shows a **"Thermostat \<room>"**: add it.
+
+## 4. Create the Climate zone
+
+In Gladys, a Climate zone of type **"Real thermostat (the device regulates itself)"**:
+
+- **Setpoint**: _Thermostat \<room> - Consigne_
+- **Operating state**: _Thermostat \<room> - En chauffe_
+- **Operating mode**: _Thermostat \<room> - Mode_ (required for a real Off)
+- **Temperature sensor**: _Thermostat \<room> - Température pièce_
+- **Power**: leave empty.
+
+Schedules, override until the next slot and Off then work as usual.
+
+## Settings in Gladys
+
+On **Thermostat \<room>**:
+
+- **Régulation**: _Vanne – tout-ou-rien_ (valve on/off), _Vanne – PID_ or _Gladys – consigne forcée_ (forced setpoint).
+- **Hysteresis** (list in °C: 0.2 to 1 °C, plus 1.5 and 2 °C): the valve closes at the setpoint and reopens at setpoint minus hysteresis. Ignored in PID; rounded to 0.2 °C steps when the valve regulates.
+- **Circuit chaudière** (boiler circuit): the output to turn on when this room heats. With a single output, it is selected automatically.
+
+**Valves** and **sensors** report their **battery level** (log warning below 20 %).
+
+On **Vanne …**: **Sécurité enfant** (child lock: locks the valve knob; left untouched until you set it in Gladys), **Max opening** (to balance an oversized radiator) and **Closing** (keep 100 %: below that, the valve lets water through even when closed). Ignored in PID.
+
+## How it works
+
+|                           | Valve (on/off or PID)                                                                                  | Gladys – forced setpoint                                                                                                     |
+| ------------------------- | ------------------------------------------------------------------------------------------------------ | ---------------------------------------------------------------------------------------------------------------------------- |
+| Who regulates             | The valve, on the room temperature                                                                     | The integration                                                                                                              |
+| Sent to the valve         | Setpoint + room temperature every 5 min                                                                | Room temperature + the valve's maximum setpoint to open it, its minimum setpoint to make it inactive (it stays in heat mode) |
+| If Gladys stops           | The valve falls back to its built-in sensor (after 2 h)                                                | The valve keeps its last setpoint, then falls back to its built-in sensor after 2 h                                          |
+| If the sensor goes silent | The integration stops injecting (sensor silent); the valve falls back to its built-in sensor 2 h later | Immediate fallback once the sensor is silent: the valve regulates on its own at the setpoint                                 |
+
+- **Valve knob**: if someone changes the setpoint on a valve, it is adopted for the whole room and sent back to Gladys.
+- **Boiler demand**: a valve silent for more than 20 min is ignored; a valve opening for frost protection does trigger the boiler. Outputs are resynchronized every 5 min.
+- **Silent sensor**: a sensor is considered silent after **twice its reporting interval** read in Zigbee2MQTT without any message (30 min for a sensor set to 15 min, 2 h with the one-hour factory setting), never less than the "Ignore a silent valve or sensor after" setting. The threshold follows reporting changes automatically. The logs report the silent sensor, then its return.
+- **Room without a sensor**: its valves use their built-in sensor.
+
+## Troubleshooting
+
+**Logs** tab: devices found in Zigbee2MQTT, devices without a room or gone, rooms without a sensor, silent valves, every boiler demand change and every setpoint received.
+
+## Parámetros de configuración
+
+Estos son los parámetros que Thermostat Sonde Externe te pide en su pantalla de configuración en Gladys.
+
+| Parámetro | Tipo | Obligatorio | Descripción |
+| --- | --- | --- | --- |
+| Zigbee2MQTT broker | `section` | No | An integration runs in its own sandbox and cannot read these values from Gladys. If Gladys installed Zigbee2MQTT, copy them from the Zigbee2MQTT integration, block “External tools connection”, and replace localhost with the IP address of the Gladys machine. |
+| Broker URL | `string` | Sí |  |
+| Username | `string` | No |  |
+| Password | `secret` | No |  |
+| Zigbee2MQTT base topic | `string` | No |  |
+| Rooms and devices | `section` | No | Nothing to type here: the valves, temperature sensors and relay outputs found in Zigbee2MQTT appear in the Discovery tab. Add each one to its room. Every room containing a valve then gets a "Thermostat \<room>" device: add it too, and use it in a Gladys Climate zone of type "Real thermostat". Add the relay output that drives your boiler or circulator; with several outputs, choose the circuit of each thermostat. |
+| Defaults for new rooms | `section` | No | Each room thermostat can then be changed from Gladys (Regulation and Hysteresis features). |
+| Regulation | `select` | No |  |
+| Hysteresis | `select` | No | The valve closes at the setpoint and reopens at setpoint minus hysteresis. Ignored in PID. |
+| Forced setpoint mode: setpoint sent to open the valve | `select` | No | The valve compares it with the room temperature. To stop it, the integration sends the valve's minimum setpoint. If Gladys stops while a valve is open, a lower value limits overheating. |
+| Timing | `section` | No | The valve falls back to its built-in sensor if it receives no external temperature for 2 hours. |
+| Set Zigbee reporting automatically | `boolean` | No | Valves report when they start heating, sensors report every 0.1 °C (30 s to 15 min). Battery devices are set at their next wake-up. Turn off to manage it yourself in Zigbee2MQTT. |
+| Resend room temperature every (min) | `number` | No |  |
+| Ignore a silent valve or sensor after (min) | `number` | No | A valve silent this long is ignored for the boiler. For a sensor it is a minimum: the integration waits twice the sensor's reporting interval read in Zigbee2MQTT (30 min at 15 min). |
+
+## Cómo instalar Thermostat Sonde Externe en Gladys
+
+1. En Gladys, abre **Integraciones**: Thermostat Sonde Externe aparece en el catálogo junto a las integraciones nativas, con una insignia de comunidad.
+2. Haz clic en **Instalar**. Gladys descarga la imagen Docker (`ghcr.io/makefunbetter/gladys-thermostat-sonde-externe:0.6.2`), la ejecuta en un entorno aislado del núcleo y genera la interfaz de la integración (dispositivos, descubrimiento y configuración).
+3. Abre la pantalla de **Configuración** de la integración, rellena los parámetros y guarda.
+4. También puedes instalarla directamente desde la URL de su repositorio: [https://github.com/makefunbetter/gladys-thermostat-sonde-externe](https://github.com/makefunbetter/gladys-thermostat-sonde-externe).
+
+Thermostat Sonde Externe requiere Gladys `>=4.86.0`. El catálogo de Gladys se reconstruye cada hora y se guarda en caché hasta 30 minutos, así que una nueva versión está disponible como máximo 1 h 30 después de publicarse.
+
+¿Todavía no usas Gladys? Es gratuito y de código abierto: [sigue la guía de instalación](/es/docs/) para empezar.
+
+## Sobre las integraciones externas
+
+Thermostat Sonde Externe es una **integración externa**: una integración comunitaria empaquetada como contenedor Docker y publicada en GitHub. Gladys la instala con un clic y la ejecuta en un entorno aislado del núcleo. La publica y mantiene [makefunbetter](https://github.com/makefunbetter), no el equipo principal de Gladys.
+
+- [Explorar todas las integraciones](/es/docs/integrations/), nativas y de la comunidad
+- [Crear y publicar tu propia integración externa](/es/docs/dev/external-integrations/)
+- [Código fuente en GitHub](https://github.com/makefunbetter/gladys-thermostat-sonde-externe) — [fuente de esta documentación](https://github.com/makefunbetter/gladys-thermostat-sonde-externe/blob/HEAD/docs/en.md)

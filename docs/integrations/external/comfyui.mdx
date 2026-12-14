@@ -1,0 +1,150 @@
+---
+title: "ComfyUI smart home integration, free and open source"
+sidebar_label: "ComfyUI"
+description: "Generate images with your ComfyUI server from scenes and the dashboard, with no cloud. Free, open source, installable in one click."
+image: "https://integration-store-storage.gladysassistant.com/covers/William-De71--gladys-comfyui.jpg"
+keywords:
+  - "comfyui"
+  - "comfyui smart home"
+  - "gladys comfyui"
+  - "comfyui gladys assistant"
+  - "external integration"
+  - "open source home automation"
+custom_edit_url: null
+---
+
+{/* GENERATED FILE: built by `yarn load-external-integrations` from the
+integration store. Do not edit by hand, edit docs/en.md in
+https://github.com/William-De71/gladys-comfyui instead. */}
+
+import ExternalIntegrationHeader from "@site/src/components/ExternalIntegrationHeader";
+
+<ExternalIntegrationHeader integration={{"name":"ComfyUI","description":"Generate images with your ComfyUI server from scenes and the dashboard, with no cloud.","owner":"William-De71","owner_avatar_url":"https://avatars.githubusercontent.com/u/11477113?v=4","repo_url":"https://github.com/William-De71/gladys-comfyui","cover_url":"https://integration-store-storage.gladysassistant.com/covers/William-De71--gladys-comfyui.jpg","type":"device","version":"0.1.0","gladys_version":">=5.3.0","stars":0,"pushed_at":"2026-12-06T20:21:17Z"}} />
+
+## Overview
+
+This integration connects Gladys to **ComfyUI**, the open-source image generation tool you run on your own computer. Gladys asks it for images from your scenes and from the dashboard, and shows the last one as a camera: on a dashboard, in a notification, on Telegram with "Send a camera image".
+
+Everything stays on your network: Gladys talks to your ComfyUI server over HTTP and WebSocket, with no cloud, no account and no API key.
+
+What you get:
+
+- the **ComfyUI** device: the last image (camera), the status, the queue, the duration of the last generation;
+- three widgets: the **Generated image** (with a "Generate" form), the **Latest images** as a grid, the **ComfyUI server** (queue, free memory, stop);
+- two scene triggers: **An image is ready**, **A generation fails**;
+- three scene actions: **Generate an image**, **Stop the generation**, **Free the memory of ComfyUI**.
+
+## Prerequisites
+
+- Gladys Assistant 5.3.0 or later.
+- ComfyUI installed on a computer of your network, ideally with a graphics card (NVIDIA, AMD or Apple Silicon). Start it with `--listen` so that Gladys can reach it, for example `python main.py --listen 0.0.0.0` (port 8188 by default).
+- For the built-in workflow, a Stable Diffusion 1.5 or SDXL checkpoint in the `models/checkpoints` folder of ComfyUI. Flux, video and the other models work with your own workflows.
+
+ComfyUI has no password: anyone on your network can use it. Never open its port to the Internet.
+
+## Configuration
+
+1. **Address of the ComfyUI server**: the IP address of the computer and the port, for example `http://192.168.1.20:8188`.
+2. **Access token**: leave it empty, unless your ComfyUI is behind a reverse proxy that asks for an `Authorization: Bearer` token.
+3. **Built-in workflow**: the checkpoint (empty: the first one of the server), the size, the steps, the CFG scale, the sampler, the scheduler and the negative prompt. The defaults suit SDXL.
+4. **Your own workflows** (up to three): in ComfyUI, open the workflow, then **Workflow → Export (API)**. Open the file it saves with a text editor, copy everything and paste it in the field, and give the workflow a name. Gladys puts your text where the workflow says `{{prompt}}` (type it in the text box of your workflow before exporting), or else in the text node wired to the sampler; the negative prompt goes in `{{negative_prompt}}` or the negative text node; every sampler gets the seed.
+5. **Follow every image of ComfyUI**: also show the images you make from ComfyUI itself, and fire "An image is ready" for them.
+6. Press **Test the connection**: it shows the version, the graphics card, the checkpoints and the state of each of your workflows.
+
+## Usage
+
+### Devices
+
+Open **Discover**, then add the **ComfyUI** device. Its features:
+
+- **Last image**: a camera, updated at each new image (a small JPEG of about 512 × 512 px; the full image stays in the `output` folder of ComfyUI);
+- **Status**: Idle, Generating, Offline, Access refused;
+- **Queue**: the images being generated and waiting;
+- **Last generation time**, in seconds.
+
+### Dashboard widgets
+
+![Generated illustration of the three widgets: the generated image with its "Generate" and "Variation" buttons, the latest images as a grid, and the ComfyUI server — not a screenshot](https://raw.githubusercontent.com/William-De71/gladys-comfyui/main/docs/assets/widgets.en.png)
+
+- **Generated image**: the last image and its text, the progress of the image being generated, **Generate** (type a text, pick a workflow, optionally a seed) and **Variation** (the same text with a new seed).
+- **Latest images**: the last 12 images; tap one for its text, workflow, seed, duration and file name.
+- **ComfyUI server**: queue, free memory of the graphics card and of the computer, last duration, version, and the buttons **Stop**, **Clear the queue** and **Free the memory**.
+
+### Scenes
+
+Action **Generate an image**: the text (scene variables work), the negative prompt (empty: the one of the configuration), the workflow, the seed (empty: a new image each time), and "Wait for the image". The action waits up to 105 seconds, then gives the status (`done` or `queued`), the identifier, the seed, the duration and the address of the full image. Past 105 seconds the scene goes on, and the image arrives on the camera when it is ready. To send it, add "Send a camera image" with the ComfyUI device after the action.
+
+Action **Stop the generation**: stops the image being generated, and clears the queue if you ask.
+
+Action **Free the memory of ComfyUI**: unloads the models from the graphics card, before a game for example.
+
+Triggers **An image is ready** and **A generation fails**: for the images asked from the dashboard or made in ComfyUI itself (filters: who asked, workflow). An image a scene asked for never fires them, so that a scene can never call itself in a loop: that scene already has the result in the outputs of its action.
+
+Examples:
+
+- Every morning at 7 → generate "our house under the snow, watercolour" with the built-in workflow → show the Generated image widget on the kitchen tablet.
+- When the doorbell rings at Christmas → generate a Christmas card → send the camera image of ComfyUI on Telegram.
+- When the game computer starts → free the memory of ComfyUI.
+
+### Transport
+
+Local only: Gladys talks to the address you gave, over HTTP and WebSocket. Your texts and your images never leave your home. The integration keeps the last 12 images (small JPEG) and the runs already handled in its own `/data` folder.
+
+## Troubleshooting
+
+- **"ComfyUI does not answer"**: check the address and the port, that ComfyUI runs, and that it was started with `--listen` (without it, it only answers on the computer itself). A firewall on the computer may also block port 8188.
+- **"No checkpoint in models/checkpoints"**: put a checkpoint in that folder and restart ComfyUI, or use your own workflow.
+- **"Value not in list" when generating**: the checkpoint or a model named in a workflow is not on the server; "Test the connection" lists the checkpoints.
+- **"saved in the UI format"**: the workflow was saved with "Save" or "Export"; use **Export (API)**.
+- **"no place for the text"**: type `{{prompt}}` in the text box of your workflow, export it again with Export (API) and paste it again.
+- **The action answers "queued"**: the image took more than 105 seconds; it will appear on the camera when ready. Lower the size or the steps for a faster image.
+- **No image on the camera**: a very large image made in ComfyUI itself may stay too large even at low JPEG quality; the images Gladys asks for always fit (it adds a small preview to the workflow).
+- **"Access refused"**: the reverse proxy refused the token; check it in the configuration.
+
+## Configuration settings
+
+These are the settings ComfyUI asks for in its configuration screen in Gladys.
+
+| Setting | Type | Required | Description |
+| --- | --- | --- | --- |
+| ComfyUI | `section` | No | How to connect: 1. Start ComfyUI with --listen so that Gladys can reach it on your network (for example python main.py --listen 0.0.0.0). 2. Enter its address below, then use “Test the connection”. 3. In the Discover tab, add the ComfyUI device: its camera shows the last image. Everything stays on your network: the texts and the images never leave your home. |
+| Address of the ComfyUI server | `string` | Yes | IP address and port, 8188 by default. |
+| Access token (optional) | `secret` | No | Only for a server behind a reverse proxy that asks for “Authorization: Bearer”. ComfyUI itself has none. |
+| Built-in workflow (text to image) | `section` | No | A classic text-to-image graph (checkpoint, sampler, decoder) for Stable Diffusion 1.5 and SDXL checkpoints. For Flux, video or anything else, use your own workflows below. |
+| Checkpoint | `string` | No | File name in models/checkpoints. Empty: the first one of the server (“Test the connection” lists them). |
+| Width (px) | `number` | No |  |
+| Height (px) | `number` | No |  |
+| Steps | `number` | No | More steps: finer but slower. |
+| CFG scale | `number` | No | How closely the image follows the text (5 to 8 usually). |
+| Sampler | `select` | No |  |
+| Scheduler | `select` | No |  |
+| Negative prompt | `string` | No | What the images should avoid, unless a scene says otherwise. |
+| Your own workflows | `section` | No | In ComfyUI, open your workflow and use Workflow → Export (API), then paste the content of the file below. Gladys puts its text where the workflow says \{\{prompt\}\} (and \{\{negative_prompt\}\}), or else in the text encoders wired to the sampler, and gives a new seed to every sampler. |
+| Name of workflow 1 | `string` | No |  |
+| Workflow 1 (API format) | `string` | No | The JSON of “Export (API)”. |
+| Name of workflow 2 | `string` | No |  |
+| Workflow 2 (API format) | `string` | No | The JSON of “Export (API)”. |
+| Name of workflow 3 | `string` | No |  |
+| Workflow 3 (API format) | `string` | No | The JSON of “Export (API)”. |
+| Options | `section` | No | The images Gladys asks for always appear in Gladys. The option below also shows those you make from ComfyUI itself. |
+| Follow every image of ComfyUI | `boolean` | No | Show the images made from ComfyUI or other tools too, and fire “An image is ready” for them. |
+| Language of the device texts | `select` | No | Names of the features and status. Automatic: the language of your dashboard. |
+
+## How to install ComfyUI in Gladys
+
+1. In Gladys, open **Integrations**: ComfyUI appears in the catalog, next to the native integrations, with a community badge.
+2. Click **Install**. Gladys pulls the Docker image (`ghcr.io/william-de71/gladys-comfyui:0.1.0`), starts it in a sandbox isolated from the core, and generates the integration's interface (devices, discovery and configuration).
+3. Open the **Configuration** screen of the integration, fill in the settings, and save.
+4. You can also install it directly from its repository URL: [https://github.com/William-De71/gladys-comfyui](https://github.com/William-De71/gladys-comfyui).
+
+ComfyUI requires Gladys `>=5.3.0`. The catalog inside Gladys is rebuilt every hour and cached for up to 30 minutes, so a new version becomes available at most 1h30 after its release.
+
+Not running Gladys yet? It is free and open source: [follow the installation guide](/docs/) to get started.
+
+## About external integrations
+
+ComfyUI is an **external integration**: a community integration packaged as a Docker container and published on GitHub, that Gladys installs in one click and runs in a sandbox isolated from its core. It is published and maintained by [William-De71](https://github.com/William-De71), not by the Gladys core team.
+
+- [Browse all integrations](/docs/integrations/), native and community
+- [Build and publish your own external integration](/docs/dev/external-integrations/)
+- [Source code on GitHub](https://github.com/William-De71/gladys-comfyui) — [source of this documentation](https://github.com/William-De71/gladys-comfyui/blob/HEAD/docs/en.md)

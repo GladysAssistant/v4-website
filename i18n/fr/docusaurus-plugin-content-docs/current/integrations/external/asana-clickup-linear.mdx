@@ -1,0 +1,136 @@
+---
+title: "Intégration domotique asana-clickup-linear, gratuite et open source"
+sidebar_label: "asana-clickup-linear"
+description: "Non officiel : tâches Asana, ClickUp ou Linear dues et en retard, et création de tâches. Gratuite, open source, installable en un clic."
+image: "https://integration-store-storage.gladysassistant.com/covers/LM1LC3N7--gladys-asana-clickup-linear.png"
+keywords:
+  - "asana-clickup-linear"
+  - "domotique asana-clickup-linear"
+  - "gladys asana-clickup-linear"
+  - "asana-clickup-linear gladys assistant"
+  - "intégration externe"
+  - "domotique open source"
+custom_edit_url: null
+---
+
+{/* GENERATED FILE: built by `yarn load-external-integrations` from the
+integration store. Do not edit by hand, edit docs/fr.md in
+https://github.com/LM1LC3N7/gladys-asana-clickup-linear instead. */}
+
+import ExternalIntegrationHeader from "@site/src/components/ExternalIntegrationHeader";
+
+<ExternalIntegrationHeader integration={{"name":"asana-clickup-linear","description":"Non officiel : tâches Asana, ClickUp ou Linear dues et en retard, et création de tâches.","owner":"LM1LC3N7","owner_avatar_url":"https://avatars.githubusercontent.com/u/14235706?v=4","repo_url":"https://github.com/LM1LC3N7/gladys-asana-clickup-linear","cover_url":"https://integration-store-storage.gladysassistant.com/covers/LM1LC3N7--gladys-asana-clickup-linear.png","type":"device","version":"0.1.2","gladys_version":">=5.1.0","stars":0,"pushed_at":"2026-12-11T14:17:16Z"}} />
+
+Connecteur **non officiel**, sans lien avec Asana, ClickUp ni Linear. Jamais testé avec un vrai
+compte pour l'instant : il suit la documentation publique des trois API.
+
+## Ce qu'il fait
+
+Vous choisissez UN fournisseur et UNE cible chez lui : un projet Asana, une liste ClickUp ou une
+équipe Linear.
+
+- **Un appareil « \<Fournisseur> tasks »** à deux compteurs : les tâches ouvertes du jour, et les
+  tâches ouvertes en retard. Cliquez sur « Scanner » dans la page de l'intégration, puis ajoutez
+  l'appareil. Les tâches sont lues toutes les 5 minutes par défaut (2 à 60), redémarrage compris.
+- **Déclencheur « Tâche à échéance »** : une tâche ouverte atteint son heure d'échéance. Une tâche
+  due un jour sans heure se déclenche à l'heure réglée dans la configuration (9 par défaut).
+- **Déclencheur « Tâche en retard »** : une tâche ouverte a dépassé son heure d'échéance, ou son jour
+  d'échéance (dès le minuit suivant). Pour une tâche avec heure, les deux déclencheurs partent à
+  cette heure-là.
+- Chaque déclencheur part une fois par tâche et par échéance, redémarrage compris : un événement est
+  écrit dans `/data` avant de partir, donc tant que `/data` ne peut être écrit ou lu, aucun
+  déclencheur ne part. Variables : `name`, `due`, `all_day`, `url`, `provider`. Après l'installation
+  ou un changement de cible, la première lecture apprend seulement les tâches (rien ne part) ; un
+  événement de plus de 2 heures (intégration arrêtée) ne part pas. Une tâche apparue après son
+  propre moment (par exemple une tâche du jour créée par une scène après l'heure de « Tâche à
+  échéance ») ne déclenche pas ce moment-là : seulement les suivants.
+- **ClickUp** : son API ne signale pas une échéance sans heure ; ClickUp garde un tel jour à 04:00
+  dans le fuseau de l'utilisateur qui l'a posé. Une échéance ClickUp tombant exactement à 04:00 dans
+  le fuseau de la configuration est donc lue comme un jour sans heure, toute autre comme une heure :
+  une vraie échéance à 04:00 compte comme un jour, et un jour posé par un utilisateur d'un autre
+  fuseau compte comme une heure.
+- **Action de scène « Créer une tâche »** : un nom (500 caractères au plus), des notes (facultatif,
+  5000 au plus), une échéance (facultatif : `AAAA-MM-JJ`, ou un nombre de jours à partir
+  d'aujourd'hui, de 0 à 365). La tâche va dans la cible de la configuration et nulle part ailleurs.
+  Sorties : `id`, `url`, `name`.
+- **Bouton « Tester le compte »** : une requête au compte derrière le jeton, et les compteurs de la
+  dernière lecture. Il ne lit pas les tâches.
+
+## Configuration
+
+1. **Fournisseur** : Asana, ClickUp ou Linear. Seuls ses champs sont lus.
+2. **Jeton** : Asana, Mes applications > Jetons d'accès personnels ; ClickUp, Paramètres >
+   Applications > Jeton d'API ; Linear, Paramètres > Sécurité et accès > Clés d'API personnelles.
+   Gardé par Gladys dans sa base, jamais réaffiché, envoyé seulement au fournisseur choisi
+   (`app.asana.com`, `api.clickup.com` ou `api.linear.app`).
+3. **Cible** : Asana, les chiffres après `/project/` dans l'adresse du projet ; ClickUp, les chiffres
+   après `/li/` dans l'adresse de la liste ; Linear, l'UUID de l'équipe (Ctrl+K, « Copy model UUID »
+   sur la page de l'équipe).
+4. **Fuseau horaire** (nom IANA, `Europe/Paris` par défaut) : les jours d'échéance y sont lus.
+5. **Heure de « tâche à échéance »** pour un jour sans heure, **intervalle de lecture**, **tâches
+   créées par 24 heures au plus** (10 par défaut, de 1 à 100).
+
+## Limites et sécurité
+
+- **Plafond** : les tâches créées sur 24 heures glissantes, gardées dans `/data` d'un redémarrage à
+  l'autre. Tant que `/data` ne peut être lu ou écrit, 2 tâches par 24 heures au plus, comptées en
+  mémoire seulement : chaque redémarrage les rend.
+- **Pas de second essai** : une création sans réponse claire (délai dépassé, connexion coupée, 429,
+  5xx, réponse inattendue) a pu être faite : elle compte, et n'est pas refaite, pour ne jamais créer
+  deux tâches. Vérifiez la cible.
+- **Une requête à la fois** ; après un 429, l'intégration attend ce que le fournisseur demande (60 s
+  à 6 h), après un 5xx 60 s, doublées en cas de répétition.
+- **Jeton refusé** : un 401 sur les tâches confirmé par un 401 du compte arrête toute lecture et
+  création avec ce jeton, redémarrage compris, jusqu'à ce que vous en saisissiez un autre ou que
+  « Tester le compte » l'accepte. Un 401 sur les tâches alors que le compte répond signifie « pas
+  d'accès à la cible » : les lectures continuent, espacées (jusqu'à une heure).
+- Plus de 1000 tâches listées dans la cible (Asana : toutes ses tâches ouvertes, avec ou sans
+  échéance ; ClickUp et Linear : les tâches ouvertes dues jusqu'à aujourd'hui) : les compteurs ne
+  sont pas publiés.
+- Le jeton n'est écrit ni dans les journaux, ni dans le statut, ni dans `/data`.
+
+## Limites de débit
+
+Asana : 150 requêtes par minute (domaine gratuit) ; ClickUp : 100 par minute et par jeton ; Linear :
+2 500 par heure. Une lecture coûte une requête par tranche de 100 tâches, toutes les 5 minutes par
+défaut.
+
+Asana, ClickUp et Linear et leurs logos sont des marques de Asana, Inc., Mango Technologies, Inc. (ClickUp) et Linear Orbit, Inc. respectivement. Cette intégration est non officielle, sans lien avec Asana, Inc., Mango Technologies, Inc. ni Linear Orbit, Inc., ni approuvée par elles.
+
+## Paramètres de configuration
+
+Voici les paramètres demandés par asana-clickup-linear dans son écran de configuration dans Gladys.
+
+| Paramètre | Type | Obligatoire | Description |
+| --- | --- | --- | --- |
+| Tâches Asana, ClickUp ou Linear | `section` | Non | Connecteur non officiel, sans lien avec Asana, ClickUp ou Linear. Choisissez UN fournisseur ; seuls son jeton personnel et sa cible (un projet Asana, une liste ClickUp ou une équipe Linear) sont lus. Toutes les quelques minutes, les tâches ouvertes de la cible sont lues : un appareil à deux compteurs (du jour, en retard) et deux déclencheurs de scène (tâche à échéance, tâche en retard). Une scène peut créer une tâche dans cette même cible, avec un plafond par 24 heures. |
+| Fournisseur | `select` | Oui | Un seul fournisseur à la fois : seuls ses champs ci-dessous sont lus. |
+| Jeton d’accès personnel Asana | `secret` | Non | Asana : Mes applications > Jetons d’accès personnels. Gardé par Gladys dans sa base, jamais réaffiché, envoyé seulement à Asana. Utile seulement si Asana est choisi. |
+| Gid du projet Asana | `string` | Non | Les chiffres après /project/ dans l’adresse du projet dans Asana. Ses tâches sont lues et les nouvelles tâches y vont. |
+| Jeton d’API personnel ClickUp | `secret` | Non | ClickUp : Paramètres > Applications > Jeton d’API. Gardé par Gladys dans sa base, jamais réaffiché, envoyé seulement à ClickUp. Utile seulement si ClickUp est choisi. |
+| Identifiant de la liste ClickUp | `string` | Non | Les chiffres après /li/ dans l’adresse de la liste dans ClickUp. Ses tâches sont lues et les nouvelles tâches y vont. |
+| Clé d’API personnelle Linear | `secret` | Non | Linear : Paramètres > Sécurité et accès > Clés d’API personnelles. Gardé par Gladys dans sa base, jamais réaffiché, envoyé seulement à Linear. Utile seulement si Linear est choisi. |
+| Identifiant de l’équipe Linear | `string` | Non | L’identifiant (UUID) de l’équipe : dans Linear, Ctrl+K (Cmd+K) > « Copy model UUID » sur la page de l’équipe. Ses tickets ouverts sont lus et les nouveaux tickets y vont. |
+| Fuseau horaire | `string` | Non | Nom IANA de votre fuseau horaire : les jours d’échéance et l’heure ci-dessous y sont lus. |
+| Heure de « tâche à échéance » pour un jour sans heure | `number` | Non | Une tâche due un jour sans heure déclenche « tâche à échéance » à cette heure (0 à 23). |
+| Intervalle de lecture (minutes) | `number` | Non | Fréquence de lecture des tâches (2 à 60 minutes), redémarrage compris. |
+| Tâches créées par 24 heures au plus | `number` | Non | Plafond de l’action de scène, sur 24 heures glissantes (1 à 100) : au-delà, rien n’est créé. |
+
+## Comment installer asana-clickup-linear dans Gladys
+
+1. Dans Gladys, ouvrez **Intégrations** : asana-clickup-linear apparaît dans le catalogue, aux côtés des intégrations natives, avec un badge communautaire.
+2. Cliquez sur **Installer**. Gladys télécharge l'image Docker (`ghcr.io/lm1lc3n7/gladys-asana-clickup-linear:0.1.2`), la démarre dans un bac à sable isolé du cœur, et génère l'interface de l'intégration (appareils, découverte et configuration).
+3. Ouvrez l'écran **Configuration** de l'intégration, remplissez les paramètres, puis enregistrez.
+4. Vous pouvez aussi l'installer directement depuis l'URL de son dépôt : [https://github.com/LM1LC3N7/gladys-asana-clickup-linear](https://github.com/LM1LC3N7/gladys-asana-clickup-linear).
+
+asana-clickup-linear nécessite Gladys `>=5.1.0`. Le catalogue dans Gladys est reconstruit toutes les heures puis mis en cache jusqu'à 30 minutes : une nouvelle version est donc disponible au plus tard 1 h 30 après sa sortie.
+
+Vous n'utilisez pas encore Gladys ? C'est gratuit et open source : [suivez le guide d'installation](/fr/docs/) pour démarrer.
+
+## À propos des intégrations externes
+
+asana-clickup-linear est une **intégration externe** : une intégration communautaire empaquetée dans un conteneur Docker et publiée sur GitHub, que Gladys installe en un clic et exécute dans un bac à sable isolé de son cœur. Elle est publiée et maintenue par [LM1LC3N7](https://github.com/LM1LC3N7), et non par l'équipe cœur de Gladys.
+
+- [Parcourir toutes les intégrations](/fr/docs/integrations/), natives et communautaires
+- [Créer et publier votre propre intégration externe](/fr/docs/dev/external-integrations/)
+- [Code source sur GitHub](https://github.com/LM1LC3N7/gladys-asana-clickup-linear) — [source de cette documentation](https://github.com/LM1LC3N7/gladys-asana-clickup-linear/blob/HEAD/docs/fr.md)

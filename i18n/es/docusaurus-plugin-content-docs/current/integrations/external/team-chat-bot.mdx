@@ -1,0 +1,184 @@
+---
+title: "Integración domótica Team chat bot, gratuita y de código abierto"
+sidebar_label: "Team chat bot"
+description: "Unofficial: a bot that posts Gladys messages and alerts in Webex spaces. Free, open source, installable in one click."
+image: "https://integration-store-storage.gladysassistant.com/covers/LM1LC3N7--gladys-team-chat-bot.png"
+keywords:
+  - "team chat bot"
+  - "domótica team chat bot"
+  - "gladys team chat bot"
+  - "team chat bot gladys assistant"
+  - "integración externa"
+  - "domótica de código abierto"
+custom_edit_url: null
+---
+
+{/* GENERATED FILE: built by `yarn load-external-integrations` from the
+integration store. Do not edit by hand, edit docs/en.md in
+https://github.com/LM1LC3N7/gladys-team-chat-bot instead. */}
+
+import ExternalIntegrationHeader from "@site/src/components/ExternalIntegrationHeader";
+
+<ExternalIntegrationHeader integration={{"name":"Team chat bot","description":"Unofficial: a bot that posts Gladys messages and alerts in Webex spaces.","owner":"LM1LC3N7","owner_avatar_url":"https://avatars.githubusercontent.com/u/14235706?v=4","repo_url":"https://github.com/LM1LC3N7/gladys-team-chat-bot","cover_url":"https://integration-store-storage.gladysassistant.com/covers/LM1LC3N7--gladys-team-chat-bot.png","type":"communication","version":"0.1.1","gladys_version":">=5.1.0","stars":0,"pushed_at":"2026-12-12T10:59:36Z"}} />
+
+:::info
+
+La documentación de esta integración la escribe su autor y, por ahora, solo está disponible en inglés.
+
+:::
+
+Unofficial integration, not affiliated with nor endorsed by Cisco. Webex and Cisco are trademarks of
+Cisco Systems, Inc.; the name of this integration does not use them (Webex developer terms, section 4.3)
+and it has no logo for that reason. **Never tested with a real Webex account**: it follows the Webex REST
+API documentation, and its tests run against a fake server built from that documentation. Feedback
+welcome on the Gladys forum.
+
+A Webex **bot of yours** posts the messages of your scenes in the spaces you choose, and the messages
+Gladys addresses to you in a 1:1 chat. **Send only**: the integration reads nothing from Webex; a message
+written to the bot never reaches Gladys.
+
+## What you need
+
+1. A Webex account (free accounts work).
+2. A **bot**: on [developer.webex.com](https://developer.webex.com/my-apps/new/bot), sign in, then **My
+   Webex Apps** > **Create a Bot**: a name, a username (its address ends in `@webex.bot`), an icon. Free,
+   created at once.
+3. Copy the **Bot Access Token** shown then (it is shown once; **Regenerate Access Token** on the bot
+   page makes a new one and the old one stops working).
+
+The token is a **secret**: whoever has it posts as your bot. It is kept by Gladys in its database, never
+shown again, sent only to Webex. The integration never writes it in its logs, its status, nor in `/data`.
+
+## Configuration
+
+1. Paste the token in **Bot token**, save.
+2. In Webex, add the bot to each space where it should post (add people > its `@webex.bot` address).
+3. Click **List the bot's spaces**: it shows the spaces the bot is in (25 at most, most recent first)
+   with their id. Copy an id into **Space 1: id** (and 2, 3 if you want), give it a name for yourself,
+   save.
+4. Click **Test the bot**: it checks the token with Webex (and that it is the token of a bot, not of a
+   person) and posts one test message in each space set.
+
+Each Gladys user who wants the messages addressed to them puts their **Webex e-mail address** in **My
+account**: the bot sends them a 1:1 message (Webex creates the chat at the first message).
+
+## What is posted
+
+- The scene action **Send to a Webex space**: a space (1, 2 or 3 of the configuration, nowhere else), a
+  text in Markdown and an optional title (a bold first line). Its output `status` is `accepted` (Webex
+  accepted it) or `unconfirmed` (the message left but Webex did not answer in time, or answered with an
+  error such as 429 or 5xx: it may or may not be posted). When nothing was posted (cap reached, pause,
+  refused space or token, network down…), the action fails with the reason in the scene log, and the
+  scene goes on.
+- The scene action **Send a message** and the system messages of Gladys (when the administrator lets them
+  go to this channel or to all channels): a 1:1 message to the user's address.
+
+Texts are cut at 4096 characters, and the whole message at 7000 bytes (Webex refuses more than 7439).
+Mentions are neutralized: `<@all>` and the like are posted as text and notify nobody (a zero-width space
+is inserted after the `<`), and the stars of a title are escaped. The rest of the Markdown goes as
+written: **links and images** (`![](https://github.com/LM1LC3N7/gladys-team-chat-bot/raw/HEAD/url)`) are left to Webex, which shows them; a text fed by a sensor or
+another module should not be trusted blindly.
+Images (scene "Send a camera image") are not posted in this version: the text of such a message is.
+
+## Limits and safety
+
+- **Messages per 24 hours** (configuration, 50 by default, 1 to 500): all the messages of the integration
+  together (spaces, personal messages, test messages), counted over the last 24 hours. The count is
+  **written to `/data` before** each message leaves; beyond the cap a message is not sent and the reason
+  gives the wait. Reading the bot's identity or its spaces is not counted.
+- **`/data` unreadable, slow (over 1 s) or failing to write**: at most **2 messages per 24 h** leave in
+  that state (counted in memory), then nothing until `/data` works again. The status says so. This
+  budget **starts again at 2 at each restart** of the integration (the memory is empty): three restarts
+  in a day with `/data` unreadable can let 6 messages go.
+- **No second attempt**: a message is sent once. If Webex does not answer, or answers 429, 423, 5xx or a
+  code its documentation does not describe as "not processed", it may have been posted: it is counted,
+  the target is paused (below) and it is never sent again (no duplicates).
+- One request at a time, two starts **500 ms apart at least**.
+- **Pauses, per target** (space or person): after a 429 or 423 the target waits for the `Retry-After`
+  delay; without it, after a 5xx, an unexpected answer, or **a message that got no answer** (timeout,
+  connection cut after the body left), 60 s doubling up to 1 h; always between
+  60 s and 6 h, kept across restarts, back to 60 s after a success. A target in trouble does not pause the
+  others (the cap and the spacing stay common).
+- **403, 404** (bot removed from the space, unknown address): the target is refused for **24 h**; a new
+  space id is tried at once, and a click on **Test the bot** lets every refused target be tried again by
+  its next message. **400** refuses only that message.
+- **401** on a message or on **Test the bot**: the token is refused, and nothing is sent with it. A **new
+  token** saved in the configuration is tried at once; a successful **Test the bot** lifts it too. A 401
+  or 403 when listing the spaces, a 403 on the identity, or an answer that cannot be read is "not read",
+  never a refusal of the token.
+- **Token of a person**: before the first message (and at each new token) the integration reads the
+  identity of the token (`GET /people/me`, not counted in the cap). If it is not a bot's, nothing is
+  sent with it (the messages would be posted in a person's name), the status says so, and a new token is
+  tried at once; **Test the bot** says it as well. An identity that cannot be read does not block.
+- The buttons that read Webex run once every 5 s at most.
+- A message of Gladys must be answered within 5 s: the integration gives up at 3.5 s.
+
+## Status
+
+The Configuration screen shows **Ready** (number of spaces set, the cap), with notes for a space not
+usable, refused or paused, personal addresses refused, and `/data` not readable yet; or a token missing,
+malformed or refused by Webex.
+
+## Privacy
+
+This integration has no server of its own and its author receives nothing. What it does with your data:
+
+- **Sent to Webex** (Cisco), only through the Webex REST API (`webexapis.com`): the bot token, the texts
+  of the messages, the space ids and the e-mail addresses of the users who filled "My account". Webex
+  handles them under its own privacy statement.
+- **Kept in Gladys**: the token, the space ids and names, the e-mail addresses, in the Gladys database
+  (configuration and "My account").
+- **Kept in `/data/state.json`**: the dates of the messages of the last 24 hours, the last cap, a random
+  value, and 2-character salted fingerprints of the spaces or addresses refused or paused (with the date
+  of the refusal or the end of the pause) and of a refused token. No token, no id, no address, no text.
+  A fingerprint is shared by about one target in 256: in the rare case another space or address takes
+  the mark of a refused one after a restart, it is held until the 24 h or a click on **Test the bot**.
+  A space id changed during a run never takes a mark. A new token is tried at once (after a restart, unless it matches both fingerprints of the refused one: about 1 chance in 65536).
+- **Logs**: no token, no address, no id; targets appear as "space 1" or a short reference that changes at
+  every start, with the Webex `trackingId` of an error (for Webex support).
+
+Removing the integration removes `/data`; delete the bot on developer.webex.com to revoke its token.
+
+## Questions
+
+- **Can I send commands to Gladys through the bot?** Not in this version: receiving needs either a
+  public webhook (Gladys is not reachable from the Internet) or reading the chats every few seconds; see
+  the project TODO.
+- **More than three spaces?** Three slots in this version.
+- **Can the bot post where it is not a member?** No: Webex refuses it (403 or 404), the space is then
+  held 24 h.
+
+## Parámetros de configuración
+
+Estos son los parámetros que Team chat bot te pide en su pantalla de configuración en Gladys.
+
+| Parámetro | Tipo | Obligatorio | Descripción |
+| --- | --- | --- | --- |
+| A bot for Webex | `section` | No | Unofficial connector, not affiliated with nor endorsed by Cisco. Send only: a Webex bot of yours posts the messages of your scenes in up to three spaces, and the Gladys messages addressed to you in a 1:1 chat; it reads nothing from Webex. Create the bot yourself on developer.webex.com (My Webex Apps > Create a Bot, free), copy its token below, save, add the bot to your spaces in Webex, then use "List the bot's spaces" to copy their ids. Each Gladys user puts their Webex e-mail address in "My account" below. Never tested with a real Webex account. |
+| Bot token | `secret` | Sí | The access token shown once when you create the bot (or after "Regenerate Access Token"). Whoever has it posts as the bot: it is kept by Gladys in its database, never shown again, sent only to Webex. |
+| Space 1: id | `string` | No | Id of a Webex space the bot is in (button "List the bot's spaces" below, after saving the token). The scene action posts only in the spaces set here. |
+| Space 1: name (for you) | `string` | No |  |
+| Space 2: id | `string` | No | Optional, like space 1. |
+| Space 2: name (for you) | `string` | No |  |
+| Space 3: id | `string` | No | Optional, like space 1. |
+| Space 3: name (for you) | `string` | No |  |
+| Messages per 24 hours, at most | `number` | No | Cap on all the messages this integration sends (spaces, personal messages and tests together), counted over the last 24 hours before each message leaves. Beyond it, a message is not sent and the scene log says why. |
+
+## Cómo instalar Team chat bot en Gladys
+
+1. En Gladys, abre **Integraciones**: Team chat bot aparece en el catálogo junto a las integraciones nativas, con una insignia de comunidad.
+2. Haz clic en **Instalar**. Gladys descarga la imagen Docker (`ghcr.io/lm1lc3n7/gladys-team-chat-bot:0.1.1`), la ejecuta en un entorno aislado del núcleo y genera la interfaz de la integración (dispositivos, descubrimiento y configuración).
+3. Abre la pantalla de **Configuración** de la integración, rellena los parámetros y guarda.
+4. También puedes instalarla directamente desde la URL de su repositorio: [https://github.com/LM1LC3N7/gladys-team-chat-bot](https://github.com/LM1LC3N7/gladys-team-chat-bot).
+
+Team chat bot requiere Gladys `>=5.1.0`. El catálogo de Gladys se reconstruye cada hora y se guarda en caché hasta 30 minutos, así que una nueva versión está disponible como máximo 1 h 30 después de publicarse.
+
+¿Todavía no usas Gladys? Es gratuito y de código abierto: [sigue la guía de instalación](/es/docs/) para empezar.
+
+## Sobre las integraciones externas
+
+Team chat bot es una **integración externa**: una integración comunitaria empaquetada como contenedor Docker y publicada en GitHub. Gladys la instala con un clic y la ejecuta en un entorno aislado del núcleo. La publica y mantiene [LM1LC3N7](https://github.com/LM1LC3N7), no el equipo principal de Gladys.
+
+- [Explorar todas las integraciones](/es/docs/integrations/), nativas y de la comunidad
+- [Crear y publicar tu propia integración externa](/es/docs/dev/external-integrations/)
+- [Código fuente en GitHub](https://github.com/LM1LC3N7/gladys-team-chat-bot) — [fuente de esta documentación](https://github.com/LM1LC3N7/gladys-team-chat-bot/blob/HEAD/docs/en.md)
