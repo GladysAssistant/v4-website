@@ -1,0 +1,192 @@
+---
+title: "Solplanet smart home integration, free and open source"
+sidebar_label: "Solplanet"
+description: "Solplanet (AISWEI) inverters over the local dongle: solar production, battery, grid meter. Free, open source, installable in one click."
+image: "https://integration-store-storage.gladysassistant.com/covers/guim31--gladys-solplanet.png"
+keywords:
+  - "solplanet"
+  - "solplanet smart home"
+  - "gladys solplanet"
+  - "solplanet gladys assistant"
+  - "external integration"
+  - "open source home automation"
+custom_edit_url: null
+---
+
+{/* GENERATED FILE: built by `yarn load-external-integrations` from the
+integration store. Do not edit by hand, edit docs/en.md in
+https://github.com/guim31/gladys-solplanet instead. */}
+
+import ExternalIntegrationHeader from "@site/src/components/ExternalIntegrationHeader";
+
+<ExternalIntegrationHeader integration={{"name":"Solplanet","description":"Solplanet (AISWEI) inverters over the local dongle: solar production, battery, grid meter.","owner":"guim31","owner_avatar_url":"https://avatars.githubusercontent.com/u/33096540?v=4","repo_url":"https://github.com/guim31/gladys-solplanet","cover_url":"https://integration-store-storage.gladysassistant.com/covers/guim31--gladys-solplanet.png","type":"device","version":"1.0.0","gladys_version":">=5.1.0","stars":0,"pushed_at":"2026-12-15T09:48:54Z"}} />
+
+## Overview
+
+This integration reads your **Solplanet inverters** (AISWEI, also sold as Rahvolt and VoltX) **on
+your local network**, through the Solplanet Wi-Fi or LAN dongle, without the cloud. It publishes
+one Gladys device per inverter (production, energy counters, voltage and current of each PV
+input, temperature, state), one for the **battery** of a hybrid inverter, and one for the
+**energy meter** when the dongle reads one (grid import and export).
+
+It is **read only**: the integration never sends a setting to the dongle, the inverter or the
+battery.
+
+> **Developed without the hardware: feedback welcome.** The decoding follows the Home Assistant
+> integration `home-assistant-solplanet` and real answers its users published, but it was never run
+> against a real dongle. Report what you see on the Gladys forum or in the GitHub issues.
+
+This integration is not affiliated with Solplanet or AISWEI.
+
+## Requirements
+
+- Gladys Assistant **5.1.0** or later.
+- A Solplanet inverter with its **smart dongle** (Wi-Fi or LAN, for example Ai-Dongle BA1300-30,
+  B51312-30, ASW-WLAN-G1), connected to the same network as Gladys. Give the dongle a **fixed IP
+  address** in your router.
+- Gladys must reach the dongle on **TCP port 443** (recent dongles, HTTPS) or **8484** (older
+  ones). No login, no cloud account.
+
+## Configuration
+
+Open **Integrations → Solplanet → Configuration**:
+
+| Field                 | What to enter                                                                                                 |
+| --------------------- | ------------------------------------------------------------------------------------------------------------- |
+| Dongle IP address     | The address only (`192.0.2.10`): the port is found automatically. Several dongles: separate them with commas. |
+| Refresh               | Every 30 s, every minute (default), every 2 or 5 minutes.                                                     |
+| Language of the texts | Device and feature names (frozen when the device is added), inverter state, scene texts. French by default.   |
+
+Then click **Test the connection**: for each dongle, it tells the protocol found (API V1 or V2,
+HTTPS or HTTP, port) and the inverters, batteries and meter it serves. The devices found appear in
+the **Discovery** tab: add them to Gladys.
+
+The integration tries, in this order: V2 over HTTPS on port 443, V2 over HTTP on port 8484, V1 over
+HTTP on port 8484, and keeps the first that answers. To force one, write it in the address:
+`https://192.0.2.10` or `192.0.2.10:8484`.
+
+**Do not overload the dongle.** It is small and the Solplanet app reads it too: the integration
+sends one request at a time, and 60 seconds is the cadence Solplanet users recommend. Each cycle
+makes one request for the inverter list, one per inverter, one per battery and one for the meter.
+
+## What each device shows
+
+**Inverter** (`Solplanet <model> <end of the serial number>`):
+
+| Feature                      | Gladys type                                     | Notes                                                        |
+| ---------------------------- | ----------------------------------------------- | ------------------------------------------------------------ |
+| Production power             | `energy-production-sensor` / `power`            | AC output, W                                                 |
+| PV power                     | `energy-production-sensor` / `power`            | Hybrid inverters only: power of the panels, W                |
+| Production today             | `energy-production-sensor` / `daily-production` | kWh                                                          |
+| Total production             | `energy-production-sensor` / `index`            | kWh, never goes back                                         |
+| PV input n voltage / current | `energy-sensor` / `voltage`, `current`          | One pair per input the inverter reports (unused ones read 0) |
+| Inverter temperature         | `device-temperature-sensor` / `decimal`         | °C                                                           |
+| Inverter state               | `text`                                          | Waiting, Normal, Fault (with its code), Checking, Offline    |
+| Online                       | `input` / `binary`                              | 0 at night, when the inverter sleeps                         |
+
+**Battery** of a hybrid inverter (`Solplanet battery <end of the serial number>`): battery level
+(%), charge power and discharge power (W), charge and discharge indexes (kWh), battery temperature,
+battery state (idle, charging, discharging, fault). The direction comes from the battery state:
+the sign of the dongle's battery power is not the same on every firmware.
+
+**Energy meter** (`Solplanet <meter name>`): grid power (W, **import positive, export negative**),
+grid import index and grid export index (kWh). The indexes are `grid-sensor` features: Gladys does
+not count the Solplanet meter as a consumer next to your household meter.
+
+Unknown values (the all-ones markers of the dongle) are never published. A cumulative counter is
+never published at 0 nor lower than its last value (a dongle restarting answers zeros for a
+moment).
+
+## Widget
+
+**Solar overview**: the production now and today, the grid exchange (with a meter), the battery
+level and its charge or discharge power (hybrids), the 24-hour curve of production and grid, and a
+status list (importing or exporting, battery, inverter state, time of the last reading). Settings:
+the inverter (a battery or a meter of the same dongle also works), and a switch for the curve and
+for the status list.
+
+## Scene trigger
+
+**Inverter state changed**: fires when an inverter goes to another state: Waiting, Normal, Fault,
+Checking, or **Offline** (the dongle or the inverter stops answering, which happens every night on
+most installations). Filter on the inverter and on the new states. Variables: `status`,
+`previous_status`, `status_label` (in the language of the configuration) and `error_code` (0 when
+none).
+
+## Scene action
+
+**Get the solar summary**: the last reading of an inverter, without a request to the dongle.
+Outputs: a ready-made sentence (`summary`), `online`, `power` (W), `yield_today` (kWh),
+`grid_power` (W, import positive, 0 without a meter) and `battery_level` (%, 0 without a battery).
+
+## Scene examples
+
+- Every evening at 21:00, **Get the solar summary**, then send `summary` in a message.
+- **Inverter state changed** to **Fault**: send a message with `status_label` and `error_code`.
+- With the meter: when the grid power goes below −1500 W (export), start the water heater.
+
+## Supported devices
+
+Single-phase, three-phase and hybrid Solplanet inverters behind a Solplanet dongle, API V1 or V2.
+The battery needs a V2 dongle (the V1 API does not serve it). A second meter (sub-meter) is not
+read. The meter takes the name the dongle gives it (for example EASTRON SDM230).
+
+## Troubleshooting
+
+- **No answer**: check the address, that the dongle is on the same network or VLAN as Gladys
+  (guest Wi-Fi isolates it), and that port 443 or 8484 is reachable. A dongle powered by the
+  inverter goes off at night: test during the day.
+- **The inverter does not appear before sunrise**: some dongles list a placeholder until the
+  inverter wakes up. The integration ignores it and adds the inverter at the first real reading.
+- **Answers, but not like a Solplanet dongle**: another device has this address, or the firmware
+  speaks another API. Open an issue with the answer of `https://<address>/getdev.cgi?device=2`.
+- **Slow or missing readings**: choose a slower refresh, and avoid other tools reading the dongle
+  at the same time.
+- Detailed logs: set `LOG_LEVEL=debug` for the integration.
+
+## Limits
+
+- Read only: no battery mode, no schedule, no power limit.
+- Local only: a dongle that only talks to the Solplanet cloud cannot be read.
+- No house consumption is computed: it would be wrong when the readings arrive at different times.
+- The meter's daily counters, the AC voltages and the frequency are not published.
+- Developed without the hardware: the field scales come from the Home Assistant integration and
+  were not checked against a real dongle.
+
+## Credits
+
+The dongle API, the field names and scales come from
+[zbigniewmotyka/home-assistant-solplanet](https://github.com/zbigniewmotyka/home-assistant-solplanet)
+and its maintained fork
+[calvinbui/home-assistant-solplanet](https://github.com/calvinbui/home-assistant-solplanet) (MIT).
+
+## Configuration settings
+
+These are the settings Solplanet asks for in its configuration screen in Gladys.
+
+| Setting | Type | Required | Description |
+| --- | --- | --- | --- |
+| Local connection | `section` | No | Gladys reads the inverters through the Solplanet Wi-Fi or LAN dongle, on the local network, without the cloud. Give the dongle a fixed IP address in your router. Read only: nothing is ever changed on the inverter. |
+| Dongle IP address | `string` | No | Only the address: the integration finds the port (443 or 8484) by itself. Several dongles: separate them with commas. |
+| Refresh | `select` | No | The dongle is small and the Solplanet app reads it too: 60 s is what Solplanet users recommend. |
+| Display | `section` | No |  |
+| Language of the texts | `select` | No | Device and feature names (set when the device is added), inverter state and scene texts. |
+
+## How to install Solplanet in Gladys
+
+1. In Gladys, open **Integrations**: Solplanet appears in the catalog, next to the native integrations, with a community badge.
+2. Click **Install**. Gladys pulls the Docker image (`ghcr.io/guim31/gladys-solplanet:1.0.0`), starts it in a sandbox isolated from the core, and generates the integration's interface (devices, discovery and configuration).
+3. Open the **Configuration** screen of the integration, fill in the settings, and save.
+4. You can also install it directly from its repository URL: [https://github.com/guim31/gladys-solplanet](https://github.com/guim31/gladys-solplanet).
+
+Solplanet requires Gladys `>=5.1.0`. The catalog inside Gladys is rebuilt every hour and cached for up to 30 minutes, so a new version becomes available at most 1h30 after its release.
+
+Not running Gladys yet? It is free and open source: [follow the installation guide](/docs/) to get started.
+
+## About external integrations
+
+Solplanet is an **external integration**: a community integration packaged as a Docker container and published on GitHub, that Gladys installs in one click and runs in a sandbox isolated from its core. It is published and maintained by [guim31](https://github.com/guim31), not by the Gladys core team.
+
+- [Browse all integrations](/docs/integrations/), native and community
+- [Build and publish your own external integration](/docs/dev/external-integrations/)
+- [Source code on GitHub](https://github.com/guim31/gladys-solplanet) — [source of this documentation](https://github.com/guim31/gladys-solplanet/blob/HEAD/docs/en.md)

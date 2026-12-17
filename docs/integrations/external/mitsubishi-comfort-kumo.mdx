@@ -1,0 +1,221 @@
+---
+title: "Mitsubishi Comfort (Kumo) smart home integration, free and open source"
+sidebar_label: "Mitsubishi Comfort (Kumo)"
+description: "Mitsubishi Electric heat pumps with a Kumo Wi-Fi adapter, controlled locally: mode, setpoint, fan. Free, open source, installable in one click."
+image: "https://integration-store-storage.gladysassistant.com/covers/guim31--gladys-mitsubishi-comfort.png"
+keywords:
+  - "mitsubishi comfort (kumo)"
+  - "mitsubishi comfort (kumo) smart home"
+  - "gladys mitsubishi comfort (kumo)"
+  - "mitsubishi comfort (kumo) gladys assistant"
+  - "external integration"
+  - "open source home automation"
+custom_edit_url: null
+---
+
+{/* GENERATED FILE: built by `yarn load-external-integrations` from the
+integration store. Do not edit by hand, edit docs/en.md in
+https://github.com/guim31/gladys-mitsubishi-comfort instead. */}
+
+import ExternalIntegrationHeader from "@site/src/components/ExternalIntegrationHeader";
+
+<ExternalIntegrationHeader integration={{"name":"Mitsubishi Comfort (Kumo)","description":"Mitsubishi Electric heat pumps with a Kumo Wi-Fi adapter, controlled locally: mode, setpoint, fan.","owner":"guim31","owner_avatar_url":"https://avatars.githubusercontent.com/u/33096540?v=4","repo_url":"https://github.com/guim31/gladys-mitsubishi-comfort","cover_url":"https://integration-store-storage.gladysassistant.com/covers/guim31--gladys-mitsubishi-comfort.png","type":"device","version":"1.0.0","gladys_version":">=5.1.0","stars":0,"pushed_at":"2026-12-17T06:22:50Z"}} />
+
+Control your **Mitsubishi Electric** heat pumps and air conditioners fitted
+with a **Kumo Wi-Fi adapter** (PAC-USWHS002-WF and siblings, set up in the
+**Mitsubishi Comfort** app, formerly **Kumo Cloud**, mostly sold in North
+America) from Gladys, over your local network: on and off, mode, setpoint, fan
+speed, vane direction, room temperature and humidity. It comes with a
+dashboard widget, two scene triggers and two scene actions.
+
+Gladys talks to each indoor unit directly, through the local API of its
+adapter. Each unit has its own key: the integration can fetch the keys once
+from the Kumo cloud with your Mitsubishi Comfort account, or you can type them
+in. After that, everything stays on your network.
+
+> **Developed without the hardware: feedback welcome.** This integration was
+> built from the protocol as implemented by the open-source pykumo library and
+> tested against simulated adapters and a simulated Kumo cloud, not against a
+> real heat pump. If something does not work as described, please say so on
+> the [Gladys forum](https://community.gladysassistant.com) or in the
+> [issues](https://github.com/guim31/gladys-mitsubishi-comfort/issues). This
+> integration is not affiliated with Mitsubishi Electric.
+
+Not the right integration? Mitsubishi **Heavy Industries** units with a WF-RAC
+module use another protocol (integration `gladys-mitsubishi-wfrac`), and
+European units with a **MELCloud** adapter go through the MELCloud cloud.
+
+## What you need
+
+- Gladys Assistant 5.1.0 or later.
+- Indoor units with a Kumo Wi-Fi adapter, already connected to your Wi-Fi with
+  the Mitsubishi Comfort app, on the same network as Gladys.
+- The IP address of each adapter (in your router's list of connected devices).
+  Give each one a fixed address (DHCP reservation): the cloud does not know the
+  local addresses, so the integration only looks where you tell it.
+- Either your **Mitsubishi Comfort account** (email and password), used only
+  to fetch the unit keys, or the keys themselves.
+
+## Set up
+
+1. Install the integration from the Gladys catalog.
+2. In its **Configuration** tab, enter the **IP addresses of the Kumo
+   adapters**, separated by commas.
+3. Enter your **Mitsubishi Comfort account** (email and password). At the
+   first start, the integration logs in to the Kumo cloud, gets the key of
+   every unit of the account, keeps them under `/data`, and tries each address
+   with them. It asks the cloud again only when you run **Search for indoor
+   units**, or when a unit refuses its key (at most every 6 hours).
+4. Without an account, fill **Unit keys (instead of the account)** with one
+   entry per unit: `IP,password,cryptoSerial`, the base64 password and the hex
+   crypto serial found in the `kumo_cfg.json` file of pykumo or hass-kumo.
+   Separate the entries with semicolons.
+5. Choose the **Refresh interval** (30 seconds by default) and the **Language
+   of the device names**, then save.
+6. Open the **Discovery** tab and add the indoor units you want in Gladys.
+
+**Search for indoor units** fetches the keys again (when an account is set),
+tries every address and reports, in green, the units that answer, or, in red,
+why none does: an address that does not answer, an adapter that refuses every
+key, an account refused by the cloud.
+
+If the Kumo cloud changes again and the keys can no longer be fetched, the
+integration says so; the units already found keep working, and the keys typed
+by hand always work.
+
+## The Gladys devices
+
+One device per indoor unit, named after the unit (as named in the app), for
+example "Mitsubishi Living Room":
+
+| Feature            | What it does                                                         |
+| ------------------ | -------------------------------------------------------------------- |
+| Air conditioner    | On and off                                                           |
+| Mode               | Auto, Cooling, Heating, Drying, Fan — only the modes the unit offers |
+| Target temperature | The setpoint of the current mode, from the unit's limits (°C)        |
+| Room temperature   | The temperature measured by the unit                                 |
+| Humidity           | Only with a Kumo wireless sensor or an MHK2 thermostat               |
+| Fan speed          | Low to High, and Auto when the unit has it                           |
+| Vane direction     | Auto, Swing (when available) and five positions, top to bottom       |
+
+How it maps the unit:
+
+- A Kumo unit has no separate power switch: "off" is one of its modes.
+  Turning the device on restores the last mode. A **mode chosen while the unit
+  is off is remembered** and used at the next "on": it does not start the unit.
+- The unit keeps one setpoint for heating and one for cooling. The **Target
+  temperature** is the one of the current mode (cooling and drying use the
+  cooling one). In **Auto**, it shows the middle of the two, and changing it
+  moves both, keeping their gap.
+- Setpoints are rounded to 0.5 °C and kept within the limits of the unit.
+
+The units are read every 30 seconds (configurable): changes made with the
+remote control, a thermostat or the Comfort app appear in Gladys within that
+time. A unit that stops answering shows as unreachable, and comes back by
+itself.
+
+## Dashboard widget
+
+**Mitsubishi heat pumps** lists every indoor unit added to Gladys on one card,
+with what it is doing (mode, setpoint, room temperature, a filter to clean, or
+"Not answering"), and a **Turn all off** button. The button can be hidden in
+the widget settings.
+
+## Scenes
+
+### Triggers
+
+**Indoor unit changed outside Gladys** fires when someone turns a unit on or
+off, or changes its mode or setpoint, with the remote control, a thermostat or
+the Comfort app. Commands sent by Gladys never fire it. Filters: the indoor
+unit, and the **Change** (**Turned on**, **Turned off**, **Mode or setpoint
+changed**). Variables: `change`, `power` (`on`, `off`), `mode` (`auto`,
+`cool`, `heat`, `dry`, `fan`), `target_temperature`, `indoor_temperature`.
+
+**Filter needs cleaning** fires once when a unit starts reporting that its
+filter needs cleaning (not at the start of the integration if the warning was
+already there).
+
+### Actions
+
+**Start with settings** starts a unit in a mode, and optionally with a setpoint
+(10 to 31 °C) and a fan speed, in a single request. Output: the room
+temperature.
+
+**Turn off every indoor unit** turns off every unit added to Gladys that is on,
+including the units added after the scene was written. Output: how many were
+turned off. A unit shown unreachable is skipped. It fails (in red) when no unit is in Gladys yet.
+
+### Scene ideas
+
+- Leaving home: **Turn off every indoor unit**.
+- Coming home on a hot day: **Start with settings**, Cooling at 24 °C.
+- **Filter needs cleaning**: send yourself a message.
+- **Indoor unit changed outside Gladys** with **Turned on** while a window is
+  open: send a reminder.
+
+## Troubleshooting
+
+- **"No answer from …"**: check the address, that the unit is powered, and
+  that the adapter is on the Wi-Fi (its LED, the Comfort app).
+- **"No valid key for …"**: the adapter answers but refuses every key. Enter
+  your account (or check it), then run **Search for indoor units**; with typed
+  keys, check the entry of that address.
+- **The adapter is out of memory** (`serializer_error`, `__no_memory`): Kumo
+  adapters are small, and some get stuck. Power-cycle the indoor unit (at the
+  breaker). Avoid a refresh interval shorter than 30 seconds, and other tools
+  polling the same adapters.
+- **The account is refused**: check the email and password in the Mitsubishi
+  Comfort app.
+- For more details, set `LOG_LEVEL=debug` in the container; keys and passwords
+  are never written in the logs.
+
+## Limits
+
+- Developed without the hardware: the behaviour of real adapters (answers,
+  delays, errors) may differ from the simulated ones.
+- The key retrieval follows the Kumo cloud API used by pykumo; Mitsubishi can
+  change it at any time. The control itself is local and does not depend on it.
+- No automatic discovery: the adapters must be given by their IP address.
+- Not supported: Kumo Station, schedules, external temperature source, MHK2
+  hold, vane on a second axis.
+- Polling only: a change made elsewhere appears at the next reading.
+- Fahrenheit: the adapter works in Celsius; Gladys converts for display.
+
+Credits: protocol from [pykumo](https://github.com/dlarrick/pykumo) and
+[hass-kumo](https://github.com/dlarrick/hass-kumo) by Doug Larrick and
+contributors (MIT). Mitsubishi Electric, Kumo and Mitsubishi Comfort are
+trademarks of their owners.
+
+## Configuration settings
+
+These are the settings Mitsubishi Comfort (Kumo) asks for in its configuration screen in Gladys.
+
+| Setting | Type | Required | Description |
+| --- | --- | --- | --- |
+| Connecting your indoor units | `section` | No | Each indoor unit with a Kumo Wi-Fi adapter (Mitsubishi Comfort app, formerly Kumo Cloud) is controlled locally, with a key per unit. Enter the IP address of each adapter, then your Mitsubishi Comfort account (the keys are fetched once from the cloud) or the keys themselves. |
+| IP addresses of the Kumo adapters | `string` | No | One per indoor unit, separated by commas. Give them a fixed address in your router. |
+| Mitsubishi Comfort account (email) | `string` | No | Optional: used only to fetch the unit keys from the Kumo cloud, at the first start and on a search. |
+| Mitsubishi Comfort password | `secret` | No |  |
+| Unit keys (instead of the account) | `secret` | No | Optional: one entry per unit, IP,password,cryptoSerial (as in pykumo's kumo_cfg.json), separated by semicolons. |
+| Refresh interval | `select` | No | How often each unit is read, to follow the changes made with its remote control or the Comfort app. The adapters are small: avoid going faster. |
+| Language of the device names | `select` | No | Names given to the features of new devices (Mode, Fan speed, Vane direction...) and to the messages. |
+
+## How to install Mitsubishi Comfort (Kumo) in Gladys
+
+1. In Gladys, open **Integrations**: Mitsubishi Comfort (Kumo) appears in the catalog, next to the native integrations, with a community badge.
+2. Click **Install**. Gladys pulls the Docker image (`ghcr.io/guim31/gladys-mitsubishi-comfort:1.0.0`), starts it in a sandbox isolated from the core, and generates the integration's interface (devices, discovery and configuration).
+3. Open the **Configuration** screen of the integration, fill in the settings, and save.
+4. You can also install it directly from its repository URL: [https://github.com/guim31/gladys-mitsubishi-comfort](https://github.com/guim31/gladys-mitsubishi-comfort).
+
+Mitsubishi Comfort (Kumo) requires Gladys `>=5.1.0`. The catalog inside Gladys is rebuilt every hour and cached for up to 30 minutes, so a new version becomes available at most 1h30 after its release.
+
+Not running Gladys yet? It is free and open source: [follow the installation guide](/docs/) to get started.
+
+## About external integrations
+
+Mitsubishi Comfort (Kumo) is an **external integration**: a community integration packaged as a Docker container and published on GitHub, that Gladys installs in one click and runs in a sandbox isolated from its core. It is published and maintained by [guim31](https://github.com/guim31), not by the Gladys core team.
+
+- [Browse all integrations](/docs/integrations/), native and community
+- [Build and publish your own external integration](/docs/dev/external-integrations/)
+- [Source code on GitHub](https://github.com/guim31/gladys-mitsubishi-comfort) — [source of this documentation](https://github.com/guim31/gladys-mitsubishi-comfort/blob/HEAD/docs/en.md)

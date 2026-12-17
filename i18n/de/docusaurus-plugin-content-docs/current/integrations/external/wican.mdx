@@ -1,0 +1,237 @@
+---
+title: "WiCAN Smart-Home-Integration, kostenlos und Open Source"
+sidebar_label: "WiCAN"
+description: "Die OBD-II-Daten deines Autos über einen WiCAN-Adapter im WLAN: 12-V-Batterie, AutoPID, Schlaf. Kostenlos, Open Source, mit einem Klick installiert."
+image: "https://integration-store-storage.gladysassistant.com/covers/guim31--gladys-wican.png"
+keywords:
+  - "wican"
+  - "wican smart home"
+  - "gladys wican"
+  - "wican gladys assistant"
+  - "externe Integration"
+  - "Open-Source-Hausautomation"
+custom_edit_url: null
+---
+
+{/* GENERATED FILE: built by `yarn load-external-integrations` from the
+integration store. Do not edit by hand, edit docs/de.md in
+https://github.com/guim31/gladys-wican instead. */}
+
+import ExternalIntegrationHeader from "@site/src/components/ExternalIntegrationHeader";
+
+<ExternalIntegrationHeader integration={{"name":"WiCAN","description":"Die OBD-II-Daten deines Autos über einen WiCAN-Adapter im WLAN: 12-V-Batterie, AutoPID, Schlaf.","owner":"guim31","owner_avatar_url":"https://avatars.githubusercontent.com/u/33096540?v=4","repo_url":"https://github.com/guim31/gladys-wican","cover_url":"https://integration-store-storage.gladysassistant.com/covers/guim31--gladys-wican.png","type":"device","version":"1.0.0","gladys_version":">=5.2.0","stars":0,"pushed_at":"2026-12-16T08:55:25Z"}} />
+
+[WiCAN](https://www.meatpi.com/) ist ein Open-Source-OBD-II-Adapter von MeatPi,
+der dauerhaft im Auto steckt. Sein Modus **AutoPID** liest die Werte des Autos
+(Ladestand, Geschwindigkeit, Temperaturen, Reifendruck, Kilometerstand...)
+anhand eines Fahrzeugprofils, und der Adapter stellt sie in deinem WLAN bereit.
+Diese Integration liest sie in Gladys, lokal, über die HTTP-API des Adapters:
+Jeder Adapter wird in Gladys zu einem Fahrzeug mit seiner 12-V-Batteriespannung,
+seinem Wachzustand und einer Funktion pro AutoPID-Parameter. Szenen können
+starten, wenn das Auto aufwacht, einschläft oder seine 12-V-Batterie schwach
+wird.
+
+**Ohne die Hardware entwickelt: Feedback willkommen.** Es wurde kein Adapter
+verwendet: Die Tests spielen die Antworten der Firmware (aus ihrem Quellcode
+und ihren Fahrzeugprofilen nachgebaut) gegen das Docker-Image der Integration
+ab, noch nicht auf einer echten Gladys-Instanz. Sag uns in
+[den Issues](https://github.com/guim31/gladys-wican/issues), wie sie mit deinem
+Auto funktioniert.
+
+## Was du brauchst
+
+- Gladys Assistant 5.2.0 oder neuer.
+- Einen WiCAN-Adapter (WiCAN OBD, WiCAN Pro oder WiCAN USB) mit aktueller
+  Firmware, mit deinem WLAN zu Hause verbunden, im Protokoll **AutoPID**.
+- Das Auto in Reichweite dieses WLANs geparkt (Garage, Einfahrt): Die
+  Integration liest den Adapter nur in deinem lokalen Netz, ohne Cloud.
+
+## Erste Schritte
+
+### 1. Den WiCAN einrichten
+
+Öffne die Webseite des Adapters (siehe die
+[WiCAN-Dokumentation](https://meatpihq.github.io/wican-fw/)):
+
+1. **Settings**: WLAN-Modus **Station** (oder AP + Station) mit deinem
+   Heimnetz. Gib dem Adapter in deinem Router eine **feste IP-Adresse**
+   (DHCP-Reservierung): Der Name mit `.local` funktioniert aus der Integration
+   nicht.
+2. **Protocol**: **AutoPID**. Wähle auf der Seite **Automate** dein
+   Fahrzeugprofil (oder die gewünschten Standard-PIDs) und speichere.
+3. **Sleep**: Lass den Schlafmodus an, damit der Adapter die Batterie nicht
+   leert, wenn das Auto aus ist.
+
+Die MQTT- und Webhook-Einstellungen des WiCAN werden nicht gebraucht und
+können bleiben, wie sie sind: Die Integration liest die HTTP-API parallel.
+
+### 2. Die Integration installieren
+
+In Gladys **Integrationen → Von GitHub installieren**, Adresse
+`https://github.com/guim31/gladys-wican`. Trage die IP-Adresse des Adapters in
+der Konfiguration ein und nutze dann **Adapter testen**.
+
+### 3. Das Fahrzeug hinzufügen
+
+Bei eingeschaltetem (oder ladendem) Auto erscheint der Adapter nach seiner
+ersten Antwort im Tab **Erkennung** der Integration. Füge ihn zu Gladys hinzu.
+Fügst du später Parameter zum AutoPID des Adapters hinzu, bietet der Tab
+Erkennung an, das Fahrzeug zu aktualisieren.
+
+## Konfiguration
+
+- **IP-Adresse des WiCAN**: die Adresse des Adapters, zum Beispiel
+  `192.168.1.50`. Mehrere Adapter (mehrere Autos): Trenne sie durch Kommas.
+- **Abfrageintervall**: wie oft der Adapter gelesen wird, standardmäßig 30
+  Sekunden (mindestens 20 Sekunden). Nur geänderte Werte werden an Gladys
+  gesendet.
+- **12-V-Batterie schwach unter**: die Schwelle des Auslösers
+  „12-V-Batterie schwach“.
+- **Sprache der Namen und Texte**: die Sprache der Funktionsnamen (beim
+  Hinzufügen des Fahrzeugs festgelegt) und der Texte der Integration.
+
+## Die Geräte
+
+Jeder Adapter hat diese Funktionen:
+
+| Funktion              | Wert                                                     |
+| --------------------- | -------------------------------------------------------- |
+| 12-V-Batteriespannung | Die Spannung, die der Adapter an der OBD-II-Buchse misst |
+| Adapter wach          | Ja, solange der Adapter antwortet, nein, wenn er schläft |
+| Steuergerät antwortet | Ja, wenn das Auto dem Adapter antwortet                  |
+
+### Schlaf
+
+Ist das Auto aus, schläft der WiCAN nach einigen Minuten ein (seine eigenen
+Einstellungen „sleep voltage“ und „sleep time“) und schaltet sein WLAN ab: Er
+antwortet nicht mehr. Nach zwei Abfragen ohne Antwort ist das Fahrzeug
+**schlafend oder weg** (die Integration kann einen schlafenden Adapter nicht
+von einem weggefahrenen Auto unterscheiden); die anderen Werte behalten die
+zuletzt gelesenen. Das ist der normale Zustand eines geparkten Autos, kein
+Fehler. Der Adapter wacht auf, wenn das Auto gestartet wird oder lädt.
+
+### AutoPID-Parameter
+
+Dann eine Funktion pro Parameter des AutoPID des Adapters, benannt wie im
+Adapter oder für die häufigsten übersetzt (Ladestand, Geschwindigkeit,
+Motordrehzahl, Kühlmitteltemperatur, Tankfüllstand, Kilometerstand,
+Reichweite...). Die Einheit des Parameters bestimmt seine Art in Gladys:
+Prozent, Volt, Ampere, kW, kWh, °C, km/h, km, psi, kPa, bar, Stunden, Grad; ein
+Ladestand, ein Kilometerstand, eine Reichweite und Reifendrücke erhalten die
+passenden Fahrzeugfunktionen von Gladys; „on/off“-Parameter werden zu
+Ja/Nein-Funktionen. Meilen pro Stunde werden in km/h umgerechnet. Eine Einheit
+ohne Entsprechung in Gladys (Ah, kOhm, g/s...) steht im Namen.
+
+Zellspannungen (`HV_C_V_001`...) werden ausgelassen, ihr Minimum, Maximum und
+ihre Abweichung aber behalten. Höchstens 80 Parameter pro Adapter, höchstens 5 Adapter.
+
+Ein Parameter wird zur Funktion, sobald der Adapter einen Wert dafür geliefert
+hat: Lass das Auto einige Minuten eingeschaltet, bevor du das Fahrzeug
+hinzufügst, damit alle Parameter da sind. **Grenze der Firmware**: Die
+HTTP-API der WiCAN-Firmware 4.x füllt nur den ersten Parameter jeder PID eines
+Fahrzeugprofils (im Profil Kia EV6, 7 PIDs und 66 Parameter, kommt nur die
+Geschwindigkeit heraus). Standard-PIDs und eigene PIDs mit je einem Parameter
+kommen vollständig; die fehlenden Parameter erscheinen von selbst (Tab
+Erkennung, „Aktualisieren“), sobald die Firmware sie liefert.
+
+## Aktionen
+
+**Adapter testen** (Konfigurationsseite) liest sofort jede Adresse und zeigt
+für jede an, ob ein WiCAN geantwortet hat, sein Modell, seine Firmware, die
+Batteriespannung und die Zahl der AutoPID-Werte. Das Ergebnis erscheint rot,
+wenn keiner geantwortet hat.
+
+## Dashboard
+
+Das Widget **WiCAN-Fahrzeug** zeigt ein Fahrzeug (das erste, wenn keines
+gewählt ist): seine 12-V-Batterie und bis zu fünf AutoPID-Parameter als
+Live-Kacheln (gib ihre Namen in den Widget-Einstellungen ein, zum Beispiel
+`SOC, SPEED`; standardmäßig Ladestand, Tank, Reichweite, Geschwindigkeit,
+Kühlmitteltemperatur oder Kilometerstand, wenn der Adapter sie hat) und den
+Zustand des Adapters (wach oder schlafend seit wann, Steuergerät, Firmware),
+der ausgeblendet werden kann.
+
+## Szenen
+
+### Auslöser
+
+- **Fahrzeug wacht auf**: Der Adapter antwortet nach dem Schlafen wieder.
+  Variablen: Name des Fahrzeugs, 12-V-Batteriespannung.
+- **Fahrzeug schläft ein**: Der Adapter antwortet nicht mehr (zwei Abfragen
+  hintereinander). Variablen: Name des Fahrzeugs, Minuten wach.
+- **12-V-Batterie schwach**: Die Spannung bleibt bei zwei Abfragen
+  hintereinander unter der Schwelle der Konfiguration, während der Adapter wach
+  ist. Einmal pro Abfall: Er löst erst wieder aus, nachdem die Spannung 0,3 V
+  über die Schwelle gestiegen ist.
+
+Jeder Auslöser kann auf ein Fahrzeug beschränkt werden. Die Funktionen
+(Ladestand, Temperaturen...) können Szenen auch mit dem üblichen Auslöser
+„Gerätewert“ von Gladys starten.
+
+### Aktion
+
+**Zustand eines Fahrzeugs lesen** liefert, ohne das Auto zu wecken, einen Satz
+wie „Zoe ist wach, 12-V-Batterie bei 12,6 V, Ladestand: 80 %.“ für eine
+Nachricht oder eine Sprachantwort, und die Werte: wach, 12-V-Batterie,
+Steuergerät antwortet, letzter Wert des genannten AutoPID-Parameters (zum
+Beispiel `SOC`), letzte Antwort.
+
+## Grenzen
+
+- Die obige Grenze der Firmware: Mit einem Fahrzeugprofil oft nur wenige
+  Parameter. Nimm lieber Standard- oder eigene PIDs mit je einem Parameter.
+- Während der Adapter schläft, werden nur „Adapter wach“ und „Steuergerät
+  antwortet“ aktualisiert: Nach zwei Tagen zeigt Gladys die anderen Werte als
+  nicht aktuell.
+- Nur lokal: Das Auto muss in Reichweite deines WLANs sein. Unterwegs ist der
+  Adapter „schlafend oder weg“.
+- Die 12-V-Batterie wird nur gemessen, solange der Adapter wach ist: Eine
+  Batterie, die sich im Schlaf entleert, sieht man beim nächsten Aufwachen.
+- Die Integration liest nur, sendet nichts an das Auto und ändert keine
+  Einstellung des Adapters.
+- Ohne die Hardware entwickelt, anhand des Firmware-Codes (Version 4.x,
+  AutoPID-API `/check_status`, `/autopid_data`, `/load_car_config`).
+
+## Fehlerbehebung
+
+- **Nichts in der Erkennung**: Der Adapter antwortet nur, wenn er wach ist.
+  Starte das Auto und nutze dann **Adapter testen**. Prüfe die Adresse von
+  einem Computer aus: `http://<Adresse>/check_status` muss einen JSON-Text
+  zeigen.
+- **„Kein WiCAN“**: Ein anderes Gerät antwortet unter dieser Adresse; prüfe die
+  DHCP-Reservierung.
+- **Nur drei Funktionen**: Das Protokoll des Adapters ist nicht AutoPID, oder
+  es ist kein Fahrzeugprofil gewählt.
+- **Protokolle**: Die Integration schreibt eine Zeile, wenn ein Adapter
+  einschläft oder aufwacht; `LOG_LEVEL=debug` für jede Abfrage.
+
+## Konfigurationseinstellungen
+
+Diese Einstellungen fragt WiCAN in seinem Konfigurationsbildschirm in Gladys ab.
+
+| Einstellung | Typ | Pflichtfeld | Beschreibung |
+| --- | --- | --- | --- |
+| Deinen WiCAN verbinden | `section` | Nein | Auf der Webseite des WiCAN: Verbinde ihn mit deinem WLAN (Station-Modus), gib dem Adapter in deinem Router eine feste IP-Adresse, wähle das Protokoll AutoPID und dein Fahrzeugprofil. Trage dann seine IP-Adresse unten ein. Der Adapter schläft, wenn das Auto aus ist: Er erscheint dann als schlafend, das ist normal. |
+| IP-Adresse des WiCAN | `string` | Ja | Mehrere Adapter (mehrere Autos): Trenne die Adressen durch Kommas. |
+| Abfrageintervall (Sekunden) | `number` | Nein | Wie oft der Adapter gelesen wird, solange das Auto wach ist (mindestens 20 Sekunden). |
+| 12-V-Batterie schwach unter | `select` | Nein |  |
+| Sprache der Namen und Texte | `select` | Nein |  |
+
+## So installierst du WiCAN in Gladys
+
+1. Öffne in Gladys **Integrationen**: WiCAN erscheint im Katalog neben den nativen Integrationen, mit einem Community-Badge.
+2. Klicke auf **Installieren**. Gladys lädt das Docker-Image (`ghcr.io/guim31/gladys-wican:1.0.0`) herunter, startet es in einer vom Kern isolierten Sandbox und erzeugt die Oberfläche der Integration (Geräte, Erkennung und Konfiguration).
+3. Öffne den Bildschirm **Konfiguration** der Integration, fülle die Einstellungen aus und speichere.
+4. Du kannst sie auch direkt über die URL ihres Repositorys installieren: [https://github.com/guim31/gladys-wican](https://github.com/guim31/gladys-wican).
+
+WiCAN benötigt Gladys `>=5.2.0`. Der Katalog in Gladys wird stündlich neu erstellt und bis zu 30 Minuten zwischengespeichert, eine neue Version ist also spätestens 1 Std. 30 Min. nach ihrer Veröffentlichung verfügbar.
+
+Du nutzt Gladys noch nicht? Es ist kostenlos und Open Source: [folge der Installationsanleitung](/de/docs/), um loszulegen.
+
+## Über externe Integrationen
+
+WiCAN ist eine **externe Integration**: eine Community-Integration, die als Docker-Container verpackt und auf GitHub veröffentlicht wird. Gladys installiert sie mit einem Klick und führt sie in einer vom Kern isolierten Sandbox aus. Sie wird von [guim31](https://github.com/guim31) veröffentlicht und gepflegt, nicht vom Gladys-Kernteam.
+
+- [Alle Integrationen durchsuchen](/de/docs/integrations/), native und aus der Community
+- [Deine eigene externe Integration bauen und veröffentlichen](/de/docs/dev/external-integrations/)
+- [Quellcode auf GitHub](https://github.com/guim31/gladys-wican) — [Quelle dieser Dokumentation](https://github.com/guim31/gladys-wican/blob/HEAD/docs/de.md)

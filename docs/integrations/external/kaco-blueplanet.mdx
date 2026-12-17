@@ -1,0 +1,144 @@
+---
+title: "KACO blueplanet smart home integration, free and open source"
+sidebar_label: "KACO blueplanet"
+description: "KACO blueplanet solar inverters on the local network over Modbus SunSpec: power, energy, MPPT. Free, open source, installable in one click."
+image: "https://integration-store-storage.gladysassistant.com/covers/guim31--gladys-kaco.png"
+keywords:
+  - "kaco blueplanet"
+  - "kaco blueplanet smart home"
+  - "gladys kaco blueplanet"
+  - "kaco blueplanet gladys assistant"
+  - "external integration"
+  - "open source home automation"
+custom_edit_url: null
+---
+
+{/* GENERATED FILE: built by `yarn load-external-integrations` from the
+integration store. Do not edit by hand, edit docs/en.md in
+https://github.com/guim31/gladys-kaco instead. */}
+
+import ExternalIntegrationHeader from "@site/src/components/ExternalIntegrationHeader";
+
+<ExternalIntegrationHeader integration={{"name":"KACO blueplanet","description":"KACO blueplanet solar inverters on the local network over Modbus SunSpec: power, energy, MPPT.","owner":"guim31","owner_avatar_url":"https://avatars.githubusercontent.com/u/33096540?v=4","repo_url":"https://github.com/guim31/gladys-kaco","cover_url":"https://integration-store-storage.gladysassistant.com/covers/guim31--gladys-kaco.png","type":"device","version":"1.0.0","gladys_version":">=5.1.0","stars":0,"pushed_at":"2026-12-16T12:08:13Z"}} />
+
+Reads a **KACO blueplanet** solar inverter on your local network over
+**Modbus TCP (SunSpec)**: production now, today and in total, the panels'
+power, voltage and current per MPP tracker, the grid, the temperature, the
+operating state and the events. No cloud, no account. Read-only: the
+integration never writes to the inverter.
+
+> Developed without the hardware, from the register map of a real blueplanet
+> 8.6 TL3 INT (firmware V5.53): feedback welcome.
+
+## Requirements
+
+- A KACO blueplanet inverter connected to your network by Ethernet (or
+  Wi-Fi), with **SunSpec over Modbus TCP**: the current blueplanet ranges
+  (3.0 to 20.0 TL3, 25 to 165 TL3, NX3, hybrid) speak it. Older inverters
+  without SunSpec (Powador, the `/realtime.csv` page only) are not supported.
+- **Modbus TCP enabled** in the inverter's web interface (Settings →
+  Interfaces → Network services, sometimes under "Modbus/SunSpec"), port 502.
+- A **fixed IP address** for the inverter (a DHCP reservation in your router).
+- The inverter accepts **one Modbus client at a time**: stop any other logger
+  or home automation that reads it over Modbus.
+
+## Configuration
+
+1. Open the **Configuration** tab of the integration.
+2. Enter the **IP address** of the inverter. Keep port **502** and unit id
+   **1** unless the inverter sits behind an RS-485 to Modbus TCP gateway.
+3. Pick the **refresh interval** (30 seconds by default, 10 seconds to
+   5 minutes) and the **language** of the device texts (names, state,
+   events).
+4. Save, open the **Discovery** tab and add the inverter.
+
+**Test the connection** (under the form) reads the inverter at once and shows
+its model, firmware, trackers, power and state, or why it cannot be read.
+
+## Device
+
+One device per inverter, named after its model, with the values it reports:
+
+- **AC power** (W), **Production today** and **Total production** (kWh);
+- **AC current** and the voltage of each phase;
+- **DC power**, voltage and current of the panels, and the same **per MPP
+  tracker** when it has two or more;
+- **Inverter temperature**;
+- **Inverter state** (Producing, Asleep, Fault…) and **Inverter events**
+  (ground fault, grid voltage, overtemperature…), as text.
+
+SunSpec gives the lifetime counter, not the day's production: "Production
+today" is that counter minus its value at the start of the day. Installed during the day, it shows up the next morning, as a partial day
+would be wrong; installed at night or before sunrise, at once. The inverter stays on Modbus at night (it only sleeps): power reads 0
+and the other values keep their last daytime value.
+
+## Scenes
+
+Cards in the scene editor (Gladys 5.1 or later), under **Integrations**:
+
+- **KACO inverter: event or fault** (trigger) — a new event appears, or the
+  inverter goes into fault. Filter on the events you care about; the next
+  actions can use the event key and its description. The same event fires at
+  most once every 10 minutes. While the inverter is asleep or off, only a
+  fault fires it (the flags of the night are routine).
+- **KACO inverter stops answering** (trigger) — the inverter stopped answering
+  for three reads in a row (network, power supply, another Modbus client).
+- **KACO inverter answers again** (trigger) — it answers again.
+- **Read the KACO inverter** (action) — reads it now and hands AC power,
+  today's and total production, state, "producing" and events to the next
+  actions, e.g. for a production message at sunset.
+
+## Dashboard
+
+The **KACO inverter** widget shows production now, today and in total, the
+temperature, a 24-hour production chart, and a status list: state, events,
+panels, MPP trackers, grid voltages and frequency, time of the reading. The
+chart and the detail rows each have a setting to hide them.
+
+## Limits
+
+- Read-only: no power limitation, no settings written.
+- One inverter per installation of the integration.
+- Without the hardware, the values were checked against real register
+  captures, not against a running inverter.
+
+## Troubleshooting
+
+- **The inverter refuses the connection**: Modbus TCP is off, or another
+  port is set.
+- **The inverter closed the connection**: another Modbus client is
+  connected (a logger, another home automation).
+- **No SunSpec map**: SunSpec is off, or it is not a SunSpec inverter.
+- Detailed logs: integration logs in Gladys, with `LOG_LEVEL=debug`.
+
+## Configuration settings
+
+These are the settings KACO blueplanet asks for in its configuration screen in Gladys.
+
+| Setting | Type | Required | Description |
+| --- | --- | --- | --- |
+| Connect your KACO inverter | `section` | No | Gladys reads the inverter on your local network over Modbus TCP (SunSpec), without any cloud. First enable Modbus TCP in the inverter's web interface (Settings → Interfaces → Network services), then enter its IP address below, save, and open the Discover tab. The inverter accepts one Modbus client at a time. |
+| IP address | `string` | Yes | Of the inverter (shown in your router or on its display). A fixed address is best. A host name works too. |
+| Modbus TCP port | `number` | No | 502 on KACO inverters. |
+| Unit id | `number` | No | 1 for an inverter on the network. Change it only behind an RS-485 to Modbus TCP gateway. |
+| Refresh interval | `select` | No | How often the inverter is read: two short Modbus requests each time. |
+| Language of the device texts | `select` | No | Names given to the new device and its features, inverter state and event texts. |
+
+## How to install KACO blueplanet in Gladys
+
+1. In Gladys, open **Integrations**: KACO blueplanet appears in the catalog, next to the native integrations, with a community badge.
+2. Click **Install**. Gladys pulls the Docker image (`ghcr.io/guim31/gladys-kaco:1.0.0`), starts it in a sandbox isolated from the core, and generates the integration's interface (devices, discovery and configuration).
+3. Open the **Configuration** screen of the integration, fill in the settings, and save.
+4. You can also install it directly from its repository URL: [https://github.com/guim31/gladys-kaco](https://github.com/guim31/gladys-kaco).
+
+KACO blueplanet requires Gladys `>=5.1.0`. The catalog inside Gladys is rebuilt every hour and cached for up to 30 minutes, so a new version becomes available at most 1h30 after its release.
+
+Not running Gladys yet? It is free and open source: [follow the installation guide](/docs/) to get started.
+
+## About external integrations
+
+KACO blueplanet is an **external integration**: a community integration packaged as a Docker container and published on GitHub, that Gladys installs in one click and runs in a sandbox isolated from its core. It is published and maintained by [guim31](https://github.com/guim31), not by the Gladys core team.
+
+- [Browse all integrations](/docs/integrations/), native and community
+- [Build and publish your own external integration](/docs/dev/external-integrations/)
+- [Source code on GitHub](https://github.com/guim31/gladys-kaco) — [source of this documentation](https://github.com/guim31/gladys-kaco/blob/HEAD/docs/en.md)
