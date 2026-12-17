@@ -1,0 +1,218 @@
+---
+title: "Samsung EHS smart home integration, free and open source"
+sidebar_label: "Samsung EHS"
+description: "Samsung EHS heat pumps over Modbus (MIM-B19N): temperatures, modes, setpoints, hot water, faults. Free, open source, installable in one click."
+image: "https://integration-store-storage.gladysassistant.com/covers/guim31--gladys-samsung-ehs.png"
+keywords:
+  - "samsung ehs"
+  - "samsung ehs smart home"
+  - "gladys samsung ehs"
+  - "samsung ehs gladys assistant"
+  - "external integration"
+  - "open source home automation"
+custom_edit_url: null
+---
+
+{/* GENERATED FILE: built by `yarn load-external-integrations` from the
+integration store. Do not edit by hand, edit docs/en.md in
+https://github.com/guim31/gladys-samsung-ehs instead. */}
+
+import ExternalIntegrationHeader from "@site/src/components/ExternalIntegrationHeader";
+
+<ExternalIntegrationHeader integration={{"name":"Samsung EHS","description":"Samsung EHS heat pumps over Modbus (MIM-B19N): temperatures, modes, setpoints, hot water, faults.","owner":"guim31","owner_avatar_url":"https://avatars.githubusercontent.com/u/33096540?v=4","repo_url":"https://github.com/guim31/gladys-samsung-ehs","cover_url":"https://integration-store-storage.gladysassistant.com/covers/guim31--gladys-samsung-ehs.png","type":"device","version":"1.0.0","gladys_version":">=5.2.0","stars":0,"pushed_at":"2026-12-16T09:04:29Z"}} />
+
+Samsung EHS air-to-water heat pumps (Mono, Split, ClimateHub) in Gladys,
+through the Samsung **MIM-B19N** Modbus interface module, read and controlled
+on your local network.
+
+> **Developed without the hardware: feedback welcome.** The integration
+> follows the register table of the MIM-B19N installation manual and was
+> tested against a simulated module loaded with that table, not against a
+> real heat pump. Tell us on the Gladys forum how it behaves with yours.
+
+## What you get
+
+- **Samsung EHS heat pump** device: operating mode (off, heating, cooling,
+  auto), room setpoint, flow setpoint, room, outdoor, flow and return
+  temperatures, compressor, defrost, backup heater, fault and fault code,
+  quiet mode, away mode, and zone 2 if you use it.
+- **Samsung EHS hot water** device: on/off, mode (eco, standard, power),
+  setpoint, temperature, heating in progress, forced heating, tank immersion
+  heater.
+- A dashboard widget, a scene trigger on faults and a scene action for the
+  flow setpoint.
+
+## Requirements
+
+- A Samsung EHS heat pump with a **MIM-B19N** module (sold by Samsung,
+  installed in the outdoor unit or near the hydro unit, wired to the F1/F2
+  bus by your installer).
+- An **RS-485 to TCP gateway** on your network (Elfin EW11, Waveshare
+  RS485 to ETH, USR-TCP232…), wired to the RS-485 terminals of the module.
+- Gladys 5.2.0 or later.
+
+### Wiring
+
+Connect the A/B (D+/D-) terminals of the gateway to the RS-485 terminals of
+the MIM-B19N, A to A and B to B, with a twisted pair. If nothing answers, swap
+A and B: it does no harm.
+
+### Gateway settings
+
+Set the serial port of the gateway to **9600 bauds, 8 data bits, even
+parity, 1 stop bit** (8E1), as the module requires. Then either:
+
+- **Modbus TCP** mode ("Modbus TCP to RTU" conversion, port 502 most of the
+  time): choose "Modbus TCP" in Gladys;
+- or **transparent** mode (the bytes are forwarded as they are): choose "RTU
+  over TCP".
+
+Give the gateway a fixed IP address in your router.
+
+## Configuration
+
+1. **Gateway address** and **port**: those of the RS-485 to TCP gateway.
+2. **Gateway mode**: Modbus TCP or RTU over TCP, as set on the gateway.
+3. **Module address**: the Modbus address set by the DIP switches and the
+   rotary switch of the MIM-B19N (1 to 247; 1 if unsure).
+4. **Indoor unit number**: 0 for a single heat pump.
+5. **Zone 2 is used**: adds zone 2 to the heat pump device.
+6. **Refresh interval**: 30 seconds by default (10 to 600).
+7. **Allow control from Gladys**: on by default; off, everything is read
+   only.
+8. **Highest flow setpoint**: the most the scene action may set, 45 °C by
+   default. Keep 45 °C or less with an underfloor heating.
+9. Save, then click **Test the connection**, and add the two devices from
+   the **Discovery** tab.
+
+## Devices
+
+The names of the features follow the **language** of the configuration and
+are fixed once the devices are added.
+
+### Heat pump
+
+| Feature                   | What it is                                                 |
+| ------------------------- | ---------------------------------------------------------- |
+| Operating mode            | Off, heating, cooling or auto (on/off and mode together)   |
+| Room setpoint             | Room temperature setpoint of zone 1, 16 to 30 °C           |
+| Flow setpoint             | Water-out setpoint of zone 1 (shown, see below)            |
+| Room, outdoor temperature | Room sensor of the controller, outdoor unit sensor         |
+| Flow, return temperature  | Water leaving and coming back to the heat pump             |
+| Compressor                | Running or not                                             |
+| Defrost, backup heater    | Defrost cycle, electric backup heater of the hydro unit    |
+| Fault, fault code         | A fault reported by the indoor or outdoor unit, its E code |
+| Quiet mode, away mode     | The two modes of the Samsung controller                    |
+| Zone 2 (option)           | On/off, room setpoint and flow setpoint of zone 2          |
+
+### Hot water
+
+| Feature               | What it is                                                   |
+| --------------------- | ------------------------------------------------------------ |
+| Hot water             | Hot water production on or off                               |
+| Hot water mode        | Eco, Standard (shown as Auto), Power (shown as Boost)        |
+| Hot water setpoint    | 30 to 70 °C                                                  |
+| Hot water temperature | Temperature of the tank                                      |
+| Hot water heating     | The 3-way valve sends the heat to the tank, and it heats     |
+| Forced heating        | Samsung "Force" mode: heat the tank now, then back to normal |
+| Tank immersion heater | The booster heater of the tank                               |
+
+## Control and safety
+
+- Every value written is checked against the bounds of the Samsung manual
+  before it is sent, then **confirmed by reading it back**. A value the heat
+  pump does not take is reported as an error and **never sent again**.
+- A value the heat pump already has is not sent at all, and more than 20
+  commands in 10 minutes are refused (a scene loop is stopped there).
+- **Cooling** and **auto** (which may switch to cooling by itself) are only
+  set from the Samsung controller: cooling could cause condensation on an
+  underfloor heating.
+- The **flow setpoints** are never a dashboard control or a thermostat a
+  voice assistant could reach: they only change through the scene action,
+  within the highest flow setpoint you set.
+
+## Actions
+
+**Test the connection** reads the module and says which unit it found and
+whether it is ready.
+
+## Scenes
+
+- Trigger **Heat pump fault**: a new fault code appears. Variables: the code
+  (E101…), the unit at fault, the name of the heat pump.
+- Action **Set the flow setpoint**: zone 1 or 2, temperature in °C, bounded
+  by the manual (15 to 65 °C in heating; in cooling, 18 to 25 °C against condensation) and by the
+  highest flow setpoint of the settings. Its output is the setpoint applied.
+- The other values (mode, setpoints, quiet mode, hot water…) are device
+  features: use the usual "Control a device" and "Device state" blocks.
+
+## Dashboard
+
+The **Samsung EHS heat pump** widget shows the outdoor, flow, return and hot
+water temperatures as live tiles, then the mode, the compressor frequency,
+the position of the 3-way valve, the water flow, defrost, backup heater and
+faults. Its **Force hot water** button can be hidden in its settings.
+
+## Troubleshooting
+
+- **The module does not answer**: check the address and port of the gateway,
+  its serial settings (9600 8E1), the module address, and swap A and B.
+- **The indoor unit is not ready**: the module tracks the units for a few
+  minutes after it is powered; then check the indoor unit number.
+- **Outdoor temperature or zone 2 missing**: some modules refuse the
+  additional registers (table 3 of the manual); the logs say so.
+- **A command is not confirmed**: the heat pump refused it (installer
+  settings, current mode). Nothing is sent again.
+- `node scripts/probe.mjs --host <gateway>` (from the repository) reads the
+  module from a computer, without writing anything.
+
+## Limits
+
+- The additional registers are mapped by the integration at addresses 6000
+  and 7000 (also in read-only mode: it selects what the module shows, it is no
+  command to the heat pump), once the indoor unit is ready and recognised as
+  an EHS, and again after the module restarts: another Modbus master writing a
+  different mapping to the same module would conflict with it.
+- No water law (heating curve) setting, no schedule: they stay on the Samsung
+  controller.
+- The MIM-B19N answers in its own time: a command takes a few seconds to be
+  confirmed.
+- Samsung EHS is a trademark of Samsung. This integration is not affiliated
+  with Samsung.
+
+## Configuration settings
+
+These are the settings Samsung EHS asks for in its configuration screen in Gladys.
+
+| Setting | Type | Required | Description |
+| --- | --- | --- | --- |
+| Connect the MIM-B19N module | `section` | No | The Samsung MIM-B19N Modbus interface module speaks Modbus RTU over RS-485 (9600 bauds, 8 data bits, even parity, 1 stop bit). Gladys reaches it through an RS-485 to TCP gateway (Elfin EW11, Waveshare, USR...): enter the address of that gateway. The documentation explains the wiring and the settings. |
+| Gateway address | `string` | Yes | IP address or host name of the RS-485 to TCP gateway. |
+| Port | `number` | No | TCP port of the gateway, 502 for Modbus TCP most of the time. |
+| Gateway mode | `select` | No | Modbus TCP if the gateway converts the protocol ("Modbus TCP to RTU"), RTU over TCP if it forwards the bytes as they are ("transparent"). |
+| Module address (unit id) | `number` | No | The Modbus address set with the DIP and rotary switches of the MIM-B19N (1 to 247). |
+| Indoor unit number | `number` | No | Address of the hydro unit on the Samsung bus, 0 for a single heat pump. |
+| Zone 2 is used | `boolean` | No | Adds zone 2 (on/off, room and flow setpoints) to the heat pump device. |
+| Refresh interval (seconds) | `number` | No | How often the module is read, 10 to 600 seconds. |
+| Allow control from Gladys | `boolean` | No | Off: everything is read only. On: mode, room setpoints, quiet and away modes, hot water can be changed, within the bounds of the Samsung manual. |
+| Highest flow setpoint (°C) | `number` | No | The scene action never sets a flow temperature above it. Keep 45 °C or less for an underfloor heating. |
+| Language of names and texts | `select` | No | Names of the features (fixed once the devices are added), fault texts. |
+
+## How to install Samsung EHS in Gladys
+
+1. In Gladys, open **Integrations**: Samsung EHS appears in the catalog, next to the native integrations, with a community badge.
+2. Click **Install**. Gladys pulls the Docker image (`ghcr.io/guim31/gladys-samsung-ehs:1.0.0`), starts it in a sandbox isolated from the core, and generates the integration's interface (devices, discovery and configuration).
+3. Open the **Configuration** screen of the integration, fill in the settings, and save.
+4. You can also install it directly from its repository URL: [https://github.com/guim31/gladys-samsung-ehs](https://github.com/guim31/gladys-samsung-ehs).
+
+Samsung EHS requires Gladys `>=5.2.0`. The catalog inside Gladys is rebuilt every hour and cached for up to 30 minutes, so a new version becomes available at most 1h30 after its release.
+
+Not running Gladys yet? It is free and open source: [follow the installation guide](/docs/) to get started.
+
+## About external integrations
+
+Samsung EHS is an **external integration**: a community integration packaged as a Docker container and published on GitHub, that Gladys installs in one click and runs in a sandbox isolated from its core. It is published and maintained by [guim31](https://github.com/guim31), not by the Gladys core team.
+
+- [Browse all integrations](/docs/integrations/), native and community
+- [Build and publish your own external integration](/docs/dev/external-integrations/)
+- [Source code on GitHub](https://github.com/guim31/gladys-samsung-ehs) — [source of this documentation](https://github.com/guim31/gladys-samsung-ehs/blob/HEAD/docs/en.md)

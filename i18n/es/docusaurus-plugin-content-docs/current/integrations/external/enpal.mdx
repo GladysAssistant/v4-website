@@ -1,0 +1,219 @@
+---
+title: "Integración domótica Enpal, gratuita y de código abierto"
+sidebar_label: "Enpal"
+description: "Su instalación solar Enpal leída en local en la Enpal Box: solar, casa, red, batería, wallbox. Gratuita, de código abierto, se instala con un clic."
+image: "https://integration-store-storage.gladysassistant.com/covers/guim31--gladys-enpal.png"
+keywords:
+  - "enpal"
+  - "domótica enpal"
+  - "gladys enpal"
+  - "enpal gladys assistant"
+  - "integración externa"
+  - "domótica de código abierto"
+custom_edit_url: null
+---
+
+{/* GENERATED FILE: built by `yarn load-external-integrations` from the
+integration store. Do not edit by hand, edit docs/es.md in
+https://github.com/guim31/gladys-enpal instead. */}
+
+import ExternalIntegrationHeader from "@site/src/components/ExternalIntegrationHeader";
+
+<ExternalIntegrationHeader integration={{"name":"Enpal","description":"Su instalación solar Enpal leída en local en la Enpal Box: solar, casa, red, batería, wallbox.","owner":"guim31","owner_avatar_url":"https://avatars.githubusercontent.com/u/33096540?v=4","repo_url":"https://github.com/guim31/gladys-enpal","cover_url":"https://integration-store-storage.gladysassistant.com/covers/guim31--gladys-enpal.png","type":"device","version":"1.0.0","gladys_version":">=5.3.0","stars":0,"pushed_at":"2026-12-16T06:22:13Z"}} />
+
+Lee una instalación solar **Enpal** en local, en la **Enpal Box**: la box
+guarda los valores de la instalación en una base de datos InfluxDB 2 en su red,
+y la integración la lee allí. Sin nube ni cuenta Enpal: producción solar,
+consumo de la casa, intercambio con la red, la batería y la wallbox Enpal
+aparecen en Gladys como dispositivos, con los índices del seguimiento de la
+energía.
+
+> **Desarrollada sin el hardware: sus comentarios son bienvenidos.** La
+> integración sigue los puntos de datos de la integración de Home Assistant
+> [derolli1976/enpal](https://github.com/derolli1976/enpal) y su captura real de
+> una Enpal Box, y se prueba contra una base InfluxDB 2 real llena de puntos en
+> el formato Enpal, no contra una box real. Indique lo que funciona y lo que no
+> en las [issues](https://github.com/guim31/gladys-enpal/issues), con el
+> resultado del botón **Probar la conexión**.
+
+Esta integración no está afiliada a Enpal B.V. ni a Enpal GmbH. Enpal es una
+marca de su propietario.
+
+## Lo que hace
+
+- **La instalación**: producción solar, consumo de la casa, intercambio con la
+  red (con signo, y luego importación y exportación por separado), producción
+  solar y consumo de hoy, los índices acumulados (producción solar, consumo de
+  la casa, importación y exportación).
+- **La batería**, si la box indica una: nivel, potencias de carga y de
+  descarga, energía almacenada, carga y descarga acumuladas, temperatura.
+- **La wallbox Enpal**, si la box indica una: potencia de carga y energía
+  cargada, solo lectura.
+- Un **widget** del panel, dos **disparadores de escena** (la box deja de
+  responder, la box vuelve a responder) y una **acción de escena** que lee la
+  box al momento.
+
+## Requisitos
+
+- Una Enpal Box en la misma red que Gladys, con su InfluxDB (puerto 8086).
+- Su **token de acceso** InfluxDB y su **organización**.
+- Gladys 5.3.0 o posterior.
+
+### Obtener el token InfluxDB
+
+Enpal da el token previa solicitud: abra un ticket con el **chatbot de la app
+Enpal** y pida el token de acceso InfluxDB y la organización de su box. La
+organización suele ser `enpal` y el bucket `solar`: ambos vienen rellenados.
+Basta con un token de solo lectura; la integración nunca escribe.
+
+## Configuración
+
+En Gladys, **Integraciones → Enpal → Configuración**:
+
+- **Dirección de la Enpal Box**: su dirección IP o su nombre de host (vea su
+  router). También se acepta una URL como `http://192.168.178.50:8086`.
+- **Puerto InfluxDB**: 8086.
+- **Token InfluxDB**: el token dado por Enpal (Gladys lo guarda como secreto).
+- **Organización** y **Bucket**: `enpal` y `solar`, salvo que Enpal indique
+  otra cosa.
+- **Leer cada**: de 15 segundos a 5 minutos (1 minuto por defecto).
+- **Idioma de los nombres**: el idioma de los nombres de dispositivos y
+  funciones, fijado al añadir un dispositivo.
+
+Guarde, pulse **Probar la conexión** y añada los dispositivos desde la pestaña
+**Descubrimiento**.
+
+## Dispositivos
+
+### La instalación
+
+Producción solar, consumo de la casa (calculado a partir del solar, la red y la
+batería si la box no lo da) e intercambio con la red en W
+(importación positiva, exportación negativa), importación y exportación por
+separado, producción solar y consumo de hoy en kWh, y los índices en kWh:
+producción solar, consumo de la casa, importación, exportación.
+
+### La batería
+
+Propuesta en cuanto una lectura ha visto la batería: nivel (%), potencias de
+carga y de descarga (W), energía almacenada (kWh), índices de carga y de
+descarga (kWh), temperatura (°C).
+
+### La wallbox
+
+Propuesta en cuanto una lectura ha visto la wallbox Enpal: potencia de carga
+(kW) y energía cargada (kWh). Solo lectura: la box no guarda en su base ni los
+comandos ni el estado en texto de la wallbox.
+
+## Seguimiento de la energía
+
+Gladys calcula el consumo por media hora y su coste a partir del **índice de
+consumo de la casa**, y la producción a partir del **índice de producción
+solar**. Los índices de la red y de la batería tienen sus propias categorías:
+nunca se cuentan como consumidores. Un índice nunca se publica más bajo que
+antes: un valor que cae un instante no cuenta como energía.
+
+## Acciones
+
+**Probar la conexión** comprueba el InfluxDB de la box, lo lee una vez e indica
+lo que ha encontrado: versión de InfluxDB, número de valores, solar, casa y
+red, la batería y la wallbox. Un fallo aparece en rojo con su motivo (box
+inaccesible, token rechazado, organización o bucket desconocido, sin InfluxDB
+en este puerto, ningún valor en las dos últimas horas).
+
+## Widget del panel
+
+**Resumen Enpal**: el nombre de la instalación, mosaicos en directo para el
+solar, la casa, la red y el nivel de la batería, y luego la energía de hoy
+(producida, consumida, importada, exportada), el sentido de la batería, si la
+wallbox carga, y una línea roja cuando la box ya no responde. El ajuste
+**Ocultar** quita la energía de hoy, la batería o la wallbox.
+
+## Disparadores de escena
+
+- **La Enpal Box ya no responde**: dos lecturas seguidas han fallado cuando la
+  box respondía. La variable **Motivo** indica por qué.
+- **La Enpal Box vuelve a responder**: la box responde tras haber sido
+  declarada inaccesible.
+
+## Acciones de escena
+
+**Leer la Enpal Box ahora** lee la box al momento y da a las acciones
+siguientes de la escena la producción solar, el consumo de la casa, el
+intercambio con la red (W, importación positiva) y el nivel de la batería (%).
+Falla si la box no responde.
+
+## Actualización y reglas de los datos
+
+- Una consulta Flux por lectura: el último punto de las series utilizadas, en
+  las dos últimas horas. La box escribe cada pocos segundos; una lectura por
+  minuto es ligera para ella.
+- Solo los valores que cambian se envían a Gladys, más un recordatorio cada 6
+  horas.
+- Gladys no consulta los dispositivos: la integración lee la box al ritmo
+  elegido.
+- Los signos siguen la convención Huawei que transmite Enpal: la potencia de
+  red es positiva cuando la casa vierte a la red, la de la batería positiva
+  cuando carga.
+
+## Solución de problemas
+
+- **Token rechazado**: compruebe el token que le dio Enpal y que puede leer el
+  bucket.
+- **Organización desconocida** o **bucket no encontrado**: compruébelos con
+  Enpal (normalmente `enpal` y `solar`). Un token sin derecho de lectura sobre
+  el bucket da el mismo mensaje.
+- **La box no responde**: compruebe su dirección (puede cambiar si su router le
+  da otra) y que el puerto 8086 es accesible desde Gladys.
+- **Ningún valor Enpal en las dos últimas horas**: la box responde, pero no
+  escribe nada en este bucket.
+- **La box ya no escribe sus valores**: su punto más reciente tiene más de 15
+  minutos; la box responde pero su recogida de datos se ha detenido.
+- Para más detalle, ponga `LOG_LEVEL=debug` en la integración y lea sus
+  registros: el token nunca aparece en ellos.
+
+## Límites
+
+- Una Enpal Box por integración.
+- Solo valores: la base de la box solo guarda números, ni número de serie ni
+  estado en texto; la wallbox no se puede controlar.
+- Los puntos de datos pueden cambiar con una actualización de Enpal.
+- Desarrollada sin el hardware: el sentido de los signos (red, batería) sigue
+  la convención Huawei y la integración de Home Assistant, no una prueba con
+  una box real.
+- Créditos: puntos de datos y captura real de la integración de Home Assistant
+  [derolli1976/enpal](https://github.com/derolli1976/enpal) (licencia MIT).
+
+## Parámetros de configuración
+
+Estos son los parámetros que Enpal te pide en su pantalla de configuración en Gladys.
+
+| Parámetro | Tipo | Obligatorio | Descripción |
+| --- | --- | --- | --- |
+| Su Enpal Box | `section` | No | La Enpal Box guarda los valores de su instalación en una base de datos InfluxDB local. Pida a Enpal (chatbot de la app Enpal) su token de acceso y su organización, e introdúzcalos abajo con la dirección de la box. Después añada los dispositivos desde la pestaña Descubrimiento. |
+| Dirección de la Enpal Box | `string` | Sí | Dirección IP o nombre de host de la box en su red (vea su router). |
+| Puerto InfluxDB | `number` | No | 8086 en la Enpal Box. |
+| Token InfluxDB | `secret` | Sí | Token de acceso a la base, dado por Enpal previa solicitud. Basta con la lectura. |
+| Organización | `string` | No | Organización InfluxDB, normalmente «enpal». |
+| Bucket | `string` | No | Bucket InfluxDB, normalmente «solar». |
+| Leer cada | `select` | No |  |
+| Idioma de los nombres | `select` | No | Idioma de los nombres de dispositivos y funciones, fijado al añadir un dispositivo. |
+
+## Cómo instalar Enpal en Gladys
+
+1. En Gladys, abre **Integraciones**: Enpal aparece en el catálogo junto a las integraciones nativas, con una insignia de comunidad.
+2. Haz clic en **Instalar**. Gladys descarga la imagen Docker (`ghcr.io/guim31/gladys-enpal:1.0.0`), la ejecuta en un entorno aislado del núcleo y genera la interfaz de la integración (dispositivos, descubrimiento y configuración).
+3. Abre la pantalla de **Configuración** de la integración, rellena los parámetros y guarda.
+4. También puedes instalarla directamente desde la URL de su repositorio: [https://github.com/guim31/gladys-enpal](https://github.com/guim31/gladys-enpal).
+
+Enpal requiere Gladys `>=5.3.0`. El catálogo de Gladys se reconstruye cada hora y se guarda en caché hasta 30 minutos, así que una nueva versión está disponible como máximo 1 h 30 después de publicarse.
+
+¿Todavía no usas Gladys? Es gratuito y de código abierto: [sigue la guía de instalación](/es/docs/) para empezar.
+
+## Sobre las integraciones externas
+
+Enpal es una **integración externa**: una integración comunitaria empaquetada como contenedor Docker y publicada en GitHub. Gladys la instala con un clic y la ejecuta en un entorno aislado del núcleo. La publica y mantiene [guim31](https://github.com/guim31), no el equipo principal de Gladys.
+
+- [Explorar todas las integraciones](/es/docs/integrations/), nativas y de la comunidad
+- [Crear y publicar tu propia integración externa](/es/docs/dev/external-integrations/)
+- [Código fuente en GitHub](https://github.com/guim31/gladys-enpal) — [fuente de esta documentación](https://github.com/guim31/gladys-enpal/blob/HEAD/docs/es.md)

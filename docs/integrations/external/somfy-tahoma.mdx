@@ -20,7 +20,7 @@ https://github.com/William-De71/gladys-somfy-tahoma instead. */}
 import ExternalIntegrationHeader from "@site/src/components/ExternalIntegrationHeader";
 import ExternalIntegrationProducts from "@site/src/components/ExternalIntegrationProducts";
 
-<ExternalIntegrationHeader integration={{"name":"Somfy TaHoma","description":"Somfy TaHoma box: covers, lights, plugs and sensors, on the local network or via the cloud.","owner":"William-De71","owner_avatar_url":"https://avatars.githubusercontent.com/u/11477113?v=4","repo_url":"https://github.com/William-De71/gladys-somfy-tahoma","cover_url":"https://integration-store-storage.gladysassistant.com/covers/William-De71--gladys-somfy-tahoma.jpg","type":"device","version":"0.6.3","gladys_version":">=5.3.0","stars":0,"pushed_at":"2026-12-13T21:18:10Z"}} />
+<ExternalIntegrationHeader integration={{"name":"Somfy TaHoma","description":"Somfy TaHoma box: covers, lights, plugs and sensors, on the local network or via the cloud.","owner":"William-De71","owner_avatar_url":"https://avatars.githubusercontent.com/u/11477113?v=4","repo_url":"https://github.com/William-De71/gladys-somfy-tahoma","cover_url":"https://integration-store-storage.gladysassistant.com/covers/William-De71--gladys-somfy-tahoma.jpg","type":"device","version":"0.8.0","gladys_version":">=5.3.0","stars":0,"pushed_at":"2026-12-16T21:25:15Z"}} />
 
 <ExternalIntegrationProducts name={"Somfy TaHoma"} products={[{"label":"Somfy TaHoma switch","href":"https://www.amazon.com/s?k=Somfy+TaHoma+switch&tag=gladproj-20"},{"label":"Somfy Connectivity Kit","href":"https://www.amazon.com/s?k=Somfy+Connectivity+Kit&tag=gladproj-20"}]} />
 
@@ -87,6 +87,20 @@ account with several boxes.
 The **Prefer the local connection** switch of Gladys (on by default) chooses
 the channel tried first.
 
+**Poll the devices locally** (off by default): on some box firmware versions,
+the box does not read the state of the io-homecontrol motors again by itself, so
+covers, lights and plugs can stay wrong, in Gladys as in the TaHoma app. Every 5
+to 60 minutes, as you choose, Gladys asks the box to poll them by radio, on the
+local network only: the covers with a feedback, the lights and the plugs added
+to Gladys (not the sensors), 10 per execution, never a device moving or given a
+command less than 2 minutes ago. The **Read states** button of the TaHoma box
+widget and a search in the Discover tab do the same on the local network, even
+with the setting off. Each poll writes a line in the logs of the integration:
+what started it, the devices read and how many are left for the next round. Each
+poll adds a “Gladys Assistant (refresh)” entry to the history of the TaHoma app
+(one per 10 devices): every 5 minutes, that is about 288 entries a day. Unless
+you need it, prefer 15 or 30 minutes.
+
 ### Language
 
 Gladys does not tell the integration your language when it scans or runs a
@@ -99,19 +113,20 @@ scene: choose the language of the feature names and of the scene errors.
 Open the **Discover** tab: every device of the box that Gladys can show
 appears, with the name given in the TaHoma app. Add the ones you want.
 
-| TaHoma device                                                     | In Gladys                                                                                                                 |
-| ----------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------- |
-| Roller shutter, blind, screen, window, pergola, garage door, gate | Shutter: open / stop / close, position when the motor reports it, slats when it has some                                  |
-| Awning                                                            | Shutter, position = how far out                                                                                           |
-| Curtain                                                           | Curtain                                                                                                                   |
-| One-button opener                                                 | Shutter, open and close press the button                                                                                  |
-| RTS motor                                                         | Shutter without feedback (RTS is one-way)                                                                                 |
-| Light                                                             | Light: on / off, intensity when dimmable                                                                                  |
-| Plug, relay, pool                                                 | Switch                                                                                                                    |
-| Sensors                                                           | Temperature, light, humidity, opening, motion, smoke, water leak, battery and low battery, CO2, power, energy index (kWh) |
+| TaHoma device                                                     | In Gladys                                                                                                                                    |
+| ----------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------- |
+| Roller shutter, blind, screen, window, pergola, garage door, gate | Shutter: open / stop / close, position when the motor reports it, slats when it has some                                                     |
+| Awning                                                            | Shutter, position = how far out                                                                                                              |
+| Curtain                                                           | Curtain                                                                                                                                      |
+| One-button opener                                                 | Shutter, open and close press the button                                                                                                     |
+| RTS motor                                                         | Shutter without feedback (RTS is one-way)                                                                                                    |
+| Light                                                             | Light: on / off, intensity when dimmable                                                                                                     |
+| Plug, relay, pool                                                 | Switch                                                                                                                                       |
+| Sensors                                                           | Temperature, light, humidity, opening, motion, smoke, water leak, battery and low battery, CO2, power, energy index (kWh), radio signal (io) |
 
 Positions count how open the cover is (100 % = open), like everywhere in
-Gladys. The box pushes the changes: nothing is polled.
+Gladys. The box pushes the changes: nothing is polled, unless you turn on **Poll
+the devices locally**.
 
 Batteries: most devices (solar Velux covers, sirens, IO sensors) do not give
 a percentage, only a level in words. The integration turns it into an
@@ -119,6 +134,12 @@ estimate (good or full 100 %, normal 75 %, medium 50 %, low 15 %, very low
 or critical 5 %) and adds a **Low battery** sensor, on when the level is low
 or below. A device that already reported a battery after its creation in
 Gladys gets these sensors with **Update** in the discovery screen.
+
+Radio signal: each io-homecontrol device gets a **Radio signal** feature (0
+to 100 %, as antenna bars in Gladys): the strength of the signal the box
+receives from it, measured at each radio exchange. A weak signal can
+explain a device that does not answer. A device already created gets it
+with **Update** in the Discover tab.
 
 Not handled yet: heating (thermostats, valves, heat pumps), alarms, cameras
 and Hue lamps behind the box.
@@ -139,7 +160,9 @@ go through Somfy.
 
 - **TaHoma cover**: one cover, how open it is, its state, slats, “My”
   position and battery (solar covers), with the open, stop, “My” and close
-  buttons. For a motor offering the discreet mode: a “Discreet mode” line, and
+  buttons. For an io motor: a “Radio signal” line, green from 60 % (Strong),
+  orange from 30 % (Medium), red below (Weak), kept when the cover does not
+  answer. For a motor offering the discreet mode: a “Discreet mode” line, and
   a **Discreet: on / off** button turning the cover's switch on or off. A
   cover with both “My” and the discreet mode has room for one of the two: the
   **Extra button** setting chooses (“My” by default).
@@ -200,7 +223,9 @@ go through Somfy.
 - “The certificate is not the one of a TaHoma box”: the address is not the
   one of your box.
 - An RTS motor shows no position: RTS is one-way, the box does not know it.
-- Logs: Logs tab of the integration; add `DEBUG=gladys-integration-sdk` to
+- Logs: Logs tab of the integration. The radio signal of each io device is
+  given there at the first reading, then at each change of strength (a
+  warning when it becomes weak). Add `DEBUG=gladys-integration-sdk` to
   the container for the SDK details. Report issues on
   [GitHub](https://github.com/William-De71/gladys-somfy-tahoma/issues).
 
@@ -218,12 +243,13 @@ These are the settings Somfy TaHoma asks for in its configuration screen in Glad
 | Local token (optional) | `secret` | No | Created in the Developer Mode of the TaHoma app. Leave empty if you use the “Enable the local mode” button. |
 | IP address of the box (optional) | `string` | No | Only if Gladys does not find the box by itself (another subnet, multicast filtered). A fixed address in your router is best. |
 | PIN of the box (optional) | `string` | No | Only for an account with several boxes: the one to use, as written under the box. Otherwise the first box. |
+| Poll the devices locally | `select` | No | On some box firmware versions, the box does not read the state of the io-homecontrol motors again by itself: covers, lights and plugs can stay wrong, in Gladys as in the TaHoma app. At this interval, Gladys asks the box to poll them by radio, on the local network only, for the devices added to Gladys (not the sensors). |
 | Language of the texts | `select` | No | Names of the features and error messages of the scenes: Gladys does not tell the integration your language for those. |
 
 ## How to install Somfy TaHoma in Gladys
 
 1. In Gladys, open **Integrations**: Somfy TaHoma appears in the catalog, next to the native integrations, with a community badge.
-2. Click **Install**. Gladys pulls the Docker image (`ghcr.io/william-de71/gladys-somfy-tahoma:0.6.3`), starts it in a sandbox isolated from the core, and generates the integration's interface (devices, discovery and configuration).
+2. Click **Install**. Gladys pulls the Docker image (`ghcr.io/william-de71/gladys-somfy-tahoma:0.8.0`), starts it in a sandbox isolated from the core, and generates the integration's interface (devices, discovery and configuration).
 3. Open the **Configuration** screen of the integration, fill in the settings, and save.
 4. You can also install it directly from its repository URL: [https://github.com/William-De71/gladys-somfy-tahoma](https://github.com/William-De71/gladys-somfy-tahoma).
 

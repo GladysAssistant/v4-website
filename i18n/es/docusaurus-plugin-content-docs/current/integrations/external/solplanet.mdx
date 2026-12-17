@@ -1,0 +1,200 @@
+---
+title: "Integración domótica Solplanet, gratuita y de código abierto"
+sidebar_label: "Solplanet"
+description: "Inversores Solplanet (AISWEI) mediante el dongle local: producción solar, batería, contador de red. Gratuita, de código abierto, se instala con un clic."
+image: "https://integration-store-storage.gladysassistant.com/covers/guim31--gladys-solplanet.png"
+keywords:
+  - "solplanet"
+  - "domótica solplanet"
+  - "gladys solplanet"
+  - "solplanet gladys assistant"
+  - "integración externa"
+  - "domótica de código abierto"
+custom_edit_url: null
+---
+
+{/* GENERATED FILE: built by `yarn load-external-integrations` from the
+integration store. Do not edit by hand, edit docs/es.md in
+https://github.com/guim31/gladys-solplanet instead. */}
+
+import ExternalIntegrationHeader from "@site/src/components/ExternalIntegrationHeader";
+
+<ExternalIntegrationHeader integration={{"name":"Solplanet","description":"Inversores Solplanet (AISWEI) mediante el dongle local: producción solar, batería, contador de red.","owner":"guim31","owner_avatar_url":"https://avatars.githubusercontent.com/u/33096540?v=4","repo_url":"https://github.com/guim31/gladys-solplanet","cover_url":"https://integration-store-storage.gladysassistant.com/covers/guim31--gladys-solplanet.png","type":"device","version":"1.0.0","gladys_version":">=5.1.0","stars":0,"pushed_at":"2026-12-15T09:48:54Z"}} />
+
+## Presentación
+
+Esta integración lee sus **inversores Solplanet** (AISWEI, también vendidos como Rahvolt y VoltX)
+**en su red local**, a través del dongle Wi-Fi o LAN de Solplanet, sin la nube. Publica un
+dispositivo de Gladys por inversor (producción, contadores de energía, tensión y corriente de cada
+entrada FV, temperatura, estado), uno para la **batería** de un inversor híbrido y uno para el
+**contador de energía** cuando el dongle lee uno (importación y exportación de red).
+
+Es de **solo lectura**: la integración nunca envía un ajuste al dongle, al inversor ni a la
+batería.
+
+> **Desarrollada sin el hardware: se agradecen los comentarios.** La decodificación sigue la
+> integración de Home Assistant `home-assistant-solplanet` y respuestas reales publicadas por sus
+> usuarios, pero nunca se ha ejecutado frente a un dongle real. Indique lo que observe en el foro
+> de Gladys o en las issues de GitHub.
+
+Esta integración no está afiliada a Solplanet ni a AISWEI.
+
+## Requisitos
+
+- Gladys Assistant **5.1.0** o posterior.
+- Un inversor Solplanet con su **dongle** (Wi-Fi o LAN, por ejemplo Ai-Dongle BA1300-30,
+  B51312-30, ASW-WLAN-G1), conectado a la misma red que Gladys. Asigne al dongle una **dirección IP
+  fija** en su router.
+- Gladys debe alcanzar el dongle en el **puerto TCP 443** (dongles recientes, HTTPS) o **8484**
+  (antiguos). Sin usuario ni cuenta en la nube.
+
+## Configuración
+
+Abra **Integraciones → Solplanet → Configuración**:
+
+| Campo                   | Qué introducir                                                                                                                   |
+| ----------------------- | -------------------------------------------------------------------------------------------------------------------------------- |
+| Dirección IP del dongle | Solo la dirección (`192.0.2.10`): el puerto se encuentra automáticamente. Varios dongles: sepárelos con comas.                   |
+| Actualización           | Cada 30 s, cada minuto (por defecto), cada 2 o 5 minutos.                                                                        |
+| Idioma de los textos    | Nombres de los dispositivos y funciones (fijados al añadirlos), estado del inversor, textos de las escenas. Francés por defecto. |
+
+Después pulse **Probar la conexión**: para cada dongle, indica el protocolo encontrado (API V1 o
+V2, HTTPS o HTTP, puerto) y los inversores, baterías y contador que sirve. Los dispositivos
+encontrados aparecen en la pestaña **Descubrimiento**: añádalos a Gladys.
+
+La integración prueba, en este orden: V2 por HTTPS en el puerto 443, V2 por HTTP en el puerto 8484,
+V1 por HTTP en el puerto 8484, y conserva el primero que responde. Para imponer uno, escríbalo en la
+dirección: `https://192.0.2.10` o `192.0.2.10:8484`.
+
+**No sobrecargue el dongle.** Es pequeño y la aplicación Solplanet también lo lee: la integración
+envía una sola petición a la vez, y 60 segundos es la cadencia que recomiendan los usuarios de
+Solplanet. Cada ciclo hace una petición para la lista de inversores, una por inversor, una por
+batería y una para el contador.
+
+## Qué muestra cada dispositivo
+
+**Inversor** (`Solplanet <modelo> <final del número de serie>`):
+
+| Función                          | Tipo de Gladys                                  | Notas                                                                |
+| -------------------------------- | ----------------------------------------------- | -------------------------------------------------------------------- |
+| Potencia de producción           | `energy-production-sensor` / `power`            | Salida CA, W                                                         |
+| Potencia FV                      | `energy-production-sensor` / `power`            | Solo inversores híbridos: potencia de los paneles, W                 |
+| Producción de hoy                | `energy-production-sensor` / `daily-production` | kWh                                                                  |
+| Producción total                 | `energy-production-sensor` / `index`            | kWh, nunca retrocede                                                 |
+| Tensión / corriente entrada FV n | `energy-sensor` / `voltage`, `current`          | Un par por entrada declarada (las no usadas marcan 0)                |
+| Temperatura del inversor         | `device-temperature-sensor` / `decimal`         | °C                                                                   |
+| Estado del inversor              | `text`                                          | En espera, Normal, Fallo (con su código), Comprobación, Sin conexión |
+| En línea                         | `input` / `binary`                              | 0 por la noche, cuando el inversor está en reposo                    |
+
+**Batería** de un inversor híbrido (`Solplanet batería <final del número de serie>`): nivel de
+batería (%), potencia de carga y de descarga (W), índices de carga y de descarga (kWh), temperatura
+de la batería, estado de la batería (en reposo, cargando, descargando, fallo). El sentido viene del
+estado de la batería: el signo de la potencia de batería del dongle no es el mismo en todos los
+firmwares.
+
+**Contador de energía** (`Solplanet <nombre del contador>`): potencia de red (W, **importación
+positiva, exportación negativa**), índice de importación y de exportación de la red (kWh). Los
+índices son funciones `grid-sensor`: Gladys no cuenta el contador Solplanet como un consumidor junto
+a su contador principal.
+
+Los valores desconocidos (los marcadores «todo a 1» del dongle) nunca se publican. Un contador
+acumulado nunca se publica a 0 ni por debajo de su último valor (un dongle que se reinicia responde
+ceros un momento).
+
+## Widget
+
+**Vista solar**: la producción actual y del día, el intercambio con la red (con un contador), el
+nivel de batería y su potencia de carga o descarga (híbridos), la curva de 24 h de producción y red,
+y una lista de estado (importación o exportación, batería, estado del inversor, hora de la última
+medida). Ajustes: el inversor (también sirve una batería o un contador del mismo dongle), y un
+interruptor para la curva y otro para la lista de estado.
+
+## Disparador de escena
+
+**El estado del inversor ha cambiado**: se activa cuando un inversor pasa a otro estado: En espera,
+Normal, Fallo, Comprobación, o **Sin conexión** (el dongle o el inversor deja de responder, lo que
+ocurre cada noche en la mayoría de las instalaciones). Filtre por el inversor y por los nuevos
+estados. Variables: `status`, `previous_status`, `status_label` (en el idioma de la configuración) y
+`error_code` (0 si no hay).
+
+## Acción de escena
+
+**Obtener el balance solar**: la última medida de un inversor, sin petición al dongle. Salidas: una
+frase lista (`summary`), `online`, `power` (W), `yield_today` (kWh), `grid_power` (W, importación
+positiva, 0 sin contador) y `battery_level` (%, 0 sin batería).
+
+## Ejemplos de escenas
+
+- Cada noche a las 21:00, **Obtener el balance solar** y enviar `summary` en un mensaje.
+- **El estado del inversor ha cambiado** a **Fallo**: enviar un mensaje con `status_label` y
+  `error_code`.
+- Con el contador: cuando la potencia de red baja de −1500 W (exportación), encender el
+  termo eléctrico.
+
+## Dispositivos compatibles
+
+Inversores Solplanet monofásicos, trifásicos e híbridos detrás de un dongle Solplanet, API V1 o V2.
+La batería necesita un dongle V2 (la API V1 no la sirve). Un segundo contador (subcontador) no se
+lee. El contador toma el nombre que le da el dongle (por ejemplo EASTRON SDM230).
+
+## Solución de problemas
+
+- **Sin respuesta**: compruebe la dirección, que el dongle está en la misma red o VLAN que Gladys
+  (el Wi-Fi de invitados lo aísla) y que el puerto 443 u 8484 es accesible. Un dongle alimentado por
+  el inversor se apaga por la noche: pruebe de día.
+- **El inversor no aparece antes del amanecer**: algunos dongles listan un inversor ficticio hasta
+  que el inversor despierta. La integración lo ignora y añade el inversor en la primera medida real.
+- **Responde, pero no como un dongle Solplanet**: otro dispositivo tiene esta dirección, o el
+  firmware habla otra API. Abra una issue con la respuesta de
+  `https://<dirección>/getdev.cgi?device=2`.
+- **Medidas lentas o ausentes**: elija una actualización más lenta y evite que otras herramientas
+  lean el dongle al mismo tiempo.
+- Registros detallados: ajuste `LOG_LEVEL=debug` para la integración.
+
+## Límites
+
+- Solo lectura: sin modo de batería, sin franjas horarias, sin limitación de potencia.
+- Solo local: un dongle que solo habla con la nube de Solplanet no se puede leer.
+- No se calcula el consumo de la casa: sería erróneo cuando las medidas llegan en momentos
+  distintos.
+- No se publican los contadores diarios del contador, las tensiones CA ni la frecuencia.
+- Desarrollada sin el hardware: las escalas de los campos vienen de la integración de Home Assistant
+  y no se han comprobado frente a un dongle real.
+
+## Créditos
+
+La API del dongle, los nombres y las escalas de los campos vienen de
+[zbigniewmotyka/home-assistant-solplanet](https://github.com/zbigniewmotyka/home-assistant-solplanet)
+y de su fork mantenido
+[calvinbui/home-assistant-solplanet](https://github.com/calvinbui/home-assistant-solplanet) (MIT).
+
+## Parámetros de configuración
+
+Estos son los parámetros que Solplanet te pide en su pantalla de configuración en Gladys.
+
+| Parámetro | Tipo | Obligatorio | Descripción |
+| --- | --- | --- | --- |
+| Conexión local | `section` | No | Gladys lee los inversores a través del dongle Wi-Fi o LAN de Solplanet, en la red local, sin la nube. Asigne al dongle una dirección IP fija en su router. Solo lectura: nunca se modifica nada en el inversor. |
+| Dirección IP del dongle | `string` | No | Solo la dirección: la integración encuentra el puerto (443 u 8484) por sí misma. Varios dongles: sepárelos con comas. |
+| Actualización | `select` | No | El dongle es pequeño y la aplicación Solplanet también lo lee: 60 s es la cadencia recomendada. |
+| Visualización | `section` | No |  |
+| Idioma de los textos | `select` | No | Nombres de los dispositivos y funciones (fijados al añadirlos), estado del inversor y textos de las escenas. |
+
+## Cómo instalar Solplanet en Gladys
+
+1. En Gladys, abre **Integraciones**: Solplanet aparece en el catálogo junto a las integraciones nativas, con una insignia de comunidad.
+2. Haz clic en **Instalar**. Gladys descarga la imagen Docker (`ghcr.io/guim31/gladys-solplanet:1.0.0`), la ejecuta en un entorno aislado del núcleo y genera la interfaz de la integración (dispositivos, descubrimiento y configuración).
+3. Abre la pantalla de **Configuración** de la integración, rellena los parámetros y guarda.
+4. También puedes instalarla directamente desde la URL de su repositorio: [https://github.com/guim31/gladys-solplanet](https://github.com/guim31/gladys-solplanet).
+
+Solplanet requiere Gladys `>=5.1.0`. El catálogo de Gladys se reconstruye cada hora y se guarda en caché hasta 30 minutos, así que una nueva versión está disponible como máximo 1 h 30 después de publicarse.
+
+¿Todavía no usas Gladys? Es gratuito y de código abierto: [sigue la guía de instalación](/es/docs/) para empezar.
+
+## Sobre las integraciones externas
+
+Solplanet es una **integración externa**: una integración comunitaria empaquetada como contenedor Docker y publicada en GitHub. Gladys la instala con un clic y la ejecuta en un entorno aislado del núcleo. La publica y mantiene [guim31](https://github.com/guim31), no el equipo principal de Gladys.
+
+- [Explorar todas las integraciones](/es/docs/integrations/), nativas y de la comunidad
+- [Crear y publicar tu propia integración externa](/es/docs/dev/external-integrations/)
+- [Código fuente en GitHub](https://github.com/guim31/gladys-solplanet) — [fuente de esta documentación](https://github.com/guim31/gladys-solplanet/blob/HEAD/docs/es.md)

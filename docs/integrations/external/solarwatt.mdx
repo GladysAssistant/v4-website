@@ -1,0 +1,279 @@
+---
+title: "Solarwatt smart home integration, free and open source"
+sidebar_label: "Solarwatt"
+description: "Solarwatt Manager flex and EnergyManager pro on the local network: solar, grid, house, battery. Free, open source, installable in one click."
+image: "https://integration-store-storage.gladysassistant.com/covers/guim31--gladys-solarwatt.png"
+keywords:
+  - "solarwatt"
+  - "solarwatt smart home"
+  - "gladys solarwatt"
+  - "solarwatt gladys assistant"
+  - "external integration"
+  - "open source home automation"
+custom_edit_url: null
+---
+
+{/* GENERATED FILE: built by `yarn load-external-integrations` from the
+integration store. Do not edit by hand, edit docs/en.md in
+https://github.com/guim31/gladys-solarwatt instead. */}
+
+import ExternalIntegrationHeader from "@site/src/components/ExternalIntegrationHeader";
+
+<ExternalIntegrationHeader integration={{"name":"Solarwatt","description":"Solarwatt Manager flex and EnergyManager pro on the local network: solar, grid, house, battery.","owner":"guim31","owner_avatar_url":"https://avatars.githubusercontent.com/u/33096540?v=4","repo_url":"https://github.com/guim31/gladys-solarwatt","cover_url":"https://integration-store-storage.gladysassistant.com/covers/guim31--gladys-solarwatt.png","type":"device","version":"1.0.0","gladys_version":">=5.3.0","stars":0,"pushed_at":"2026-12-16T08:54:31Z"}} />
+
+Follow your **Solarwatt** installation in Gladys: solar production, house
+consumption, grid import and export, battery charge level and flows — read
+from the **Solarwatt Manager on your local network**, with no cloud account.
+
+> **Developed without the hardware: feedback welcome.** This integration was
+> written and tested against real answers of Solarwatt Managers published by
+> community projects (Home Assistant, ioBroker), not on a real installation
+> yet. If something looks wrong, open an issue on GitHub with the logs
+> (`LOG_LEVEL=debug`).
+>
+> Not affiliated with SOLARWATT GmbH. Solarwatt, Manager flex, EnergyManager,
+> MyReserve and Battery flex are trademarks of their owners.
+
+## Overview
+
+The integration reads the energy manager of your Solarwatt installation, over
+your local network. It knows its two generations:
+
+- the **EnergyManager pro** (and the first "Manager" on its firmware): its
+  local device list, without password;
+- the **Manager flex** (and rail): its energy overview, after a login with the
+  password of its local web interface.
+
+It creates:
+
+- one **installation** device: solar production, house consumption, grid
+  import and export, and on an EnergyManager pro the energy counters;
+- one device per **battery** (MyReserve, Battery flex, or another battery the
+  Manager drives): charge level, charging and discharging power, temperature
+  when the battery gives one.
+
+It also adds a **dashboard widget** and two **scene triggers** (battery full,
+battery empty), and feeds the **energy tracking** of Gladys with the grid
+import counter of an EnergyManager pro.
+
+## Requirements
+
+- Gladys **5.3.0** or later.
+- A Solarwatt **Manager flex**, **Manager rail** or **EnergyManager pro**,
+  connected to the **same network** as Gladys.
+- Its **IP address**, ideally fixed: give it a DHCP reservation in your router.
+  The name `energymanager.local` works only if your network resolves it for
+  the Gladys container, which is rarely the case: prefer the address.
+- On a **Manager flex**: the password of its **local web interface** (the page
+  you open at `http://<address>`). It is not the password of the Solarwatt
+  portal.
+
+## Configuration
+
+Open **Integrations > Solarwatt > Configuration**:
+
+| Field                   | What to enter                                                                                              |
+| ----------------------- | ---------------------------------------------------------------------------------------------------------- |
+| IP address              | The IP address (or host name) of the Manager, e.g. `192.0.2.10`. `http://` is added; `https://` works too. |
+| Password (Manager flex) | The password of the local web interface of a Manager flex. Leave empty for an EnergyManager pro.           |
+| Refresh interval        | How often the Manager is read: 10, 15 (default), 30 or 60 seconds.                                         |
+| Language                | Language of the names of new devices and features (French by default).                                     |
+| Battery full at (%)     | Charge level of the **Battery full** trigger (100 by default).                                             |
+| Battery empty at (%)    | Charge level of the **Battery empty** trigger (10 by default): usually the reserve set on your Manager.    |
+
+Save: the connection status shows whether the Manager answers, and which
+generation it is. Then open the **Discovery** tab and add the devices you
+want. Only the devices you add are refreshed.
+
+**Pace and load.** Solarwatt sets no quota on its local API, but the Manager
+is a small box: the integration sends **one request at a time**, at the chosen
+interval (Home Assistant and ioBroker read it every 10 to 15 seconds). An
+EnergyManager pro answers its whole device list each time (200 to 400 KB).
+On a Manager flex, the integration logs in once and keeps its session; a
+refused password is tried again only every 5 minutes. Nothing is read while
+no device is added (except, at most once per interval, for the widget).
+
+## Devices
+
+Battery names come from the Manager when it gives one, and every device can be
+renamed in Gladys. The names of the features are given once, when the device is
+created, in the language of the configuration.
+
+### Installation
+
+Every flow is **positive**, one feature per direction, so a scene never has to
+deal with a sign:
+
+| Feature                   | Meaning                                                                           |
+| ------------------------- | --------------------------------------------------------------------------------- |
+| Solar production          | Power produced by the panels (W).                                                 |
+| House consumption         | Power consumed by the house (W).                                                  |
+| Grid import               | Power taken from the grid (W).                                                    |
+| Grid export               | Power fed into the grid, your surplus (W).                                        |
+| Production today          | Energy produced since midnight (kWh). EnergyManager pro only.                     |
+| Total production          | Lifetime production counter (kWh). EnergyManager pro only.                        |
+| Energy imported (total)   | Lifetime counter of the energy taken from the grid (kWh). EnergyManager pro only. |
+| Energy exported (total)   | Lifetime counter of the energy fed into the grid (kWh). EnergyManager pro only.   |
+| House consumption (total) | Lifetime counter of the house consumption (kWh). EnergyManager pro only.          |
+
+A feature exists only when the Manager measures it. The local API of the
+Manager flex gives powers, not energy counters: on a Manager flex the
+installation has the four power features only.
+
+The EnergyManager pro gives a lifetime production counter: the integration
+counts the production of the day from it, using a reading taken while the
+panels produce nothing (before sunrise, or the evening before). **The day the
+integration is installed during the day, "Production today" stays empty until
+the next morning**: a partial count would be wrong. The count survives
+restarts (kept in `/data`).
+
+### Batteries
+
+One device per battery: **Charge level** (%), **Battery charging** and
+**Battery discharging** (W, AC side), and **Battery temperature** (°C) when the
+battery gives one (a MyReserve does). Behind an EnergyManager pro, each battery
+converter is its own device, MyReserve or not (Varta…). On a Manager flex, the
+battery appears as soon as the Manager reports a charge level.
+
+## Energy tracking
+
+On an EnergyManager pro, the **Energy imported (total)** counter is published
+as an energy **index**: when you add the installation device, Gladys creates
+its "consumption" and "cost" features and computes the energy taken from the
+grid every half hour, with the cost of your contract. It is what your supplier
+bills: the solar energy you consume yourself is free and is not in it.
+
+The other counters never count as consumption: **Energy exported** is a grid
+export index, **Total production** a production index, **House consumption
+(total)** a house index. A Manager flex gives no counter locally: no energy
+tracking from it.
+
+## Widget
+
+Edit a dashboard and add the **Solarwatt** widget. It shows, in one card:
+
+- tiles **Solar**, **House**, **From the grid**, **To the grid**, **Battery**
+  (charge level; the mean of several batteries) and **Today** (EnergyManager
+  pro), live;
+- a graph of the production and consumption of the last 24 hours;
+- a list: self-consumption and self-sufficiency right now (%), battery state
+  (charging, discharging, idle, with the power), lifetime production, time of
+  the last reading.
+
+The widget never makes the Manager work more: it shows the last reading. Tiles
+the installation cannot measure are left out.
+
+Its **Blocks to show** setting hides the graph or the status list; the tiles always show.
+
+## Scene triggers
+
+Under **Integrations** in the scene editor:
+
+- **Solarwatt battery full**: the charge level reached the "full" level of the
+  configuration. Fires again only after the level dropped 5 points.
+- **Solarwatt battery empty**: the charge level fell to the "empty" level.
+  Fires again only after the level rose 5 points.
+
+Pick a battery or leave empty for any. Variables of both:
+`{{triggerEvent.data.battery}}` (name) and `{{triggerEvent.data.level}}`. No
+trigger fires on the first reading after a start: only changes count.
+
+A **solar surplus** needs no trigger of its own: use the trigger **Device
+state change** on the **Grid export** feature of the installation, with the
+threshold ("above 1500 W") and, if you want, a duration.
+
+## Action
+
+**Test the connection** (Configuration tab) reads the Manager and says what it
+found: EnergyManager pro or Manager flex, and the number of batteries. The
+devices found are published in the Discovery tab. A failure shows in red, with
+its reason.
+
+## Scene examples
+
+- **Use the surplus**: _Device state change_ — "Grid export" of the
+  installation above 1500 W for 10 minutes → turn on the water heater plug. A
+  second scene turns it off when "Grid import" goes above 500 W.
+- **Battery full at noon**: _Solarwatt battery full_ → start the dishwasher
+  plug, or the car charging station.
+- **Battery empty in the evening**: _Solarwatt battery empty_ → send a message,
+  or lower the heating setpoint by one degree.
+
+## Troubleshooting
+
+- **"The Solarwatt Manager does not answer"**: check the IP address (it may
+  have changed: reserve it in your router), and that Gladys and the Manager
+  are on the same network.
+- **"No EnergyManager pro answers at this address"**: it is a Manager flex (or
+  another device): enter the password of its local web interface.
+- **"The Manager flex refused the password"**: enter the password of its local
+  web interface, not the one of the Solarwatt portal. The next try is 5
+  minutes later, or right away when you save the configuration.
+- **No device in the Discovery tab**: press **Test the connection**; its
+  message says what the Manager answered.
+- **The values do not change**: only the devices added to Gladys are
+  refreshed. Check the logs of the integration, and set `LOG_LEVEL=debug` to
+  see each reading.
+- **"Production today" is empty**: normal the day of the installation (see
+  Installation above); it starts the next morning.
+
+## Limits
+
+- Developed without the hardware (see the top of this page): real-life
+  feedback is welcome, especially from a Manager flex.
+- Read only: nothing is driven (no battery mode, no reserve, no smart plug).
+- One Manager per integration (one IP address).
+- Manager flex: powers and battery charge level only, as its local API gives
+  them (no energy counters, no battery temperature). The portal data
+  (statistics, other devices) is not read: it needs the cloud.
+- A Manager flex whose firmware has no public gateway info is named after its
+  address, once: its devices keep that name if the address changes later.
+- No automatic discovery: the address is entered by hand.
+- Self-consumption and self-sufficiency are shown in the widget only: Gladys
+  has no feature type for an energy ratio.
+- The triggers fire on changes only, never on the first reading after a start.
+
+## Data and network
+
+- The integration only talks to the address you entered, on your local
+  network, over HTTP (or HTTPS when the Manager redirects to it, accepting its
+  self-signed certificate). No cloud, no data sent outside.
+- The password of a Manager flex stays in the configuration kept by Gladys; it
+  is sent only to the Manager, never written in the logs nor in `/data`.
+- It keeps two small files in its `/data` volume: the list of devices of your
+  installation (Kiwigrid identifiers or serial number, so the devices stay
+  after a restart, even when the Manager is off) and the baseline of the
+  production of the day.
+
+## Configuration settings
+
+These are the settings Solarwatt asks for in its configuration screen in Gladys.
+
+| Setting | Type | Required | Description |
+| --- | --- | --- | --- |
+| Connect your Solarwatt Manager | `section` | No | Enter the IP address of the Solarwatt Manager, as shown in your router. An EnergyManager pro needs nothing else. A Manager flex also needs the password of its local web interface (the one you type at http{"://"}\<address>, not the one of the Solarwatt portal). Then open the Discovery tab. |
+| IP address | `string` | Yes | Of the Solarwatt Manager. A host name works too, for example energymanager.local. |
+| Password (Manager flex) | `secret` | No | Of the local web interface of a Manager flex. Leave empty for an EnergyManager pro. |
+| Refresh interval | `select` | No | How often the Manager is read. |
+| Language of the device texts | `select` | No | Names given to new devices and features. |
+| Battery full at (%) | `number` | No | Charge level that fires the "Battery full" scene trigger. |
+| Battery empty at (%) | `number` | No | Charge level that fires the "Battery empty" scene trigger: usually the reserve set on your Manager. |
+
+## How to install Solarwatt in Gladys
+
+1. In Gladys, open **Integrations**: Solarwatt appears in the catalog, next to the native integrations, with a community badge.
+2. Click **Install**. Gladys pulls the Docker image (`ghcr.io/guim31/gladys-solarwatt:1.0.0`), starts it in a sandbox isolated from the core, and generates the integration's interface (devices, discovery and configuration).
+3. Open the **Configuration** screen of the integration, fill in the settings, and save.
+4. You can also install it directly from its repository URL: [https://github.com/guim31/gladys-solarwatt](https://github.com/guim31/gladys-solarwatt).
+
+Solarwatt requires Gladys `>=5.3.0`. The catalog inside Gladys is rebuilt every hour and cached for up to 30 minutes, so a new version becomes available at most 1h30 after its release.
+
+Not running Gladys yet? It is free and open source: [follow the installation guide](/docs/) to get started.
+
+## About external integrations
+
+Solarwatt is an **external integration**: a community integration packaged as a Docker container and published on GitHub, that Gladys installs in one click and runs in a sandbox isolated from its core. It is published and maintained by [guim31](https://github.com/guim31), not by the Gladys core team.
+
+- [Browse all integrations](/docs/integrations/), native and community
+- [Build and publish your own external integration](/docs/dev/external-integrations/)
+- [Source code on GitHub](https://github.com/guim31/gladys-solarwatt) — [source of this documentation](https://github.com/guim31/gladys-solarwatt/blob/HEAD/docs/en.md)

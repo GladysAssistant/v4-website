@@ -1,0 +1,182 @@
+---
+title: "Milestone XProtect smart home integration, free and open source"
+sidebar_label: "Milestone XProtect"
+description: "Milestone XProtect cameras: motion, online state, alarms and user-defined events, locally. Free, open source, installable in one click."
+image: "https://integration-store-storage.gladysassistant.com/covers/guim31--gladys-xprotect.png"
+keywords:
+  - "milestone xprotect"
+  - "milestone xprotect smart home"
+  - "gladys milestone xprotect"
+  - "milestone xprotect gladys assistant"
+  - "external integration"
+  - "open source home automation"
+custom_edit_url: null
+---
+
+{/* GENERATED FILE: built by `yarn load-external-integrations` from the
+integration store. Do not edit by hand, edit docs/en.md in
+https://github.com/guim31/gladys-xprotect instead. */}
+
+import ExternalIntegrationHeader from "@site/src/components/ExternalIntegrationHeader";
+
+<ExternalIntegrationHeader integration={{"name":"Milestone XProtect","description":"Milestone XProtect cameras: motion, online state, alarms and user-defined events, locally.","owner":"guim31","owner_avatar_url":"https://avatars.githubusercontent.com/u/33096540?v=4","repo_url":"https://github.com/guim31/gladys-xprotect","cover_url":"https://integration-store-storage.gladysassistant.com/covers/guim31--gladys-xprotect.png","type":"device","version":"1.0.0","gladys_version":">=5.1.0","stars":0,"pushed_at":"2026-12-17T06:24:06Z"}} />
+
+## Overview
+
+This integration connects Gladys to **Milestone XProtect**, the video management software (Essential+, free up to 8 cameras, Express+, Professional+, Expert, Corporate), through its official **API Gateway**,
+on your network. Nothing goes through a cloud.
+
+- one device per camera: whether it is online, whether it is enabled, and the motion seen by the motion
+  detection of XProtect, live;
+- an XProtect system device: whether the API Gateway answers, the open alarms and the last alarm;
+- scene triggers on a new alarm, on motion and on a camera going offline;
+- a scene action that triggers a user-defined event of XProtect (off by default), and a dashboard widget.
+
+> **Developed without the hardware: feedback welcome.** This integration was written from the public
+> documentation of the XProtect REST APIs and the official protocol samples of Milestone, and tested
+> against a faithful fake API Gateway, without an XProtect server at hand (it needs Windows and a > licence). Tell what works and what does not in the
+> [issues](https://github.com/guim31/gladys-xprotect/issues).
+
+This integration is not affiliated with Milestone Systems, the publisher of XProtect.
+
+## Requirements
+
+- **XProtect 2023 R3 or later** (the live events need the Events and State WebSocket of 2023 R3).
+- The **API Gateway** installed, as by default, on the management server, reachable from Gladys (HTTPS, port 443).
+- A **basic user** of XProtect for Gladys (Management Client → Security → Basic Users): the API Gateway
+  logs in basic users only, not Windows users. Give its role the cameras Gladys should see.
+- For the alarms: a licence that includes the **Alarm Manager**, and the role allowed to see the alarms.
+  Without them, the cameras still work and the alarm features are left out.
+
+## Configuration
+
+In Gladys: **Integrations → Milestone XProtect → Configuration**.
+
+| Field                                | What to enter                                                                                                                                           |
+| ------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| API Gateway address                  | The address of the management server, e.g. `192.168.1.20`. HTTPS by default; write `http://192.168.1.20` if the gateway is served without a certificate |
+| Basic user                           | The name of the basic user                                                                                                                              |
+| Password                             | Its password                                                                                                                                            |
+| Accept a self-signed certificate     | On if your server uses its own certificate (common on a home network). Off by default: the certificate is then checked                                  |
+| Alarm refresh                        | How often the alarms are read: 10 seconds, 30 seconds (default) or 1 minute                                                                             |
+| Allow triggering user-defined events | Lets scenes trigger user-defined events of XProtect. Off by default                                                                                     |
+| Language of the names                | Language of the feature names given when a device is added                                                                                              |
+
+Then click **Check the connection**: it lists the cameras, says whether the live events arrive, counts the open alarms and names the user-defined events. Open the **Discovery** tab and add the devices you
+want.
+
+## Devices
+
+### XProtect system
+
+| Feature     | Meaning                                                |
+| ----------- | ------------------------------------------------------ |
+| Online      | The API Gateway answers                                |
+| Open alarms | Alarms not closed in the Alarm Manager (Alarm Manager) |
+| Last alarm  | The name of the newest alarm (Alarm Manager)           |
+
+### Cameras
+
+| Feature | Meaning                                                            |
+| ------- | ------------------------------------------------------------------ |
+| Online  | The camera is enabled and communicates with its recording server   |
+| Enabled | The camera is enabled in the Management Client                     |
+| Motion  | The motion detection of XProtect sees motion (1), or not (0), live |
+
+The transport badge of each device turns to "unreachable" when it goes offline. **No camera image**:
+the API Gateway serves no still image (the video only goes through WebRTC), so the cameras have no image
+feature and cannot be sent in a message.
+
+## Dashboard widget
+
+**XProtect**: the cameras online (Cameras online), the cameras seeing motion (Motion now), the open
+alarms (Open alarms), and the recent events (motion, alarms, cameras gone offline), newest first. In its
+settings: **Camera** (leave empty for the whole system) and **Show the recent events**. The recent
+events are kept in memory: the list starts empty after a restart.
+
+## Scene triggers
+
+- **XProtect: new alarm**: XProtect raises an alarm. Filters: **Camera** (the source of the alarm) and **Priority** (as XProtect names it, e.g. High). Variables: **Alarm name**, **Alarm message**, **Priority**, **Camera name**.
+- **XProtect: motion detected**: motion starts on a camera. Filter: **Camera**. Variable: **Camera name**.
+- **XProtect: camera offline**: a camera has lost its communication for 30 seconds, is disabled, or XProtect stops answering. Filter: **Camera**. Variable: **Camera name**.
+
+Motion and offline only fire for the cameras added to Gladys.
+
+## Scene actions
+
+**XProtect: trigger a user-defined event**: triggers a user-defined event of XProtect by its name (**Event name**, as in the Management Client). The rules of XProtect then do the rest: start a recording, send a PTZ camera to a preset, raise an alarm, send an e-mail… It needs **Allow triggering user-defined
+events** in the configuration; otherwise it fails with a message. **Check the connection** lists the
+names.
+
+## Scene examples
+
+- When an alarm of priority High arrives, send a message with the alarm name and the camera name.
+- When motion is detected on the garden camera at night, turn the outdoor lights on.
+- When Gladys switches to "away" mode, trigger the user-defined event "Away mode", whose XProtect rule
+  starts recording on every camera.
+- When a camera goes offline, warn the household.
+
+## Refresh and load
+
+- Motion and the communication of the cameras come **live** through the Events and State WebSocket of
+  the API Gateway; the link resumes its session after a short drop without losing events, and renews
+  its token before it expires.
+- The alarms are read every 10, 30 or 60 seconds (two small requests). The camera list is read every 5
+  minutes and on **Search** in the Discovery tab.
+- The API Gateway is a local server without quota. The login token lasts one hour (XProtect default)
+  and is renewed in time.
+
+## Troubleshooting
+
+- **User name or password refused**: check them, and that the user is a **basic** user. After a
+  refusal, the integration waits 15 minutes before trying again (a basic user can be locked after repeated failures); **Check the connection** tries at once.
+- **Certificate not trusted**: enable **Accept a self-signed certificate**, or install a certificate
+  issued for the address you entered.
+- **Live events not received**: XProtect 2023 R3 or later is needed, with the Event Server running.
+- **No alarm feature**: the licence has no Alarm Manager, or the role cannot see the alarms.
+- **A camera is missing**: give the role of the user access to it, then click **Search** in the
+  Discovery tab.
+- Detailed logs: set `LOG_LEVEL=debug` in the integration settings.
+
+## Limits
+
+- No camera image, no live video, no recording control other than through user-defined events.
+- Only basic users (the API Gateway cannot log in a Windows user).
+- One XProtect system (one management server) per integration; the cameras of child sites of a
+  Milestone Federated Architecture are not read.
+- The alarms are counted by state: an alarm is open while its state is not "Closed" (level 11, the XProtect default).
+- Developed without an XProtect server: see the note at the top.
+
+## Configuration settings
+
+These are the settings Milestone XProtect asks for in its configuration screen in Gladys.
+
+| Setting | Type | Required | Description |
+| --- | --- | --- | --- |
+| Your XProtect system | `section` | No | Milestone XProtect 2023 R3 or later, with the API Gateway installed on the management server. Create a basic user in the Management Client, give its role the cameras to see, then open the Discovery tab: one device per camera. |
+| API Gateway address | `string` | Yes | The management server. HTTPS by default; add http{"://"} if the gateway has no certificate. |
+| Basic user | `string` | Yes | A basic user of XProtect (not a Windows user): the API Gateway logs in basic users only. |
+| Password | `secret` | Yes |  |
+| Accept a self-signed certificate | `boolean` | No | Only for your own server on your network, whose certificate Gladys cannot check. |
+| Alarm refresh | `select` | No | How often the alarms are read. Motion and camera states come live, without delay. |
+| Allow triggering user-defined events | `boolean` | No | Lets scenes trigger user-defined events of XProtect, and so run its rules. Off by default. |
+| Language of the names | `select` | No | Names given to the features when a device is added (Motion, Online…). |
+
+## How to install Milestone XProtect in Gladys
+
+1. In Gladys, open **Integrations**: Milestone XProtect appears in the catalog, next to the native integrations, with a community badge.
+2. Click **Install**. Gladys pulls the Docker image (`ghcr.io/guim31/gladys-xprotect:1.0.0`), starts it in a sandbox isolated from the core, and generates the integration's interface (devices, discovery and configuration).
+3. Open the **Configuration** screen of the integration, fill in the settings, and save.
+4. You can also install it directly from its repository URL: [https://github.com/guim31/gladys-xprotect](https://github.com/guim31/gladys-xprotect).
+
+Milestone XProtect requires Gladys `>=5.1.0`. The catalog inside Gladys is rebuilt every hour and cached for up to 30 minutes, so a new version becomes available at most 1h30 after its release.
+
+Not running Gladys yet? It is free and open source: [follow the installation guide](/docs/) to get started.
+
+## About external integrations
+
+Milestone XProtect is an **external integration**: a community integration packaged as a Docker container and published on GitHub, that Gladys installs in one click and runs in a sandbox isolated from its core. It is published and maintained by [guim31](https://github.com/guim31), not by the Gladys core team.
+
+- [Browse all integrations](/docs/integrations/), native and community
+- [Build and publish your own external integration](/docs/dev/external-integrations/)
+- [Source code on GitHub](https://github.com/guim31/gladys-xprotect) — [source of this documentation](https://github.com/guim31/gladys-xprotect/blob/HEAD/docs/en.md)

@@ -1,0 +1,201 @@
+---
+title: "Solplanet Smart-Home-Integration, kostenlos und Open Source"
+sidebar_label: "Solplanet"
+description: "Solplanet-Wechselrichter (AISWEI) über den lokalen Dongle: Solarproduktion, Batterie, Netzzähler. Kostenlos, Open Source, mit einem Klick installiert."
+image: "https://integration-store-storage.gladysassistant.com/covers/guim31--gladys-solplanet.png"
+keywords:
+  - "solplanet"
+  - "solplanet smart home"
+  - "gladys solplanet"
+  - "solplanet gladys assistant"
+  - "externe Integration"
+  - "Open-Source-Hausautomation"
+custom_edit_url: null
+---
+
+{/* GENERATED FILE: built by `yarn load-external-integrations` from the
+integration store. Do not edit by hand, edit docs/de.md in
+https://github.com/guim31/gladys-solplanet instead. */}
+
+import ExternalIntegrationHeader from "@site/src/components/ExternalIntegrationHeader";
+
+<ExternalIntegrationHeader integration={{"name":"Solplanet","description":"Solplanet-Wechselrichter (AISWEI) über den lokalen Dongle: Solarproduktion, Batterie, Netzzähler.","owner":"guim31","owner_avatar_url":"https://avatars.githubusercontent.com/u/33096540?v=4","repo_url":"https://github.com/guim31/gladys-solplanet","cover_url":"https://integration-store-storage.gladysassistant.com/covers/guim31--gladys-solplanet.png","type":"device","version":"1.0.0","gladys_version":">=5.1.0","stars":0,"pushed_at":"2026-12-15T09:48:54Z"}} />
+
+## Überblick
+
+Diese Integration liest deine **Solplanet-Wechselrichter** (AISWEI, auch als Rahvolt und VoltX
+verkauft) **in deinem lokalen Netzwerk**, über den Solplanet-WLAN- oder LAN-Dongle, ohne Cloud. Die
+Integration veröffentlicht ein Gladys-Gerät pro Wechselrichter (Produktion, Energiezähler, Spannung und Strom
+jedes PV-Eingangs, Temperatur, Zustand), eines für die **Batterie** eines Hybrid-Wechselrichters
+und eines für den **Energiezähler**, wenn der Dongle einen liest (Netzbezug und Einspeisung).
+
+Alles ist **nur lesend**: Die Integration sendet nie eine Einstellung an den Dongle, den
+Wechselrichter oder die Batterie.
+
+> **Ohne die Hardware entwickelt: Feedback willkommen.** Die Dekodierung folgt der
+> Home-Assistant-Integration `home-assistant-solplanet` und echten Antworten, die ihre Nutzer
+> veröffentlicht haben, lief aber nie gegen einen echten Dongle. Melde, was du siehst, im
+> Gladys-Forum oder in den GitHub-Issues.
+
+Diese Integration ist nicht mit Solplanet oder AISWEI verbunden.
+
+## Voraussetzungen
+
+- Gladys Assistant **5.1.0** oder neuer.
+- Ein Solplanet-Wechselrichter mit seinem **Dongle** (WLAN oder LAN, zum Beispiel Ai-Dongle
+  BA1300-30, B51312-30, ASW-WLAN-G1) im selben Netzwerk wie Gladys. Gib dem Dongle in deinem Router
+  eine **feste IP-Adresse**.
+- Gladys muss den Dongle über **TCP-Port 443** (neuere Dongles, HTTPS) oder **8484** (ältere)
+  erreichen. Kein Login, kein Cloud-Konto.
+
+## Konfiguration
+
+Öffne **Integrationen → Solplanet → Konfiguration**:
+
+| Feld                   | Was einzutragen ist                                                                                                      |
+| ---------------------- | ------------------------------------------------------------------------------------------------------------------------ |
+| IP-Adresse des Dongles | Nur die Adresse (`192.0.2.10`): Der Port wird automatisch gefunden. Mehrere Dongles: durch Kommas trennen.               |
+| Aktualisierung         | Alle 30 s, jede Minute (Standard), alle 2 oder 5 Minuten.                                                                |
+| Sprache der Texte      | Namen der Geräte und Funktionen (beim Hinzufügen festgelegt), Wechselrichterzustand, Szenentexte. Standard: Französisch. |
+
+Klicke dann auf **Verbindung testen**: Für jeden Dongle zeigt sie das gefundene Protokoll (API V1
+oder V2, HTTPS oder HTTP, Port) und die Wechselrichter, Batterien und den Zähler dahinter. Die
+gefundenen Geräte erscheinen im Reiter **Erkennung**: Füge sie zu Gladys hinzu.
+
+Die Integration versucht in dieser Reihenfolge: V2 über HTTPS auf Port 443, V2 über HTTP auf Port
+8484, V1 über HTTP auf Port 8484, und behält das erste, das antwortet. Um eines zu erzwingen,
+schreib es in die Adresse: `https://192.0.2.10` oder `192.0.2.10:8484`.
+
+**Überlaste den Dongle nicht.** Er ist klein und die Solplanet-App liest ihn auch: Die Integration
+sendet immer nur eine Anfrage, und 60 Sekunden ist der Takt, den Solplanet-Nutzer empfehlen. Jeder
+Zyklus stellt eine Anfrage für die Wechselrichterliste, eine pro Wechselrichter, eine pro Batterie
+und eine für den Zähler.
+
+## Was jedes Gerät zeigt
+
+**Wechselrichter** (`Solplanet <Modell> <Ende der Seriennummer>`):
+
+| Funktion                      | Gladys-Typ                                      | Hinweise                                              |
+| ----------------------------- | ----------------------------------------------- | ----------------------------------------------------- |
+| Produktionsleistung           | `energy-production-sensor` / `power`            | AC-Ausgang, W                                         |
+| PV-Leistung                   | `energy-production-sensor` / `power`            | Nur Hybrid-Wechselrichter: Leistung der Module, W     |
+| Produktion heute              | `energy-production-sensor` / `daily-production` | kWh                                                   |
+| Gesamtproduktion              | `energy-production-sensor` / `index`            | kWh, geht nie zurück                                  |
+| Spannung / Strom PV-Eingang n | `energy-sensor` / `voltage`, `current`          | Ein Paar pro gemeldetem Eingang (unbenutzte zeigen 0) |
+| Wechselrichtertemperatur      | `device-temperature-sensor` / `decimal`         | °C                                                    |
+| Wechselrichterzustand         | `text`                                          | Wartet, Normal, Fehler (mit Code), Prüfung, Offline   |
+| Online                        | `input` / `binary`                              | 0 nachts, wenn der Wechselrichter schläft             |
+
+**Batterie** eines Hybrid-Wechselrichters (`Solplanet Batterie <Ende der Seriennummer>`):
+Batteriestand (%), Ladeleistung und Entladeleistung (W), Lade- und Entlade-Index (kWh),
+Batterietemperatur, Batteriezustand (Ruhe, lädt, entlädt, Fehler). Die Richtung kommt aus dem
+Batteriezustand: Das Vorzeichen der Batterieleistung des Dongles ist nicht auf jeder Firmware
+gleich.
+
+**Energiezähler** (`Solplanet <Zählername>`): Netzleistung (W, **Bezug positiv, Einspeisung
+negativ**), Netzbezugszähler und Netzeinspeisezähler (kWh). Die Zähler sind `grid-sensor`-Funktionen:
+Gladys zählt den Solplanet-Zähler nicht als Verbraucher neben deinem Hauszähler.
+
+Unbekannte Werte (die „alle Bits 1“-Markierungen des Dongles) werden nie veröffentlicht. Ein
+kumulierter Zähler wird nie mit 0 oder unter seinem letzten Wert veröffentlicht (ein neu startender
+Dongle antwortet kurz mit Nullen).
+
+## Widget
+
+**Solarübersicht**: die Produktion jetzt und heute, der Netzaustausch (mit Zähler), der
+Batteriestand und seine Lade- oder Entladeleistung (Hybride), die 24-h-Kurve von Produktion und Netz
+und eine Statusliste (Bezug oder Einspeisung, Batterie, Wechselrichterzustand, Uhrzeit der letzten
+Messung). Einstellungen: der Wechselrichter (eine Batterie oder ein Zähler desselben Dongles geht
+auch) und je ein Schalter für die Kurve und die Statusliste.
+
+## Szenen-Auslöser
+
+**Wechselrichterzustand geändert**: löst aus, wenn ein Wechselrichter den Zustand wechselt: Wartet,
+Normal, Fehler, Prüfung oder **Offline** (Dongle oder Wechselrichter antworten nicht mehr, was bei
+den meisten Anlagen jede Nacht passiert). Filter auf den Wechselrichter und die neuen Zustände.
+Variablen: `status`, `previous_status`, `status_label` (in der Sprache der Konfiguration) und
+`error_code` (0, wenn keiner).
+
+## Szenen-Aktion
+
+**Solarbilanz abrufen**: die letzte Messung eines Wechselrichters, ohne Anfrage an den Dongle.
+Ausgaben: ein fertiger Satz (`summary`), `online`, `power` (W), `yield_today` (kWh), `grid_power`
+(W, Bezug positiv, 0 ohne Zähler) und `battery_level` (%, 0 ohne Batterie).
+
+## Szenen-Beispiele
+
+- Jeden Abend um 21:00 **Solarbilanz abrufen**, dann `summary` in einer Nachricht senden.
+- **Wechselrichterzustand geändert** auf **Fehler**: eine Nachricht mit `status_label` und
+  `error_code` senden.
+- Mit Zähler: Wenn die Netzleistung unter −1500 W fällt (Einspeisung), den Warmwasserbereiter
+  starten.
+
+## Unterstützte Geräte
+
+Einphasige, dreiphasige und Hybrid-Wechselrichter von Solplanet hinter einem Solplanet-Dongle, API
+V1 oder V2. Die Batterie braucht einen V2-Dongle (die V1-API liefert sie nicht). Ein zweiter Zähler
+(Unterzähler) wird nicht gelesen. Der Zähler trägt den Namen, den der Dongle ihm gibt (zum Beispiel
+EASTRON SDM230).
+
+## Fehlerbehebung
+
+- **Keine Antwort**: Prüfe die Adresse, ob der Dongle im selben Netzwerk oder VLAN wie Gladys ist
+  (das Gäste-WLAN isoliert ihn) und ob Port 443 oder 8484 erreichbar ist. Ein vom Wechselrichter
+  versorgter Dongle geht nachts aus: Teste tagsüber.
+- **Der Wechselrichter erscheint nicht vor Sonnenaufgang**: Manche Dongles listen einen Platzhalter,
+  bis der Wechselrichter aufwacht. Die Integration ignoriert ihn und fügt den Wechselrichter bei der
+  ersten echten Messung hinzu.
+- **Antwortet, aber nicht wie ein Solplanet-Dongle**: Ein anderes Gerät hat diese Adresse, oder die
+  Firmware spricht eine andere API. Eröffne ein Issue mit der Antwort von
+  `https://<Adresse>/getdev.cgi?device=2`.
+- **Langsame oder fehlende Messungen**: Wähle eine langsamere Aktualisierung und vermeide, dass
+  andere Werkzeuge den Dongle gleichzeitig lesen.
+- Ausführliche Protokolle: Setze `LOG_LEVEL=debug` für die Integration.
+
+## Grenzen
+
+- Nur lesend: kein Batteriemodus, keine Zeitpläne, keine Leistungsbegrenzung.
+- Nur lokal: Ein Dongle, der nur mit der Solplanet-Cloud spricht, kann nicht gelesen werden.
+- Es wird kein Hausverbrauch berechnet: Er wäre falsch, wenn die Messungen zu verschiedenen Zeiten
+  ankommen.
+- Die Tageszähler des Zählers, die AC-Spannungen und die Frequenz werden nicht veröffentlicht.
+- Ohne die Hardware entwickelt: Die Skalen der Felder stammen aus der Home-Assistant-Integration und
+  wurden nicht an einem echten Dongle geprüft.
+
+## Danksagung
+
+Die API des Dongles, die Feldnamen und Skalen stammen aus
+[zbigniewmotyka/home-assistant-solplanet](https://github.com/zbigniewmotyka/home-assistant-solplanet)
+und seinem gepflegten Fork
+[calvinbui/home-assistant-solplanet](https://github.com/calvinbui/home-assistant-solplanet) (MIT).
+
+## Konfigurationseinstellungen
+
+Diese Einstellungen fragt Solplanet in seinem Konfigurationsbildschirm in Gladys ab.
+
+| Einstellung | Typ | Pflichtfeld | Beschreibung |
+| --- | --- | --- | --- |
+| Lokale Verbindung | `section` | Nein | Gladys liest die Wechselrichter über den Solplanet-WLAN- oder LAN-Dongle im lokalen Netzwerk, ohne Cloud. Gib dem Dongle in deinem Router eine feste IP-Adresse. Nur lesend: Am Wechselrichter wird nie etwas geändert. |
+| IP-Adresse des Dongles | `string` | Nein | Nur die Adresse: Die Integration findet den Port (443 oder 8484) selbst. Mehrere Dongles: durch Kommas trennen. |
+| Aktualisierung | `select` | Nein | Der Dongle ist klein und die Solplanet-App liest ihn auch: 60 s ist der empfohlene Takt. |
+| Anzeige | `section` | Nein |  |
+| Sprache der Texte | `select` | Nein | Namen der Geräte und Funktionen (beim Hinzufügen festgelegt), Wechselrichterzustand und Szenentexte. |
+
+## So installierst du Solplanet in Gladys
+
+1. Öffne in Gladys **Integrationen**: Solplanet erscheint im Katalog neben den nativen Integrationen, mit einem Community-Badge.
+2. Klicke auf **Installieren**. Gladys lädt das Docker-Image (`ghcr.io/guim31/gladys-solplanet:1.0.0`) herunter, startet es in einer vom Kern isolierten Sandbox und erzeugt die Oberfläche der Integration (Geräte, Erkennung und Konfiguration).
+3. Öffne den Bildschirm **Konfiguration** der Integration, fülle die Einstellungen aus und speichere.
+4. Du kannst sie auch direkt über die URL ihres Repositorys installieren: [https://github.com/guim31/gladys-solplanet](https://github.com/guim31/gladys-solplanet).
+
+Solplanet benötigt Gladys `>=5.1.0`. Der Katalog in Gladys wird stündlich neu erstellt und bis zu 30 Minuten zwischengespeichert, eine neue Version ist also spätestens 1 Std. 30 Min. nach ihrer Veröffentlichung verfügbar.
+
+Du nutzt Gladys noch nicht? Es ist kostenlos und Open Source: [folge der Installationsanleitung](/de/docs/), um loszulegen.
+
+## Über externe Integrationen
+
+Solplanet ist eine **externe Integration**: eine Community-Integration, die als Docker-Container verpackt und auf GitHub veröffentlicht wird. Gladys installiert sie mit einem Klick und führt sie in einer vom Kern isolierten Sandbox aus. Sie wird von [guim31](https://github.com/guim31) veröffentlicht und gepflegt, nicht vom Gladys-Kernteam.
+
+- [Alle Integrationen durchsuchen](/de/docs/integrations/), native und aus der Community
+- [Deine eigene externe Integration bauen und veröffentlichen](/de/docs/dev/external-integrations/)
+- [Quellcode auf GitHub](https://github.com/guim31/gladys-solplanet) — [Quelle dieser Dokumentation](https://github.com/guim31/gladys-solplanet/blob/HEAD/docs/de.md)
