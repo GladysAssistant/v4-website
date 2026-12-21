@@ -1,0 +1,132 @@
+---
+title: "Intégration domotique Swann, gratuite et open source"
+sidebar_label: "Swann"
+description: "Enregistreurs et caméras Swann en local : images, détection de mouvement et alertes. Gratuite, open source, installable en un clic."
+image: "https://integration-store-storage.gladysassistant.com/covers/prohand--gladys-swann.png"
+keywords:
+  - "swann"
+  - "domotique swann"
+  - "gladys swann"
+  - "swann gladys assistant"
+  - "intégration externe"
+  - "domotique open source"
+custom_edit_url: null
+---
+
+{/* GENERATED FILE: built by `yarn load-external-integrations` from the
+integration store. Do not edit by hand, edit docs/fr.md in
+https://github.com/prohand/gladys-swann instead. */}
+
+import ExternalIntegrationHeader from "@site/src/components/ExternalIntegrationHeader";
+
+<ExternalIntegrationHeader integration={{"name":"Swann","description":"Enregistreurs et caméras Swann en local : images, détection de mouvement et alertes.","owner":"prohand","owner_avatar_url":"https://avatars.githubusercontent.com/u/20227162?v=4","repo_url":"https://github.com/prohand/gladys-swann","cover_url":"https://integration-store-storage.gladysassistant.com/covers/prohand--gladys-swann.png","type":"device","version":"1.1.0","gladys_version":">=5.1.0","stars":0,"pushed_at":"2026-12-18T10:35:56Z"}} />
+
+Ajoutez à Gladys les caméras de votre enregistreur Swann (NVR ou DVR) ou une caméra IP Swann : images de chaque caméra, détection de mouvement, alertes quand une caméra ne répond plus.
+
+L'intégration dialogue **directement avec votre enregistreur sur le réseau de la maison** (RTSP pour les images, ONVIF pour les mouvements). Elle ne passe pas par le cloud Swann ni par l'application Swann Security : rien ne sort de chez vous.
+
+## Avant de commencer
+
+- Donnez une **adresse IP fixe** à l'enregistreur (réservation DHCP dans votre box).
+- Notez l'**identifiant et le mot de passe** de l'enregistreur (les mêmes que dans l'application Swann ou le menu de l'enregistreur).
+- Pour la détection de mouvement, activez **ONVIF** dans les réglages réseau de l'enregistreur, et la détection de mouvement sur les caméras voulues. Notez le port ONVIF (souvent 80 ou 8000).
+
+## Installation
+
+1. Dans Gladys, ouvrez **Intégrations**, puis le store des intégrations externes.
+2. Cherchez **Swann** et cliquez sur **Installer**.
+3. Attendez que le conteneur démarre : l'intégration apparaît dans la liste.
+
+## Configuration
+
+Ouvrez l'onglet **Configuration** de l'intégration :
+
+| Champ                         | Rôle                                                                                                       |
+| ----------------------------- | ---------------------------------------------------------------------------------------------------------- |
+| Adresse de l'enregistreur     | IP ou nom d'hôte de l'enregistreur ou de la caméra, par exemple `192.168.1.50`.                            |
+| Identifiant, mot de passe     | Ceux de l'enregistreur.                                                                                    |
+| Nombre de caméras             | `0` : détection automatique par ONVIF (1 caméra si ONVIF ne répond pas). Sinon le nombre de canaux voulus. |
+| Détection de mouvement        | Écoute les événements de mouvement ONVIF de l'enregistreur.                                                |
+| Port ONVIF                    | Indiqué dans les réglages réseau de l'enregistreur.                                                        |
+| Port et chemin RTSP           | `554` et `/ch{channel2}/1` (flux secondaire, léger) conviennent à la plupart des enregistreurs Swann.      |
+| URL d'instantané (facultatif) | Adresse HTTP d'une image JPEG, utilisée à la place du RTSP si elle est remplie.                            |
+| Rafraîchissement des images   | Secondes entre deux images de chaque caméra (60 minimum).                                                  |
+
+Dans les chemins, `{channel}` est le numéro du canal (1, 2…), `{channel2}` le même sur deux chiffres (01, 02…) et `{host}` l'adresse de l'enregistreur. Pour le flux principal, mettez `/ch{channel2}/0`.
+
+Enregistrez, puis cliquez sur **Tester la connexion** : le message indique si ONVIF répond (modèle, nombre de canaux) et si l'image du canal 1 arrive.
+
+## Utilisation
+
+Chaque canal devient une caméra dans l'onglet **Découverte** de l'intégration (`Swann CH1`, `Swann CH2`…). Ajoutez celles que vous voulez et renommez-les : leur identifiant ne dépend pas du nom.
+
+Chaque caméra a :
+
+- une **image**, rafraîchie à l'intervalle choisi, à chaque mouvement et à la demande (vue en direct du tableau de bord, « montre-moi la caméra » dans le chat) ;
+- un capteur de **mouvement** (0/1), alimenté par ONVIF, avec historique.
+
+## Scènes et tableaux de bord
+
+### Déclencheurs
+
+- **Mouvement détecté** : une caméra a détecté un mouvement (un seul événement par détection). Filtre : la caméra. Variables : `camera_name` (nom de la caméra) et `channel` (numéro du canal).
+- **Caméra en ligne / hors ligne** : une caméra ne répond plus, ou répond de nouveau. Filtres : la caméra, le nouvel état (`online` / `offline`). Variables : `status`, `camera_name`, `channel`.
+
+Exemple : « Mouvement détecté sur Jardin » → action Gladys « Envoyer l'image d'une caméra » pour recevoir l'image prise au moment du mouvement.
+
+### Actions
+
+- **Prendre un instantané** : capture une image récente d'une caméra et la publie (pratique avant « Envoyer l'image d'une caméra »). Sortie : `captured` (vrai/faux).
+- **Rafraîchir toutes les caméras** : capture une image de chaque caméra. Sorties : `online_count` et `offline_count`.
+
+### Widget « Caméras Swann »
+
+Le widget du tableau de bord montre le nombre de caméras en ligne, les mouvements en cours, la dernière image (de la caméra choisie dans ses réglages, sinon de la dernière qui a vu un mouvement), l'état de chaque canal, et un bouton **Rafraîchir les images**.
+
+## Dépannage
+
+- **Aucune image** : vérifiez l'adresse, le port RTSP et les identifiants ; essayez le chemin `/ch{channel2}/0`. Certains modèles servent `/ch{channel}/0` (sans zéro).
+- **Pas de mouvement** : ONVIF doit être activé sur l'enregistreur, avec le bon port, et la détection de mouvement réglée sur la caméra. « Tester la connexion » indique si ONVIF répond.
+- **Changer l'adresse** de l'enregistreur garde les mêmes caméras quand ONVIF donne son numéro de série ; sans ONVIF, de nouvelles caméras sont créées.
+
+## Aide
+
+Une question ou un problème ? Posez-la sur le [forum de la communauté Gladys](https://community.gladysassistant.com) ou ouvrez une issue sur le [dépôt GitHub](https://github.com/prohand/gladys-swann/issues).
+
+## Paramètres de configuration
+
+Voici les paramètres demandés par Swann dans son écran de configuration dans Gladys.
+
+| Paramètre | Type | Obligatoire | Description |
+| --- | --- | --- | --- |
+| Votre enregistreur Swann | `section` | Non | L'intégration dialogue avec votre enregistreur Swann NVR/DVR (ou caméra IP) sur le réseau de la maison : images par RTSP, mouvements par ONVIF. Utilisez le même identifiant et le même mot de passe que dans l'application Swann ou le menu de l'enregistreur, et donnez-lui une adresse IP fixe. |
+| Adresse de l'enregistreur | `string` | Oui | Adresse IP ou nom d'hôte de l'enregistreur ou de la caméra. |
+| Identifiant | `string` | Oui |  |
+| Mot de passe | `secret` | Oui |  |
+| Nombre de caméras | `number` | Non | Canaux de l'enregistreur à ajouter. 0 = les détecter par ONVIF (1 si ONVIF ne répond pas). |
+| Détection de mouvement (ONVIF) | `boolean` | Non | Écouter les événements de mouvement de l'enregistreur. Activez ONVIF dans ses réglages réseau. |
+| Réglages avancés | `section` | Non | Les valeurs par défaut conviennent à la plupart des enregistreurs Swann. Dans les chemins, \{channel\} est le numéro du canal (1, 2...) et \{channel2\} le même sur deux chiffres (01, 02...). |
+| Port ONVIF | `number` | Non | Indiqué dans les réglages réseau de l'enregistreur (souvent 80 ou 8000). |
+| Port RTSP | `number` | Non |  |
+| Chemin RTSP | `string` | Non | /ch\{channel2\}/1 est le flux secondaire (images légères), /ch\{channel2\}/0 le flux principal. |
+| URL d'instantané (facultatif) | `string` | Non | Adresse HTTP d'une image JPEG, utilisée à la place du RTSP si elle est remplie. \{host\} est l'adresse de l'enregistreur. |
+| Rafraîchissement des images (s) | `number` | Non | Secondes entre deux images de chaque caméra (une minute minimum). |
+
+## Comment installer Swann dans Gladys
+
+1. Dans Gladys, ouvrez **Intégrations** : Swann apparaît dans le catalogue, aux côtés des intégrations natives, avec un badge communautaire.
+2. Cliquez sur **Installer**. Gladys télécharge l'image Docker (`ghcr.io/prohand/gladys-swann:1.1.0`), la démarre dans un bac à sable isolé du cœur, et génère l'interface de l'intégration (appareils, découverte et configuration).
+3. Ouvrez l'écran **Configuration** de l'intégration, remplissez les paramètres, puis enregistrez.
+4. Vous pouvez aussi l'installer directement depuis l'URL de son dépôt : [https://github.com/prohand/gladys-swann](https://github.com/prohand/gladys-swann).
+
+Swann nécessite Gladys `>=5.1.0`. Le catalogue dans Gladys est reconstruit toutes les heures puis mis en cache jusqu'à 30 minutes : une nouvelle version est donc disponible au plus tard 1 h 30 après sa sortie.
+
+Vous n'utilisez pas encore Gladys ? C'est gratuit et open source : [suivez le guide d'installation](/fr/docs/) pour démarrer.
+
+## À propos des intégrations externes
+
+Swann est une **intégration externe** : une intégration communautaire empaquetée dans un conteneur Docker et publiée sur GitHub, que Gladys installe en un clic et exécute dans un bac à sable isolé de son cœur. Elle est publiée et maintenue par [prohand](https://github.com/prohand), et non par l'équipe cœur de Gladys.
+
+- [Parcourir toutes les intégrations](/fr/docs/integrations/), natives et communautaires
+- [Créer et publier votre propre intégration externe](/fr/docs/dev/external-integrations/)
+- [Code source sur GitHub](https://github.com/prohand/gladys-swann) — [source de cette documentation](https://github.com/prohand/gladys-swann/blob/HEAD/docs/fr.md)

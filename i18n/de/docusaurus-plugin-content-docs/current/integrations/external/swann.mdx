@@ -1,0 +1,132 @@
+---
+title: "Swann Smart-Home-Integration, kostenlos und Open Source"
+sidebar_label: "Swann"
+description: "Swann-Rekorder und -Kameras im lokalen Netz: Bilder, Bewegungserkennung und Alarme. Kostenlos, Open Source, mit einem Klick installiert."
+image: "https://integration-store-storage.gladysassistant.com/covers/prohand--gladys-swann.png"
+keywords:
+  - "swann"
+  - "swann smart home"
+  - "gladys swann"
+  - "swann gladys assistant"
+  - "externe Integration"
+  - "Open-Source-Hausautomation"
+custom_edit_url: null
+---
+
+{/* GENERATED FILE: built by `yarn load-external-integrations` from the
+integration store. Do not edit by hand, edit docs/de.md in
+https://github.com/prohand/gladys-swann instead. */}
+
+import ExternalIntegrationHeader from "@site/src/components/ExternalIntegrationHeader";
+
+<ExternalIntegrationHeader integration={{"name":"Swann","description":"Swann-Rekorder und -Kameras im lokalen Netz: Bilder, Bewegungserkennung und Alarme.","owner":"prohand","owner_avatar_url":"https://avatars.githubusercontent.com/u/20227162?v=4","repo_url":"https://github.com/prohand/gladys-swann","cover_url":"https://integration-store-storage.gladysassistant.com/covers/prohand--gladys-swann.png","type":"device","version":"1.1.0","gladys_version":">=5.1.0","stars":0,"pushed_at":"2026-12-18T10:35:56Z"}} />
+
+Fügen Sie Gladys die Kameras Ihres Swann-Rekorders (NVR oder DVR) oder eine Swann-IP-Kamera hinzu: ein Bild jeder Kamera, Bewegungserkennung und Alarme, wenn eine Kamera nicht mehr antwortet.
+
+Die Integration spricht **direkt mit Ihrem Rekorder im Heimnetz** (RTSP für die Bilder, ONVIF für die Bewegung). Sie nutzt weder die Swann-Cloud noch die App Swann Security: Nichts verlässt Ihr Zuhause.
+
+## Bevor Sie beginnen
+
+- Geben Sie dem Rekorder eine **feste IP-Adresse** (DHCP-Reservierung im Router).
+- Notieren Sie **Benutzername und Passwort** des Rekorders (dieselben wie in der Swann-App oder im Rekordermenü).
+- Für die Bewegungserkennung aktivieren Sie **ONVIF** in den Netzwerkeinstellungen des Rekorders und die Bewegungserkennung an den gewünschten Kameras. Notieren Sie den ONVIF-Port (oft 80 oder 8000).
+
+## Installation
+
+1. Öffnen Sie in Gladys **Integrationen** und dann den Store der externen Integrationen.
+2. Suchen Sie **Swann** und klicken Sie auf **Installieren**.
+3. Warten Sie, bis der Container startet: Die Integration erscheint in der Liste.
+
+## Konfiguration
+
+Öffnen Sie den Reiter **Konfiguration** der Integration:
+
+| Feld                    | Zweck                                                                                               |
+| ----------------------- | --------------------------------------------------------------------------------------------------- |
+| Adresse des Rekorders   | IP oder Hostname des Rekorders oder der Kamera, z. B. `192.168.1.50`.                               |
+| Benutzername, Passwort  | Die des Rekorders.                                                                                  |
+| Anzahl der Kameras      | `0`: Erkennung über ONVIF (1 Kamera, wenn ONVIF nicht antwortet). Sonst die hinzuzufügenden Kanäle. |
+| Bewegungserkennung      | Empfängt die ONVIF-Bewegungsereignisse des Rekorders.                                               |
+| ONVIF-Port              | In den Netzwerkeinstellungen des Rekorders angegeben.                                               |
+| RTSP-Port und -Pfad     | `554` und `/ch{channel2}/1` (Substream, leicht) passen zu den meisten Swann-Rekordern.              |
+| Snapshot-URL (optional) | HTTP-Adresse eines JPEG-Bildes, wird statt RTSP verwendet, wenn ausgefüllt.                         |
+| Bildaktualisierung      | Sekunden zwischen zwei Bildern jeder Kamera (mindestens 60).                                        |
+
+In den Pfaden ist `{channel}` die Kanalnummer (1, 2…), `{channel2}` dieselbe zweistellig (01, 02…) und `{host}` die Adresse des Rekorders. Für den Hauptstream verwenden Sie `/ch{channel2}/0`.
+
+Speichern Sie und klicken Sie auf **Verbindung testen**: Die Meldung zeigt, ob ONVIF antwortet (Modell, Anzahl der Kanäle) und ob das Bild von Kanal 1 ankommt.
+
+## Verwendung
+
+Jeder Kanal wird zu einer Kamera im Reiter **Erkennung** der Integration (`Swann CH1`, `Swann CH2`…). Fügen Sie die gewünschten hinzu und benennen Sie sie um: Ihre Kennung hängt nicht vom Namen ab.
+
+Jede Kamera hat:
+
+- ein **Bild**, aktualisiert im gewählten Intervall, bei jeder Bewegung und auf Anfrage (Live-Ansicht im Dashboard, „Zeig mir die Kamera“ im Chat);
+- einen **Bewegungssensor** (0/1), gespeist von ONVIF, mit Verlauf.
+
+## Szenen und Dashboards
+
+### Auslöser
+
+- **Bewegung erkannt**: Eine Kamera hat eine Bewegung erkannt (ein Ereignis pro Erkennung). Filter: die Kamera. Variablen: `camera_name` (Kameraname) und `channel` (Kanalnummer).
+- **Kamera online / offline**: Eine Kamera antwortet nicht mehr oder wieder. Filter: die Kamera, der neue Zustand (`online` / `offline`). Variablen: `status`, `camera_name`, `channel`.
+
+Beispiel: „Bewegung erkannt im Garten“ → Gladys-Aktion „Kamerabild senden“, um das Bild vom Moment der Bewegung zu erhalten.
+
+### Aktionen
+
+- **Schnappschuss aufnehmen**: nimmt ein aktuelles Bild einer Kamera auf und veröffentlicht es (praktisch vor „Kamerabild senden“). Ausgabe: `captured` (wahr/falsch).
+- **Alle Kameras aktualisieren**: nimmt ein Bild jeder Kamera auf. Ausgaben: `online_count` und `offline_count`.
+
+### Widget „Swann-Kameras“
+
+Das Dashboard-Widget zeigt, wie viele Kameras online sind, laufende Bewegungen, das letzte Bild (der in seinen Einstellungen gewählten Kamera, sonst der letzten mit Bewegung), den Zustand jedes Kanals und eine Schaltfläche **Bilder aktualisieren**.
+
+## Fehlerbehebung
+
+- **Kein Bild**: Prüfen Sie Adresse, RTSP-Port und Zugangsdaten; versuchen Sie den Pfad `/ch{channel2}/0`. Manche Modelle liefern `/ch{channel}/0` (ohne führende Null).
+- **Keine Bewegung**: ONVIF muss am Rekorder mit dem richtigen Port aktiviert und die Bewegungserkennung an der Kamera eingestellt sein. „Verbindung testen“ zeigt, ob ONVIF antwortet.
+- **Eine Adressänderung** des Rekorders behält dieselben Kameras, wenn ONVIF seine Seriennummer liefert; ohne ONVIF werden neue Kameras angelegt.
+
+## Hilfe
+
+Eine Frage oder ein Problem? Fragen Sie im [Forum der Gladys-Community](https://community.gladysassistant.com) oder eröffnen Sie ein Issue im [GitHub-Repository](https://github.com/prohand/gladys-swann/issues).
+
+## Konfigurationseinstellungen
+
+Diese Einstellungen fragt Swann in seinem Konfigurationsbildschirm in Gladys ab.
+
+| Einstellung | Typ | Pflichtfeld | Beschreibung |
+| --- | --- | --- | --- |
+| Ihr Swann-Rekorder | `section` | Nein | Die Integration spricht mit Ihrem Swann-NVR/DVR (oder Ihrer IP-Kamera) im Heimnetz: Bilder über RTSP, Bewegungsereignisse über ONVIF. Verwenden Sie denselben Benutzernamen und dasselbe Passwort wie in der Swann-App oder im Rekordermenü und geben Sie dem Rekorder eine feste IP-Adresse. |
+| Adresse des Rekorders | `string` | Ja | IP-Adresse oder Hostname des Rekorders oder der Kamera. |
+| Benutzername | `string` | Ja |  |
+| Passwort | `secret` | Ja |  |
+| Anzahl der Kameras | `number` | Nein | Hinzuzufügende Kanäle des Rekorders. 0 = über ONVIF erkennen (1, wenn ONVIF nicht antwortet). |
+| Bewegungserkennung (ONVIF) | `boolean` | Nein | Bewegungsereignisse des Rekorders empfangen. Aktivieren Sie ONVIF in seinen Netzwerkeinstellungen. |
+| Erweiterte Einstellungen | `section` | Nein | Die Standardwerte passen zu den meisten Swann-Rekordern. In den Pfaden ist \{channel\} die Kanalnummer (1, 2...) und \{channel2\} dieselbe zweistellig (01, 02...). |
+| ONVIF-Port | `number` | Nein | In den Netzwerkeinstellungen des Rekorders angegeben (oft 80 oder 8000). |
+| RTSP-Port | `number` | Nein |  |
+| RTSP-Pfad | `string` | Nein | /ch\{channel2\}/1 ist der Substream (leichte Bilder), /ch\{channel2\}/0 der Hauptstream. |
+| Snapshot-URL (optional) | `string` | Nein | HTTP-Adresse eines JPEG-Bildes, wird statt RTSP verwendet, wenn ausgefüllt. \{host\} ist die Adresse des Rekorders. |
+| Bildaktualisierung (s) | `number` | Nein | Sekunden zwischen zwei Bildern jeder Kamera (mindestens eine Minute). |
+
+## So installierst du Swann in Gladys
+
+1. Öffne in Gladys **Integrationen**: Swann erscheint im Katalog neben den nativen Integrationen, mit einem Community-Badge.
+2. Klicke auf **Installieren**. Gladys lädt das Docker-Image (`ghcr.io/prohand/gladys-swann:1.1.0`) herunter, startet es in einer vom Kern isolierten Sandbox und erzeugt die Oberfläche der Integration (Geräte, Erkennung und Konfiguration).
+3. Öffne den Bildschirm **Konfiguration** der Integration, fülle die Einstellungen aus und speichere.
+4. Du kannst sie auch direkt über die URL ihres Repositorys installieren: [https://github.com/prohand/gladys-swann](https://github.com/prohand/gladys-swann).
+
+Swann benötigt Gladys `>=5.1.0`. Der Katalog in Gladys wird stündlich neu erstellt und bis zu 30 Minuten zwischengespeichert, eine neue Version ist also spätestens 1 Std. 30 Min. nach ihrer Veröffentlichung verfügbar.
+
+Du nutzt Gladys noch nicht? Es ist kostenlos und Open Source: [folge der Installationsanleitung](/de/docs/), um loszulegen.
+
+## Über externe Integrationen
+
+Swann ist eine **externe Integration**: eine Community-Integration, die als Docker-Container verpackt und auf GitHub veröffentlicht wird. Gladys installiert sie mit einem Klick und führt sie in einer vom Kern isolierten Sandbox aus. Sie wird von [prohand](https://github.com/prohand) veröffentlicht und gepflegt, nicht vom Gladys-Kernteam.
+
+- [Alle Integrationen durchsuchen](/de/docs/integrations/), native und aus der Community
+- [Deine eigene externe Integration bauen und veröffentlichen](/de/docs/dev/external-integrations/)
+- [Quellcode auf GitHub](https://github.com/prohand/gladys-swann) — [Quelle dieser Dokumentation](https://github.com/prohand/gladys-swann/blob/HEAD/docs/de.md)

@@ -1,0 +1,218 @@
+---
+title: "Integración domótica Schneider EVlink, gratuita y de código abierto"
+sidebar_label: "Schneider EVlink"
+description: "Schneider EVlink Pro AC charger over local Modbus TCP: state, power, energy, stop. Free, open source, installable in one click."
+image: "https://integration-store-storage.gladysassistant.com/covers/LM1LC3N7--gladys-schneider-evlink.png"
+keywords:
+  - "schneider evlink"
+  - "domótica schneider evlink"
+  - "gladys schneider evlink"
+  - "schneider evlink gladys assistant"
+  - "integración externa"
+  - "domótica de código abierto"
+custom_edit_url: null
+---
+
+{/* GENERATED FILE: built by `yarn load-external-integrations` from the
+integration store. Do not edit by hand, edit docs/en.md in
+https://github.com/LM1LC3N7/gladys-schneider-evlink instead. */}
+
+import ExternalIntegrationHeader from "@site/src/components/ExternalIntegrationHeader";
+
+<ExternalIntegrationHeader integration={{"name":"Schneider EVlink","description":"Schneider EVlink Pro AC charger over local Modbus TCP: state, power, energy, stop.","owner":"LM1LC3N7","owner_avatar_url":"https://avatars.githubusercontent.com/u/14235706?v=4","repo_url":"https://github.com/LM1LC3N7/gladys-schneider-evlink","cover_url":"https://integration-store-storage.gladysassistant.com/covers/LM1LC3N7--gladys-schneider-evlink.png","type":"device","version":"0.1.1","gladys_version":">=5.1.0","stars":0,"pushed_at":"2026-12-20T06:51:51Z"}} />
+
+:::info
+
+La documentación de esta integración la escribe su autor y, por ahora, solo está disponible en inglés.
+
+:::
+
+> **Never tested with a real device.** This integration was built from the
+> register addresses of the manufacturer's Modbus connectivity guide for the
+> EVlink Pro AC (reference GEX1969300, revision 06 of January 2026) and tested
+> against a simulated charger only. Unofficial: **not affiliated with
+> Schneider Electric**. Your feedback on a real charger is welcome (forum or
+> GitHub issue).
+
+This integration shows a **Schneider Electric EVlink Pro AC** charger in
+Gladys, read on your local network through **Modbus TCP** (port 502, server
+id 255), without any cloud. It can stop the charge at any time and, only if you
+allow it, suspend and restart it, make the charger available or unavailable,
+and restart the charger.
+
+## Before you start
+
+1. Enable **Modbus TCP** on the charger with the **eSetup** app (installer
+   access) and note its IP address; give it a **fixed address** on your
+   router.
+2. Modbus TCP has **no password**: anyone on your network can read and
+   control the charger. Keep it on a **trusted network** (no port forwarding
+   to the internet).
+3. Gladys does not write the **Lifebit** register (the charger's watchdog of
+   its energy manager) nor the current setpoint: Gladys going silent does not
+   change how the charger charges.
+
+## Configuration
+
+| Field                     | Meaning                                                                                               |
+| ------------------------- | ----------------------------------------------------------------------------------------------------- |
+| IP address of the charger | Modbus port 502 unless you add one (`192.168.1.60:502`).                                              |
+| Charger id                | A short name of your choice (`garage`): it keys the device in Gladys. Changing it makes a new device. |
+| Allow the other commands  | Off by default: see "Commands" below.                                                                 |
+| Refresh interval          | Seconds between two reads (30 by default, 10 to 3600).                                                |
+| Language                  | Names of the device and features added from now on, status and errors.                                |
+
+Save, then add the charger from the **Discovery** tab. The charger gives no
+serial number over Modbus: the **charger id** you choose is what Gladys keeps.
+The first time, Gladys also keeps the model and commercial reference the
+charger gives; if another model or reference later answers at the same
+address, nothing of it is published and no command but the stop is sent,
+until you press **Accept this charger** twice (3 s to 5 minutes apart) or set
+another charger id.
+
+## What you get
+
+- **Charge point status** (text: `Available`, `Preparing`, `Charging`,
+  `SuspendedEV`, `SuspendedEVSE`, `Finishing`, `Reserved`, `Unavailable`,
+  `Faulted`), **connector** and **charging state** as Gladys reads charging
+  stations;
+- **vehicle plugged in**, **error** (an error bit raised or a control pilot
+  fault);
+- **charging power** (W), **current** (A) and **voltage** (V) per phase;
+- **energy meter** (kWh, the lifetime counter of the charger).
+
+A value the charger does not give (a phase not connected, a register not
+served by its firmware, a value out of range) stays unknown: it is never
+published as 0. The energy meter never goes down: a drop or a jump (a
+replaced charger, a reset) is held back and shown in the status until you
+press **Accept the held index** twice (3 s to 5 minutes apart).
+
+Gladys reads the charger every refresh interval and never sooner, except
+right after a command (5 s and 20 s later) and while a stop is being checked.
+The **Test the connection** button shows the last read when it is more recent
+than the interval.
+
+## Stopping the charge
+
+**Stop charging** sends the charger its stop command. It never depends on the
+option, on a read, on the identity, on a failed read or on a pause after
+errors; it goes before any read or command (a read in progress is cut), and
+before the configuration is read after a restart (to the charger of the last
+read). It is refused only when no charger address is known: the
+configuration was read and its address is empty or not valid, or, before the
+configuration is read, no charger was read before either.
+
+Gladys then reads the charge point state: the stop is **confirmed** when it
+shows no charge (`Available`, `Preparing`, `Finishing`, `Reserved`,
+`Unavailable`, `Faulted`). A click while the charger shows `Preparing` is
+confirmed at once: if the charger starts charging a few seconds later on its
+own, that stop does not follow it (click again). Otherwise:
+
+- **the stop never left** (charger unreachable): kept (also in `/data`, so a
+  restart sends it at once) and tried every 5 s, for 10 minutes at most, then
+  given up. When the charger answers again within those 10 minutes, the stop
+  is written to the charge it shows **then**: the charger gives no session
+  number Gladys can read on every firmware, so if your charge ended and
+  another one started while the charger was unreachable, it is that one which
+  is stopped;
+- **the stop left but the charger still shows a charge 15 s later**: written
+  again, up to 3 times, then given up and said in the status (check that the
+  charger accepts remote commands). It is written again **only for the charge
+  it was written to**: every read since the write (one every 5 s) showed a
+  charge, never more than 12 s apart. A longer gap (charger unreachable for a
+  while, Gladys or the integration restarted, a state that could not be read)
+  could hide the end of that charge and the start of a new one: the stop is
+  then let go, never written again, and the status asks you to click again if
+  needed. A charge that ends and a new one that starts between two reads
+  (within those 12 s) cannot be told apart;
+- **a state that cannot be read** (`Init`, a register refused) after the stop
+  left is never taken as "applied" and never makes Gladys write the stop
+  again;
+- the stop was sent but the state could not be read again: checked every 5 s
+  until 10 minutes after the click, then given up and said in the status;
+- a charge started after the stop was seen applied (badge, app) is not
+  stopped by that stop: it takes a new click.
+
+While a stop is being sent or is not seen applied yet, the other commands are
+refused.
+
+## Commands (off by default)
+
+With **Allow the other commands** on, the device gets these buttons; each one
+is decided on the state read right before it, in the same connection, and
+only to the charger whose model and reference are those kept:
+
+| Button              | Sent when                            | Nothing sent when       | Confirmed by                                       |
+| ------------------- | ------------------------------------ | ----------------------- | -------------------------------------------------- |
+| Suspend charging    | charging (`Charging`, `SuspendedEV`) | already `SuspendedEVSE` | `SuspendedEVSE` read back                          |
+| Restart charging    | `SuspendedEVSE`                      | already `Charging`      | `Charging` or `SuspendedEV`                        |
+| Make available      | `Unavailable`                        | not `Unavailable`       | a known state, neither `Unavailable` nor `Faulted` |
+| Make unavailable    | not `Unavailable`                    | already `Unavailable`   | `Unavailable` (at the end of a charge in progress) |
+| Restart the charger | always                               | never                   | nothing: the charger restarts                      |
+
+Any other state refuses the command with its reason. A command that the
+charger does not show within about 3 s answers "sent, without confirmation":
+the next reads show what it did. These are buttons, never switches: a scene or
+voice assistant that "turns everything off" never reaches them.
+
+## Limits
+
+- One charger per integration; one Modbus connection at a time, closed after
+  each read.
+- The session energy and durations, the last stop cause and the setpoint are
+  not read: their addresses moved in an older revision of the guide and are
+  left for a test on a real charger.
+- The word order of the 32-bit floats and the 64-bit meter is taken as "high
+  word first" (the default format the guide gives), never checked on a real
+  charger. If a charger sent the other order: a whole number of amperes,
+  volts or kilowatts reads as a tiny number, which Gladys treats as unknown
+  (never 0); some other values could read as a wrong but plausible current or
+  power (a few percent of them); the meter reads absurd and is held back by
+  the energy guard rather than published.
+- `/data` unreadable or too slow at the start: never overwritten, read again
+  every 10 s (one read at a time) until it is read; meanwhile nothing is kept
+  (identity, stops after a restart) and the commands other than the stop are
+  refused. A file that is not valid stays untouched: the status says how to
+  restore or delete it.
+
+## Privacy
+
+Nothing leaves your network. `/data/schneider-evlink-state.json` keeps the
+time of the last read, the address of the charger, its model and reference,
+a stop not seen applied yet and the energy guard; no secret, no personal data.
+
+Schneider Electric, EVlink and their logos are trademarks of Schneider
+Electric SE or its subsidiaries. This integration is unofficial and is not
+affiliated with, endorsed or sponsored by Schneider Electric.
+
+## Parámetros de configuración
+
+Estos son los parámetros que Schneider EVlink te pide en su pantalla de configuración en Gladys.
+
+| Parámetro | Tipo | Obligatorio | Descripción |
+| --- | --- | --- | --- |
+| Your EVlink Pro AC charger | `section` | No | Shows your Schneider Electric EVlink Pro AC charger in Gladys over Modbus TCP on your local network, without any cloud: charge point state, vehicle plugged in, error, power, current and voltage per phase, energy meter. Enable Modbus TCP on the charger with eSetup, give it a fixed address, enter it below, save, then add it from the Discovery tab. Stopping the charge is always possible; suspending, restarting, availability and reboot only if you allow them below. Modbus TCP has no password: keep the charger on a trusted network. Never tested with a real device. Not affiliated with Schneider Electric. |
+| IP address of the charger | `string` | Sí | An IPv4 address or a host name (Modbus port 502 unless you add one, for example 192.168.1.60:502). |
+| Charger id | `string` | No | A short name of your choice that keys the device in Gladys (1 to 32 lower-case letters, digits or -): the charger gives no serial number over Modbus. Changing it later makes a new device. |
+| Allow the other commands | `boolean` | No | Off by default. On: Gladys may suspend and restart the charge, make the charger available or unavailable and restart it. Off: these commands are refused. Stopping the charge never depends on this option. |
+| Refresh interval (s) | `number` | No | How often the charger is read, in seconds (10 to 3600). |
+| Language of the feature names | `select` | No | Used for the names of the device and features added from now on, the status and the command errors. |
+
+## Cómo instalar Schneider EVlink en Gladys
+
+1. En Gladys, abre **Integraciones**: Schneider EVlink aparece en el catálogo junto a las integraciones nativas, con una insignia de comunidad.
+2. Haz clic en **Instalar**. Gladys descarga la imagen Docker (`ghcr.io/lm1lc3n7/gladys-schneider-evlink:0.1.1`), la ejecuta en un entorno aislado del núcleo y genera la interfaz de la integración (dispositivos, descubrimiento y configuración).
+3. Abre la pantalla de **Configuración** de la integración, rellena los parámetros y guarda.
+4. También puedes instalarla directamente desde la URL de su repositorio: [https://github.com/LM1LC3N7/gladys-schneider-evlink](https://github.com/LM1LC3N7/gladys-schneider-evlink).
+
+Schneider EVlink requiere Gladys `>=5.1.0`. El catálogo de Gladys se reconstruye cada hora y se guarda en caché hasta 30 minutos, así que una nueva versión está disponible como máximo 1 h 30 después de publicarse.
+
+¿Todavía no usas Gladys? Es gratuito y de código abierto: [sigue la guía de instalación](/es/docs/) para empezar.
+
+## Sobre las integraciones externas
+
+Schneider EVlink es una **integración externa**: una integración comunitaria empaquetada como contenedor Docker y publicada en GitHub. Gladys la instala con un clic y la ejecuta en un entorno aislado del núcleo. La publica y mantiene [LM1LC3N7](https://github.com/LM1LC3N7), no el equipo principal de Gladys.
+
+- [Explorar todas las integraciones](/es/docs/integrations/), nativas y de la comunidad
+- [Crear y publicar tu propia integración externa](/es/docs/dev/external-integrations/)
+- [Código fuente en GitHub](https://github.com/LM1LC3N7/gladys-schneider-evlink) — [fuente de esta documentación](https://github.com/LM1LC3N7/gladys-schneider-evlink/blob/HEAD/docs/en.md)

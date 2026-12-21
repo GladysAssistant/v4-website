@@ -1,0 +1,216 @@
+---
+title: "Intégration domotique Sweden crisis alerts, gratuite et open source"
+sidebar_label: "Sweden crisis alerts"
+description: "Non officiel : avis VMA suédois et actualités de crise par comté (Krisinformation.se). Gratuite, open source, installable en un clic."
+image: "https://integration-store-storage.gladysassistant.com/covers/LM1LC3N7--gladys-sweden-crisis-alerts.png"
+keywords:
+  - "sweden crisis alerts"
+  - "domotique sweden crisis alerts"
+  - "gladys sweden crisis alerts"
+  - "sweden crisis alerts gladys assistant"
+  - "intégration externe"
+  - "domotique open source"
+custom_edit_url: null
+---
+
+{/* GENERATED FILE: built by `yarn load-external-integrations` from the
+integration store. Do not edit by hand, edit docs/fr.md in
+https://github.com/LM1LC3N7/gladys-sweden-crisis-alerts instead. */}
+
+import ExternalIntegrationHeader from "@site/src/components/ExternalIntegrationHeader";
+
+<ExternalIntegrationHeader integration={{"name":"Sweden crisis alerts","description":"Non officiel : avis VMA suédois et actualités de crise par comté (Krisinformation.se).","owner":"LM1LC3N7","owner_avatar_url":"https://avatars.githubusercontent.com/u/14235706?v=4","repo_url":"https://github.com/LM1LC3N7/gladys-sweden-crisis-alerts","cover_url":"https://integration-store-storage.gladysassistant.com/covers/LM1LC3N7--gladys-sweden-crisis-alerts.png","type":"device","version":"0.1.1","gladys_version":">=5.3.0","stars":0,"pushed_at":"2026-12-20T04:06:54Z"}} />
+
+Intégration non officielle, sans lien avec Krisinformation.se ni l'Agence
+suédoise de la défense civile (Myndigheten för civilt försvar, MCF), qui ne
+l'approuvent pas.
+
+**Cette intégration n'a jamais été testée avec un vrai Gladys pendant un vrai
+VMA.** Elle a été construite d'après la description OpenAPI de l'API v3 de
+Krisinformation.se et vérifiée sur l'API réelle le 2026-12-20 (aucun VMA n'était
+en cours ce jour-là : le format des VMA vient de la seule description OpenAPI).
+
+**Ce n'est pas un système de sécurité.** Un VMA peut arriver en retard ou pas du
+tout par Gladys (réseau, serveur, Gladys lui-même). Suivez les canaux officiels :
+la radio (Sveriges Radio P4), l'application et le site Krisinformation.se, le
+signal d'alerte extérieur (« Hesa Fredrik »).
+
+Source : Krisinformation.se.
+
+## Ce qu'elle fait
+
+L'intégration lit l'API ouverte de Krisinformation.se (sans compte ni clé) :
+
+- les **VMA** (Viktigt meddelande till allmänheten, messages importants au
+  public) en cours, toutes les minutes par défaut ;
+- les **actualités de crise** de Krisinformation.se, toutes les 10 minutes par
+  défaut ;
+
+pour les comtés (län) choisis (cinq au plus) et, si vous les gardez, les
+éléments qui concernent tout le pays.
+
+Elle crée un appareil par comté, nommé « Kris » suivi du nom du comté (par
+exemple « Kris Stockholms län »), avec quatre fonctions en lecture seule :
+
+| Fonction            | Valeur                                                  |
+| ------------------- | ------------------------------------------------------- |
+| VMA en cours        | nombre de VMA en cours pour le comté (ou tout le pays)  |
+| Dernier VMA         | titre du dernier VMA, ou « Aucun VMA en cours »         |
+| Actualités en cours | nombre d'actualités de crise en cours                   |
+| Dernière actualité  | titre de la dernière actualité, ou « Aucune actualité » |
+
+Les textes officiels (titres, textes) sont affichés tels que publiés, en
+suédois : jamais réécrits ni traduits (seulement coupés aux limites de Gladys,
+avec « … », le lien vers le texte complet gardé). Les VMA de test (`isTest`) sont ignorés.
+
+### Quand l'intégration ne sait pas
+
+Un comté n'est « connu » que si sa propre requête **et** celle de tout le pays
+(si elle est gardée) ont réussi. Quand une lecture échoue, les dernières
+valeurs restent ; après 3 lectures en échec d'affilée, ou quand la dernière
+lecture complète a plus de 5 minutes (VMA) ou 30 minutes (actualités) avec les
+intervalles par défaut (trois intervalles, 5 minutes au moins, sinon), le titre
+devient « Inconnu : pas de lecture récente » et le nombre n'est plus mis à jour
+(un nombre à 0 voudrait dire « aucun VMA »). Le statut de l'intégration dit
+pourquoi. Une réponse qui contient un VMA illisible (sans identifiant, sans
+aucun texte) rend la lecture du comté incomplète de la même façon : jamais
+« aucun VMA » (le statut dit alors « Lecture incomplète », la connexion reste
+active ; le comté reste inconnu même si un autre VMA de la réponse est lisible,
+et celui-ci est annoncé quand même). Un VMA dont l'identifiant porte des caractères inhabituels
+(« , », « / », espaces) reçoit un identifiant stable dérivé (`x-` et 16
+caractères hexadécimaux) ; un VMA sans titre prend son message court, son
+chapeau ou son texte.
+
+Un VMA qui n'est plus listé reste « en cours » (compté, son titre affiché)
+tant qu'il n'a pas manqué deux lectures complètes d'affilée : le nombre, le
+titre et le déclencheur « VMA terminé » changent ensemble.
+
+## Configuration
+
+1. Installez l'intégration depuis le store, puis ouvrez sa configuration.
+2. **Comtés (län) à surveiller** : jusqu'à cinq comtés.
+3. **Garder les alertes pour tout le pays** : activé par défaut. Désactivé,
+   les éléments qui ne concernent que la Suède entière sont écartés (et leur
+   requête n'est pas faite).
+4. **Langue des textes de l'intégration** : anglais, français ou suédois (noms
+   des fonctions, « Aucun VMA en cours », « Inconnu », résumé de l'action de
+   scène). Les textes officiels restent en suédois.
+5. **Intervalle de lecture des VMA** (1 à 15 minutes, 1 par défaut) et
+   **Intervalle de lecture des actualités** (5 à 60 minutes, 10 par défaut).
+6. Enregistrez, puis ajoutez les appareils des comtés depuis l'onglet
+   **Découverte** : rien n'est lu tant qu'aucun appareil n'existe.
+
+Le bouton **Tester la connexion** affiche ce qui est connu pour chaque
+comté. Il ne lit l'API que si une lecture est due : jamais plus vite que les
+intervalles.
+
+## Déclencheurs de scène
+
+- **VMA émis (Suède)** : un VMA est en cours pour le comté, ou a été mis à
+  jour. Filtre : nouveau VMA, mise à jour, ou les deux (vide). Se déclenche une
+  fois par VMA et par mise à jour de ses textes (titre, chapeau, texte, message
+  court, zones ; une nouvelle heure de mise à jour seule n'en est pas une ; au
+  plus une mise à jour par VMA toutes les 5 minutes), et seulement si le VMA a
+  moins de 2 heures (un plus ancien, vu après un redémarrage ou l'ajout d'un
+  comté, est seulement compté). Une date sans fuseau est lue à l'heure de
+  Stockholm ; un VMA sans date lisible est annoncé à sa première vue (son âge
+  ne peut pas être connu). Un VMA bien lu est annoncé même si le reste de la
+  lecture a échoué (par exemple la requête pour tout le pays). Variables : comté, identifiant, titre, chapeau, texte (coupé à 1000
+  caractères, le texte complet est au lien), message court, émetteur, zones,
+  heures de publication et de mise à jour, lien, source.
+- **VMA terminé (Suède)** : un VMA en cours pour le comté a été annulé, ou
+  n'est plus listé deux lectures d'affilée. Filtre : raison (annulé, plus
+  listé). Se déclenche une fois par fin : un VMA qui revient après sa fin puis
+  repart déclenche de nouveau. Jamais sur une lecture en échec ou incomplète, ni pour un VMA dont l'annonce
+  était retenue par un `/data` non inscriptible et qui est parti avant d'être
+  envoyée.
+  Pas encore confirmé sur un vrai VMA : la façon dont Krisinformation en
+  termine un (élément « Cancel » au même identifiant, ou autre identifiant, ce
+  qui donnerait deux événements). Variables : comté, identifiant, titre,
+  raison, heure de fin, lien, source.
+- **Actualité de crise publiée (Suède)** : une actualité concerne le comté ou
+  tout le pays. Se déclenche une fois par actualité, seulement si elle a moins
+  de 2 heures ; la première lecture d'un comté (démarrage, comté ajouté)
+  n'annonce que les 3 plus récentes. Variables : comté, identifiant, titre, chapeau, zones, « pour
+  tout le pays », heure de publication, lien, source.
+
+Un événement n'est envoyé qu'après que l'intégration a écrit dans `/data`
+qu'il a été envoyé : un redémarrage ne le renvoie pas. Quand `/data` ne peut
+pas être écrit, les événements sont retenus (le statut le dit) et envoyés à la
+lecture suivante qui les enregistre, s'ils ont encore moins de 2 heures.
+
+## Action de scène
+
+**Informations de crise suédoises** renvoie, d'après la dernière lecture (sans
+requête) : le comté, le nombre et les titres des VMA en cours, un résumé prêt à
+envoyer, le nombre et les titres des actualités (si elles sont connues), la
+source. Elle échoue si les VMA du comté sont inconnus.
+
+## Politesse et limites
+
+- Une requête à la fois, à une seconde d'écart, avec le User-Agent
+  `gladys-sweden-crisis-alerts/<version>`. Par lecture : une requête pour tout
+  le pays (si gardé) et une par comté.
+- Réponses bornées à 1 Mo et 20 secondes.
+- Une réponse 429 ou 403 (qui vise l'adresse ; un 403 s'affiche « accès
+  refusé ») met toutes les requêtes en pause ; un 5xx ne met en pause que sa
+  requête tant que les autres répondent, et toutes quand aucune ne répond : ce
+  que le serveur demande (`Retry-After`), au moins une minute, doublée jusqu'à
+  6 heures, gardée aux redémarrages. Un redémarrage attend l'intervalle après la
+  dernière tentative.
+- Les conditions d'utilisation de l'API demandent d'éviter les appels inutiles
+  et de mettre en cache : l'intégration ne lit que les appareils que vous avez
+  créés, aux intervalles ci-dessus.
+
+## Données et vie privée
+
+Aucun compte, aucune donnée personnelle. `/data/sweden-crisis-alerts.json`
+garde les identifiants déjà annoncés (14 jours) avec une empreinte de leurs
+textes, les VMA en cours par comté, les pauses et l'heure des dernières
+tentatives.
+
+## Source et marques
+
+Source : Krisinformation.se, API ouverte v3 (`https://api.krisinformation.se/v3`).
+La page des données ouvertes demande d'indiquer d'où vient l'information :
+l'intégration nomme Krisinformation.se dans son statut, les variables de scène
+et cette documentation. Les images et cartes de l'API peuvent être protégées
+par le droit d'auteur : l'intégration ne les lit ni ne les affiche jamais.
+
+Krisinformation.se est un service de l'Agence suédoise de la défense civile
+(Myndigheten för civilt försvar). Son nom et son logo lui appartiennent ; aucun
+logo n'est utilisé. Cette intégration est non officielle et non affiliée :
+elle n'est ni approuvée ni soutenue par Krisinformation.se ou l'Agence suédoise
+de la défense civile.
+
+## Paramètres de configuration
+
+Voici les paramètres demandés par Sweden crisis alerts dans son écran de configuration dans Gladys.
+
+| Paramètre | Type | Obligatoire | Description |
+| --- | --- | --- | --- |
+| Les avis VMA et actualités de crise suédois dans Gladys | `section` | Non | Intégration non officielle, sans lien avec Krisinformation.se ni l'Agence suédoise de la défense civile (MCF), qui ne l'approuvent pas. Elle lit l'API ouverte de Krisinformation.se (sans compte ni clé) : les VMA (Viktigt meddelande till allmänheten, messages importants au public) et les actualités de crise des comtés (län) choisis ci-dessous et du pays entier. Un appareil par comté avec le nombre de VMA en cours et le dernier titre, des déclencheurs de scène « VMA émis », « VMA terminé » et « actualité publiée » et une action de scène. Les textes sont les textes officiels, en suédois. Ce n'est PAS un système de sécurité : suivez les canaux officiels (radio, application Krisinformation.se, signaux d'alerte extérieurs). Source : Krisinformation.se. |
+| Comtés (län) à surveiller (5 au plus) | `multi_select` | Oui | Un appareil par comté. Les alertes nationales sont ajoutées à chacun si elles sont gardées ci-dessous. |
+| Garder les alertes pour tout le pays | `boolean` | Non |  |
+| Langue des textes de l'intégration | `select` | Non | Noms des fonctions, textes « aucun VMA » et « inconnu », résumé de scène. Les textes officiels restent en suédois. |
+| Intervalle de lecture des VMA (minutes) | `number` | Non |  |
+| Intervalle de lecture des actualités (minutes) | `number` | Non |  |
+
+## Comment installer Sweden crisis alerts dans Gladys
+
+1. Dans Gladys, ouvrez **Intégrations** : Sweden crisis alerts apparaît dans le catalogue, aux côtés des intégrations natives, avec un badge communautaire.
+2. Cliquez sur **Installer**. Gladys télécharge l'image Docker (`ghcr.io/lm1lc3n7/gladys-sweden-crisis-alerts:0.1.1`), la démarre dans un bac à sable isolé du cœur, et génère l'interface de l'intégration (appareils, découverte et configuration).
+3. Ouvrez l'écran **Configuration** de l'intégration, remplissez les paramètres, puis enregistrez.
+4. Vous pouvez aussi l'installer directement depuis l'URL de son dépôt : [https://github.com/LM1LC3N7/gladys-sweden-crisis-alerts](https://github.com/LM1LC3N7/gladys-sweden-crisis-alerts).
+
+Sweden crisis alerts nécessite Gladys `>=5.3.0`. Le catalogue dans Gladys est reconstruit toutes les heures puis mis en cache jusqu'à 30 minutes : une nouvelle version est donc disponible au plus tard 1 h 30 après sa sortie.
+
+Vous n'utilisez pas encore Gladys ? C'est gratuit et open source : [suivez le guide d'installation](/fr/docs/) pour démarrer.
+
+## À propos des intégrations externes
+
+Sweden crisis alerts est une **intégration externe** : une intégration communautaire empaquetée dans un conteneur Docker et publiée sur GitHub, que Gladys installe en un clic et exécute dans un bac à sable isolé de son cœur. Elle est publiée et maintenue par [LM1LC3N7](https://github.com/LM1LC3N7), et non par l'équipe cœur de Gladys.
+
+- [Parcourir toutes les intégrations](/fr/docs/integrations/), natives et communautaires
+- [Créer et publier votre propre intégration externe](/fr/docs/dev/external-integrations/)
+- [Code source sur GitHub](https://github.com/LM1LC3N7/gladys-sweden-crisis-alerts) — [source de cette documentation](https://github.com/LM1LC3N7/gladys-sweden-crisis-alerts/blob/HEAD/docs/fr.md)
