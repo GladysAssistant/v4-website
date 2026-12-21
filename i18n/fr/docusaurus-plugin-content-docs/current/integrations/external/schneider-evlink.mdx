@@ -1,0 +1,219 @@
+---
+title: "Intégration domotique Schneider EVlink, gratuite et open source"
+sidebar_label: "Schneider EVlink"
+description: "Borne Schneider EVlink Pro AC en Modbus TCP local : état, puissance, énergie, arrêt. Gratuite, open source, installable en un clic."
+image: "https://integration-store-storage.gladysassistant.com/covers/LM1LC3N7--gladys-schneider-evlink.png"
+keywords:
+  - "schneider evlink"
+  - "domotique schneider evlink"
+  - "gladys schneider evlink"
+  - "schneider evlink gladys assistant"
+  - "intégration externe"
+  - "domotique open source"
+custom_edit_url: null
+---
+
+{/* GENERATED FILE: built by `yarn load-external-integrations` from the
+integration store. Do not edit by hand, edit docs/fr.md in
+https://github.com/LM1LC3N7/gladys-schneider-evlink instead. */}
+
+import ExternalIntegrationHeader from "@site/src/components/ExternalIntegrationHeader";
+
+<ExternalIntegrationHeader integration={{"name":"Schneider EVlink","description":"Borne Schneider EVlink Pro AC en Modbus TCP local : état, puissance, énergie, arrêt.","owner":"LM1LC3N7","owner_avatar_url":"https://avatars.githubusercontent.com/u/14235706?v=4","repo_url":"https://github.com/LM1LC3N7/gladys-schneider-evlink","cover_url":"https://integration-store-storage.gladysassistant.com/covers/LM1LC3N7--gladys-schneider-evlink.png","type":"device","version":"0.1.1","gladys_version":">=5.1.0","stars":0,"pushed_at":"2026-12-20T06:51:51Z"}} />
+
+> **Jamais testé avec un vrai appareil.** Cette intégration a été écrite
+> d’après les adresses de registres du guide de connectivité Modbus du
+> fabricant pour l’EVlink Pro AC (référence GEX1969300, révision 06 de janvier 2026) et testée seulement contre une borne simulée. Non officielle : **sans
+> lien avec Schneider Electric**. Vos retours sur une vraie borne sont les
+> bienvenus (forum ou ticket GitHub).
+
+Cette intégration affiche une borne **Schneider Electric EVlink Pro AC** dans
+Gladys, lue sur votre réseau local en **Modbus TCP** (port 502, identifiant
+de serveur 255), sans cloud. Elle peut arrêter la charge à tout moment et,
+seulement si vous l’autorisez, la suspendre et la reprendre, rendre la borne
+disponible ou indisponible, et redémarrer la borne.
+
+## Avant de commencer
+
+1. Activez **Modbus TCP** sur la borne avec l’application **eSetup** (accès
+   installateur) et notez son adresse IP ; donnez-lui une **adresse fixe** sur
+   votre box.
+2. Modbus TCP n’a **pas de mot de passe** : n’importe qui sur votre réseau peut
+   lire et piloter la borne. Gardez-la sur un **réseau de confiance** (aucune
+   redirection de port vers internet).
+3. Gladys n’écrit ni le registre **Lifebit** (la surveillance de son
+   gestionnaire d’énergie par la borne) ni la consigne de courant : un silence
+   de Gladys ne change pas la façon dont la borne charge.
+
+## Configuration
+
+| Champ                          | Rôle                                                                                                              |
+| ------------------------------ | ----------------------------------------------------------------------------------------------------------------- |
+| Adresse IP de la borne         | Port Modbus 502 sauf si vous en ajoutez un (`192.168.1.60:502`).                                                  |
+| Identifiant de la borne        | Un nom court de votre choix (`garage`) : il identifie l’appareil dans Gladys. Le changer crée un nouvel appareil. |
+| Autoriser les autres commandes | Désactivé par défaut : voir « Commandes » plus bas.                                                               |
+| Intervalle de rafraîchissement | Secondes entre deux lectures (30 par défaut, de 10 à 3600).                                                       |
+| Langue                         | Noms de l’appareil et des fonctionnalités ajoutés désormais, statut et erreurs.                                   |
+
+Enregistrez, puis ajoutez la borne depuis l’onglet **Découverte**. La borne ne
+donne pas de numéro de série en Modbus : c’est l’**identifiant de la borne**
+que vous choisissez que Gladys retient. La première fois, Gladys retient aussi
+le modèle et la référence commerciale que donne la borne ; si un autre modèle
+ou une autre référence répond plus tard à la même adresse, rien n’en est
+publié et aucune commande n’est envoyée sauf l’arrêt, jusqu’à deux appuis sur
+**Accepter cette borne** (de 3 s à 5 minutes d’écart) ou un autre identifiant.
+
+## Ce que vous obtenez
+
+- **État de la borne** (texte : `Available`, `Preparing`, `Charging`,
+  `SuspendedEV`, `SuspendedEVSE`, `Finishing`, `Reserved`, `Unavailable`,
+  `Faulted`), **connecteur** et **état de la charge** tels que Gladys lit les
+  bornes de recharge ;
+- **véhicule branché**, **erreur** (un bit d’erreur levé ou un défaut du fil
+  pilote) ;
+- **puissance de charge** (W), **courant** (A) et **tension** (V) par phase ;
+- **compteur d’énergie** (kWh, le compteur à vie de la borne).
+
+Une valeur que la borne ne donne pas (phase non raccordée, registre que son
+micrologiciel ne sert pas, valeur hors plage) reste inconnue : elle n’est
+jamais publiée à 0. Le compteur d’énergie ne baisse jamais : une baisse ou un
+saut (borne remplacée, remise à zéro) est retenu et affiché dans le statut
+jusqu’à deux appuis sur **Accepter l’index retenu** (de 3 s à 5 minutes
+d’écart).
+
+Gladys lit la borne à chaque intervalle de rafraîchissement et jamais plus
+tôt, sauf juste après une commande (5 s et 20 s après) et pendant la
+vérification d’un arrêt. Le bouton **Tester la connexion** affiche la
+dernière lecture quand elle date de moins d’un intervalle.
+
+## Arrêter la charge
+
+**Arrêter la charge** envoie à la borne sa commande d’arrêt. Il ne dépend ni de
+l’option, ni d’une lecture, ni de l’identité, ni d’une lecture en échec, ni
+d’une pause après des erreurs ; il passe avant toute lecture ou commande (une
+lecture en cours est coupée), et avant la lecture de la configuration après un
+redémarrage (vers la borne de la dernière lecture). Il n’est refusé que si
+aucune adresse de borne n’est connue : la configuration a été lue et son
+adresse est vide ou invalide, ou, avant la lecture de la configuration, aucune
+borne n’a été lue avant non plus.
+
+Gladys lit ensuite l’état de la borne : l’arrêt est **confirmé** quand il ne
+montre aucune charge (`Available`, `Preparing`, `Finishing`, `Reserved`,
+`Unavailable`, `Faulted`). Un clic pendant que la borne montre `Preparing` est
+confirmé tout de suite : si la borne lance d’elle-même la charge quelques
+secondes après, cet arrêt ne la suit pas (cliquez à nouveau). Sinon :
+
+- **l’arrêt n’est jamais parti** (borne injoignable) : gardé (aussi dans
+  `/data`, un redémarrage l’envoie aussitôt) et réessayé toutes les 5 s,
+  pendant 10 minutes au plus, puis abandonné. Si la borne répond de nouveau
+  dans ces 10 minutes, l’arrêt est écrit sur la charge qu’elle montre
+  **alors** : la borne ne donne aucun numéro de session lisible par Gladys sur
+  tous les micrologiciels, donc si votre charge s’est terminée et qu’une autre
+  a commencé pendant que la borne était injoignable, c’est celle-là qui est
+  arrêtée ;
+- **l’arrêt est parti mais la borne montre encore une charge 15 s après** : il
+  est réécrit, jusqu’à 3 fois, puis abandonné, et le statut le dit (vérifiez
+  que la borne accepte les commandes à distance). Il n’est réécrit **que pour
+  la charge sur laquelle il a été écrit** : chaque lecture depuis l’écriture
+  (une toutes les 5 s) a montré une charge, jamais à plus de 12 s d’écart. Un
+  écart plus long (borne injoignable un moment, Gladys ou l’intégration
+  redémarrée, état illisible) pourrait cacher la fin de cette charge et le
+  début d’une nouvelle : l’arrêt est alors lâché, jamais réécrit, et le statut
+  vous invite à cliquer de nouveau si besoin. Une charge qui se termine et une
+  nouvelle qui commence entre deux lectures (dans ces 12 s) ne se distinguent
+  pas ;
+- **un état illisible** (`Init`, un registre refusé) après le départ de
+  l’arrêt n’est jamais pris pour « appliqué » et ne fait jamais réécrire
+  l’arrêt ;
+- l’arrêt est parti mais l’état n’a pas pu être relu : vérifié toutes les 5 s
+  jusqu’à 10 minutes après le clic, puis abandonné, et le statut le dit ;
+- une charge lancée après que l’arrêt a été vu appliqué (badge, application)
+  n’est pas arrêtée par cet arrêt : il faut un nouveau clic.
+
+Tant qu’un arrêt part ou n’est pas encore vu appliqué, les autres commandes
+sont refusées.
+
+## Commandes (désactivées par défaut)
+
+Avec **Autoriser les autres commandes**, l’appareil reçoit ces boutons ;
+chacun est décidé sur l’état lu juste avant, dans la même connexion, et
+seulement vers la borne dont le modèle et la référence sont ceux retenus :
+
+| Bouton              | Envoyé quand                          | Rien d’envoyé quand  | Confirmé par                                   |
+| ------------------- | ------------------------------------- | -------------------- | ---------------------------------------------- |
+| Suspendre la charge | en charge (`Charging`, `SuspendedEV`) | déjà `SuspendedEVSE` | `SuspendedEVSE` relu                           |
+| Reprendre la charge | `SuspendedEVSE`                       | déjà `Charging`      | `Charging` ou `SuspendedEV`                    |
+| Rendre disponible   | `Unavailable`                         | pas `Unavailable`    | un état connu, ni `Unavailable` ni `Faulted`   |
+| Rendre indisponible | pas `Unavailable`                     | déjà `Unavailable`   | `Unavailable` (à la fin d’une charge en cours) |
+| Redémarrer la borne | toujours                              | jamais               | rien : la borne redémarre                      |
+
+Tout autre état refuse la commande avec sa raison. Une commande que la borne
+ne montre pas dans les 3 s environ répond « envoyée, sans confirmation » : les
+lectures suivantes montrent son effet. Ce sont des boutons, jamais des
+interrupteurs : une scène ou un assistant vocal qui « éteint tout » ne les
+atteint jamais.
+
+## Limites
+
+- Une borne par intégration ; une seule connexion Modbus à la fois, fermée
+  après chaque lecture.
+- L’énergie et les durées de la session, la cause du dernier arrêt et la
+  consigne ne sont pas lues : leurs adresses ont bougé dans une ancienne
+  révision du guide, elles attendent un essai sur une vraie borne.
+- L’ordre des mots des flottants 32 bits et du compteur 64 bits est pris « mot
+  de poids fort d’abord » (le format par défaut que donne le guide), jamais
+  vérifié sur une vraie borne. Si une borne envoyait l’autre ordre : un nombre
+  entier d’ampères, de volts ou de kilowatts se lit comme un nombre minuscule,
+  que Gladys traite comme inconnu (jamais 0) ; d’autres valeurs pourraient se
+  lire comme un courant ou une puissance faux mais plausibles (quelques pour
+  cent) ; le compteur se lit absurde et la garde d’énergie le retient plutôt
+  que de le publier.
+- `/data` illisible ou trop lent au démarrage : jamais écrasé, relu toutes les
+  10 s (une lecture à la fois) jusqu’à ce qu’il soit lu ; en attendant rien
+  n’est retenu (identité, arrêts après un redémarrage) et les commandes autres
+  que l’arrêt sont refusées. Un fichier invalide reste intact : le statut dit
+  comment le restaurer ou le supprimer.
+
+## Données
+
+Rien ne quitte votre réseau. `/data/schneider-evlink-state.json` garde l’heure
+de la dernière lecture, l’adresse de la borne, son modèle et sa référence, un
+arrêt pas encore vu appliqué et la garde d’énergie ; aucun secret, aucune
+donnée personnelle.
+
+Schneider Electric, EVlink et leurs logos sont des marques de Schneider
+Electric SE ou de ses filiales. Cette intégration est non officielle, sans
+lien avec Schneider Electric, ni approuvée ni soutenue par Schneider
+Electric.
+
+## Paramètres de configuration
+
+Voici les paramètres demandés par Schneider EVlink dans son écran de configuration dans Gladys.
+
+| Paramètre | Type | Obligatoire | Description |
+| --- | --- | --- | --- |
+| Votre borne EVlink Pro AC | `section` | Non | Affiche votre borne Schneider Electric EVlink Pro AC dans Gladys en Modbus TCP sur votre réseau local, sans cloud : état de la borne, véhicule branché, erreur, puissance, courant et tension par phase, compteur d’énergie. Activez Modbus TCP sur la borne avec eSetup, donnez-lui une adresse fixe, saisissez-la ci-dessous, enregistrez, puis ajoutez-la depuis l’onglet Découverte. Arrêter la charge est toujours possible ; suspendre, reprendre, la disponibilité et le redémarrage seulement si vous les autorisez ci-dessous. Modbus TCP n’a pas de mot de passe : gardez la borne sur un réseau de confiance. Jamais testé avec un vrai appareil. Sans lien avec Schneider Electric. |
+| Adresse IP de la borne | `string` | Oui | Une adresse IPv4 ou un nom d’hôte (port Modbus 502 sauf si vous en ajoutez un, par exemple 192.168.1.60:502). |
+| Identifiant de la borne | `string` | Non | Un nom court de votre choix qui identifie l’appareil dans Gladys (1 à 32 lettres minuscules, chiffres ou -) : la borne ne donne pas de numéro de série en Modbus. Le changer plus tard crée un nouvel appareil. |
+| Autoriser les autres commandes | `boolean` | Non | Désactivé par défaut. Activé : Gladys peut suspendre et reprendre la charge, rendre la borne disponible ou indisponible et la redémarrer. Désactivé : ces commandes sont refusées. Arrêter la charge ne dépend jamais de cette option. |
+| Intervalle de rafraîchissement (s) | `number` | Non | Fréquence de lecture de la borne, en secondes (10 à 3600). |
+| Langue des noms des fonctionnalités | `select` | Non | Sert aux noms de l’appareil et des fonctionnalités ajoutés désormais, au statut et aux erreurs des commandes. |
+
+## Comment installer Schneider EVlink dans Gladys
+
+1. Dans Gladys, ouvrez **Intégrations** : Schneider EVlink apparaît dans le catalogue, aux côtés des intégrations natives, avec un badge communautaire.
+2. Cliquez sur **Installer**. Gladys télécharge l'image Docker (`ghcr.io/lm1lc3n7/gladys-schneider-evlink:0.1.1`), la démarre dans un bac à sable isolé du cœur, et génère l'interface de l'intégration (appareils, découverte et configuration).
+3. Ouvrez l'écran **Configuration** de l'intégration, remplissez les paramètres, puis enregistrez.
+4. Vous pouvez aussi l'installer directement depuis l'URL de son dépôt : [https://github.com/LM1LC3N7/gladys-schneider-evlink](https://github.com/LM1LC3N7/gladys-schneider-evlink).
+
+Schneider EVlink nécessite Gladys `>=5.1.0`. Le catalogue dans Gladys est reconstruit toutes les heures puis mis en cache jusqu'à 30 minutes : une nouvelle version est donc disponible au plus tard 1 h 30 après sa sortie.
+
+Vous n'utilisez pas encore Gladys ? C'est gratuit et open source : [suivez le guide d'installation](/fr/docs/) pour démarrer.
+
+## À propos des intégrations externes
+
+Schneider EVlink est une **intégration externe** : une intégration communautaire empaquetée dans un conteneur Docker et publiée sur GitHub, que Gladys installe en un clic et exécute dans un bac à sable isolé de son cœur. Elle est publiée et maintenue par [LM1LC3N7](https://github.com/LM1LC3N7), et non par l'équipe cœur de Gladys.
+
+- [Parcourir toutes les intégrations](/fr/docs/integrations/), natives et communautaires
+- [Créer et publier votre propre intégration externe](/fr/docs/dev/external-integrations/)
+- [Code source sur GitHub](https://github.com/LM1LC3N7/gladys-schneider-evlink) — [source de cette documentation](https://github.com/LM1LC3N7/gladys-schneider-evlink/blob/HEAD/docs/fr.md)

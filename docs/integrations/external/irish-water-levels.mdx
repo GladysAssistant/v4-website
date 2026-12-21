@@ -1,0 +1,153 @@
+---
+title: "Irish Water Levels smart home integration, free and open source"
+sidebar_label: "Irish Water Levels"
+description: "Unofficial connector: water level and sensor temperature of Irish stations (waterlevel.ie). Free, open source, installable in one click."
+image: "https://integration-store-storage.gladysassistant.com/covers/LM1LC3N7--gladys-irish-water-levels.png"
+keywords:
+  - "irish water levels"
+  - "irish water levels smart home"
+  - "gladys irish water levels"
+  - "irish water levels gladys assistant"
+  - "external integration"
+  - "open source home automation"
+custom_edit_url: null
+---
+
+{/* GENERATED FILE: built by `yarn load-external-integrations` from the
+integration store. Do not edit by hand, edit docs/en.md in
+https://github.com/LM1LC3N7/gladys-irish-water-levels instead. */}
+
+import ExternalIntegrationHeader from "@site/src/components/ExternalIntegrationHeader";
+
+<ExternalIntegrationHeader integration={{"name":"Irish Water Levels","description":"Unofficial connector: water level and sensor temperature of Irish stations (waterlevel.ie).","owner":"LM1LC3N7","owner_avatar_url":"https://avatars.githubusercontent.com/u/14235706?v=4","repo_url":"https://github.com/LM1LC3N7/gladys-irish-water-levels","cover_url":"https://integration-store-storage.gladysassistant.com/covers/LM1LC3N7--gladys-irish-water-levels.png","type":"device","version":"0.1.1","gladys_version":">=5.3.0","stars":0,"pushed_at":"2026-12-20T02:57:49Z"}} />
+
+**Not a flood warning system**: follow the official warnings (Met Éireann, your
+local authority, floodinfo.ie). Unofficial integration, not affiliated with nor
+endorsed by the Office of Public Works (OPW). It has **never been tested** by a
+real Gladys installation yet.
+
+For each station you choose, it brings into Gladys the water level, the level
+above Ordnance Datum and the temperature at the sensor, as published on
+[waterlevel.ie](https://waterlevel.ie/) (open data of the OPW, hydrometric
+stations of Ireland). Public open data: no account, no key.
+
+## Attribution and disclaimer
+
+Contains Irish Public Sector Information licensed under a Creative Commons Attribution 4.0 International (CC BY 4.0) licence (source http://waterlevel.ie - provided by the Office of Public Works.)
+
+The data is provisional and unchecked: read the
+[disclaimer of waterlevel.ie](https://waterlevel.ie/disclaimer/) before using
+it; whoever passes the data on must make sure the receiver knows its notes,
+warnings and conditions of use. The name and logo of the OPW are marks of
+their holder; this unofficial integration is neither affiliated with nor
+endorsed by the OPW, and uses no logo of the OPW nor of the State.
+
+## Configuration
+
+1. **Stations**: the station numbers (5 digits, as on waterlevel.ie, e.g.
+   `25017, 07012`) or their names, separated by commas, 20 at most (numbers
+   alone may also be separated by spaces). A name must match one station
+   only. The **Search stations** button gives the numbers, from the last
+   downloaded file; with no station chosen yet and no file read, it asks for
+   one download, at the same pace (never sooner than 15 minutes after the
+   last one), and says when it is due.
+2. **Read interval**: 15 minutes by default and at least. waterlevel.ie asks
+   automated users not to download its file more often than every 15
+   minutes, and adds new data about every 15 minutes.
+
+Only the stations numbered **00001 to 41000** may be republished; the others
+need the express permission of the OPW, so the integration never reads them
+(the status lists the numbers it refused).
+
+Save: the stations appear in the **Discovery** tab once the file was read; a
+station added after a download appears at once, from that file (no extra
+download).
+
+## What you get, per station
+
+| Feature                  | Unit | Source (sensor of waterlevel.ie)                                                   |
+| ------------------------ | ---- | ---------------------------------------------------------------------------------- |
+| Water level (m)          | m    | `0001`, the level at the gauge                                                     |
+| Water level (m OD)       | m    | `OD`, the level above Ordnance Datum (Poolbeg or Malin: see the station)           |
+| Sensor temperature       | °C   | `0002`, the temperature at the sensor: **not the water temperature**               |
+| Measured at (Irish time) | text | the time of the current water level (else of the newest current value), GMT or IST |
+
+- A station without a sensor has no feature for it. A temperature of exactly
+  0.000 is how a station without a temperature probe shows in the file: it is
+  unknown, never 0 °C. A real reading of 0.0 °C (a sensor in a lasting frost)
+  is hidden too: this uncalibrated temperature has a resolution of 0.1 °C,
+  and showing a false 0 °C (which could start a "frost" scene) is worse.
+- A value older than 2 hours is never published (the status says how many
+  stations have none; when no chosen station has a current value, the
+  integration is not shown as connected). An unknown value stays unknown: never 0.
+- A new measurement of the hour is published as a live value (a scene can
+  react to it). Any other publication (a device just created, a reconnection
+  to Gladys, a measurement that arrived late) carries its measurement date and
+  starts no scene; a measurement Gladys confirmed is not published again as
+  new, even after a restart, as long as `/data` can be written.
+
+## The download
+
+One file holds every station: `https://waterlevel.ie/geojson/latest/`, about
+750 KB, read once per interval, whatever the number of stations. The
+integration never reads it sooner: not at a restart (the instant is written
+to `/data` before the download), a reconnection, a new configuration, nor a
+click on a button. After a failure (429, 5xx, a refusal, a network error, an
+unreadable file), the next try waits 15 minutes, then 30, 60... up to 6
+hours, and never less than the `Retry-After` of the server (itself capped to
+6 hours). The last values
+stay while they are current.
+
+If `/data` cannot be read, the integration waits one interval before its
+first download (it may be a restart loop), writes nothing over the file, and
+publishes the values with their measurement date until it can read it again
+(tried every 10 seconds).
+
+**Courtesy request of the OPW**: "As a courtesy, we request that you inform
+OPW at this email address of your intention to access the data in this way,
+and of the ip address and url of your server(s): waterlevel@opw.ie". Each
+Gladys downloads the file itself: you may write to them if you wish. The
+integration sends nothing on your behalf.
+
+## Actions
+
+- **Test the stations**: the status and the last values of each station.
+  Downloads the file only if the interval has passed.
+- **Search stations**: the stations whose name or number contain your words.
+  With no station list yet, one download (paced as above).
+
+## Status
+
+The status of the integration says how many stations have a current value,
+when the last download was, why the last one failed and when the next try
+is, and which entries were refused or not found; once stations are chosen,
+it ends with the attribution.
+
+## Configuration settings
+
+These are the settings Irish Water Levels asks for in its configuration screen in Gladys.
+
+| Setting | Type | Required | Description |
+| --- | --- | --- | --- |
+| Irish rivers and lakes in Gladys | `section` | No | Not a flood warning system: follow the official warnings. Unofficial connector, not affiliated with nor endorsed by the Office of Public Works. For each station you choose, it brings into Gladys the water level, the level above Ordnance Datum, the temperature at the sensor (not the water temperature) and the time of the measurement. The file is read every 15 minutes at most, as waterlevel.ie asks; only the stations 00001 to 41000 may be republished. Contains Irish Public Sector Information licensed under a Creative Commons Attribution 4.0 International (CC BY 4.0) licence (source http{"://"}waterlevel.ie - provided by the Office of Public Works.) Provisional, unchecked data: see the disclaimer of waterlevel.ie. Never tested by a Gladys installation yet. |
+| Stations | `string` | No | Station numbers (5 digits, as on waterlevel.ie), or names, separated by commas (20 at most). A name must match one station only; the "Search stations" button gives the numbers. |
+| Read interval (minutes) | `number` | No | All the stations come in one file. 15 minutes at least: waterlevel.ie asks not to read it more often, and adds new data about every 15 minutes. |
+
+## How to install Irish Water Levels in Gladys
+
+1. In Gladys, open **Integrations**: Irish Water Levels appears in the catalog, next to the native integrations, with a community badge.
+2. Click **Install**. Gladys pulls the Docker image (`ghcr.io/lm1lc3n7/gladys-irish-water-levels:0.1.1`), starts it in a sandbox isolated from the core, and generates the integration's interface (devices, discovery and configuration).
+3. Open the **Configuration** screen of the integration, fill in the settings, and save.
+4. You can also install it directly from its repository URL: [https://github.com/LM1LC3N7/gladys-irish-water-levels](https://github.com/LM1LC3N7/gladys-irish-water-levels).
+
+Irish Water Levels requires Gladys `>=5.3.0`. The catalog inside Gladys is rebuilt every hour and cached for up to 30 minutes, so a new version becomes available at most 1h30 after its release.
+
+Not running Gladys yet? It is free and open source: [follow the installation guide](/docs/) to get started.
+
+## About external integrations
+
+Irish Water Levels is an **external integration**: a community integration packaged as a Docker container and published on GitHub, that Gladys installs in one click and runs in a sandbox isolated from its core. It is published and maintained by [LM1LC3N7](https://github.com/LM1LC3N7), not by the Gladys core team.
+
+- [Browse all integrations](/docs/integrations/), native and community
+- [Build and publish your own external integration](/docs/dev/external-integrations/)
+- [Source code on GitHub](https://github.com/LM1LC3N7/gladys-irish-water-levels) — [source of this documentation](https://github.com/LM1LC3N7/gladys-irish-water-levels/blob/HEAD/docs/en.md)

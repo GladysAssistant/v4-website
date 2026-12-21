@@ -1,0 +1,193 @@
+---
+title: "Dutch Water Levels smart home integration, free and open source"
+sidebar_label: "Dutch Water Levels"
+description: "Unofficial connector: measured and forecast water levels in the Netherlands. Free, open source, installable in one click."
+image: "https://integration-store-storage.gladysassistant.com/covers/LM1LC3N7--gladys-dutch-water-levels.png"
+keywords:
+  - "dutch water levels"
+  - "dutch water levels smart home"
+  - "gladys dutch water levels"
+  - "dutch water levels gladys assistant"
+  - "external integration"
+  - "open source home automation"
+custom_edit_url: null
+---
+
+{/* GENERATED FILE: built by `yarn load-external-integrations` from the
+integration store. Do not edit by hand, edit docs/en.md in
+https://github.com/LM1LC3N7/gladys-dutch-water-levels instead. */}
+
+import ExternalIntegrationHeader from "@site/src/components/ExternalIntegrationHeader";
+
+<ExternalIntegrationHeader integration={{"name":"Dutch Water Levels","description":"Unofficial connector: measured and forecast water levels in the Netherlands.","owner":"LM1LC3N7","owner_avatar_url":"https://avatars.githubusercontent.com/u/14235706?v=4","repo_url":"https://github.com/LM1LC3N7/gladys-dutch-water-levels","cover_url":"https://integration-store-storage.gladysassistant.com/covers/LM1LC3N7--gladys-dutch-water-levels.png","type":"device","version":"0.1.1","gladys_version":">=5.3.0","stars":0,"pushed_at":"2026-12-20T03:41:34Z"}} />
+
+> **Never tested against the real service by a Gladys installation yet.** The
+> calls were checked by hand against the WaterWebservices 2.0 on 2026-12-20;
+> the integration itself has only run against a fake service in its tests.
+> Feedback is welcome on the Gladys forum.
+
+**Not a warning system.** Follow the official water and flood messages of the
+Dutch authorities. This is an unofficial integration, not affiliated with, nor
+endorsed by, Rijkswaterstaat or the Dutch State.
+
+Source of the data: **Rijkswaterstaat, WaterWebservices** (CC0, the
+Creative Commons zero declaration that Rijkswaterstaat applies to the content
+of the WaterWebservices; the dataset "Waterinfo Rijkswateren" is listed on
+data.overheid.nl under the Public Domain Mark 1.0). "Rijkswaterstaat" and
+"Waterinfo" are or may be protected names or marks, used here only to credit
+the source.
+
+## What it does
+
+For each location you choose (a tide gauge on the coast, a river gauge, a
+lock...), the integration brings into Gladys:
+
+| Feature                                                 | Unit | What it is                                                                                                                       |
+| ------------------------------------------------------- | ---- | -------------------------------------------------------------------------------------------------------------------------------- |
+| Water level (cm NAP)                                    | cm   | The last measured level against NAP (Normaal Amsterdams Peil, the Dutch datum)                                                   |
+| Water level (cm MSL) / (cm, local reference) / (cm TAW) | cm   | The same, at the few locations that measure against another reference plane; each plane is its own feature, never mixed with NAP |
+| Measured at (Dutch time)                                | text | The date of the most recent level shown, e.g. `2026-12-20 13:40 CET`                                                             |
+| Forecast in 1 hour (cm NAP)                             | cm   | The forecast level one hour from now (the forecast point nearest to it, 10 minutes away at most)                                 |
+| Highest forecast, 48 h (cm NAP)                         | cm   | The highest level forecast up to 48 hours ahead, as far as the forecast reaches (see below)                                      |
+| Highest forecast at (Dutch time)                        | text | When that highest level is expected                                                                                              |
+
+The forecast features exist only where Rijkswaterstaat forecasts the water
+level (about 180 locations, mostly the coast and the large rivers). A device
+is named `Water level – <name of the location>`.
+
+## Configuration
+
+1. Install the integration from the Gladys store, open its configuration.
+2. **Locations**: the codes of the locations, separated by commas, e.g.
+   `hoekvanholland, vlissingen, nijmegen.waal` (20 at most). A code is lower
+   case, words joined by dots. You may also type a name, e.g. `Hoek van
+Holland`: it must match one location only. The **Search locations** button
+   gives the codes: type a place or a river (`Nijmegen`, `Waal`, `Maas`).
+3. **Read interval**: 10 minutes (the default) to 60 minutes. The levels are
+   measured every 10 minutes: reading faster would bring nothing new.
+4. **Read the forecasts**: on by default. Off, no forecast call is made and no
+   forecast feature is published.
+5. Save, then open the **Discovery** tab and add the devices you want.
+
+The **Test the locations** button shows the last values of every location,
+with the date of each measurement and the time of the next read. It reads the
+service only when a read is due anyway: clicking it does not make the
+integration read more often.
+
+## When it reads
+
+- The measured levels of all the locations: **one call per interval**
+  (10 minutes or more). The call is made at the start, then once per interval.
+- The forecast of each location: **one call per location every 6 hours**
+  (Rijkswaterstaat computes its forecasts every 6 hours), one second apart.
+  A location without forecast is asked again a day later. A failed forecast is
+  tried again an hour later.
+- The list of locations (for the names and the search): about 1.6 MB, read
+  only when a name is configured or when you use the search, once a week at
+  most (an hour after a failure).
+- The instant of each attempt is written to `/data` **before** the call: a
+  restart, a reconnection to Gladys or a configuration saved again does not
+  make it read sooner. A location added to the configuration is read a minute
+  after the last read, not before.
+- After a **429** (too many requests) or a **5xx** (service unavailable),
+  every call pauses (a 5xx on the forecast of one location pauses only that
+  forecast, retried an hour later; the other locations go on): for the time the service asks (`Retry-After`, between 1
+  minute and 6 hours), or 10 minutes, then 20, 40... up to 6 hours. The pause
+  is kept in `/data` across restarts. The status shows its end.
+
+## What is published, and what is not
+
+- A measured level older than **2 hours** is not published as current (the
+  measurements usually arrive 20 to 70 minutes after their time): the
+  feature keeps its last value in Gladys, with its date, and the status counts
+  the locations "with a current water level".
+- A forecast read more than **12 hours** ago is not published any more.
+- A value the service marks as missing (`999999999`, quality code `99`), a
+  text, or a value out of the plausible range (−10 m to +100 m) is unknown:
+  it is never published as 0.
+- Only the quality codes that Waterinfo shows are published: `00` (normal),
+  `10`, `20`, `25` (interpolated in space, in time, or both), `30` and `40`,
+  as the WaterWebservices page of Rijkswaterstaat lists them. Any other code
+  (`50` not plausible, `90` deviating, …) or no code: the value is left out,
+  and the log counts the values left out.
+- The service sends, for each location, every series it ever had (older
+  gauges included): the most recent measurement of each reference plane wins.
+- The age of the data is measured on the clock of the service (its `Date`
+  header): a container whose clock is wrong does not show old data as new.
+
+## The status
+
+The connection status of the integration shows: the number of locations and
+how many have a current level, the interval, the pause or the last failure,
+unknown codes, names not found, locations without a measured level, forecasts
+not read, and the source. It is "connected" only when at least one location
+has a current level (2 hours at most). When none has, it is not connected, even
+if the reads work (a frozen feed, no measurement returned), and the status
+says why: the date of the latest measurement kept and its location, or that the
+service returned no measurement.
+
+## Limits
+
+- 20 locations at most; one call reads all of them.
+- An unknown code makes the service refuse the whole call: the integration
+  notes it ("Unknown location code") and reads the others again at once, in
+  the same round; the unknown code is not asked again until the configuration
+  changes or the integration restarts.
+- The forecasts are those of Rijkswaterstaat, without their uncertainty.
+- "Highest forecast, 48 h": the forecast is read every 6 hours and covers 48
+  hours from that read, so just before the next read it reaches only about 42
+  hours ahead (about 36 hours after a failed read); at river locations with a
+  shorter forecast (about 29 hours at nijmegen.waal), up to its end.
+- About 30 locations of the catalogue have only a forecast of the water level
+  and no measurement: they cannot be chosen (the search does not list them),
+  since the integration starts from the measured level.
+- The levels are in cm; a level sensor in Gladys may show them in another
+  length unit on the dashboard.
+- `/data` unreadable (permissions, disk error): the file is not overwritten,
+  it is read again every 10 seconds, and the first read waits a full interval
+  (the instant of the last read is unknown). The status says so.
+
+## Privacy
+
+No account, no key, no personal data: the calls carry only the location codes
+and the period of the forecast, and a User-Agent naming the integration.
+
+## Credits and marks
+
+Data: Rijkswaterstaat, WaterWebservices. Rijkswaterstaat states that the
+Creative Commons zero declaration (CC0) applies to the content of the
+WaterWebservices, so reuse is allowed unless a part states a copyright
+exception; the dataset "Waterinfo Rijkswateren" is listed on data.overheid.nl
+under the Public Domain Mark 1.0. "Rijkswaterstaat", "Waterinfo" and the logo
+of the Dutch State are or may be protected names or marks; no logo is used. Unofficial integration, not
+affiliated with, nor endorsed by, Rijkswaterstaat. See `THIRD_PARTY_NOTICES.md`.
+
+## Configuration settings
+
+These are the settings Dutch Water Levels asks for in its configuration screen in Gladys.
+
+| Setting | Type | Required | Description |
+| --- | --- | --- | --- |
+| Dutch water levels in Gladys | `section` | No | Not a warning system: follow the official water and flood messages. Unofficial connector, not affiliated with Rijkswaterstaat. For each location you choose (Hoek van Holland, Nijmegen, Vlissingen...), it brings into Gladys the measured water level (cm against NAP, or the reference of the location), the date of the measurement and, where one exists, the forecast level in 1 hour and the highest forecast of the next 48 hours. Public open data, no account. Source: Rijkswaterstaat, WaterWebservices (public domain). The levels are read once per interval (10 minutes at least, their measurement step), each forecast once per 6 hours (an hour after a failure). Never tested against the real service by a Gladys installation yet. |
+| Locations | `string` | No | Location codes, or names, separated by commas (20 at most). A name must match one location only; the "Search locations" button gives the codes. |
+| Read interval (minutes) | `number` | No | All the locations are read together. 10 minutes at least: the levels are measured every 10 minutes. |
+| Read the forecasts | `boolean` | No | The forecast level in 1 hour and the highest of the next 48 hours, where Rijkswaterstaat forecasts one (one call per location every 6 hours). |
+
+## How to install Dutch Water Levels in Gladys
+
+1. In Gladys, open **Integrations**: Dutch Water Levels appears in the catalog, next to the native integrations, with a community badge.
+2. Click **Install**. Gladys pulls the Docker image (`ghcr.io/lm1lc3n7/gladys-dutch-water-levels:0.1.1`), starts it in a sandbox isolated from the core, and generates the integration's interface (devices, discovery and configuration).
+3. Open the **Configuration** screen of the integration, fill in the settings, and save.
+4. You can also install it directly from its repository URL: [https://github.com/LM1LC3N7/gladys-dutch-water-levels](https://github.com/LM1LC3N7/gladys-dutch-water-levels).
+
+Dutch Water Levels requires Gladys `>=5.3.0`. The catalog inside Gladys is rebuilt every hour and cached for up to 30 minutes, so a new version becomes available at most 1h30 after its release.
+
+Not running Gladys yet? It is free and open source: [follow the installation guide](/docs/) to get started.
+
+## About external integrations
+
+Dutch Water Levels is an **external integration**: a community integration packaged as a Docker container and published on GitHub, that Gladys installs in one click and runs in a sandbox isolated from its core. It is published and maintained by [LM1LC3N7](https://github.com/LM1LC3N7), not by the Gladys core team.
+
+- [Browse all integrations](/docs/integrations/), native and community
+- [Build and publish your own external integration](/docs/dev/external-integrations/)
+- [Source code on GitHub](https://github.com/LM1LC3N7/gladys-dutch-water-levels) — [source of this documentation](https://github.com/LM1LC3N7/gladys-dutch-water-levels/blob/HEAD/docs/en.md)

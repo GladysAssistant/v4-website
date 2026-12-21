@@ -19,7 +19,7 @@ https://github.com/prohand/gladys-totalenergies instead. */}
 
 import ExternalIntegrationHeader from "@site/src/components/ExternalIntegrationHeader";
 
-<ExternalIntegrationHeader integration={{"name":"TotalEnergies","description":"Offres d'électricité TotalEnergies : contrats, périodes tarifaires, prix et jours Éclair.","owner":"prohand","owner_avatar_url":"https://avatars.githubusercontent.com/u/20227162?v=4","repo_url":"https://github.com/prohand/gladys-totalenergies","cover_url":"https://integration-store-storage.gladysassistant.com/covers/prohand--gladys-totalenergies.png","type":"device","version":"0.1.5","gladys_version":">=5.3.0","stars":0,"pushed_at":"2026-12-16T12:36:51Z"}} />
+<ExternalIntegrationHeader integration={{"name":"TotalEnergies","description":"Offres d'électricité TotalEnergies : contrats, périodes tarifaires, prix et jours Éclair.","owner":"prohand","owner_avatar_url":"https://avatars.githubusercontent.com/u/20227162?v=4","repo_url":"https://github.com/prohand/gladys-totalenergies","cover_url":"https://integration-store-storage.gladysassistant.com/covers/prohand--gladys-totalenergies.png","type":"device","version":"0.1.9","gladys_version":">=5.3.0","stars":0,"pushed_at":"2026-12-20T10:50:23Z"}} />
 
 Cette intégration ajoute les offres d'électricité **TotalEnergies** au suivi
 de l'énergie de Gladys, et vous donne la période tarifaire et le prix du kWh
@@ -157,6 +157,20 @@ calcul depuis le suivi de l'énergie de Gladys.
 - Les prix TotalEnergies changent (jusqu'à deux fois par an pour certaines
   offres) : mettez à jour le contrat (voir [Changement de prix](#changement-de-prix)).
 
+## Ce que le calcul couvre
+
+Les coûts calculés par Gladys sont une **estimation** pour suivre votre
+consommation, pas un outil pour vérifier vos factures.
+
+- **Couvert** : les kWh de votre compteur × le prix du kWh TTC du contrat,
+  plus l'abonnement TTC.
+- **Pas couvert** : tout ce qui n'est ni dans le prix du kWh ni dans
+  l'abonnement (frais ponctuels, régularisations, remises…), ni un
+  changement de prix pas encore saisi dans le contrat.
+- **Gaz** : en plus, le coefficient de conversion est fixe et les valeurs
+  sont datées à leur arrivée dans Gladys (voir
+  [Contrat gaz (Gazpar)](#contrat-gaz-gazpar)).
+
 ## Dépannage
 
 - **Aucun appareil dans la Découverte** : vérifiez qu'un contrat est créé à
@@ -180,10 +194,14 @@ scène.
    fonctionnalités** (bloc « Suivi énergétique »), puis **Enregistrer**.
 2. Liez votre contrat TotalEnergies à ce compteur MQTT.
 3. Créez une scène :
-   - Déclencheur : « Index compteur » de l'appareil Gazpar change de valeur.
+   - Déclencheur **Déclenchement programmé**, **Tous les jours**, par
+     exemple à 12:00 (après la mise à jour Gazpar de la nuit).
+   - Action **Récupérer le dernier état** : l'appareil Gazpar,
+     fonctionnalité « Index compteur ».
    - Action **Définir une variable**, mode **Calculée** :
-     `{{triggerEvent.last_value}} * 11.2` (votre coefficient de conversion,
-     avec un point et pas une virgule).
+     `round(… * 11.2, 1)`, où `…` est la variable « Dernière valeur de
+     l'appareil » (tapez `{{` pour la choisir) et 11.2 votre coefficient de
+     conversion, avec un point et pas une virgule.
    - Action **Envoyer un message MQTT** : le topic de l'index, affiché sur
      la fiche de l'appareil MQTT
      (`gladys/master/device/<appareil>/feature/<index>/state`), et comme
@@ -193,17 +211,27 @@ scène.
 
 Bon à savoir :
 
-- **Coefficient** : prenez une valeur moyenne de votre facture (autour de 11) et **ne la changez plus**. La scène multiplie l'index complet : passer
+- **Coefficient** : prenez une valeur moyenne de votre facture ou de votre espace client GRDF et **ne la changez plus**. La scène multiplie l'index complet : passer
   de 11,20 à 11,25 sur un index de 5 000 m³ ferait un saut de 250 kWh d'un
   coup. Écrivez-la dans la formule : ne prenez pas le coefficient que
   l'intégration Gazpar peut publier, il change avec les mises à jour GRDF.
+  Il dépend de votre commune (altitude, pression de livraison) et du gaz
+  distribué : de 10,7 à 12,8 en **gaz H** (presque toute la France), de 9,5 à
+  10,5 en **gaz B** (Hauts-de-France). Le 11.2 de l'exemple ne vaut donc pas
+  pour tout le monde.
+- **Pourquoi un déclencheur programmé** : l'intégration Gazpar publie ses
+  valeurs avec leur date GRDF. Gladys les range dans l'historique, mais ne
+  lance pas les scènes pour une valeur datée : un déclencheur « change de
+  valeur » sur un appareil Gazpar ne part jamais. Sans conso, la scène
+  renvoie le même index : Gladys compte 0 kWh, et la carte du compteur MQTT
+  n'affiche pas « Pas de valeur récente » (affiché quand la dernière valeur dépasse le **Délai avant expiration d'un état**, 48 h par défaut, dans Paramètres > Système).
 - Si l'index Gazpar est déjà en kWh, sautez la variable et envoyez
-  directement `{{triggerEvent.last_value}}`.
+  directement « Dernière valeur de l'appareil ».
 - La première valeur sert de point de départ : la consommation apparaît à
   partir de la valeur suivante (le lendemain).
 - GRDF envoie une valeur par jour, souvent avec deux jours de retard.
-  Gladys enregistre une valeur à son arrivée (un message MQTT ne porte pas
-  de date) : la conso d'un jour compte le jour où elle arrive dans Gladys,
+  Gladys enregistre une valeur quand la scène l'envoie (un message MQTT ne
+  porte pas de date) : la conso d'un jour compte le jour où elle est envoyée,
   dans un seul créneau de 30 minutes. Les totaux par mois sont justes (sauf
   autour d'un changement de mois), le détail par jour est décalé, le détail
   heure par heure n'a pas de sens.
@@ -222,7 +250,7 @@ Voici les paramètres demandés par TotalEnergies dans son écran de configurati
 ## Comment installer TotalEnergies dans Gladys
 
 1. Dans Gladys, ouvrez **Intégrations** : TotalEnergies apparaît dans le catalogue, aux côtés des intégrations natives, avec un badge communautaire.
-2. Cliquez sur **Installer**. Gladys télécharge l'image Docker (`ghcr.io/prohand/gladys-totalenergies:0.1.5`), la démarre dans un bac à sable isolé du cœur, et génère l'interface de l'intégration (appareils, découverte et configuration).
+2. Cliquez sur **Installer**. Gladys télécharge l'image Docker (`ghcr.io/prohand/gladys-totalenergies:0.1.9`), la démarre dans un bac à sable isolé du cœur, et génère l'interface de l'intégration (appareils, découverte et configuration).
 3. Ouvrez l'écran **Configuration** de l'intégration, remplissez les paramètres, puis enregistrez.
 4. Vous pouvez aussi l'installer directement depuis l'URL de son dépôt : [https://github.com/prohand/gladys-totalenergies](https://github.com/prohand/gladys-totalenergies).
 

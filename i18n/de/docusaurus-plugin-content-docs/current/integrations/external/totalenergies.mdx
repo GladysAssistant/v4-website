@@ -19,7 +19,7 @@ https://github.com/prohand/gladys-totalenergies instead. */}
 
 import ExternalIntegrationHeader from "@site/src/components/ExternalIntegrationHeader";
 
-<ExternalIntegrationHeader integration={{"name":"TotalEnergies","description":"TotalEnergies-Stromangebote: Verträge, Tarifzeiten, Preise und Éclair-Tage.","owner":"prohand","owner_avatar_url":"https://avatars.githubusercontent.com/u/20227162?v=4","repo_url":"https://github.com/prohand/gladys-totalenergies","cover_url":"https://integration-store-storage.gladysassistant.com/covers/prohand--gladys-totalenergies.png","type":"device","version":"0.1.5","gladys_version":">=5.3.0","stars":0,"pushed_at":"2026-12-16T12:36:51Z"}} />
+<ExternalIntegrationHeader integration={{"name":"TotalEnergies","description":"TotalEnergies-Stromangebote: Verträge, Tarifzeiten, Preise und Éclair-Tage.","owner":"prohand","owner_avatar_url":"https://avatars.githubusercontent.com/u/20227162?v=4","repo_url":"https://github.com/prohand/gladys-totalenergies","cover_url":"https://integration-store-storage.gladysassistant.com/covers/prohand--gladys-totalenergies.png","type":"device","version":"0.1.9","gladys_version":">=5.3.0","stars":0,"pushed_at":"2026-12-20T10:50:23Z"}} />
 
 Diese Integration fügt die **TotalEnergies**-Stromangebote zur
 Energieüberwachung von Gladys hinzu und liefert Ihnen die aktuelle Tarifzeit
@@ -162,6 +162,20 @@ ihre Berechnung in der Energieüberwachung von Gladys neu.
   zweimal im Jahr): Aktualisieren Sie den Vertrag unter **Energie >
   Verträge** (siehe [Preisänderung](#preisänderung)).
 
+## Was die Berechnung abdeckt
+
+Die von Gladys berechneten Kosten sind eine **Schätzung**, um Ihren
+Verbrauch zu verfolgen, kein Werkzeug zur Prüfung Ihrer Rechnungen.
+
+- **Abgedeckt**: die kWh Ihres Zählers × der kWh-Bruttopreis des Vertrags,
+  plus die Grundgebühr (brutto).
+- **Nicht abgedeckt**: alles, was weder im kWh-Preis noch in der
+  Grundgebühr steckt (einmalige Gebühren, Nachberechnungen, Rabatte…),
+  sowie eine Preisänderung, die noch nicht im Vertrag eingetragen ist.
+- **Gas**: Zusätzlich ist der Umrechnungsfaktor fest, und die Werte
+  erhalten das Datum ihrer Ankunft in Gladys (siehe
+  [Gasvertrag (Gazpar)](#gasvertrag-gazpar)).
+
 ## Fehlerbehebung
 
 - **Kein Gerät in der Erkennung**: Prüfen Sie, ob ein Vertrag aus einer
@@ -185,11 +199,14 @@ MQTT-Zähler, den eine Szene füttert.
    **Speichern**.
 2. Ordnen Sie Ihren TotalEnergies-Vertrag diesem MQTT-Zähler zu.
 3. Legen Sie eine Szene an:
-   - Auslöser: der „Zählerstand“ des Gazpar-Geräts ändert seinen Wert.
-   - Aktion **Variable setzen**, Modus **Berechnet**:
-     `{{triggerEvent.last_value}} * 11.2` (Ihr Umrechnungsfaktor, mit Punkt,
-     nicht mit Komma).
-   - Aktion **MQTT-Nachricht senden**: das Topic des Zählerstands, das auf
+   - Auslöser **Zeitabhängiger Auslöser**, **Jeden Tag**, zum Beispiel um
+     12:00 (nach der nächtlichen Gazpar-Aktualisierung).
+   - Aktion **Gerätewert abrufen**: das Gazpar-Gerät, Funktion
+     „Zählerstand“.
+   - Aktion **Eine Variable definieren**, Modus **Berechnet**: `round(… * 11.2, 1)`,
+     wobei `…` die Variable „Letzter Gerätewert“ ist (`{{` tippen, um sie zu
+     wählen) und 11.2 Ihr Umrechnungsfaktor, mit Punkt, nicht mit Komma.
+   - Aktion **MQTT-Message senden**: das Topic des Zählerstands, das auf
      der Karte des MQTT-Geräts steht
      (`gladys/master/device/<gerät>/feature/<zählerstand>/state`), und als
      Nachricht die Variable aus dem vorigen Schritt (`{{` tippen, um sie zu
@@ -199,18 +216,27 @@ MQTT-Zähler, den eine Szene füttert.
 
 Gut zu wissen:
 
-- **Umrechnungsfaktor**: Nehmen Sie einen Mittelwert von Ihrer Rechnung (um 11) und **ändern Sie ihn danach nicht mehr**. Die Szene multipliziert den
+- **Umrechnungsfaktor**: Nehmen Sie einen Mittelwert von Ihrer Rechnung oder Ihrem GRDF-Kundenbereich und **ändern Sie ihn danach nicht mehr**. Die Szene multipliziert den
   ganzen Zählerstand: Von 11,20 auf 11,25 bei 5.000 m³ ergäbe auf einen
   Schlag einen Sprung von 250 kWh. Tragen Sie ihn fest in die Formel ein:
   Nehmen Sie nicht den Faktor, den die Gazpar-Integration eventuell
-  veröffentlicht, er ändert sich mit den GRDF-Aktualisierungen.
+  veröffentlicht, er ändert sich mit den GRDF-Aktualisierungen. Er hängt von
+  Ihrer Gemeinde (Höhe, Lieferdruck) und vom gelieferten Gas ab: 10,7 bis 12,8
+  bei **H-Gas** (fast ganz Frankreich), 9,5 bis 10,5 bei **L-Gas (gaz B)**
+  (Hauts-de-France). Die 11.2 aus dem Beispiel passt also nicht für alle.
+- **Warum ein zeitabhängiger Auslöser**: Die Gazpar-Integration
+  veröffentlicht ihre Werte mit ihrem GRDF-Datum. Gladys legt sie im Verlauf
+  ab, startet aber keine Szene für einen datierten Wert: Ein Auslöser
+  „ändert seinen Wert“ auf einem Gazpar-Gerät löst nie aus. Ohne Verbrauch
+  sendet die Szene denselben Zählerstand erneut: Gladys zählt 0 kWh, und
+  die Karte des MQTT-Zählers zeigt nicht „Kein aktueller Wert“ (erscheint, sobald der letzte Wert älter ist als die **Zeit bis zum Ablauf eines Zustands**, standardmäßig 48 h, unter Einstellungen > System).
 - Ist der Gazpar-Zählerstand schon in kWh, lassen Sie die Variable weg und
-  senden Sie direkt `{{triggerEvent.last_value}}`.
+  senden Sie direkt „Letzter Gerätewert“.
 - Der erste Wert ist der Ausgangspunkt: Der Verbrauch erscheint ab dem
   nächsten Wert (am Folgetag).
 - GRDF sendet einen Wert pro Tag, oft zwei Tage verspätet. Gladys speichert
-  einen Wert bei seiner Ankunft (eine MQTT-Nachricht enthält kein Datum):
-  Der Verbrauch eines Tages zählt an dem Tag, an dem er in Gladys ankommt,
+  einen Wert, wenn die Szene ihn sendet (eine MQTT-Nachricht enthält kein
+  Datum): Der Verbrauch eines Tages zählt an dem Tag, an dem er gesendet wird,
   in einem einzigen 30-Minuten-Intervall. Die Monatssummen stimmen (außer um
   einen Monatswechsel herum), die Tageswerte sind verschoben, die
   stündliche Aufteilung ist bedeutungslos.
@@ -229,7 +255,7 @@ Diese Einstellungen fragt TotalEnergies in seinem Konfigurationsbildschirm in Gl
 ## So installierst du TotalEnergies in Gladys
 
 1. Öffne in Gladys **Integrationen**: TotalEnergies erscheint im Katalog neben den nativen Integrationen, mit einem Community-Badge.
-2. Klicke auf **Installieren**. Gladys lädt das Docker-Image (`ghcr.io/prohand/gladys-totalenergies:0.1.5`) herunter, startet es in einer vom Kern isolierten Sandbox und erzeugt die Oberfläche der Integration (Geräte, Erkennung und Konfiguration).
+2. Klicke auf **Installieren**. Gladys lädt das Docker-Image (`ghcr.io/prohand/gladys-totalenergies:0.1.9`) herunter, startet es in einer vom Kern isolierten Sandbox und erzeugt die Oberfläche der Integration (Geräte, Erkennung und Konfiguration).
 3. Öffne den Bildschirm **Konfiguration** der Integration, fülle die Einstellungen aus und speichere.
 4. Du kannst sie auch direkt über die URL ihres Repositorys installieren: [https://github.com/prohand/gladys-totalenergies](https://github.com/prohand/gladys-totalenergies).
 
