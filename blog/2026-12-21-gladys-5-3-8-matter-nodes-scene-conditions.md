@@ -24,7 +24,7 @@ In the mobile scene editor, an **If / Then / Else block now says what its condit
 
 Until now, a freshly paired Matter device was called something like `OnOff - 1`. Gladys now suggests a name built from the product and the role of each part, in your language: "Living room plug – Outlet 2", "Office sensor – Humidity", or just "Hall lamp" when the product holds a single device. A device behind a bridge is named after its own label.
 
-"Update" and "Replace" also keep the names of the features already in Gladys, instead of overwriting them. Existing devices are never renamed.
+**Update** and **Update existing device** also keep the names of the features already in Gladys, instead of overwriting them. Existing devices are never renamed.
 
 ### Your Matter devices, as you know them
 
@@ -40,7 +40,7 @@ A click on a row opens its sheet:
 - **The controllers with access**: Gladys, and the other apps the device is shared with (Apple Home, Google Home…).
 - **Its devices**, with their availability, and for a bridge, **the devices behind it**, reachable or not.
 
-Three actions sit at the bottom of the sheet: **Identify** (the device blinks or beeps for 15 seconds, handy to find which plug is which), **Share with another app** (a 15-minute pairing window, with a QR code and a manual code to add the device to Apple Home, Google Home, Alexa or SmartThings, while Gladys keeps controlling it), and **Remove**.
+Three actions sit at the bottom of the sheet: **Identify** (the device blinks or beeps for 15 seconds, handy to find which plug is which), **Share with another app** (a 15-minute pairing window, with a QR code and a manual code to add the device to Apple Home, Google Home, Alexa or SmartThings, while Gladys keeps controlling it), and **Remove this node**.
 
 The endpoint and cluster tree, and the JSON export, are still there for the curious: behind an **Expert mode** switch.
 
@@ -56,9 +56,9 @@ Also on Matter: a battery light sensor that does not know its value yet no longe
 
 ## Scenes: an If / Then / Else block says what it checks
 
-In the mobile scene editor, the header of an **If / Then / Else** (or **While**) block only listed the type of its conditions: "Time condition", "Condition on variables"… You had to open the block to know what it actually checks.
+In the mobile scene editor, the header of an **If / Then / Else** block (or an **As long as… repeat…** loop) only listed the type of its conditions: "Time condition", "Condition on variables"… You had to open the block to know what it actually checks.
 
-The header now reads its conditions, one line per condition, each starting with the **AND** of the block:
+The header now reads its conditions, one line per condition: the first one stands alone, and the next ones start with the **AND** of the block:
 
 - `Between 06:30 and 22:30 · Mon → Fri`
 - `AND Living room sensor (Temperature) < 19 °C`

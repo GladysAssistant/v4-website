@@ -24,7 +24,7 @@ Dans l'éditeur de scènes sur téléphone, **un bloc Si / Alors / Sinon dit mai
 
 Jusqu'ici, un appareil Matter tout juste appairé s'appelait quelque chose comme `OnOff - 1`. Gladys propose maintenant un nom construit à partir du produit et du rôle de chaque partie, dans votre langue : « Prise du salon – Sortie 2 », « Capteur du bureau – Humidité », ou simplement « Lampe de l'entrée » quand le produit ne contient qu'un appareil. Un appareil derrière un pont prend son propre libellé.
 
-« Mettre à jour » et « Remplacer » gardent aussi les noms des fonctionnalités déjà présentes dans Gladys, au lieu de les écraser. Les appareils existants ne sont jamais renommés.
+**Mettre à jour** et **Mettre à jour l'appareil existant** gardent aussi les noms des fonctionnalités déjà présentes dans Gladys, au lieu de les écraser. Les appareils existants ne sont jamais renommés.
 
 ### Vos appareils Matter, tels que vous les connaissez
 
@@ -40,7 +40,7 @@ Un clic sur une ligne ouvre sa fiche :
 - **Les contrôleurs ayant accès** : Gladys, et les autres applications avec lesquelles l'appareil est partagé (Apple Maison, Google Home…).
 - **Ses appareils**, avec leur disponibilité, et pour un pont, **les appareils derrière lui**, joignables ou non.
 
-Trois actions sont en bas de la fiche : **Identifier** (l'appareil clignote ou bipe pendant 15 secondes, pratique pour savoir quelle prise est laquelle), **Partager avec une autre application** (une fenêtre d'appairage de 15 minutes, avec un QR code et un code manuel pour ajouter l'appareil dans Apple Maison, Google Home, Alexa ou SmartThings, pendant que Gladys continue de le piloter), et **Retirer**.
+Trois actions sont en bas de la fiche : **Identifier** (l'appareil clignote ou bipe pendant 15 secondes, pratique pour savoir quelle prise est laquelle), **Partager avec une autre application** (une fenêtre d'appairage de 15 minutes, avec un QR code et un code manuel pour ajouter l'appareil dans Apple Maison, Google Home, Alexa ou SmartThings, pendant que Gladys continue de le piloter), et **Retirer ce nœud**.
 
 L'arbre des endpoints et des clusters, et l'export JSON, sont toujours là pour les curieux : derrière un interrupteur **Mode expert**.
 
@@ -56,9 +56,9 @@ Toujours côté Matter : un capteur de luminosité sur pile qui ne connaît pas 
 
 ## Scènes : un bloc Si / Alors / Sinon dit ce qu'il vérifie
 
-Dans l'éditeur de scènes sur téléphone, l'en-tête d'un bloc **Si / Alors / Sinon** (ou **Tant que**) ne listait que le type de ses conditions : « Condition temporelle », « Condition sur des variables »… Il fallait ouvrir le bloc pour savoir ce qu'il vérifiait vraiment.
+Dans l'éditeur de scènes sur téléphone, l'en-tête d'un bloc **Si / Alors / Sinon** (ou **Tant que**) ne listait que le type de ses conditions : « Condition temporelle », « Condition sur variables »… Il fallait ouvrir le bloc pour savoir ce qu'il vérifiait vraiment.
 
-L'en-tête affiche maintenant ses conditions, une ligne par condition, chacune commençant par le **ET** du bloc :
+L'en-tête affiche maintenant ses conditions, une ligne par condition : la première seule, et les suivantes précédées du **ET** du bloc :
 
 - `Entre 06:30 et 22:30 · Lun → Ven`
 - `ET Capteur du salon (Température) < 19 °C`

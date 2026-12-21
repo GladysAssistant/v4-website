@@ -24,7 +24,7 @@ Im mobilen Szenen-Editor **zeigt ein Wenn / Dann / Sonst-Block jetzt, was seine 
 
 Bisher hieß ein frisch gekoppeltes Matter-Gerät so etwas wie `OnOff - 1`. Gladys schlägt jetzt einen Namen vor, der aus dem Produkt und der Rolle jedes Teils gebildet wird, in deiner Sprache: „Wohnzimmer-Steckdosenleiste – Steckdose 2“, „Bürosensor – Luftfeuchtigkeit“ oder einfach „Flurlampe“, wenn das Produkt nur ein Gerät enthält. Ein Gerät hinter einer Bridge bekommt seine eigene Bezeichnung.
 
-„Aktualisieren“ und „Ersetzen“ behalten auch die Namen der Funktionen, die schon in Gladys sind, statt sie zu überschreiben. Bestehende Geräte werden nie umbenannt.
+**Aktualisieren** und **Vorhandenes Gerät aktualisieren** behalten auch die Namen der Funktionen, die schon in Gladys sind, statt sie zu überschreiben. Bestehende Geräte werden nie umbenannt.
 
 ### Deine Matter-Geräte, so wie du sie kennst
 
@@ -40,7 +40,7 @@ Ein Klick auf eine Zeile öffnet ihren Steckbrief:
 - **Die Controller mit Zugriff**: Gladys und die anderen Apps, mit denen das Gerät geteilt ist (Apple Home, Google Home…).
 - **Seine Geräte** mit ihrer Verfügbarkeit, und bei einer Bridge **die Geräte dahinter**, erreichbar oder nicht.
 
-Unten im Steckbrief gibt es drei Aktionen: **Identifizieren** (das Gerät blinkt oder piept 15 Sekunden lang, praktisch, um herauszufinden, welcher Stecker welcher ist), **Mit einer anderen App teilen** (ein 15-minütiges Kopplungsfenster mit QR-Code und manuellem Code, um das Gerät zu Apple Home, Google Home, Alexa oder SmartThings hinzuzufügen, während Gladys es weiter steuert) und **Entfernen**.
+Unten im Steckbrief gibt es drei Aktionen: **Identifizieren** (das Gerät blinkt oder piept 15 Sekunden lang, praktisch, um herauszufinden, welcher Stecker welcher ist), **Mit einer anderen App teilen** (ein 15-minütiges Kopplungsfenster mit QR-Code und manuellem Code, um das Gerät zu Apple Home, Google Home, Alexa oder SmartThings hinzuzufügen, während Gladys es weiter steuert) und **Diesen Knoten entfernen**.
 
 Der Baum der Endpunkte und Cluster sowie der JSON-Export sind für Neugierige weiterhin da: hinter einem Schalter **Expertenmodus**.
 
@@ -56,9 +56,9 @@ Ebenfalls bei Matter: Ein batteriebetriebener Helligkeitssensor, der seinen Wert
 
 ## Szenen: Ein Wenn / Dann / Sonst-Block zeigt, was er prüft
 
-Im mobilen Szenen-Editor zeigte die Kopfzeile eines **Wenn / Dann / Sonst**-Blocks (oder eines **Solange**-Blocks) nur den Typ seiner Bedingungen: „Zeitbedingung“, „Bedingung auf Variablen“… Man musste den Block öffnen, um zu wissen, was er wirklich prüft.
+Im mobilen Szenen-Editor zeigte die Kopfzeile eines **Wenn / Dann / Sonst**-Blocks (oder eines **Solange**-Blocks) nur den Typ seiner Bedingungen: „Zeitbedingung“, „Nur fortsetzen, wenn“… Man musste den Block öffnen, um zu wissen, was er wirklich prüft.
 
-Die Kopfzeile zeigt jetzt ihre Bedingungen, eine Zeile pro Bedingung, jede beginnend mit dem **UND** des Blocks:
+Die Kopfzeile zeigt jetzt ihre Bedingungen, eine Zeile pro Bedingung: die erste allein, die folgenden mit dem **UND** des Blocks davor:
 
 - `Zwischen 06:30 und 22:30 · Mo → Fr`
 - `UND Living room sensor (Temperature) < 19 °C`

@@ -24,7 +24,7 @@ En el editor de escenas del móvil, **un bloque Si / Entonces / Si no dice ahora
 
 Hasta ahora, un dispositivo Matter recién emparejado se llamaba algo como `OnOff - 1`. Gladys propone ahora un nombre construido a partir del producto y del papel de cada parte, en tu idioma: «Regleta del salón – Toma 2», «Sensor del despacho – Humedad», o simplemente «Lámpara de la entrada» cuando el producto solo contiene un dispositivo. Un dispositivo detrás de un puente toma su propia etiqueta.
 
-«Actualizar» y «Reemplazar» conservan también los nombres de las funcionalidades que ya están en Gladys, en lugar de sobrescribirlos. Los dispositivos existentes nunca se renombran.
+**Actualizar** y **Actualizar dispositivo existente** conservan también los nombres de las funcionalidades que ya están en Gladys, en lugar de sobrescribirlos. Los dispositivos existentes nunca se renombran.
 
 ### Tus dispositivos Matter, tal como los conoces
 
@@ -40,7 +40,7 @@ Un clic en una fila abre su ficha:
 - **Los controladores con acceso**: Gladys y las demás aplicaciones con las que se comparte el dispositivo (Apple Casa, Google Home…).
 - **Sus dispositivos**, con su disponibilidad, y para un puente, **los dispositivos que hay detrás**, accesibles o no.
 
-Abajo de la ficha hay tres acciones: **Identificar** (el dispositivo parpadea o pita durante 15 segundos, práctico para saber qué enchufe es cuál), **Compartir con otra aplicación** (una ventana de emparejamiento de 15 minutos, con un código QR y un código manual para añadir el dispositivo a Apple Casa, Google Home, Alexa o SmartThings, mientras Gladys sigue controlándolo) y **Eliminar**.
+Abajo de la ficha hay tres acciones: **Identificar** (el dispositivo parpadea o pita durante 15 segundos, práctico para saber qué enchufe es cuál), **Compartir con otra aplicación** (una ventana de emparejamiento de 15 minutos, con un código QR y un código manual para añadir el dispositivo a Apple Casa, Google Home, Alexa o SmartThings, mientras Gladys sigue controlándolo) y **Quitar este nodo**.
 
 El árbol de endpoints y clústeres, y la exportación JSON, siguen ahí para los curiosos: detrás de un interruptor **Modo experto**.
 
@@ -56,9 +56,9 @@ También en Matter: un sensor de luminosidad a pilas que aún no conoce su valor
 
 ## Escenas: un bloque Si / Entonces / Si no dice lo que comprueba
 
-En el editor de escenas del móvil, la cabecera de un bloque **Si / Entonces / Si no** (o **Mientras**) solo listaba el tipo de sus condiciones: «Condición de tiempo», «Condición sobre variables»… Había que abrir el bloque para saber lo que comprobaba de verdad.
+En el editor de escenas del móvil, la cabecera de un bloque **Si / Entonces / Si no** (o **Mientras**) solo listaba el tipo de sus condiciones: «Condición de hora», «Condición sobre variables»… Había que abrir el bloque para saber lo que comprobaba de verdad.
 
-La cabecera muestra ahora sus condiciones, una línea por condición, cada una empezando por la **Y** del bloque:
+La cabecera muestra ahora sus condiciones, una línea por condición: la primera sola, y las siguientes precedidas por la **Y** del bloque:
 
 - `Entre las 06:30 y las 22:30 · Lun → Vie`
 - `Y Living room sensor (Temperature) < 19 °C`
@@ -66,7 +66,7 @@ La cabecera muestra ahora sus condiciones, una línea por condición, cada una e
 
 ![Una escena con un bloque Si / Entonces / Si no cuya cabecera muestra sus tres condiciones, en el editor del móvil](../../../static/img/articles/gladys-assistant-5-3-8/03-scene-conditions-es.webp)
 
-Los resúmenes son más claros en todas partes, también en el ordenador: una condición de tiempo muestra `Entre las 06:00 y las 20:00`, `Después de las 06:00` o `Antes de las 20:00`, los días son cortos (`Lun → Vie`, `Cada día`), una condición sobre variables con varias filas muestra `… O +1` (sus filas se combinan con una O), y una condición de franjas horarias dice si comprueba que estamos dentro o fuera de las franjas.
+Los resúmenes son más claros en todas partes, también en el ordenador: una condición de hora muestra `Entre las 06:00 y las 20:00`, `Después de las 06:00` o `Antes de las 20:00`, los días son cortos (`Lun → Vie`, `Cada día`), una condición sobre variables con varias filas muestra `… O +1` (sus filas se combinan con una O), y una condición de planificación horaria dice si comprueba que estamos dentro o fuera de las franjas.
 
 La acompañan dos correcciones de escenas:
 
