@@ -1,0 +1,192 @@
+---
+title: "MagicMirror² smart home integration, free and open source"
+sidebar_label: "MagicMirror²"
+description: "Unofficial: MagicMirror² screen, brightness, modules and messages (via MMM-Remote-Control). Free, open source, installable in one click."
+image: "https://integration-store-storage.gladysassistant.com/covers/LM1LC3N7--gladys-magicmirror.png"
+keywords:
+  - "magicmirror²"
+  - "magicmirror² smart home"
+  - "gladys magicmirror²"
+  - "magicmirror² gladys assistant"
+  - "external integration"
+  - "open source home automation"
+custom_edit_url: null
+---
+
+{/* GENERATED FILE: built by `yarn load-external-integrations` from the
+integration store. Do not edit by hand, edit docs/en.md in
+https://github.com/LM1LC3N7/gladys-magicmirror instead. */}
+
+import ExternalIntegrationHeader from "@site/src/components/ExternalIntegrationHeader";
+
+<ExternalIntegrationHeader integration={{"name":"MagicMirror²","description":"Unofficial: MagicMirror² screen, brightness, modules and messages (via MMM-Remote-Control).","owner":"LM1LC3N7","owner_avatar_url":"https://avatars.githubusercontent.com/u/14235706?v=4","repo_url":"https://github.com/LM1LC3N7/gladys-magicmirror","cover_url":"https://integration-store-storage.gladysassistant.com/covers/LM1LC3N7--gladys-magicmirror.png","type":"device","version":"0.1.1","gladys_version":">=5.1.0","stars":0,"pushed_at":"2026-12-24T00:01:12Z"}} />
+
+Unofficial integration, not affiliated with MagicMirror². It has never been tested on a real mirror (Raspberry
+Pi and screen): only against fake servers and a MagicMirror² 2.38.0 with MMM-Remote-Control 6.3.0 running on a PC,
+its page in a browser without a screen. Feedback is welcome.
+
+**It needs the third-party module [MMM-Remote-Control](https://github.com/Jopyth/MMM-Remote-Control) on the
+mirror.** MagicMirror² alone cannot be controlled.
+
+## Prepare the mirror
+
+1. Install MMM-Remote-Control by following its own guide (version 6.3.0 asks for MagicMirror² 2.38 or later).
+2. In the `config.js` of the mirror, let Gladys in. By default MagicMirror² only listens to itself:
+
+   ```js
+   address: "0.0.0.0",
+   port: 8080,
+   ipWhitelist: ["127.0.0.1", "::ffff:127.0.0.1", "::1", "192.168.1.10"],
+   ```
+
+   Replace `192.168.1.10` with what the mirror sees of Gladys:
+
+   - **Gladys on another machine than the mirror**: the IP address of that machine on your network.
+   - **Gladys on the same machine as the mirror**: `172.30.0.0/24`, the Docker network of the Gladys integrations.
+     The exact address of the integration in this network may change, hence the range. To check yours:
+     `docker network inspect gladys-integrations`, line `Subnet`.
+
+   When in doubt, click **Test the connection**, then read the log of MagicMirror² (the terminal it runs in, or
+   `pm2 logs`): it writes the address it refused, `IP … is not allowed to access the mirror`. Allow only this address
+   or this range: an empty list would let everybody in.
+
+3. In the `modules` of the same file, declare MMM-Remote-Control, and `alert` if you want messages:
+
+   ```js
+   { module: "alert" },
+   { module: "MMM-Remote-Control", config: { apiKey: "a-made-up-key" } },
+   ```
+
+   The key is optional but advised: without it, any machine of the whitelist controls the mirror. Use letters
+   and digits, no space.
+
+4. Restart MagicMirror².
+
+## Set up Gladys
+
+1. In the integration, type the **address of the mirror**: `192.168.1.50`, or `192.168.1.50:8081` when the port is
+   not 8080. The port is 8080 unless typed, also with `https://` (write `:443` if needed). Prefer the IP address:
+   names in `.local` may not resolve from the integration, and `localhost` is the integration itself, not the
+   mirror.
+2. Type the **API key** if the mirror has one. It is kept by Gladys in its database, never shown again, and sent
+   only to the mirror. With an `http://` address it travels readable on your network, like any local HTTP request.
+   With `https://`, the certificate must be valid for a public authority; a self-signed one is refused.
+3. Save, click **Test the connection**, then add the mirror from the **Discovery** tab.
+
+## The device
+
+- **Mirror state** (text): connected, page not answering, access refused, MMM-Remote-Control missing, unreachable
+  or error.
+- **Screen**: turns the screen on and off with the command of MMM-Remote-Control. It depends on the system of the
+  mirror (see `customCommand` in its guide). When its state cannot be read, the rest keeps working.
+- **Brightness (%)**: the one of MMM-Remote-Control, a dark layer over the page. The backlight does not change.
+- **User presence**: tells the mirror whether someone is there; the modules that support it react. It has no value
+  until something has set it once.
+- **Module …**: shows or hides one module. Only the modules with a position on the mirror are listed, 50 at most.
+
+After adding modules to the mirror, scan in the Discovery tab and update the device. A module removed from the
+mirror keeps its switch in Gladys, without new values.
+
+The mirror is read every minute by default (30 seconds to 1 hour), and at least every 5 minutes while it fails.
+Between two readings, a change made on the mirror itself is not seen. When the mirror does not answer, the device
+is marked unreachable and its old values are not published again as current; Gladys keeps displaying the last
+ones with their date.
+
+### Several modules of the same name
+
+A module alone of its name is known by this name. The mirror gives its modules no lasting identifier: two `clock` are
+told apart only by their title (`header`), their position and their configuration. When they differ, you can change
+their order in `config.js`, add or remove some: each switch stays with its module.
+
+When the integration can no longer tell which is which (for example one module removed and another of the same name,
+with a different title and configuration, added at the same time), it refuses the command instead of acting on the wrong one. Then scan in **Discovery**, update
+the device and use the new switch in your scenes. The old one stays in Gladys and commands nothing.
+
+Limits: two modules alike in everything (title, position and configuration) are told apart only by their order, and
+if you swap the content of two modules, each switch follows the content. Give each a different `header`: it is the
+safest, and their name in Gladys shows it. A module added with the same title and configuration as the one removed is
+taken for the old one, moved. A duplicate without a title that changes its own configuration can have its commands
+refused until the next scan.
+
+## In a scene
+
+- The switches and the brightness are used like those of any device. A scene can command every module at once: the
+  commands leave together, and each gives its own result.
+- Gladys waits about 5 seconds for an answer. When the page of the mirror takes more than about one second to answer,
+  the commands of the modules, the brightness and the presence may fail; past 2 seconds, they do not leave. The status
+  of the integration and **Test the connection** say so.
+- Action **Show a message on the MagicMirror²**: title (optional, at most 100 characters), message (at most 500
+  characters) and duration (1 to 300 seconds, 10 by default). A longer text is cut and ends with "…". It is shown as
+  plain text by the `alert` module of MagicMirror². The action succeeds when the mirror accepted the message: it
+  cannot tell whether somebody saw it, and nothing is visible while the screen is off. If the page of
+  the mirror closes right between the check and the sending, the mirror accepts the message but shows nothing.
+
+## What the errors mean
+
+- **Nothing sent: …**: the command did not leave (configuration, queue, page not answering, module removed,
+  replaced by a more recent command…).
+- **Sent, without confirmation: …**: it left, but the answer was lost or came too late. The integration does not
+  send it again; it reads the mirror a few seconds later.
+- **The mirror accepted the command, but its state read back did not change**: another module may keep it that way.
+- **The page of the mirror does not answer**: MagicMirror² runs but its page (the browser on the mirror) is closed, or
+  too slow (3 seconds or more).
+- **The mirror refuses the address of Gladys**: add to `ipWhitelist` the address given by the log of MagicMirror²
+  (`IP … is not allowed to access the mirror`), or `172.30.0.0/24` when Gladys is on the same machine, then restart
+  MagicMirror². See "Prepare the mirror".
+- **Several modules of this name changed**: see "Several modules of the same name".
+- **MMM-Remote-Control refused the API key**: the integration stops asking the mirror with this key, also after a
+  restart. Type another key or address, or click **Test the connection**, which tries the same key again.
+
+## Privacy
+
+MMM-Remote-Control answers with the whole configuration of each module, which may hold the keys and passwords of
+those modules. The integration keeps only the name, the title, the position and the visibility of each module,
+in memory, and drops the rest once a 16-bit mark of it is computed. Nothing goes to the internet.
+
+The only file written (`/data`) holds:
+
+- the names of the modules, the numbers of their switches and three 16-bit marks per module (title, position,
+  configuration) with a random salt, to tell those of the same name apart; never the title nor the configuration;
+- two 8-bit marks of a refused key with their random salt, never the key.
+
+After a restart, a new key is taken for the refused one once in 65 536 (then the test button lifts it).
+
+## Left out on purpose
+
+Restarting or stopping the mirror or its computer, updating, installing modules, running commands and changing the
+configuration: MMM-Remote-Control can do it, this integration has no such request.
+
+MagicMirror² and its logo belong to the MagicMirror² project (Michael Teeuw and contributors). This integration is
+unofficial and is not affiliated with, endorsed or sponsored by the MagicMirror² project nor by the authors of
+MMM-Remote-Control.
+
+## Configuration settings
+
+These are the settings MagicMirror² asks for in its configuration screen in Gladys.
+
+| Setting | Type | Required | Description |
+| --- | --- | --- | --- |
+| Before you start | `section` | No | Unofficial connector, not affiliated with MagicMirror². The third-party module MMM-Remote-Control must be installed on the mirror: MagicMirror² alone cannot be controlled. In the config.js of the mirror, "address" must let the network in (for example "0.0.0.0") and "ipWhitelist" must hold the address of the machine of Gladys, or 172.30.0.0/24 when Gladys runs on the same machine as the mirror (details in the documentation). Then type the address below, check with "Test the connection", and add the mirror from the Discovery tab. |
+| Address of the mirror | `string` | Yes | Its IP address, with the port when it is not 8080. Start with https{"://"} if the mirror uses it (its certificate must be valid). |
+| API key (optional) | `secret` | No | The "apiKey" of MMM-Remote-Control in the config.js of the mirror; empty if it has none. Kept by Gladys in its database, never shown again, sent only to the mirror. |
+| Refresh interval | `select` | No | How often the mirror is read. After a command it is read at once. |
+| Language of the names | `select` | No | For the names of the features and the text of the mirror state. |
+
+## How to install MagicMirror² in Gladys
+
+1. In Gladys, open **Integrations**: MagicMirror² appears in the catalog, next to the native integrations, with a community badge.
+2. Click **Install**. Gladys pulls the Docker image (`ghcr.io/lm1lc3n7/gladys-magicmirror:0.1.1`), starts it in a sandbox isolated from the core, and generates the integration's interface (devices, discovery and configuration).
+3. Open the **Configuration** screen of the integration, fill in the settings, and save.
+4. You can also install it directly from its repository URL: [https://github.com/LM1LC3N7/gladys-magicmirror](https://github.com/LM1LC3N7/gladys-magicmirror).
+
+MagicMirror² requires Gladys `>=5.1.0`. The catalog inside Gladys is rebuilt every hour and cached for up to 30 minutes, so a new version becomes available at most 1h30 after its release.
+
+Not running Gladys yet? It is free and open source: [follow the installation guide](/docs/) to get started.
+
+## About external integrations
+
+MagicMirror² is an **external integration**: a community integration packaged as a Docker container and published on GitHub, that Gladys installs in one click and runs in a sandbox isolated from its core. It is published and maintained by [LM1LC3N7](https://github.com/LM1LC3N7), not by the Gladys core team.
+
+- [Browse all integrations](/docs/integrations/), native and community
+- [Build and publish your own external integration](/docs/dev/external-integrations/)
+- [Source code on GitHub](https://github.com/LM1LC3N7/gladys-magicmirror) — [source of this documentation](https://github.com/LM1LC3N7/gladys-magicmirror/blob/HEAD/docs/en.md)

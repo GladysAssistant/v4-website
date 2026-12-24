@@ -1,0 +1,246 @@
+---
+title: "Intégration domotique Signal K, gratuite et open source"
+sidebar_label: "Signal K"
+description: "Données de bateau d'un serveur Signal K : navigation, météo, batteries, moteurs. Gratuite, open source, installable en un clic."
+image: "https://integration-store-storage.gladysassistant.com/covers/LM1LC3N7--gladys-signal-k.png"
+keywords:
+  - "signal k"
+  - "domotique signal k"
+  - "gladys signal k"
+  - "signal k gladys assistant"
+  - "intégration externe"
+  - "domotique open source"
+custom_edit_url: null
+---
+
+{/* GENERATED FILE: built by `yarn load-external-integrations` from the
+integration store. Do not edit by hand, edit docs/fr.md in
+https://github.com/LM1LC3N7/gladys-signal-k instead. */}
+
+import ExternalIntegrationHeader from "@site/src/components/ExternalIntegrationHeader";
+
+<ExternalIntegrationHeader integration={{"name":"Signal K","description":"Données de bateau d'un serveur Signal K : navigation, météo, batteries, moteurs.","owner":"LM1LC3N7","owner_avatar_url":"https://avatars.githubusercontent.com/u/14235706?v=4","repo_url":"https://github.com/LM1LC3N7/gladys-signal-k","cover_url":"https://integration-store-storage.gladysassistant.com/covers/LM1LC3N7--gladys-signal-k.png","type":"device","version":"0.1.1","gladys_version":">=5.1.0","stars":0,"pushed_at":"2026-12-24T00:27:33Z"}} />
+
+Affiche dans Gladys ce qu'un serveur [Signal K](https://signalk.org) sait d'un
+bateau (ou d'un camping-car) : navigation, météo, batteries, chargeurs solaires,
+réservoirs, moteurs, pièces. Le serveur rassemble les instruments (NMEA 0183, NMEA
+2000, Victron et autres) sur sa propre machine ; cette intégration le lit sur le
+réseau local, par son interface HTTP.
+
+> Cette intégration n'a jamais été testée sur un vrai bateau : elle est écrite
+> d'après la documentation officielle ; la demande d'accès, la lecture et les commandes
+> ont été essayées sur un vrai serveur Signal K (2.38.2) avec des interrupteurs de test.
+> Ne l'utilisez ni pour naviguer, ni comme
+> alarme de sécurité (cale, mouillage, incendie). Vos retours sont les bienvenus.
+
+## Ce que vous obtenez
+
+Un appareil par élément connu du serveur, dans l'onglet Découverte. Une
+fonctionnalité n'existe que si le serveur la donne.
+
+| Appareil            | Fonctionnalités                                                                                                                  | Chemins Signal K                                                                                                                                                                                                                  |
+| ------------------- | -------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Boat navigation     | vitesses sur le fond et dans l'eau (km/h), route et caps (degrés), profondeurs (m), état, distance au mouillage (m)              | `navigation.` : `speedOverGround`, `speedThroughWater`, `courseOverGroundTrue`, `headingTrue`, `headingMagnetic`, `state`, `anchor.currentRadius` ; `environment.depth.` : `belowSurface`, `belowTransducer`, `belowKeel`         |
+| Boat weather        | température, humidité, pression (hPa), température de l'eau, vent apparent et réel : vitesse (km/h), angle et direction (degrés) | `environment.outside.` : `temperature`, `relativeHumidity` (ou `humidity`), `pressure` ; `environment.water.temperature` ; `environment.wind.` : `speedApparent`, `angleApparent`, `speedTrue`, `angleTrueWater`, `directionTrue` |
+| Battery             | niveau de charge (%), tension, courant, température, temps restant (minutes)                                                     | `electrical.batteries.*`                                                                                                                                                                                                          |
+| Solar               | puissance (W), production du jour (kWh), tension, courant                                                                        | `electrical.solar.*`                                                                                                                                                                                                              |
+| Charger, alternator | tension, courant, température, mode de charge                                                                                    | `electrical.chargers.*`, `electrical.alternators.*`                                                                                                                                                                               |
+| Tank                | niveau (%)                                                                                                                       | `tanks.*.*`                                                                                                                                                                                                                       |
+| Engine              | état, régime (tr/min), températures, pression d'huile (bar), tension d'alternateur                                               | `propulsion.*`                                                                                                                                                                                                                    |
+| Room                | température, humidité                                                                                                            | `environment.inside` et `environment.inside.*`                                                                                                                                                                                    |
+| Boat position       | latitude, longitude, arrondies (option, désactivée par défaut)                                                                   | `navigation.position`                                                                                                                                                                                                             |
+| Switch              | état, marche ou arrêt (option, désactivée par défaut)                                                                            | `electrical.switches.*` que le serveur sait écrire                                                                                                                                                                                |
+
+Les appareils arrivent avec un nom anglais ; vous pouvez les renommer dans Gladys.
+Les angles du vent sont donnés depuis l'étrave : positifs à tribord, négatifs à
+bâbord. Gladys n'a pas d'unité pour les degrés ni les tours par minute : ces valeurs
+s'affichent sans unité. Au plus 100 appareils sont créés.
+
+**Unités.** Signal K envoie des unités SI (kelvin, radian, mètre par seconde,
+pascal, ratio) ; elles sont converties. Une valeur que le serveur marque d'une autre
+unité est laissée de côté plutôt que devinée.
+
+**Noms.** Les noms donnés sur le serveur sont repris (`House bank`), sinon la clé
+Signal K. Le nom et les identifiants du bateau ne sont pas utilisés.
+
+## Seulement des valeurs actuelles
+
+Signal K garde la dernière valeur de chaque instrument, même éteint depuis des
+jours. Chaque valeur porte sa date : elle n'est publiée que si elle est récente,
+comparée à l'horloge du serveur :
+
+- 10 minutes par défaut, ou le délai que le serveur donne pour cette valeur (ramené
+  entre 1 minute et 1 heure) ;
+- 1 heure pour une valeur que le serveur n'envoie que lorsqu'elle change,
+  interrupteurs compris.
+
+Une valeur plus ancienne, ou sans date, reste inconnue (jamais 0). Gladys continue
+d'afficher la dernière valeur reçue, avec sa date : une intégration ne peut pas
+l'effacer. Le badge de l'appareil le dit : **local** quand au moins une de ses valeurs
+est actuelle, **injoignable** quand aucune ne l'est, ou quand le serveur ne répond pas.
+
+## Avant de commencer
+
+- Un serveur Signal K sur votre réseau local, joignable depuis Gladys (port 3000 par
+  défaut).
+- **L'accès.** Depuis la version 2.30, un nouveau serveur Signal K a sa sécurité
+  activée : il ne répond qu'à un accès que vous avez approuvé. Un serveur qui permet la
+  lecture sans compte, ou sans sécurité, ne demande pas de jeton.
+
+## Obtenir l'accès
+
+1. Saisissez l'adresse du serveur dans l'écran Configuration et enregistrez.
+2. Pour commander plus tard des interrupteurs, activez d'abord **Commander les
+   interrupteurs** : l'accès demande alors le droit d'écrire, sinon seulement de lire.
+3. Cliquez sur **Demander l'accès**.
+4. Sur le serveur Signal K : **Security → Access Requests**, approuvez « Gladys
+   Assistant ». Vous y choisissez la durée de l'accès.
+5. En quelques secondes l'intégration reçoit le jeton et le range dans sa
+   configuration.
+
+Si le serveur dit qu'il ne prend pas les demandes d'accès, cochez-y **Allow New Device
+Registration** dans **Security → Settings**.
+
+Un clic envoie une demande. L'intégration attend votre accord pendant une heure. Un
+serveur Signal K qui redémarre oublie les demandes : le statut le dit, cliquez à
+nouveau. Si Gladys redémarre entre-temps, ou si le serveur dit avoir déjà une demande, refusez
+l'ancienne sur le serveur et cliquez à nouveau. Vous pouvez aussi coller un jeton créé
+sur le serveur dans le champ **Jeton d'accès**.
+
+Un jeton que le serveur refuse (expiré, révoqué) n'est plus renvoyé tout seul, même
+après un redémarrage : demandez un nouvel accès, collez un autre jeton, ou utilisez le
+bouton de test pour l'essayer encore une fois.
+
+## Configuration
+
+- **Adresse du serveur** : nom ou adresse IP, `:port` si ce n'est pas 3000
+  (`192.168.1.50:3001`). En HTTPS, l'adresse complète (`https://boat.local:3443`).
+  Une redirection n'est pas suivie : saisissez l'adresse finale.
+- **Jeton d'accès** : rempli par le bouton, ou collé.
+- **Empreinte du certificat** : seulement en HTTPS avec un certificat auto-signé.
+  Laissez vide : le statut montre l'empreinte vue, et rien n'est envoyé. Comparez-la à
+  celle de votre serveur, par exemple sur la machine du serveur :
+  `openssl x509 -in ssl-cert.pem -noout -fingerprint -sha256`. Si c'est la même,
+  saisissez-la. Si le certificat change ensuite, rien n'est envoyé tant que vous n'avez
+  pas saisi la nouvelle.
+- **Lecture** : toutes les 30 secondes, minute (par défaut), 5 ou 15 minutes. Le bateau
+  entier est lu en une fois ; seules les valeurs qui ont changé sont publiées (une
+  valeur inchangée l'est à nouveau une fois par heure). Sur un très grand bateau, au plus
+  120 valeurs vont à Gladys par lecture et 240 par minute : d'abord celles qui ont changé,
+  les autres aux lectures suivantes.
+- **Position du bateau** : non lue par défaut ; sinon arrondie à environ 10 m, 100 m ou
+  1 km.
+- **Commander les interrupteurs** : désactivé par défaut.
+
+## Interrupteurs
+
+Un interrupteur de bateau peut commander un feu, mais aussi une pompe, un chauffage
+ou un guindeau : l'intégration ne peut pas le savoir. C'est pourquoi les interrupteurs
+sont une option, et apparaissent dans Gladys comme une liste (`Off` / `On`), pas comme
+un interrupteur Gladys : une scène ou une commande vocale qui « éteint tout » ne les
+touche pas. Vérifiez ce que fait chacun avant de l'utiliser dans une scène. Seuls les
+interrupteurs que le serveur sait écrire sont montrés, en marche ou arrêt ; les
+variateurs ne le sont pas.
+
+Une commande part une seule fois. L'intégration relit ensuite l'interrupteur pendant
+3,4 secondes au plus :
+
+- l'interrupteur montre l'état voulu : c'est fait ;
+- le serveur refuse : l'erreur le dit (l'accès est peut-être en lecture seule :
+  demandez-le à nouveau avec l'option activée) ;
+- pas de confirmation : l'erreur dit que la commande est partie sans confirmation.
+  Elle n'est pas renvoyée toute seule. L'interrupteur est relu une fois 5 secondes plus
+  tard. Regardez l'interrupteur lui-même.
+
+**Off est prioritaire.** Il part tout de suite, même si un `On` attend encore sa
+confirmation (il le remplace), et même si la dernière lecture a échoué ; `On` est refusé
+dans ces cas. Si `Off` n'atteint pas le serveur, l'erreur le dit, et il n'est pas gardé
+pour plus tard : une pompe de cale arrêtée des heures après votre clic pourrait être
+dangereuse. Si le serveur exécute le `On` remplacé après le `Off`, la relecture faite 5
+secondes plus tard le montre. Juste après un redémarrage, le bateau doit être lu une fois
+avant une commande.
+
+**Une exception : est-ce le même bateau ?** Tant que le statut pose cette question (voir
+« Bon à savoir »), `Off` est refusé comme `On` : il pourrait couper un équipement d'un autre
+bateau. L'erreur dit que rien n'a été envoyé. Si c'est le même bateau, cliquez sur **Même
+bateau qu'avant**, puis renvoyez la commande. Après un redémarrage, `Off` est aussi refusé
+si l'intégration ne peut pas vérifier de quel bateau il s'agit (vérification sans réponse,
+ou stockage illisible, chacun réessayé une fois tout de suite) : l'erreur le dit, réessayez
+un peu plus tard. Une scène qui arrête une pompe ne fait rien dans ces cas.
+
+## Vie privée
+
+- La position du bateau est une donnée personnelle : désactivée par défaut, arrondie
+  avant d'arriver dans Gladys, sans historique par défaut, absente des journaux, du
+  statut et des réponses des boutons. Si l'option est désactivée, elle est reçue avec le
+  reste du bateau, mais pas utilisée.
+- Le jeton est gardé par Gladys dans sa base, et envoyé seulement à votre serveur. Il
+  n'est écrit ni dans les journaux ni dans le stockage de l'intégration.
+- Ce stockage contient, pour les 10 derniers bateaux lus, l'adresse du serveur et des
+  condensés salés de leurs identifiants, pour les reconnaître. Un MMSI est un nombre
+  court : ce condensé le cache d'un coup d'œil, pas de quelqu'un qui copierait le fichier
+  et essaierait tous les nombres.
+- En `http` simple, le jeton et les valeurs traversent votre réseau, lisibles par les
+  autres machines. Gardez le serveur sur votre réseau local, ou passez en HTTPS.
+- Tout reste local : rien n'est envoyé sur Internet.
+
+## Statut et bouton de test
+
+L'écran Configuration montre l'état : connecté (avec au moins une valeur actuelle),
+aucune valeur actuelle, accès à demander, jeton refusé, certificat non reconnu, ou la
+raison d'un échec. Une lecture ratée est refaite après 30 secondes, puis de plus en plus
+lentement jusqu'à 5 minutes (pas plus tôt que le rythme choisi), ou après le délai que
+le serveur demande, une heure au plus.
+
+**Tester la connexion** lit le serveur maintenant, au plus toutes les 10 secondes.
+
+## Bon à savoir
+
+- L'identité des appareils vient du premier identifiant connu du bateau (un condensé de
+  son `uuid`, sinon `mmsi`) : une autre adresse du même serveur garde les mêmes appareils.
+- Enregistrer un MMSI dans un serveur Signal K supprime son `uuid`. Saisissez-le avant
+  d'ajouter les appareils si vous le pouvez. Sinon l'intégration reconnaît le bateau quand
+  le serveur exige un jeton et accepte le même qu'avant. Si elle ne peut pas en être sûre,
+  le statut pose la question : cliquez sur **Même bateau qu'avant** pour garder vos
+  appareils, ou ajoutez les nouveaux si c'est un autre bateau. Deux bateaux ne sont pas
+  réunis sans cette preuve ou votre clic.
+- Plusieurs sources pour une valeur : celle que le serveur préfère est utilisée.
+- Non montrés : heures moteur et autres compteurs à vie, alarmes, routes, autres
+  navires.
+- Un serveur qui redémarre met un peu de temps à retrouver tous les instruments.
+
+Intégration non officielle, sans lien avec le projet Signal K. Signal K et son logo
+sont des marques de leurs propriétaires.
+
+## Paramètres de configuration
+
+Voici les paramètres demandés par Signal K dans son écran de configuration dans Gladys.
+
+| Paramètre | Type | Obligatoire | Description |
+| --- | --- | --- | --- |
+| Fonctionnement | `section` | Non | Un serveur Signal K rassemble les instruments d'un bateau (NMEA 0183, NMEA 2000, Victron…). Gladys le lit sur le réseau local au rythme choisi ci-dessous et crée un appareil par élément trouvé (onglet Découverte) : navigation, météo, batteries, solaire, chargeurs, réservoirs, moteurs, pièces. Depuis la version 2.30, un nouveau serveur demande un accès : enregistrez l'adresse, utilisez « Demander l'accès », puis approuvez-le sur le serveur (Security → Access Requests). Seules les valeurs actuelles sont publiées. Jamais testée sur un vrai bateau : ne l'utilisez ni pour naviguer ni comme alarme de sécurité. Intégration non officielle, sans lien avec le projet Signal K ; Signal K est une marque de ses propriétaires. |
+| Adresse du serveur | `string` | Oui | Nom ou adresse IP, suivi de :port si ce n'est pas 3000. En HTTPS, l'adresse complète : https{"://"}boat.local:3443. |
+| Jeton d'accès (facultatif) | `secret` | Non | Rempli par « Demander l'accès », ou collé depuis le serveur. Gardé par Gladys dans sa base, jamais réaffiché, envoyé seulement au serveur ci-dessus. En http simple, il traverse votre réseau en clair. |
+| Empreinte du certificat (facultatif) | `string` | Non | Seulement en HTTPS avec un certificat auto-signé : son empreinte SHA-256. Laissez vide pour la voir dans le statut, comparez-la à celle de votre serveur, puis saisissez-la ici. Tout autre certificat est alors refusé. |
+| Lecture | `select` | Oui | À quel rythme le serveur est lu. Seules les valeurs qui ont changé sont publiées. |
+| Position du bateau | `select` | Oui | Ajoute un appareil avec la latitude et la longitude, arrondies avant d'arriver dans Gladys, sans historique par défaut. Jamais dans les journaux ni le statut. |
+| Commander les interrupteurs | `boolean` | Non | Ajoute un appareil par interrupteur que le serveur sait écrire (feux, pompes…). Un interrupteur peut commander une pompe : vérifiez chacun avant de l'utiliser dans une scène. L'accès doit permettre l'écriture : activez ceci avant « Demander l'accès ». |
+
+## Comment installer Signal K dans Gladys
+
+1. Dans Gladys, ouvrez **Intégrations** : Signal K apparaît dans le catalogue, aux côtés des intégrations natives, avec un badge communautaire.
+2. Cliquez sur **Installer**. Gladys télécharge l'image Docker (`ghcr.io/lm1lc3n7/gladys-signal-k:0.1.1`), la démarre dans un bac à sable isolé du cœur, et génère l'interface de l'intégration (appareils, découverte et configuration).
+3. Ouvrez l'écran **Configuration** de l'intégration, remplissez les paramètres, puis enregistrez.
+4. Vous pouvez aussi l'installer directement depuis l'URL de son dépôt : [https://github.com/LM1LC3N7/gladys-signal-k](https://github.com/LM1LC3N7/gladys-signal-k).
+
+Signal K nécessite Gladys `>=5.1.0`. Le catalogue dans Gladys est reconstruit toutes les heures puis mis en cache jusqu'à 30 minutes : une nouvelle version est donc disponible au plus tard 1 h 30 après sa sortie.
+
+Vous n'utilisez pas encore Gladys ? C'est gratuit et open source : [suivez le guide d'installation](/fr/docs/) pour démarrer.
+
+## À propos des intégrations externes
+
+Signal K est une **intégration externe** : une intégration communautaire empaquetée dans un conteneur Docker et publiée sur GitHub, que Gladys installe en un clic et exécute dans un bac à sable isolé de son cœur. Elle est publiée et maintenue par [LM1LC3N7](https://github.com/LM1LC3N7), et non par l'équipe cœur de Gladys.
+
+- [Parcourir toutes les intégrations](/fr/docs/integrations/), natives et communautaires
+- [Créer et publier votre propre intégration externe](/fr/docs/dev/external-integrations/)
+- [Code source sur GitHub](https://github.com/LM1LC3N7/gladys-signal-k) — [source de cette documentation](https://github.com/LM1LC3N7/gladys-signal-k/blob/HEAD/docs/fr.md)
