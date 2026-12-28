@@ -64,18 +64,39 @@ const nativeDocSlugs = () =>
   );
 
 // Two integrations with the same name (different authors) would fight for the
-// same URL: the second one gets its owner appended.
-const buildSlugs = (integrations) => {
+// same URL: the second one gets its owner appended. The order of the store index
+// says nothing about which one came first, so the integrations of the previous
+// snapshot (`published`, by store slug) are served before the new ones, and keep
+// the URL they already have until they are renamed.
+const buildSlugs = (integrations, published) => {
   const taken = new Set();
   const slugs = {};
-  integrations.forEach((integration) => {
-    const base = slugify(integration.manifest.name);
-    const slug = taken.has(base)
-      ? `${base}-${slugify(owner(integration.store_slug))}`
-      : base;
+  const assign = (integration, slug) => {
     taken.add(slug);
     slugs[integration.store_slug] = slug;
+  };
+  integrations.forEach((integration) => {
+    const previous = published.get(integration.store_slug);
+    if (
+      previous &&
+      slugify(previous.name) === slugify(integration.manifest.name)
+    ) {
+      assign(integration, previous.slug);
+    }
   });
+  integrations
+    .filter(({ store_slug }) => !slugs[store_slug])
+    .forEach((integration) => {
+      const base = slugify(integration.manifest.name);
+      const withOwner = `${base}-${slugify(owner(integration.store_slug))}`;
+      let slug = taken.has(base) ? withOwner : base;
+      // An integration named "Demo Alice" may already use the URL of the
+      // "Demo" of alice.
+      for (let n = 2; taken.has(slug); n += 1) {
+        slug = `${withOwner}-${n}`;
+      }
+      assign(integration, slug);
+    });
   return slugs;
 };
 
@@ -713,24 +734,25 @@ const removeStalePages = (directory, keptFiles) => {
     throw new Error(`Unable to download store index: HTTP ${response.status}`);
   }
   const index = await response.json();
-  // Read before the snapshot is overwritten: the integrations it does not
-  // list yet are the ones new to the store.
-  const knownSlugs = new Set(
+  // Read before the snapshot is overwritten: it holds the URLs already
+  // published, and the integrations it does not list yet are the ones new to
+  // the store.
+  const published = new Map(
     JSON.parse(fs.readFileSync(OUTPUT_FILE, "utf8")).integrations.map(
-      (integration) => integration.slug
+      (integration) => [integration.store_slug, integration]
     )
   );
-  const slugs = buildSlugs(index.integrations);
+  const slugs = buildSlugs(index.integrations, published);
   const nativeSlugs = nativeDocSlugs();
 
   const integrations = index.integrations.map((integration) =>
     trimIntegration(integration, slugs[integration.store_slug])
   );
   // Alphabetical, so that a refresh only adds or edits lines (the catalog
-  // sorts on its own).
+  // sorts on its own). Among integrations of the same name, the one with the
+  // short URL comes first: the homepage links to the first of each name.
   integrations.sort(
-    (a, b) =>
-      a.name.localeCompare(b.name) || a.store_slug.localeCompare(b.store_slug)
+    (a, b) => a.name.localeCompare(b.name) || a.slug.localeCompare(b.slug)
   );
 
   const snapshot = {
@@ -795,7 +817,8 @@ const removeStalePages = (directory, keptFiles) => {
   // that have no hardware to buy in src/data/integrationProducts.js, so the
   // pull request of the weekly refresh asks the question.
   const withoutProducts = integrations.filter(
-    ({ slug }) => !knownSlugs.has(slug) && !INTEGRATION_PRODUCTS[slug]
+    ({ slug, store_slug }) =>
+      !published.has(store_slug) && !INTEGRATION_PRODUCTS[slug]
   );
   const unknownSlugs = Object.keys(INTEGRATION_PRODUCTS).filter(
     (slug) => !integrations.some((integration) => integration.slug === slug)
